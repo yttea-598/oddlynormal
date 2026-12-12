@@ -1,0 +1,334 @@
+/* 歪歪镇 / UI system. 2 px structural grid, 1 px ink rules, 4 px stepped corners.
+   Only interface surfaces are styled here. Character/scenery transforms are untouched. */
+:root{
+ --ui-ink:#493542;--ui-muted:#806759;--ui-night:#302332;--ui-plum:#453241;
+ --ui-wine:#76464f;--ui-wine-light:#8b5860;--ui-wood:#89614f;--ui-edge:#b38d69;
+ --ui-paper:#eddfc4;--ui-paper-light:#f5ead5;--ui-paper-shade:#d9c5a4;
+ --ui-gold:#d8b77c;--ui-line:#bca385;--ui-shadow:#231b2a;
+ --ui-frame:inset 0 0 0 2px var(--ui-paper-shade),4px 4px 0 var(--ui-shadow);
+ --ui-step:polygon(4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px),0 4px,4px 4px);
+}
+body{font-family:IPix,monospace;font-synthesis:none;-webkit-text-stroke:0}
+button,input,select{font-family:inherit}
+button{touch-action:manipulation}
+.pixel-icon{width:24px;height:24px;flex:none;display:block;fill:currentColor;stroke:none!important;shape-rendering:crispEdges}
+:is(.pixel-button,.title-panel button,#game-menu button,#resume-game,#dose-decision button,.item-paper button,#work-guide button,.scene-back,.corner-back,.item-reader-close,#cabinet-unlock,.inventory-close,#close-modal,.game-skip){
+ border:2px solid var(--ui-edge);border-radius:0;background:var(--ui-plum);color:var(--ui-paper-light);
+ box-shadow:inset 0 2px #71525d,inset 0 -2px #291e2e,2px 3px var(--ui-shadow);
+ font-family:IPix,monospace;font-weight:400;line-height:1.4;cursor:pointer;text-shadow:none;
+ transition:none;filter:none;min-height:36px;
+}
+.pixel-button{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:10px 22px;font-size:18px}
+:is(.pixel-button,.title-panel button,#game-menu button,#resume-game,#dose-decision button,.item-paper button,#work-guide button,.scene-back,.corner-back,.item-reader-close,#cabinet-unlock,.inventory-close,#close-modal,.game-skip):hover:not(:disabled){background:var(--ui-wine);color:var(--ui-paper-light);filter:none}
+:is(.pixel-button,.title-panel button,#game-menu button,#resume-game,#dose-decision button,.item-paper button,#work-guide button,.scene-back,.corner-back,.item-reader-close,#cabinet-unlock,.inventory-close,#close-modal,.game-skip):active:not(:disabled){translate:0 2px;box-shadow:inset 0 2px #302331,1px 1px var(--ui-shadow)}
+:is(.pixel-button,.title-panel button,#game-menu button,#resume-game,#dose-decision button,.item-paper button,#work-guide button,.scene-back,.corner-back,.item-reader-close,#cabinet-unlock,.inventory-close,#close-modal,.game-skip):focus-visible{outline:2px solid var(--ui-gold);outline-offset:3px}
+:is(.pixel-button,.title-panel button,#dose-decision button,.item-paper button):disabled{opacity:1;background:#66565d;color:#bfb1a2;border-color:#8c796b;box-shadow:inset 0 2px #7a686e;cursor:default}
+.pixel-button.secondary{background:var(--ui-paper-shade);border-color:var(--ui-wood);color:var(--ui-ink);box-shadow:inset 0 2px var(--ui-paper-light),2px 3px var(--ui-shadow)}
+.pixel-button.secondary:hover{background:var(--ui-paper-light);color:var(--ui-ink)}
+
+/* A single cover plane keeps the painted sign and glyphs aligned on resize. */
+#title-screen.title-home{padding:0;place-items:center;background:#28212b;overflow:hidden}
+.title-world{position:relative;width:100vw;height:100dvh;isolation:isolate}
+.title-art{position:absolute;left:50%;top:50%;width:max(100vw,177.777778dvh);height:max(100dvh,56.25vw);transform:translate(-50%,-50%);container-type:size}
+.title-landscape{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+.title-identity{position:absolute;left:7%;top:15%;width:46%;display:grid;place-items:center}
+.title-sign{position:relative;width:100%;padding:22px 24px 18px;background:var(--ui-paper);border:4px solid var(--ui-night);outline:2px solid var(--ui-edge);box-shadow:inset 0 0 0 2px var(--ui-gold),inset 0 0 0 6px var(--ui-wine),inset 0 0 0 8px var(--ui-paper-shade),6px 8px #302331;clip-path:polygon(12px 0,calc(100% - 12px) 0,calc(100% - 12px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 12px,100% 12px,100% calc(100% - 12px),calc(100% - 4px) calc(100% - 12px),calc(100% - 4px) calc(100% - 4px),calc(100% - 12px) calc(100% - 4px),calc(100% - 12px) 100%,12px 100%,12px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 12px),0 calc(100% - 12px),0 12px,4px 12px,4px 4px,12px 4px);text-align:center;color:var(--ui-wine)}
+.title-sign-top{display:flex;align-items:center;justify-content:center;gap:12px;font:18px/1.5 IPix;letter-spacing:4px;color:var(--ui-wood)}
+.title-sign-top .pixel-icon{width:24px;height:24px;color:var(--ui-wine)}
+.title-sign h1{display:flex;align-items:center;justify-content:center;gap:12px;font:112px/1.3 IPix;letter-spacing:0;margin:4px 0 10px;font-weight:400;color:var(--ui-wine);text-shadow:2px 0 var(--ui-night),-2px 0 var(--ui-night),0 -2px var(--ui-night),0 2px var(--ui-night),2px 4px #a87c64,4px 6px #d1b58c}
+.title-sign h1 span:first-child{translate:0 -4px}.title-sign h1 span:nth-child(2){translate:0 4px}
+.title-sign-foot{font:16px/1.4 IPix;letter-spacing:6px;color:var(--ui-muted);margin:0}
+.title-menu{position:absolute;left:11%;right:11%;bottom:13%;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+#title-screen .title-menu .title-entry{display:grid;grid-template-columns:32px 1fr;grid-template-rows:auto auto;column-gap:16px;row-gap:4px;padding:18px 26px;min-width:0;margin:0;min-height:100px;border:4px solid var(--ui-night);outline:2px solid #a98468;background:var(--ui-paper);color:var(--ui-ink);box-shadow:inset 0 0 0 2px var(--ui-edge),inset 0 4px #f8edd7,inset 0 -6px var(--ui-paper-shade),4px 6px var(--ui-shadow);text-align:left}
+.title-entry .pixel-icon{grid-row:1/3;width:32px;height:32px;color:var(--ui-wine)}
+.title-entry>span{font:26px/1.3 IPix;white-space:nowrap}
+.title-entry small{font:14px/1.4 IPix;color:var(--ui-muted)}
+#title-screen .title-menu .title-entry:hover:not(:disabled){background:#f6eacf;color:var(--ui-wine);outline-color:var(--ui-gold)}
+#title-screen .title-menu .title-entry:focus-visible{outline:4px solid var(--ui-gold);outline-offset:4px}
+#title-screen .title-menu .title-entry:active:not(:disabled){translate:0 4px;box-shadow:inset 0 0 0 2px var(--ui-edge),inset 0 4px #c2a785,2px 2px var(--ui-shadow)}
+#title-screen .title-menu .title-entry:disabled{background:#c2b3a2;border-color:#47353e;outline-color:#7c6257;box-shadow:inset 0 0 0 2px #9e8772,4px 6px var(--ui-shadow);color:#756359}
+.title-entry:disabled :is(.pixel-icon,small){color:#756359}
+.title-bottom{position:absolute;bottom:4%;left:4%;right:4%;display:flex;align-items:center;justify-content:space-between;color:#e8d6ba;font:14px/1.4 IPix;text-shadow:1px 2px #302331}
+.title-bottom>span{padding:5px 10px;background:#302331}
+.title-bottom .pixel-button{padding:5px 14px;font-size:14px;min-height:30px}
+#title-screen.title-subpage{place-items:center;padding:32px;background:#302331 url('ui-assets/title-town-day.png') center/cover no-repeat}
+#title-screen.title-subpage::before{content:'';position:absolute;inset:0;background:#261c2b88;pointer-events:none}
+.title-subpage .title-panel{position:relative;width:min(580px,90vw);padding:36px;color:var(--ui-ink);background:var(--ui-paper);border:3px solid var(--ui-wood);box-shadow:var(--ui-frame);text-shadow:none}
+.title-subpage .title-label{color:var(--ui-muted);font:16px/1.5 IPix;letter-spacing:2px}
+.title-subpage h1{color:var(--ui-ink);font:32px/1.5 IPix;margin:10px 0 24px}
+.title-subpage .title-panel>button{min-width:0;width:100%;font-size:18px;margin:12px 0 0}
+.title-confirm-copy{font:18px/1.7 IPix;margin:0 0 20px}
+
+/* One actual settings dialog, used from both the title and the paused game. */
+#pixel-settings{width:min(540px,90vw);max-height:90dvh;padding:0;overflow:auto;border:3px solid var(--ui-wood);background:var(--ui-paper);color:var(--ui-ink);box-shadow:var(--ui-frame);border-radius:0;font:18px/1.5 IPix}
+#pixel-settings::backdrop{background:#241b2ba6}
+.pixel-settings-paper{padding:28px 32px 32px;margin:0}
+.pixel-settings-paper header{display:block;position:relative;border-bottom:2px solid var(--ui-line);padding:0 36px 20px 0;margin:0 0 28px}
+.pixel-settings-paper header p{margin:0 0 8px;color:var(--ui-muted);font-size:14px;letter-spacing:2px}
+.pixel-settings-paper h1{margin:0;font:32px/1.2 IPix}
+.pixel-close{position:absolute;top:0;right:0;width:32px;height:32px;padding:0;border:1px solid var(--ui-wood);border-radius:0;background:var(--ui-paper-shade);color:var(--ui-ink);font:28px/1 IPix}
+.pixel-close:hover{background:var(--ui-paper-light)}
+.pixel-audio-row{display:grid;grid-template-columns:1fr auto;gap:14px;margin:24px 0}
+.pixel-audio-row output{color:var(--ui-muted);font-size:16px;font-variant-numeric:tabular-nums}
+.pixel-audio-row input{border:0;border-radius:0;box-shadow:none;grid-column:1/-1;appearance:none;height:24px;margin:0;background:transparent;cursor:pointer}
+.pixel-audio-row input::-webkit-slider-runnable-track{height:8px;background:var(--ui-paper-shade);border:2px solid var(--ui-wood)}
+.pixel-audio-row input::-webkit-slider-thumb{appearance:none;width:16px;height:24px;margin-top:-10px;background:var(--ui-wine);border:2px solid var(--ui-night);box-shadow:inset 2px 2px #b58276,2px 2px var(--ui-paper-shade);border-radius:0}
+.pixel-audio-row input::-moz-range-track{height:6px;background:var(--ui-paper-shade);border:2px solid var(--ui-wood)}
+.pixel-audio-row input::-moz-range-thumb{width:14px;height:22px;background:var(--ui-wine);border:2px solid var(--ui-night);border-radius:0}
+.pixel-audio-row input:focus-visible{outline:2px solid var(--ui-wine);outline-offset:4px}
+.pixel-settings-paper footer{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--ui-line);padding-top:24px;margin-top:28px}
+body:has(#pixel-settings[open]) :is(#game-menu,#inventory-hud){visibility:hidden}
+
+/* Dialogue: a quiet writing surface, a slim name tab, an unambiguous advance cue. */
+#dialogue{width:min(940px,80vw);bottom:24px}
+#conversation-next{min-height:144px;padding:32px 32px 34px;border:3px solid var(--ui-wood);border-radius:0;background:var(--ui-paper)!important;box-shadow:var(--ui-frame);color:var(--ui-ink);clip-path:var(--ui-step)}
+#conversation-next:disabled{color:var(--ui-ink)}
+#conversation-next::after{content:'';left:12px;bottom:12px;width:4px;height:4px;background:var(--ui-edge)}
+#conversation-next:focus-visible{outline:none!important;box-shadow:inset 0 0 0 2px var(--ui-edge),4px 4px var(--ui-shadow)}
+#conversation-speaker{left:24px;top:-18px;min-width:128px;padding:5px 24px;border:2px solid var(--ui-wood);border-radius:0;background:var(--ui-wine);box-shadow:inset 0 2px #a67b70,inset 0 -2px #543541,2px 2px var(--ui-shadow);font:20px/1.3 IPix;color:var(--ui-paper-light);clip-path:var(--ui-step)}
+/* The speaker is a child of the button; clipping the surface would also clip its tab. */
+#conversation-next{clip-path:none}
+#conversation-line,#conversation-measure{font-size:22px;line-height:1.65}
+#conversation-continue{right:24px;bottom:10px;font-size:14px;color:var(--ui-muted)}
+#dose-decision{padding:16px 24px;background:var(--ui-paper);color:var(--ui-ink);border:3px solid var(--ui-wood);box-shadow:var(--ui-frame);font-size:18px}
+#dose-decision button{margin:4px 6px;min-height:40px;padding:8px 20px}
+.name-card{border-radius:0;background:var(--ui-paper);border:3px solid var(--ui-wood);box-shadow:inset 0 0 0 2px var(--ui-paper-shade);padding:32px;gap:20px}
+#name-dialog{border-radius:0;box-shadow:4px 4px var(--ui-shadow)}
+.name-card h2{border-radius:0;border:0;background:none;box-shadow:none;color:var(--ui-ink);font-size:28px}
+.name-fields input{border-radius:0;background:var(--ui-paper-light);color:var(--ui-ink);border:2px solid var(--ui-wood);font-size:22px;box-shadow:inset 2px 2px var(--ui-paper-shade)}
+.name-fields button{background:var(--ui-wine);border:2px solid var(--ui-wood);box-shadow:2px 3px var(--ui-shadow);font-size:20px}
+
+/* Desktop and paper files keep their existing in-world geometry and patient photos. */
+.mail-copy{border-radius:0;background:var(--ui-paper);box-shadow:inset 0 0 0 1px var(--ui-line);color:var(--ui-ink)}
+.mail-heading{border-bottom:2px solid var(--ui-line)}
+.mail-copy h2{color:var(--ui-ink)}
+.mail-letter .hint-emphasis{background:#deca98;color:#754638}
+#computer-scene #mail-attachment{border-radius:0;background:var(--ui-paper-shade);border:1px solid var(--ui-line);box-shadow:inset 0 1px var(--ui-paper-light);color:var(--ui-ink)}
+#computer-scene #mail-attachment:hover{background:var(--ui-paper-light);box-shadow:inset 0 0 0 1px var(--ui-wood)}
+#mail-attachment::before{display:none}
+#mail-attachment.needs-reading{border-left:3px solid var(--ui-wine)}
+#mail-attachment:focus-visible{outline:2px solid var(--ui-wine);outline-offset:2px}
+#computer-home #desktop-records{border-radius:0;border:1px solid #b6949d;background:#4c354c;box-shadow:none}
+#computer-home #desktop-records.unread-report{box-shadow:inset 0 -2px var(--ui-gold)}
+#computer-home #desktop-records:hover{background:#654455}
+.guide-keypoint{border-radius:0;background:#dac79755;border-color:var(--ui-edge)}
+.guide-keypoint strong,#work-guide .guide-keypoint strong,.hint-emphasis{font-weight:400;-webkit-text-stroke:0}
+#computer-report{border-radius:0;background:#a18780}
+.computer-report-content:has(.visit-note){background:#a18780}
+.visit-note,.patient-report,.item-reader-content>.patient-report{background:var(--ui-paper);color:var(--ui-ink);box-shadow:2px 3px #70514a44;-webkit-text-stroke:0}
+.visit-note{border-top:4px solid var(--ui-wine)}
+.visit-heading,.visit-details,.report-heading,.patient-report dl,.patient-report dl>div,.patient-report dt{border-color:var(--ui-line)}
+.visit-details h2,.patient-report dt{color:#78584f}
+.patient-report dt{background:#dfceb144;-webkit-text-stroke:0}
+.patient-report dd{background:transparent}
+#report-close{border-radius:0;background:var(--ui-wine);color:var(--ui-paper-light)}
+.item-paper:not(.old-guide-paper):not(.lab-paper),#inventory-reader .recipe-book{background:var(--ui-paper);color:var(--ui-ink);border:2px solid var(--ui-wood);box-shadow:inset 0 0 0 2px var(--ui-paper-shade),4px 4px var(--ui-shadow)}
+#inventory-reader .recipe-book{border-top:4px solid var(--ui-wine)}
+.recipe-rule{background:#e0cfaa;border-left:3px solid var(--ui-wine);color:var(--ui-ink)}
+.recipe-base{background:transparent;border:1px solid var(--ui-line)}
+.recipe-heading,.recipe-steps{border-color:var(--ui-line)}
+.register-paper{font-synthesis:none;-webkit-text-stroke:0}
+.credential-face{background:var(--ui-paper);box-shadow:inset 0 0 0 4px var(--ui-paper-shade),2px 3px #78534b}
+
+/* Cabinet controls are actual drawers and instruments, not catalogue cards. */
+#dispensary .bench-panel{background:var(--ui-night);border:3px solid var(--ui-edge);outline:2px solid var(--ui-shadow);box-shadow:inset 0 0 0 2px #5c424e,4px 5px var(--ui-shadow);padding:16px 20px;color:var(--ui-paper);font-size:16px}
+#dispensary .bench-panel header{margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #896b5c}
+#dispensary .bench-panel header h1{font-size:28px;color:var(--ui-paper-light)}
+#dispensary .bench-status{font-size:14px;color:#d8bf98;line-height:1.5;padding-top:10px;min-height:0;flex-shrink:0}
+#dispensary .bench-body{min-height:0;overscroll-behavior:contain;scrollbar-color:#997762 #302332}
+#dispensary button:not(.pipe-cell):not(.warm):not(.cold):not(.dose-apparatus):not([data-act=pick]):not(.tabletop-dropper){border-radius:0;background:var(--ui-plum);color:var(--ui-paper-light);border:2px solid var(--ui-edge);box-shadow:inset 0 2px #71525d,2px 3px var(--ui-shadow);filter:none;padding:6px 12px;min-height:34px;font-family:IPix}
+#dispensary button:hover:not(:disabled){filter:none}
+#dispensary button:not(.pipe-cell):not(.warm):not(.cold):not(.dose-apparatus):not([data-act=pick]):not(.tabletop-dropper):hover:not(:disabled){background:var(--ui-wine)}
+#dispensary button:focus-visible{outline:2px solid var(--ui-gold);outline-offset:2px}
+#dispensary button:active:not(:disabled):not(.pipe-cell):not(.warm):not(.cold):not(.tabletop-dropper){translate:0 1px}
+#dispensary button:disabled{opacity:.55;cursor:default}
+#dispensary .preparation-next{animation:none;box-shadow:inset 0 -2px var(--ui-gold)!important;filter:none}
+.reagent-rack{gap:8px;padding:8px;background:#281f2a;border:2px solid #7a5b50;box-shadow:inset 0 2px #1d1721}
+#dispensary .stock-body .reagent-rack button[data-act=pick]{background:#62434b;border:2px solid #392a34;box-shadow:inset 0 2px #95705f,inset 0 -3px #422d38,1px 1px #1d1721;padding:10px;gap:8px;min-height:100px;opacity:1}
+#dispensary .stock-body .reagent-rack .unknown[data-act=pick]{background:#473940;box-shadow:inset 0 2px #65535a,inset 0 -3px #302631;color:#baab9e}
+#dispensary .stock-body .reagent-rack .chosen[data-act=pick]{border-color:var(--ui-gold);box-shadow:inset 0 0 0 1px #a78360}
+#dispensary .stock-body .reagent-rack button[data-act=pick]:hover:not(:disabled){background:#78505a}
+.drawer-label{background:var(--ui-paper);border:1px solid var(--ui-line);box-shadow:none;color:var(--ui-ink);padding:6px 8px;gap:8px}
+.drawer-label strong{font-size:18px}
+.drawer-meta{font-size:12px;line-height:1.5}
+.unknown .drawer-label{background:#b4a28e;border-color:#8f796b}
+#dispensary .stock-body.measuring .reagent-rack button[data-act=pick]{min-height:54px;padding:4px 6px;gap:4px}
+#dispensary .stock-body.measuring .stock-bottle{height:36px}
+#dispensary .stock-body.measuring .mixing{min-height:230px;margin-top:0}
+#dispensary .mixing.has-apparatus button.dose-apparatus{display:grid;grid-template-rows:minmax(0,1fr);min-height:228px;border:1px solid #7c6262;background:#382a38;box-shadow:inset 2px 2px #5a424d}
+.dose-art{height:auto;align-self:stretch;min-height:226px}
+.patient-order-note{background:var(--ui-paper);color:var(--ui-ink);border:1px solid var(--ui-wood);box-shadow:inset 0 0 0 3px var(--ui-paper-shade),3px 4px var(--ui-shadow);transform:none;font-size:16px;padding:24px}
+.patient-order-note::before{background:#b59873;border-color:#d3be94;transform:none}
+.patient-order-note h2{color:var(--ui-wine);font-size:28px}
+.patient-order-note blockquote{background:var(--ui-paper-shade);border-color:var(--ui-edge)}
+.process-actions{gap:12px}.process-actions button{font-size:16px}
+.pipe-cell.device .device-tip{border-radius:0;background:var(--ui-paper);color:var(--ui-ink);border-color:var(--ui-wood);box-shadow:2px 2px var(--ui-shadow)}
+.device.goal .device-icon{filter:none}
+.bench-body progress{accent-color:#bb9a6a;border:1px solid #987761;background:#251e2a}
+.bench-body progress::-webkit-progress-bar{background:#251e2a}.bench-body progress::-webkit-progress-value{background:#bb9a6a}
+
+#item-notice,#printer-working,.guide-collected,#tooltip{border-radius:0;border:1px solid var(--ui-edge);background:var(--ui-night);color:var(--ui-paper);box-shadow:2px 2px var(--ui-shadow);font-family:IPix;padding:8px 12px}
+#item-notice{font-size:16px}
+
+.cabinet-door-hit::before{border-radius:0;inset:8% 20%;background:#e3c99512;box-shadow:none;filter:none;animation:none;opacity:0}
+.cabinet-door-hit:hover::before,.cabinet-door-hit:focus-visible::before{opacity:1}
+#cabinet-old-guide::before{filter:none;background:#dfc39333;animation:none}
+#cabinet-file-target.receiving,#cabinet-file-target:hover{filter:none}
+.pixel-lock.glowing .lock-art{filter:drop-shadow(1px 0 #d5bc87) drop-shadow(-1px 0 #d5bc87)}
+#lock-wheels .wheel-hit:focus-visible{box-shadow:inset 0 0 0 1px var(--ui-gold)}
+
+/* Inventory and game controls use the same frame and icon grid. */
+#inventory-panel{border-radius:0;background:var(--ui-night);border:2px solid var(--ui-edge);box-shadow:inset 0 0 0 2px #614653,4px 4px var(--ui-shadow);padding:16px}
+#inventory-panel header{align-items:center;border-bottom:1px solid #896b5c;padding-bottom:12px}
+#inventory-panel h2{font-size:20px;color:var(--ui-paper)}
+#inventory-panel #inventory{gap:8px}
+.inventory-card{border-radius:0;background:#44313d;border:1px solid #75585c;box-shadow:inset 0 2px #2b212d}
+#inventory-panel .inventory-item{font-size:16px;padding:14px 8px;gap:8px}
+#inventory-panel .inventory-item:hover{background:#60424d}
+#inventory-hud #inventory-bag:hover img,#inventory-hud #inventory-bag:focus-visible img{filter:none}
+#inventory-hud #inventory-bag:focus-visible{outline:2px solid var(--ui-gold);outline-offset:2px}
+#game-menu{top:16px;right:16px;gap:8px}
+#game-menu button{height:40px;min-width:40px;padding:6px}
+#game-menu #journal-open{padding:6px 14px;font-size:16px}
+#game-menu svg,#resume-game svg{width:24px;height:24px;stroke:none;fill:currentColor}
+#menu-actions{padding:8px;background:var(--ui-night);border:1px solid #896b5c;border-radius:0;gap:8px}
+.pause-message{position:absolute;left:50%;top:50%;translate:-50% -50%;height:auto;width:min(400px,86vw);padding:32px;gap:20px;background:var(--ui-paper);border:3px solid var(--ui-wood);box-shadow:var(--ui-frame);color:var(--ui-ink);font-size:32px}
+.pause-message small{font:14px/1.5 IPix;letter-spacing:3px;color:var(--ui-muted)}
+#resume-game{display:flex;justify-content:center;gap:12px;width:100%;height:auto;min-height:48px;padding:10px 20px;font-size:18px}
+#modal{border-radius:0;border:2px solid var(--ui-wood);background:var(--ui-paper);color:var(--ui-ink);box-shadow:var(--ui-frame)}
+#modal article{background:var(--ui-paper);border-radius:0}
+.journal-page{background:var(--ui-paper);border:2px solid var(--ui-wood);border-radius:0;box-shadow:var(--ui-frame);color:var(--ui-ink)}
+.journal-scroll li{border-color:var(--ui-line)}
+
+@media(min-width:1700px){.title-sign h1{font-size:144px}.title-sign{padding:30px 32px 24px}.title-sign-top{font-size:24px}.title-sign-foot{font-size:18px}.title-entry>span{font-size:32px}.title-entry small{font-size:16px}#title-screen .title-menu .title-entry{min-height:128px;padding:24px 36px}.title-entry .pixel-icon{width:48px;height:48px}#title-screen .title-menu .title-entry{grid-template-columns:48px 1fr}.title-menu{gap:32px}#conversation-line,#conversation-measure{font-size:24px}#dispensary .bench-panel{font-size:18px;padding:24px 28px}.patient-order-note{font-size:18px}.drawer-label strong{font-size:20px}.drawer-meta{font-size:14px}}
+@media(max-width:1100px){.title-sign h1{font-size:80px}.title-sign{padding:16px 18px}.title-sign-top{font-size:14px;gap:8px;letter-spacing:2px}.title-sign-foot{font-size:12px;letter-spacing:3px}.title-entry>span{font-size:22px}.title-entry small{font-size:12px}.title-menu{left:8%;right:8%;gap:16px}#title-screen .title-menu .title-entry{padding:12px 16px;column-gap:10px;min-height:84px}.title-entry .pixel-icon{width:24px;height:24px}#title-screen .title-menu .title-entry{grid-template-columns:24px 1fr}#dialogue{width:82vw;bottom:16px}#conversation-line,#conversation-measure{font-size:20px}#conversation-next{min-height:128px;padding:26px 24px 30px}#dispensary .bench-panel{padding:12px 14px;font-size:14px}#dispensary .bench-panel header h1{font-size:24px}.patient-order-note{font-size:14px;padding:20px 14px}.drawer-label strong{font-size:16px}.drawer-label{padding:4px}.reagent-rack{gap:6px;padding:6px}#dispensary .stock-body .reagent-rack button[data-act=pick]{min-height:80px;padding:6px}.pixel-settings-paper{padding:24px}}
+@media(max-height:650px){#dialogue{bottom:12px}#conversation-next{min-height:112px;padding:24px 24px 28px}#conversation-line,#conversation-measure{font-size:18px;line-height:1.5}#conversation-speaker{font-size:18px;top:-16px}#conversation-continue{font-size:12px}#dispensary .stock-body .reagent-rack button[data-act=pick]{min-height:66px;gap:3px}#dispensary .stock-body.measuring .reagent-rack button[data-act=pick]{min-height:60px}.drawer-meta{font-size:11px}.drawer-label strong{font-size:14px}.patient-order-note{top:14%;font-size:13px;padding:16px 14px}#dispensary .bench-panel header{margin-bottom:8px;padding-bottom:8px}#dispensary .bench-status{font-size:12px}#story-prompt .smoke-card{font-size:18px}#game-menu{top:8px;right:8px}}
+@media(max-width:760px){.title-sign h1{font-size:48px;gap:8px;margin:2px 0 6px;text-shadow:1px 0 var(--ui-night),-1px 0 var(--ui-night),0 -1px var(--ui-night),0 1px var(--ui-night),2px 3px #b18b6e}.title-sign{padding:12px}.title-sign-top{font-size:10px;letter-spacing:1px}.title-sign-top .pixel-icon{width:16px;height:16px}.title-sign-foot{font-size:10px;letter-spacing:1px}.title-menu{gap:12px;left:6%;right:6%}#title-screen .title-menu .title-entry{grid-template-columns:1fr;text-align:center;padding:8px;min-height:64px;border-width:2px}.title-entry .pixel-icon{display:none}.title-entry>span{font-size:18px}.title-entry small{font-size:10px}.title-bottom{font-size:10px}.title-bottom .pixel-button{font-size:12px;min-height:24px;padding:2px 8px}.title-identity{top:10%;width:48%}.pixel-settings-paper footer{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.object-aura.next-object{animation:none}}
+
+/* Original title mark. The painting remains a single unfiltered 16:9 image. */
+.title-identity{top:20%;left:5%;width:53%}
+.title-sign{padding:0!important;border:0;outline:0;box-shadow:none;background:none;clip-path:none}
+.title-sign h1{margin:14px 0;width:100%;font-size:0;text-shadow:none}
+.title-sign h1 img{width:100%;height:auto;object-fit:contain;image-rendering:pixelated}
+.title-sign-top,.title-sign-foot{color:#f0dec4;text-shadow:2px 2px #382a38}
+.title-sign-top .pixel-icon{color:#dfc397}
+#title-screen .title-menu .title-entry{color:var(--ui-ink)}
+
+/* Character selection precedes the badge, and the chosen portrait is saved in flags. */
+#name-dialog{max-width:90vw;max-height:94dvh;overflow:auto}
+.name-card{width:min(560px,88vw);display:flex;flex-direction:column;margin:0}
+.pharmacist-choice{display:grid;grid-template-columns:1fr 1fr;gap:20px;border:0;padding:0;margin:0;width:100%}
+.pharmacist-choice legend{font-size:16px;margin-bottom:12px;color:var(--ui-muted)}
+.pharmacist-choice label{position:relative;display:grid;justify-items:center;gap:8px;padding:8px;border:2px solid #a28a72;background:#cab7b1;cursor:pointer;color:var(--ui-ink);font-size:18px}
+.pharmacist-choice label:has(:checked){border-color:var(--ui-wine);box-shadow:inset 0 0 0 2px var(--ui-paper-light)}
+.pharmacist-choice input{position:absolute;left:8px;top:8px;width:16px;height:16px;accent-color:var(--ui-wine)}
+.pharmacist-choice img{height:min(230px,28dvh);width:100%;object-fit:contain;image-rendering:pixelated}
+.name-fields{display:flex;gap:12px}.name-fields input{min-width:0;width:100%}
+.name-card #name-help{font-size:14px;color:var(--ui-muted);margin:0}
+.badge-photo{object-fit:contain!important;background:#ac949e}
+
+/* Palette correction belongs to this source file, never a CSS image filter. */
+#dispensary .bench-layout{background:none}
+/* Painted instruments and their click regions share one proportional cover plane. */
+.bench-art{position:absolute;left:50%;top:50%;width:max(100vw,177.6833156dvh);height:max(100dvh,56.2799043vw);transform:translate(-50%,-50%);background:url('ui-assets/workbench-refined.png') center/100% 100%;pointer-events:none}
+.bench-art .tabletop-dropper{pointer-events:auto}
+#dispensary .stock-body .reagent-rack .drawer-label{border:0;background:none;color:var(--ui-paper-light);box-shadow:none;padding:0}
+#dispensary .stock-body .reagent-rack .drawer-meta{color:#d5bc9d}
+#dispensary .stock-body .reagent-rack .unknown .drawer-label{color:#bdafa2}
+#dispensary .preparation-next{position:relative;overflow:visible!important}
+#dispensary .preparation-next::before{content:'';position:absolute;left:50%;top:-24px;width:14px;height:18px;translate:-50% 0;background:var(--ui-gold);clip-path:polygon(30% 0,70% 0,70% 50%,100% 50%,50% 100%,0 50%,30% 50%);animation:recipe-pointer 1.4s steps(3,end) infinite;pointer-events:none}
+@keyframes recipe-pointer{50%{translate:-50% 4px}}
+.recipe-method{margin:12px 0 8px;padding-top:10px;border-top:1px solid var(--ui-line);font:14px/1.6 IPix}
+.recipe-method h2{font:18px/1.4 IPix;margin:0 0 6px}.recipe-method p{margin:3px 0}
+.recipe-steps{margin-top:10px!important}
+.bench-bubbles{position:absolute;left:10.8%;top:50.4%;width:15%;height:10.5%;pointer-events:none;overflow:hidden;clip-path:polygon(0 0,100% 0,90% 64%,72% 92%,30% 92%,10% 64%)}
+.bench-bubbles i{position:absolute;left:calc(12% + var(--i)*14%);bottom:-12%;width:6px;height:6px;border:1px solid #edc99b;box-shadow:1px 1px #80533c;animation:bench-simmer 2.7s steps(15,end) infinite;animation-delay:calc(var(--i)*-.43s);opacity:0}
+.bench-bubbles i:nth-child(even){width:8px;height:8px}
+@keyframes bench-simmer{10%{opacity:.6}85%{opacity:.6}100%{translate:0 -90px;opacity:0}}
+#dose-decision{bottom:5%;width:min(580px,78vw);padding:24px 32px;font:20px/1.6 IPix;text-align:center;border-top:5px solid var(--ui-wine)}
+#dose-decision strong{font-size:26px;color:var(--ui-wine)}
+#dose-decision p{margin:10px 0 16px}
+#dose-decision button{font-size:20px;padding:10px 26px;min-height:48px}
+#dose-decision [data-dose]{background:var(--ui-wine);border-color:#6e454c}
+#dispensary [data-act=take]{min-width:180px;min-height:48px;font-size:22px;border-color:var(--ui-gold);box-shadow:inset 0 0 0 2px var(--ui-gold)!important}
+/* Object guidance keeps the original analyzer-guide glow and timing. */
+#scene-task[data-placement=top]{top:10%;bottom:auto;left:50%;transform:translateX(-50%);translate:0 0}
+#story-prompt[data-placement=top]{top:12%;bottom:auto;transform:translateX(-50%)}
+
+/* A separate sheet at a time, with the original paper and recipe content. */
+#inventory-reader[data-type=old-guide] .archive-book.single-sheets{width:min(540px,84vw,59dvh);font:18px/1.7 IPix}
+.single-sheets .folio-stack{aspect-ratio:210/297;padding:12% 11%;background:url('assets/polish16/aged-paper.png') center/100% 100% no-repeat;perspective:none}
+.single-sheets .folio-stack::before{display:none}
+.single-sheets .folio-spread{display:block!important;grid-area:1/1}
+.single-sheets .folio-spread[hidden]{display:none!important}
+.single-sheets .archive-leaf{display:block;height:100%;aspect-ratio:auto;background:none;clip-path:none;text-align:left}
+.single-sheets .archive-leaf header{display:flex;justify-content:space-between;font:3.3cqw/1.5 IPix;margin:0 0 6cqw;padding-bottom:2cqw;border-bottom:1px solid #94735880}
+.single-sheets .archive-leaf h1{font:7cqw/1.4 IPix;margin:0 0 7cqw;display:flex;align-items:center;justify-content:flex-start;gap:3cqw}
+.single-sheets .archive-leaf h2{font:4cqw/1.5 IPix;margin:6cqw 0 3cqw}
+.single-sheets .archive-leaf p,.single-sheets .archive-leaf blockquote{font:4.4cqw/1.9 IPix;margin:5cqw 0}
+.single-sheets .archive-leaf blockquote{padding-left:3cqw;border-left:3px solid #a67b4e}
+.single-sheets .archive-leaf dl>div{display:block;padding:3cqw 0 4cqw}
+.single-sheets .archive-leaf dt{font:3.4cqw/1.5 IPix}.single-sheets .archive-leaf dd{font:4.4cqw/1.6 IPix}
+.single-sheets .folio-bottle{width:12cqw;height:16cqw;object-fit:contain;image-rendering:pixelated}
+.single-sheets .archive-leaf .folio-turn{top:50%;bottom:auto;width:6cqw;height:8cqw;font-size:7cqw;transform:translateY(-50%)}
+.single-sheets .archive-leaf .folio-turn.forward{right:-10cqw}.single-sheets .archive-leaf .folio-turn.backward{left:-10cqw}
+.single-sheets .folio-action{margin-top:12px;font-size:16px}
+
+/* One teaching template: paper on the left, live observation targets on the right. */
+#craft-tutorial{position:fixed;inset:0;max-width:none;max-height:none;width:100vw;height:100dvh;margin:0;padding:0;border:0;background:#201e2b55;overflow:hidden;color:var(--ui-ink)}
+#craft-tutorial::backdrop{background:transparent}
+.tutorial-paper{position:absolute;z-index:2;left:3%;top:50%;transform:translateY(-50%);width:min(460px,32vw);max-height:90dvh;overflow:auto;padding:24px;background:#f1e7d2;border:3px solid #466356;box-shadow:inset 0 0 0 2px #c3b99d,4px 5px #251f2c;font:17px/1.7 IPix;box-sizing:border-box}
+.tutorial-paper>small{font-size:12px;letter-spacing:2px;color:#60705d}
+.tutorial-paper h2{font:26px/1.4 IPix;margin:6px 0 12px;color:#365546}
+.tutorial-copy p{margin:12px 0}.tutorial-copy .tutorial-note{font-size:14px;color:#756650;border-top:1px solid #c6b499;padding-top:10px}
+.tutorial-paper footer{display:block;margin-top:18px;padding-top:12px;border-top:1px solid #bbae8f;text-align:center;font-size:14px;color:#54705d}
+.tutorial-paper footer span{margin-left:8px;color:#9d7949}
+.tutorial-demo{background:#d4d8c733;border:1px solid #b6bea8;pointer-events:none;padding:6px;margin:10px 0}
+.tutorial-demo[data-demo=none]{display:none}
+.tutorial-demo svg{display:block;width:100%;height:min(15dvh,130px);font:16px IPix;fill:#4a5d50}
+.tutorial-target{position:fixed;z-index:1;border:2px solid #dac080;box-shadow:0 0 0 2px #54453488;box-sizing:border-box;pointer-events:none}
+.tutorial-sequence{font-size:15px;text-align:center;color:#4c5f50}
+.tutorial-sequence strong{color:#8d653d}
+#dispensary .craft-help{position:absolute;right:20px;top:16px;width:34px;height:34px;padding:0!important;min-height:34px!important;font:22px/1 IPix!important;z-index:5}
+#dispensary .bench-panel:has(.craft-help) header{padding-right:48px}
+#dispensary .bench-panel:has(.craft-help) .game-skip{right:64px}
+body:has(#craft-tutorial[open]) :is(#game-menu,#inventory-hud,.corner-back){visibility:hidden}
+.demo-drop{animation:demo-drop 3s steps(8,end) infinite}
+.demo-dose{animation:demo-dose 3s steps(1,end) infinite}
+.demo-mouse{transform:translate(90px,24px);animation:demo-click 3s steps(1,end) infinite}
+[data-demo=pipe] .demo-mouse{transform:translate(132px,60px)}
+.demo-elbow{transform-origin:120px 52px;animation:demo-rotate 3s steps(1,end) infinite}
+.demo-flow{stroke-dasharray:200;stroke-dashoffset:200;animation:demo-flow 3s linear infinite}
+.demo-band{animation:demo-band 4s linear infinite}.demo-needle{animation:demo-needle 4s linear infinite}
+.demo-hold{animation:demo-hold 4s steps(1,end) infinite}.demo-release{animation:demo-release 4s steps(1,end) infinite}
+[data-demo=heat] .demo-mouse{transform:translate(110px,78px)}
+[data-demo=cool] .demo-mouse{transform:translate(116px,65px)}
+.demo-cross path{animation:demo-crystal 3s steps(1,end) infinite}
+.demo-filter-ball{animation:demo-filter 6s linear infinite}
+@keyframes demo-drop{0%,24%{translate:0 0;opacity:0}25%{opacity:1}60%,100%{translate:0 32px;opacity:0}}
+@keyframes demo-dose{0%,59%{opacity:0}60%,100%{opacity:1}}
+@keyframes demo-click{0%,24%,50%,100%{opacity:1}25%,49%{opacity:.45}}
+@keyframes demo-rotate{0%,29%{rotate:0deg}30%,100%{rotate:90deg}}
+@keyframes demo-flow{0%,45%{stroke-dashoffset:200}90%,100%{stroke-dashoffset:0}}
+@keyframes demo-band{50%{translate:0 -10px}}
+@keyframes demo-needle{0%,100%{translate:0 0}50%{translate:0 -48px}}
+@keyframes demo-hold{0%,49%{opacity:1}50%,100%{opacity:.2}}
+@keyframes demo-release{0%,49%{opacity:.2}50%,100%{opacity:1}}
+@keyframes demo-crystal{0%,29%{fill:#c59868;stroke:#f1d2a2}30%,100%{fill:#81b1c6;stroke:#e0c486}}
+@keyframes demo-filter{0%,10%{translate:0 0}30%{translate:54px 0}45%{translate:54px -52px}60%{translate:117px -52px;fill:#83b5ac}75%{translate:117px 0;fill:#83b5ac}95%,100%{translate:189px 0;fill:#83b5ac}}
+@media(max-height:700px){.tutorial-paper{padding:16px;font-size:15px}.tutorial-paper h2{font-size:22px}.tutorial-copy p{margin:8px 0}.tutorial-paper footer{margin-top:10px;padding-top:8px}.tutorial-copy .tutorial-note{font-size:12px}.name-card{padding:20px}.pharmacist-choice img{height:25dvh}#dose-decision{padding:16px 24px;font-size:18px}#dose-decision strong{font-size:22px}.recipe-method{font-size:12px}.recipe-method h2{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.bench-bubbles i,.preparation-next::before,.object-aura.next-object{animation:none!important}.tutorial-demo *{animation-duration:6s!important}}
+
+
+#dispensary{display:grid;place-items:center;background:#29202d}
+#dispensary[hidden]{display:none}
+#dispensary .bench-layout{width:100vw;height:100dvh;flex:none;background-size:cover;background-position:center}
+
+body:has(#pixel-settings[open]) .corner-back{visibility:hidden}
+
+/* Verified glyph outlines sit on the painted sign at its native scene coordinates. */
+.title-identity{left:19.1%;top:32.7%;width:24.2%;display:block}
+.title-wordmark{margin:0;padding:0;width:100%;font-size:0;line-height:0}
+.title-wordmark img{display:block;width:100%;height:auto;image-rendering:pixelated}
+.title-world:not(.art-ready) .title-identity{visibility:hidden}

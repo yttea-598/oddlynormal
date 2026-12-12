@@ -1,0 +1,51 @@
+/* 同一锁体在三个镜头中只改变尺寸，像素、符号与数字布局完全共用。 */
+.pixel-lock{position:absolute;aspect-ratio:1.5;container-type:inline-size;pointer-events:none;isolation:isolate}
+.lock-art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;image-rendering:pixelated;transition:filter 160ms ease}
+.pixel-lock.glowing .lock-art{filter:drop-shadow(0 0 5px #f6d99470) drop-shadow(0 0 10px #f6d99430)}
+.lock-symbols{position:absolute;left:20%;top:16%;width:60%;height:15%;display:flex;justify-content:space-around;color:#50322d;pointer-events:none}
+.lock-symbols svg{height:100%;width:20%;fill:currentColor;image-rendering:pixelated}
+.unified-wheels{position:absolute;left:20%;top:35%;width:60%;height:47%;display:flex;gap:6%;overflow:hidden}
+.unified-roller{position:relative;width:29.333%;height:100%;overflow:hidden;border-radius:3%;background:linear-gradient(90deg,#a17036,#edc77e 25%,#f1d08a 50%,#d9ad64 80%,#8a5c30);box-shadow:inset 1px 0 #5c3e2c,inset -1px 0 #5c3e2c}
+.number-strip{height:166.6667%;display:flex;flex-direction:column;will-change:transform}
+.number-strip span{flex:0 0 20%;display:grid;place-items:center;font-family:IPix,monospace;font-size:10cqw;line-height:1;color:#34262d;text-shadow:1px 1px #f6d99c55}
+.unified-roller::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#53352180,transparent 35%,transparent 65%,#53352180)}
+#lock-wheels .wheel-hit{position:absolute;left:0;width:100%;height:33.333%;padding:0;background:transparent;border:0;border-radius:0;z-index:1;pointer-events:auto;box-shadow:none;outline-offset:-3px}
+.wheel-hit.row-0{top:0}.wheel-hit.row-1{top:33.333%}.wheel-hit.row-2{top:66.666%}
+#lock-wheels .wheel-hit:hover{background:#ffe2a414;filter:none}
+#room-unified-lock{left:85.25%;top:35.7%;width:4.8%;z-index:1}
+.cabinet-plane{position:absolute;inset:0;transform:translateX(var(--camera-x,0%));transform-origin:50% 54%}
+.cabinet-plane.closeup{transform:scale(3.1);filter:brightness(.8)}
+.cabinet-mounted-lock{left:45.2%;top:48%;width:9.6%;height:auto;aspect-ratio:1.5}
+#cabinet-lock-hotspot.cabinet-mounted-lock{border:0;background:transparent;padding:0;border-radius:0;cursor:pointer;pointer-events:auto;clip-path:polygon(8% 8%,92% 8%,98% 18%,98% 84%,90% 94%,9% 94%,2% 83%,2% 18%)}
+#cabinet-lock-hotspot::before{display:none}
+#cabinet-lock-hotspot:hover,#cabinet-lock-hotspot:focus-visible{background:transparent;box-shadow:none;outline:none}
+#lock-wheels.pixel-lock{left:27.5%;top:24%;width:45%;height:auto;aspect-ratio:1.5;background:none;padding:0;box-shadow:none;border:0;border-radius:0;display:block}
+#lock-wheels.pixel-lock>div{width:auto;background:none;overflow:visible}
+#lock-wheels.pixel-lock>.lock-symbols{width:60%}
+#lock-wheels.pixel-lock>.unified-wheels{width:60%;overflow:hidden}
+#cabinet-scene{z-index:25}
+@media(prefers-reduced-motion:reduce){.lock-art{transition:none}}
+/* 按最终锁体的三条真实滚轮槽定位，数字直接叠在原画金属纹理上。 */
+.lock-symbols{left:16%;top:20%;width:68%;height:12%}
+.unified-wheels{left:16.5%;top:37%;width:67%;height:41%;gap:6.5%}
+.unified-roller{width:29%;background:transparent;box-shadow:none;border-radius:0}
+.number-strip span{font-size:8.5cqw}
+.unified-roller::after{background:linear-gradient(#39252830,transparent 33%,transparent 66%,#39252830)}
+#lock-wheels.pixel-lock>.lock-symbols{width:68%;display:flex;flex-direction:row;justify-content:space-around}
+#lock-wheels.pixel-lock>.unified-wheels{width:67%;display:flex;flex-direction:row;gap:6.5%}
+#lock-wheels.pixel-lock .wheel-hit,#lock-wheels.pixel-lock .wheel-hit:nth-child(2){background:transparent;border:0;box-shadow:none;flex:none;filter:none}
+#lock-wheels.pixel-lock .wheel-hit:hover{background:#ffe4ad12}
+.cabinet-mounted-lock{left:44.3%;top:46.1%;width:9.2%}
+.cabinet-plane{transform-origin:48.9% 50.4%}
+#lock-wheels.pixel-lock{top:26%}
+#lock-wheels .wheel-hit:focus-visible{outline:none;box-shadow:inset 0 0 14px #ffe3a644}
+
+/* 柜门上的安装关系：全景遵循柜门透视，特写整体推进同一个柜门平面。 */
+#room-unified-lock{transform:perspective(var(--lock-depth,240px)) rotateY(-14deg) rotateX(3deg) skewY(1deg);transform-origin:50% 50%}
+.lock-art{filter:saturate(.78) brightness(.94) drop-shadow(1px 2px 1px #21142170)}
+.pixel-lock.glowing .lock-art{filter:saturate(.78) brightness(.98) drop-shadow(0 0 5px #f6d99460) drop-shadow(0 0 10px #f6d99428)}
+.cabinet-plane.closeup{transform:scale(3.1);filter:none}
+#cabinet-view{image-rendering:pixelated}
+#lock-wheels.pixel-lock{left:44.3%;top:46.1%;width:9.2%;height:auto;aspect-ratio:1.5}
+
+#room-antique-cabinet{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;clip-path:polygon(79.72% 15.62%,95.93% 11.16%,98.21% 14.35%,98.21% 76.62%,96.11% 76.83%,79.72% 69.08%);image-rendering:pixelated}

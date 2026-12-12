@@ -1,0 +1,275 @@
+/* Clinic UI — 2px contours, four material tones, native nine-slice artwork.
+   This layer never recolours scene images or changes portrait dimensions. */
+:root{
+ --clinic-paper:url('restored-assets/frame-paper.svg');
+ --clinic-wood:url('restored-assets/frame-wood.svg');
+ --clinic-label:url('restored-assets/frame-label.svg');
+ --clinic-ink:#49362f;--clinic-muted:#806451;--clinic-wine:#75464d;
+ --clinic-parchment:#ede0bf;--clinic-rim:#aa875d;
+}
+/* Keep the scene's source aspect ratio, independently of UI layout. */
+#background{object-fit:fill;image-rendering:pixelated}
+.ch2-ghost:not(.unstable){filter:none}
+/* Shared materials are frames, not overlays or filters on existing artwork. */
+#pixel-settings,.pause-message,#modal,.journal-page,.title-subpage .title-panel,
+#inventory-reader .recipe-book,.patient-order-note,.tutorial-paper{
+ border:12px solid transparent;border-image:var(--clinic-paper) 12 fill / 12px / 0 stretch;
+ border-radius:0;background:none!important;background-clip:padding-box;
+ box-shadow:3px 4px #231c2438;outline:0;color:var(--clinic-ink);clip-path:none;
+}
+/* Thin labels, with a cut corner and a pressed lower edge. */
+:is(.pixel-button,.title-panel button,#game-menu button,#resume-game,#dose-decision button,.item-paper button,#work-guide button,.scene-back,.corner-back,.item-reader-close,#cabinet-unlock,.inventory-close,#close-modal,.game-skip),
+#dispensary button:not(.pipe-cell):not(.warm):not(.cold):not(.dose-apparatus):not([data-act=pick]):not(.tabletop-dropper){
+ border:6px solid transparent;border-image:var(--clinic-label) 12 fill / 6px / 0 stretch;
+ background:none;color:#49362f;box-shadow:0 2px #33252f;outline:0;border-radius:0;
+ padding:4px 12px;min-height:36px;transition:translate 80ms steps(2,end);filter:none;
+}
+:is(.pixel-button,.title-panel button,#game-menu button,#resume-game,#dose-decision button,.item-paper button,#work-guide button,.scene-back,.corner-back,.item-reader-close,#cabinet-unlock,.inventory-close,#close-modal,.game-skip):hover:not(:disabled),
+#dispensary button:not(.pipe-cell):not(.warm):not(.cold):not(.dose-apparatus):not([data-act=pick]):not(.tabletop-dropper):hover:not(:disabled){background:#f3e4c6;background-clip:padding-box;color:#663d38;box-shadow:0 2px #33252f,inset 0 0 0 1px #a98560;filter:none}
+:is(.pixel-button,.title-panel button,#game-menu button,#dose-decision button,.item-reader-close,.corner-back):active:not(:disabled){translate:0 2px;box-shadow:none}
+button:focus-visible{outline:2px solid #ebc991;outline-offset:3px}
+:is(.pixel-button,.title-entry):disabled{opacity:.65;color:#79634f;box-shadow:none;cursor:default}
+/* Approved sign and Chinese glyphs remain in their original positions. */
+#title-screen .title-menu{left:15%;right:15%;bottom:10%;gap:24px;align-items:end}
+#title-screen .title-menu .title-entry{border:12px solid transparent;border-image:var(--clinic-wood) 12 fill / 12px / 0 stretch;background:none;box-shadow:3px 4px #231a2c80;min-height:88px;padding:12px 16px;grid-template-columns:32px 1fr;column-gap:12px;color:#eddfbc}
+#title-screen .title-menu .title-entry:hover:not(:disabled){color:#ffeac4;translate:0 -2px;background:none;box-shadow:3px 6px #231a2c80}
+.title-entry>span{font-size:24px}.title-entry .pixel-icon{width:32px;height:32px}.title-entry small{font-size:12px;color:#c5ae8d;letter-spacing:1px}
+.title-entry:disabled small{color:#ae9983}
+.title-bottom>span{display:none}
+.title-subpage .title-panel{padding:32px 40px;max-width:min(740px,88vw)}
+.title-subpage .title-label{color:var(--clinic-muted)}
+#item-notice,#printer-working,.guide-collected,#tooltip{border:8px solid transparent;border-image:var(--clinic-label) 12 fill / 8px / 0 stretch;background:none;color:#49362f;border-radius:0;box-shadow:2px 3px #2c202c55;padding:8px 14px;max-width:440px;line-height:1.6;text-shadow:none}
+/* Recipe cue is only an arrow. Its coordinates follow the actual recipe button. */
+#recipe-cue{position:fixed;inset:auto;margin:0;width:32px;height:32px;border:0;padding:0;background:transparent;overflow:visible;pointer-events:none;box-shadow:none}
+#recipe-cue:popover-open{display:flex;gap:10px;align-items:center}
+#recipe-cue svg{width:32px;height:32px;flex:none;shape-rendering:crispEdges;animation:clinic-arrow 1.4s steps(2,end) infinite}
+#recipe-cue[data-direction=down] svg{rotate:90deg}
+#dispensary .preparation-next::before{display:none}
+@keyframes clinic-arrow{0%,100%{translate:-2px 0}50%{translate:2px 0}}
+/* Inventory uses a shared wooden case. Slots have one ledge, not nested cards. */
+#inventory-panel,#menu-actions{border:12px solid transparent;border-image:var(--clinic-wood) 12 fill / 12px / 0 stretch;background:none;box-shadow:3px 4px #241e2c66;border-radius:0;padding:12px}
+#inventory-panel h2{font-size:22px;color:#ebdcba}
+#inventory-panel header{border-bottom:1px solid #9c7653;padding-bottom:12px}
+#inventory-panel #inventory{gap:6px 12px}
+#inventory-panel .inventory-card{border:0;border-bottom:3px solid #a47b53;background:#38292a;box-shadow:0 2px #211d25;border-radius:0}
+#inventory-panel .inventory-item{padding:12px 10px;min-height:102px;gap:8px;background:none;color:#e4d4b4;font-size:16px}
+#inventory-panel .inventory-item:hover{background:#5e4437}
+#inventory-panel .inventory-item img{width:48px;height:48px;object-fit:contain;image-rendering:pixelated}
+#game-menu button{min-width:40px;height:40px;padding:4px}
+#game-menu #journal-open{padding:4px 10px;font-size:15px}
+.pixel-settings-paper{padding:16px 22px 22px}
+.pixel-settings-paper header{padding-bottom:16px;margin-bottom:20px;border-color:#b8a17a}
+.pixel-settings-paper h1{font-size:28px;color:#583d34}
+.pixel-settings-paper footer{margin-top:20px;padding-top:16px;border-color:#b8a17a}
+.pause-message{padding:28px 32px;font-size:28px}
+#modal{padding:14px 18px}#modal article{background:none}
+.journal-page{padding:20px 24px}
+/* Paper records retain the actual patient photographs and document contents. */
+#inventory-reader .recipe-book{padding:22px 30px;border-image-width:10px}
+#inventory-reader .recipe-base{border:0;border-bottom:2px solid #bda17b;background:none;padding-bottom:8px}
+.recipe-heading,.recipe-steps{border-color:#bda17b}
+.recipe-rule{background:#dfcda9;border-left:3px solid #80514c}
+.recipe-rule>span{color:#80514c}
+.mail-copy{background:#ede0bf;box-shadow:inset 0 0 0 2px #bda17b}
+.mail-heading{border-color:#ad8d68}.mail-copy h2{color:#583d34}
+.visit-heading,.report-heading{border-bottom-color:#a88967}
+.visit-note{border-top-color:#83544f}
+#computer-home #desktop-records{border:0;background:none;box-shadow:none}
+#computer-home #desktop-records:hover{background:#70546455}
+/* Preparation is a wooden reagent cabinet: shared shelves and paper labels. */
+#dispensary .bench-panel{border:14px solid transparent;border-image:var(--clinic-wood) 12 fill / 14px / 0 stretch;outline:0;background:none;box-shadow:4px 5px #241c293f;padding:16px 20px;color:#ebdcbd}
+#dispensary .bench-panel header{border-bottom:1px solid #b5936c;margin-bottom:12px;padding-bottom:10px}
+#dispensary .bench-panel header h1{font-size:28px;color:#efdfbc;font-weight:400}
+#dispensary .bench-panel header small{display:none}
+#dispensary .bench-body{scrollbar-color:#9d7854 #392b29}
+#dispensary .bench-status{border-top:1px solid #a5835e;color:#d5bd96;font:14px/1.5 IPix;padding-top:10px;margin-top:12px;max-height:4.5em;overflow:auto}
+#dispensary .stock-body>nav{gap:10px;margin-bottom:4px;align-items:center}
+#dispensary .stock-count{font-size:14px;color:#ccb591}
+#dispensary .preparation-note{font-size:14px;line-height:1.5;white-space:pre-line;margin:6px 0 10px;color:#d4bd9c}
+#dispensary .reagent-rack{gap:0 8px;padding:0 8px;background:#372a29;border:0;border-left:3px solid #8f6646;border-right:3px solid #8f6646;box-shadow:inset 0 3px #211d25;min-height:0}
+#dispensary .stock-body .reagent-rack button[data-act=pick]{position:relative;display:grid;grid-template-columns:48px 1fr;grid-template-rows:1fr auto;column-gap:10px;row-gap:2px;min-height:90px;padding:12px 8px 10px;border:0;border-bottom:5px solid #92704e;box-shadow:0 3px #241d24;background:none;color:#d3bc97;opacity:1;border-radius:0;overflow:visible}
+#dispensary .stock-body .reagent-rack button[data-act=pick]:hover{background:#594034;box-shadow:inset 0 1px #b08b61,0 3px #241d24}
+#dispensary .stock-body .reagent-rack .chosen[data-act=pick]{background:#5a4334;box-shadow:inset 0 0 0 2px #c8a779,0 3px #241d24}
+#dispensary .stock-body .reagent-rack .chosen[data-act=pick]::after{content:'▸';position:absolute;left:2px;top:8px;font:16px IPix;color:#f4dba6}
+#dispensary .stock-bottle{grid-area:1/1/3/2;width:48px;height:64px;max-width:100%;object-fit:contain;filter:none}
+#dispensary .unknown .stock-bottle{opacity:.5;filter:none}
+#dispensary .drawer-label{align-self:end;justify-self:start;padding:3px 5px;background:#d8c39d;color:#4a352d;border:0;border-bottom:2px solid #9f805e;box-shadow:none;white-space:nowrap}
+#dispensary .drawer-label strong{font-size:17px;font-weight:400}
+#dispensary .unknown .drawer-label{background:#a99a83;color:#514339}
+#dispensary .drawer-meta{grid-column:2;font-size:11px;line-height:1.5;display:flex;gap:5px;flex-wrap:wrap}
+#dispensary .drawer-meta small{font-size:inherit;color:#aa9378}
+#dispensary .stock-body.measuring .reagent-rack button[data-act=pick]{min-height:61px;padding:6px 5px 7px;grid-template-columns:30px 1fr;column-gap:8px;row-gap:0}
+#dispensary .stock-body.measuring .stock-bottle{width:30px;height:44px}
+#dispensary .stock-body.measuring .drawer-label{padding:2px 4px}
+#dispensary .stock-body.measuring .drawer-label strong{font-size:15px}
+#dispensary .stock-body.measuring .drawer-meta{font-size:10px}
+#dispensary .stock-body .start-work{align-self:center;margin:10px auto 0;flex-shrink:0}
+#dispensary .stock-body.measuring .mixing{border:0;border-top:2px solid #98734f;background:#372a29;margin-top:12px;min-height:230px;padding:8px}
+#dispensary .mixing.has-apparatus button.dose-apparatus{background:#46342d;border:1px solid #86684e;box-shadow:inset 2px 2px #241f27;min-height:228px}
+#dispensary .dose-controls{color:#e0caa5;padding:8px 12px}
+#dispensary .dose-reading{color:#f3dfb8}
+.patient-order-note{padding:20px;transform:none;box-shadow:3px 4px #231c2444}
+.patient-order-note h2{font-size:28px;color:#75464d}.patient-order-note h3{border-color:#baa17c}
+.patient-order-note::before{width:36px;height:10px;top:-10px;left:calc(50% - 18px);background:#a88c65;border:2px solid #5e4439;box-shadow:inset 0 2px #ceb58a}
+/* Instrument trays use warm wood; game cells/ports remain at exact coordinates. */
+#dispensary .pipe-grid{border:8px solid transparent;border-image:var(--clinic-wood) 12 fill / 8px / 0 stretch;box-shadow:2px 3px #201c25;background:#30272a;gap:0}
+#dispensary .pipe-cell{border-color:#514037;background:#30292b;border-radius:0;box-shadow:none}
+#dispensary .pipe-cell:hover{background:#46372e}
+#dispensary .pipe-cell.device{background:#392f2d}
+#dispensary .pipe-cell .device-tip{border:6px solid transparent;border-image:var(--clinic-label) 12 fill / 6px / 0 stretch;background:none;color:#49362f;box-shadow:2px 2px #241e2c66}
+#dispensary .crystal-grid{background:#382c29;border:10px solid transparent;border-image:var(--clinic-wood) 12 fill / 10px / 0 stretch;box-shadow:2px 3px #231b28}
+#dispensary .crystal-grid button{border-radius:0;box-shadow:inset 0 -2px #191b2e;background-color:#3d3331;border-color:#775d49}
+#dispensary progress{height:14px;appearance:none;border:3px solid #7c6049;box-shadow:0 2px #211b27}
+#dispensary progress::-webkit-progress-bar{background:#2e2929}
+#dispensary progress::-webkit-progress-value{background:#b69968;box-shadow:inset 0 2px #d2b98d}
+#dispensary .output-zone{border:0;background:none}
+#dispensary .output-zone h2{font-weight:400;color:#f0dcb9}
+.tutorial-paper{padding:18px 20px;font-size:16px;line-height:1.6;border-image-width:10px}
+.tutorial-paper h2{color:#6c493c;font-size:24px}
+.tutorial-paper>small,.tutorial-paper footer{color:#8b6a4b}
+.tutorial-paper footer,.tutorial-copy .tutorial-note{border-color:#bca27b}
+.tutorial-demo{border:1px solid #bca27b;background:#dfcfb122}
+.tutorial-sequence{color:#795a41}
+/* A short, discrete transition for native dialogs and inventory popovers.
+   Gameplay scenes and draggable dialogue positioning are untouched. */
+#inventory-panel,#inventory-reader,#pixel-settings,#modal,#dialogue-journal{
+ transition:opacity 160ms ease-out,display 160ms allow-discrete,overlay 160ms allow-discrete;
+}
+#inventory-panel:not(:popover-open),:is(#inventory-reader,#pixel-settings,#modal,#dialogue-journal):not([open]){opacity:0}
+@starting-style{
+ #inventory-panel:popover-open,:is(#inventory-reader,#pixel-settings,#modal,#dialogue-journal)[open]{opacity:0}
+}
+@media(min-width:1700px){#dispensary .drawer-label strong{font-size:20px}#dispensary .stock-body .reagent-rack button[data-act=pick]{min-height:110px;grid-template-columns:60px 1fr}#dispensary .stock-bottle{width:60px;height:80px}#dispensary .stock-body.measuring .reagent-rack button[data-act=pick]{min-height:74px;grid-template-columns:38px 1fr}#dispensary .stock-body.measuring .stock-bottle{width:38px;height:52px}#dispensary .stock-body.measuring .drawer-label strong{font-size:18px}#conversation-line,#conversation-measure{font-size:24px}#title-screen .title-menu .title-entry{min-height:104px}.title-entry>span{font-size:28px}}
+@media(max-height:740px){#dispensary .bench-panel{padding:10px 14px}#dispensary .bench-panel header{padding-bottom:6px;margin-bottom:8px}#dispensary .bench-panel header h1{font-size:24px}#dispensary .stock-body .reagent-rack button[data-act=pick]{min-height:77px;padding-top:7px;padding-bottom:7px}#dispensary .stock-bottle{height:54px}#dispensary .stock-body.measuring .reagent-rack button[data-act=pick]{min-height:57px;padding:4px}#dispensary .stock-body.measuring .stock-bottle{height:40px}#dispensary .bench-status{font-size:12px;margin-top:8px;padding-top:6px}#dispensary .preparation-note{font-size:12px}#dispensary .stock-body.measuring .mixing{margin-top:8px}.tutorial-paper{padding:14px 16px;font-size:15px}.tutorial-paper h2{font-size:22px}#conversation-next{padding:20px 24px 24px;min-height:120px}#conversation-line,#conversation-measure{font-size:20px}}
+@media(max-width:1000px){#title-screen .title-menu{left:10%;right:10%;gap:12px}#title-screen .title-menu .title-entry{min-height:68px;padding:8px;grid-template-columns:24px 1fr;gap:6px}.title-entry>span{font-size:18px}.title-entry .pixel-icon{width:24px;height:24px}.title-entry small{font-size:10px}#dispensary .drawer-label strong{font-size:14px}#dispensary .stock-body .reagent-rack button[data-act=pick]{grid-template-columns:30px 1fr;gap:4px;padding:6px 2px}.patient-order-note{padding:14px}.patient-order-note h2{font-size:24px}#recipe-cue{font-size:14px}#recipe-cue svg{width:24px;height:24px}}
+@media(prefers-reduced-motion:reduce){#recipe-cue svg{animation:none}#inventory-panel,#inventory-reader,#pixel-settings,#modal,#dialogue-journal{transition:none}}
+/* Cabinet proportions follow the amount of content; no empty full-height card. */
+#dispensary .stock-body .reagent-rack .drawer-label{background:#dfcaa4;color:#4d392f;padding:4px 6px;border:0;border-bottom:2px solid #ab8a63;box-shadow:0 1px #231d24}
+#dispensary .stock-body .reagent-rack .unknown .drawer-label{background:#a99a83;color:#514339}
+#dispensary .stock-body .reagent-rack .unknown[data-act=pick]{background:none;box-shadow:0 3px #241d24}
+#dispensary .stock-body .reagent-rack .unknown[data-act=pick]:hover{background:#493a30}
+#dispensary .stock-body .reagent-rack .drawer-meta{color:#c5ac8a}
+#dispensary .stock-body:not(.measuring) .reagent-rack button[data-act=pick]{grid-template-columns:1fr;grid-template-rows:76px auto auto;min-height:132px;padding:12px 6px 10px;text-align:center;justify-items:center;gap:3px}
+#dispensary .stock-body:not(.measuring) .stock-bottle{grid-area:1/1;justify-self:center;width:auto;max-width:64px;height:76px}
+#dispensary .stock-body:not(.measuring) .drawer-label{grid-area:2/1;justify-self:center;align-self:center}
+#dispensary .stock-body:not(.measuring) .drawer-meta{grid-area:3/1;justify-content:center}
+#dispensary .stock-body.measuring .reagent-rack .drawer-label{padding:2px 4px}
+#dispensary .stock-body .reagent-rack .chosen[data-act=pick]{background:#5a4334;box-shadow:inset 0 0 0 2px #c8a779,0 3px #241d24}
+#dispensary .heat-zone{background:#42312b;border-color:#997857;box-shadow:inset 2px 2px #624936,inset -2px -2px #2d2529}
+#dispensary .heat-zone.burning{box-shadow:inset 2px 2px #9c7751,inset -2px -2px #2d2529}
+#dispensary .bench-panel header h1::before{content:'+';display:inline-block;margin-right:12px;border:1px solid #a28361;color:#bc9b70;width:23px;height:23px;text-align:center;font:22px/23px IPix;vertical-align:3px}
+#dispensary .dose-controls button[data-act=measure]{margin-bottom:8px}
+#recipe-cue{position:fixed;inset:auto;margin:0;width:32px;height:32px;border:0;padding:0;background:transparent;overflow:visible;pointer-events:none;box-shadow:none}
+@media(max-height:740px){#dispensary .stock-body:not(.measuring) .reagent-rack button[data-act=pick]{grid-template-rows:58px auto auto;min-height:104px;padding:8px 4px 7px}#dispensary .stock-body:not(.measuring) .stock-bottle{height:58px}.patient-order-note{padding:18px}}
+@media(min-width:1700px){#dispensary .stock-body:not(.measuring) .reagent-rack button[data-act=pick]{grid-template-rows:88px auto auto;min-height:160px}#dispensary .stock-body:not(.measuring) .stock-bottle{height:88px;max-width:76px}}
+/* The remaining exploration and document controls use the same label family. */
+#chapter-two .ch2-button,.ch2-button,.lab-actions button,.room-tools button,.answer-sheet button{
+ border:6px solid transparent;border-image:var(--clinic-label) 12 fill / 6px / 0 stretch;
+ border-radius:0;background:none;color:#503a30;padding:6px 14px;box-shadow:0 2px #30252c;font-family:IPix;
+}
+#chapter-two .ch2-button:hover,.ch2-button:hover,.lab-actions button:hover{background:#f1e0bb;background-clip:padding-box;color:#71443a}
+#chapter-two .ch2-cue{left:50%;top:7%;transform:translateX(-50%);border:8px solid transparent;border-image:var(--clinic-label) 12 fill / 8px / 0 stretch;background:none;box-shadow:2px 3px #211b263d;color:#4d382e;font-size:17px;padding:8px 16px;max-width:70%;width:max-content;text-align:center}
+#inventory-reader .painting-detail{border:12px solid transparent;border-image:var(--clinic-wood) 12 fill / 12px / 0 stretch;background:none;box-shadow:3px 4px #241d2944;padding:16px}
+#chapter-two .gallery-frame,#inventory-reader .painting-detail img{border:8px solid transparent;border-image:var(--clinic-wood) 12 fill / 8px / 0 stretch;background:none;box-shadow:2px 3px #211c2844;padding:2px}
+#chapter-two .gallery-frame img,#inventory-reader .painting-detail img{image-rendering:pixelated}
+#inventory-reader .assay{border:12px solid transparent;border-image:var(--clinic-paper) 12 fill / 12px / 0 stretch;background:none;box-shadow:3px 4px #211c2844;padding:24px 32px;max-width:720px}
+.assay h1{font-weight:400;border-bottom:2px solid #aa8864;padding-bottom:14px;color:#6c493c}
+.assay [aria-live]{padding:16px 0 0;border-top:1px solid #baa17b;line-height:1.8;color:#674d3c}
+.assay [aria-live]:empty{border:0;padding:0}
+.answer-sheet input{border:1px solid #a98b67;border-bottom:3px solid #876548;background:#f5e9cb;box-shadow:inset 1px 1px #c5b391;padding:10px 12px}
+.answer-sheet input:focus{outline:2px solid #8c6453;outline-offset:3px}
+.answer-feedback{font-size:.9em;color:#8c473a;padding-top:10px}
+#chapter-two .desk-document{filter:none}
+#chapter-two .desk-document.ink-dark :is(.ink-glyphs,.project-id){text-shadow:0 0 .15em #88d4a5}
+#chapter-two .research-dust{display:none}
+#chapter-two .ch2-title{background:#2c222bf0}
+#chapter-two .ch2-title h1::before,#chapter-two .ch2-title h1::after{content:'—';font-size:.45em;vertical-align:middle;color:#a98a68;margin:0 20px}
+#chapter-two .ch2-title p{line-height:1.7}
+#dispensary .dose-vial{border-radius:0;clip-path:polygon(0 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
+/* UI punctuation does not add hints or alter the words used by the narrative. */
+@media(max-width:1000px){#chapter-two .ch2-cue{font-size:14px;padding:5px 12px}}
+#name-dialog{background:transparent;border:0;box-shadow:none;padding:0}
+#name-dialog .name-card{border:14px solid transparent;border-image:var(--clinic-paper) 12 fill / 14px / 0 stretch;background:none;box-shadow:3px 4px #241d2944;padding:22px;gap:18px}
+#name-dialog .name-card h2{margin:0;padding:0 0 12px;border-bottom:1px solid #b69a73;font-size:28px}
+.pharmacist-choice label{border:8px solid transparent;border-image:var(--clinic-wood) 12 fill / 8px / 0 stretch;background:none;color:#e4d3b4;padding:8px;box-shadow:none}
+.pharmacist-choice label:has(:checked){border-image-source:var(--clinic-label);color:#4b352f;box-shadow:none}
+.pharmacist-choice input{appearance:none;width:16px;height:16px;border:2px solid #ba9b71;border-radius:0;background:#3b2c2d;left:8px;top:8px}
+.pharmacist-choice input:checked{background:#75464d;box-shadow:inset 0 0 0 3px #ead8b4}
+.name-fields button{border:6px solid transparent;border-image:var(--clinic-wood) 12 fill / 6px / 0 stretch;background:none;box-shadow:0 2px #33252c;border-radius:0;color:#f0dfba;padding:8px 12px}
+.name-fields input{border:1px solid #a98b67;border-bottom:3px solid #876548;box-shadow:inset 1px 1px #c5b391;border-radius:0;background:#f5e9cb;font:20px IPix;padding:8px 12px}
+.name-fields input:focus{outline:2px solid #835e4e;outline-offset:2px}
+#dispensary .stock-body .reagent-rack button[data-act=pick]:hover:not(:disabled){background:#594034}
+#title-screen .title-menu .title-entry .pixel-icon{color:#c6a578}
+#title-screen .title-menu .title-entry:disabled{opacity:1;color:#a58e76}
+#title-screen .title-menu .title-entry:disabled .pixel-icon{color:#806d5e}
+#dispensary[data-phase=output] .bench-body{position:relative;isolation:isolate}
+#dispensary[data-phase=output] .dose-bottle{height:min(57%,240px);padding-bottom:8px;border-bottom:5px solid #9c7852;box-shadow:0 3px #2e2426}
+#dispensary[data-phase=output] .compound-label{font-size:18px;line-height:1.5;color:#e5cfa9}
+#dispensary[data-phase=output] [data-act=take]{min-height:46px;min-width:176px;font-size:20px;box-shadow:0 2px #251d24!important}
+/* Liquid bubbles stay behind the paper case note, inside the apparatus. */
+#dispensary .bench-bubbles{z-index:1}
+#dispensary .patient-order-note,#dispensary .bench-panel{z-index:2}
+#dispensary .thermometer{border:6px solid transparent;border-image:var(--clinic-wood) 12 / 6px / 0 stretch;box-shadow:2px 3px #241d29;outline:0}
+#dispensary .thermometer .safe-band{border:1px solid #bad3a1;box-shadow:0 2px #3b4938}
+#dispensary .thermometer .heat-needle{box-shadow:0 2px #514c3d}
+
+/* Viewport controls use the top layer, even while a modal owns their DOM. */
+#game-menu[popover],#inventory-hud[popover]{margin:0;padding:0;border:0;background:transparent;overflow:visible;max-width:none;max-height:none;color:inherit;transform:none}
+#game-menu[popover]{inset:16px 16px auto auto;width:max-content;height:auto}
+#inventory-hud[popover]{inset:auto auto 1.8dvh 1.2vw;width:max-content;height:auto}
+#game-menu[popover]:not(:popover-open),#inventory-hud[popover]:not(:popover-open),#inventory-hud[hidden]{display:none}
+#game-menu::backdrop,#inventory-hud::backdrop{background:transparent;pointer-events:none}
+#item-notice{position:absolute;inset:auto auto 10px calc(100% + 12px);transform:none;width:max-content;max-width:min(380px,70vw);padding:8px 14px;border:1px solid #a38a68;border-radius:3px;border-image:none;background:#3e3034ed;color:#ead9bb;box-shadow:0 2px #241c28;font:16px/1.6 IPix;pointer-events:none}
+
+/* The original speech layout and separate name tab, with a subdued brown surface. */
+#conversation-next{padding:28px 32px 32px;min-height:142px;border:3px solid #654b3e;border-image:none;border-radius:14px;background:#725648fa!important;box-shadow:inset 0 0 0 3px #b09872,0 4px #241b2980;color:#f7e8cd;text-align:left;clip-path:none}
+#conversation-next::after{content:'◆';left:17px;top:auto;bottom:10px;width:auto;height:auto;background:none;box-shadow:none;color:#ad8a62;font-size:10px}
+#conversation-speaker{left:28px;top:-19px;min-width:142px;padding:5px 22px;border:3px solid #765341;border-image:none;border-radius:8px;background:#70444b;box-shadow:inset 0 0 0 2px #a3825d;color:#efdcba;font:clamp(18px,1.5vw,22px)/1.25 IPix}
+#conversation-line,#conversation-measure{font-size:clamp(19px,1.65vw,25px);line-height:1.6}
+#conversation-continue{color:#e2c9a6}
+#dialogue[data-kind=thought] #conversation-speaker{background:#4b3e4c;color:#dfccd6}
+#dialogue[data-kind=thought] #conversation-line{color:#f0dfe6}
+
+/* Restore the existing smoke silhouette. No translation on the modal root. */
+#story-prompt,#story-prompt[data-placement=patient]{inset:0;margin:auto;transform:none;width:min(860px,92vw);max-width:92vw;max-height:92dvh;color:#49362f}
+#story-prompt[data-placement=patient]{inset:auto 0 16dvh;margin:0 auto}
+#story-prompt[data-placement=top]{inset:8dvh 0 auto;margin:0 auto;transform:none}
+#story-prompt .smoke-card{--smoke-color:#f0e1c9;position:relative;isolation:isolate;border:0;border-image:none;border-radius:0;background:transparent!important;box-shadow:none;padding-inline:12%;gap:12px;font:clamp(18px,1.65vw,23px)/1.65 IPix;color:#49362f}
+#story-prompt .smoke-card::before{display:block;inset:0;width:auto;height:auto;border:0;box-shadow:none;clip-path:none}
+#story-prompt .smoke-card small{align-self:center;color:#695148;font-size:12px}
+#story-prompt .hint-emphasis,#scene-task .hint-emphasis,#reading-hint .hint-emphasis{color:#773f2f}
+#story-prompt::backdrop,#story-prompt[data-placement=patient]::backdrop{background:#21172b24}
+#scene-task,#reading-hint[data-scene],#reading-hint[data-placement]{--smoke-color:#f0e1c9;isolation:isolate;border:0;border-image:none;background:transparent!important;color:#49362f;box-shadow:none;text-shadow:none;padding:30px 56px;width:max-content;max-width:min(850px,88vw);font:clamp(17px,1.5vw,22px)/1.65 IPix}
+#scene-task::before,#reading-hint::before{display:block}
+#scene-task{left:0;right:0;top:42%;margin:0 auto;transform:none}
+#scene-task[data-placement=top]{top:9dvh}
+#reading-hint[data-scene=register]{left:0;right:0;top:4dvh;margin:0 auto;transform:none}
+
+/* A small medicine decision tray; no pale page covering the desk. */
+#dose-decision{width:min(500px,78vw);padding:20px 26px;border:3px solid #654b3e;border-image:none;border-radius:10px;background:#725648fa!important;box-shadow:inset 0 0 0 2px #b09872,0 4px #241b2980;color:#f7e8cd;font:18px/1.5 IPix}
+#dose-decision strong{color:#f7e8cd;font:24px/1.4 IPix}
+#dose-decision p{margin:12px 0 18px}
+:is(.pixel-button,#game-menu button,#resume-game,#dose-decision button,.item-reader-close,.corner-back,.inventory-close,#close-modal){border-image-source:var(--clinic-wood);color:#e9d8b8}
+:is(.pixel-button,#game-menu button,#resume-game,#dose-decision button,.item-reader-close,.corner-back,.inventory-close,#close-modal):hover:not(:disabled){background:#59413a;color:#fff0d0}
+
+/* Original portraits held in a stitched leather ID wallet with a brass clasp. */
+#inventory-reader .staff-badge{position:relative;box-sizing:border-box;width:min(348px,82vw,50dvh);aspect-ratio:240/376;margin:0 auto;background:transparent url('ui-assets/staff-credential.svg') center/100% 100% no-repeat;border:0;border-radius:0;box-shadow:none;image-rendering:pixelated;container-type:inline-size;color:#4d3933}
+#inventory-reader .credential-face{position:absolute;inset:21% 18% 14%;display:flex;flex-direction:column;align-items:center;gap:3cqw;padding:0;border:0;background:none;box-shadow:none;color:#4d3933}
+.badge-clinic{font:3.7cqw/1.5 IPix;color:#82684f;letter-spacing:.14em;text-align:center}
+#inventory-reader .credential-face .badge-photo{width:46cqw;height:55cqw;aspect-ratio:auto;flex:none;object-fit:contain;margin:0 auto;border:2px solid #bd9c76;outline:1px solid #785a48;box-shadow:2px 2px #b99b76;background:#97868b}
+.credential-fields{width:100%;padding:0}
+.credential-fields h1{margin:0 0 3cqw;gap:3cqw;font:6.7cqw/1.3 IPix;color:#6b4940}
+.credential-fields h1::before,.credential-fields h1::after{background:#ad8660}
+.credential-fields dl{border-block:1px solid #b49b7b}
+.credential-fields dl>div{grid-template-columns:18cqw minmax(0,1fr);gap:2cqw;padding:2.8cqw 0}
+.credential-fields dt{font:3.6cqw/1.5 IPix;color:#79624f}
+.credential-fields .badge-name{font:4.5cqw/1.5 IPix;color:#4d3a36}
+.credential-fields .badge-number{font:3.6cqw/1.5 IPix;color:#4d3a36;white-space:nowrap}
+@media(max-height:650px){#conversation-next{min-height:112px;padding:24px 24px 28px}#conversation-line,#conversation-measure{font-size:18px}#inventory-reader .staff-badge{width:min(280px,53dvh)}}
+
+#inventory-reader .staff-badge.long-name .badge-name{font-size:3.6cqw}
+
+/* Keep emphasized words in the same inline flow as the short direction. */
+#scene-task .smoke-copy{display:block;white-space:nowrap}
+#scene-task{max-width:96vw;padding-inline:clamp(12px,3vw,56px);font-size:clamp(10px,1.5vw,22px)}
+#scene-task .hint-emphasis,#reading-hint .hint-emphasis{display:inline}

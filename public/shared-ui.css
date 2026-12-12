@@ -1,0 +1,20 @@
+/* Clinic effects follow the original clinic image, never another room's backdrop. */
+#scene:has(#chapter-two:not([hidden]) .ch2-scenery) .clinic-ambience,
+#scene:has(#chapter-three:not([hidden]).has-scenery) .clinic-ambience{display:none}
+/* Shared records retain the first visit's portrait, typography and signature. */
+.visit-heading{border-bottom:1px solid #bda17b}
+.visit-heading h1{border:0;box-shadow:none;background:none}
+.visit-details section,.visit-details section+section{border:0}
+.visit-details section+section{margin-top:.65em;padding-top:0}
+.visit-details p,.visit-details blockquote{border:0}
+.visit-note .visit-sign{border-top:1px solid #bda17b}
+.visit-details p{white-space:pre-line}
+.visit-patient img[alt=Nox]{width:100%;height:100%;object-fit:contain;object-position:center}
+/* Reuse the mailbox body for longer letters; preserve the same shell and type. */
+.mail-letter{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#98709b #e9cfbc;pointer-events:auto}
+#computer-scene[data-view=third-mail] .mail-letter{flex:1}
+#computer-scene[data-view=third-mail] #attachment-hint{display:none}
+/* Thin light follows the perspective contours of the two paper sheets. */
+.ch2-aura .paper-contour{filter:drop-shadow(0 0 2px #ffd18b);stroke-linejoin:round}
+
+.visit-sign .report-print-actions{margin:0 0 0 .5em;flex-shrink:0}

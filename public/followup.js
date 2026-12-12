@@ -1,0 +1,148 @@
+// Scene 6—7 接续控制：一次选药、单一分支、提示后收取、再开放柜子。
+window.SceneCurtain=(()=>{
+ const veil=document.createElement('div');veil.id='scene-curtain';veil.hidden=true;veil.setAttribute('aria-hidden','true');document.body.append(veil);
+ async function fade(from,to,duration){
+  const bag=InventoryUI.fade(1-to,duration);
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)await GameClock.animate(veil,[{opacity:from},{opacity:to}],{duration,fill:'forwards',easing:'ease-in-out'}).finished;
+  veil.style.opacity=String(to);veil.getAnimations().forEach(a=>a.cancel());await bag;
+ }
+ async function cover(change){InventoryUI.close();veil.hidden=false;veil.style.opacity='0';await fade(0,1,650);await change();await fade(1,0,750);veil.hidden=true}
+ async function dim(){InventoryUI.close();veil.hidden=false;veil.style.opacity='0';await fade(0,.78,1600)}
+ async function title(text,change=()=>{},{delayBefore=0,reveal='type',narrate=text!=='几天后'&&text!=='第二章'}={}){
+  SceneTask.hide();InventoryUI.close();const card=document.createElement('div');card.className='story-transition';card.style.opacity='0';card.setAttribute('role','status');const heading=document.createElement('h1');card.append(heading);document.body.append(card);
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  async function opacity(element,from,to,duration){
+   if(!reduced){const animation=GameClock.animate(element,[{opacity:from},{opacity:to}],{duration,fill:'forwards',easing:'ease-in-out'});await animation.finished;element.style.opacity=String(to);animation.cancel()}else element.style.opacity=String(to);
+  }
+  try{
+   if(delayBefore)await GameClock.wait(delayBefore);
+   await opacity(card,0,1,650);
+   if(reveal==='fade'){heading.style.opacity='0';heading.textContent=text;await opacity(heading,0,1,650)}
+   else{for(const char of Array.from(text)){heading.textContent+=char;ClinicFoley.play('key',.55);await GameClock.wait(reduced?35:150)}ClinicFoley.play('returnKey',.45)}
+   if(narrate&&!window.Chapter3?.inFourthChapter&&window.speechSynthesis){const voice=speechSynthesis.getVoices().find(v=>v.lang.startsWith('zh'));if(voice){const line=new SpeechSynthesisUtterance(text);line.voice=voice;line.lang='zh-CN';line.rate=.85;line.volume=ChapterAudio.level('sfx')*.65;speechSynthesis.speak(line)}}
+   await GameClock.wait(800);
+   if(reveal==='fade')await opacity(heading,1,0,450);
+   await change();await opacity(card,1,0,750);
+  }finally{card.remove()}
+ }
+ return {cover,dim,title};
+})();
+window.SceneTask=(()=>{
+ const el=document.createElement('div');el.id='scene-task';el.className='smoke-card';el.hidden=true;el.setAttribute('role','status');document.body.append(el);
+ const copy=document.createElement('span');copy.className='smoke-copy';el.append(copy);
+ let expiry=null;
+ function show(text,emphasis=[],{placement='center'}={}){if(window.ComputerScene?.active||window.Dispensary?.active||window.InventoryUI?.readerActive||window.NarrativeDialogue?.active)return;GameClock.clearTimeout(expiry);expiry=GameClock.setTimeout(hide,2800);el.dataset.placement=placement;if(el.hidden||el.textContent!==text)DialogueJournal.notice(text);HintText.render(copy,text,emphasis);el.hidden=false;SceneMotion.enter(el)}
+ function hide(){GameClock.clearTimeout(expiry);el.getAnimations().forEach(a=>a.cancel());el.hidden=true}
+ document.addEventListener('pointerdown',e=>{if(e.target.closest('button,[role=button],.hotspot'))hide()},true);
+ window.addEventListener('narrative:line',hide);
+ return {show,hide};
+})();
+window.ItemNotice=(()=>{
+ const el=document.createElement('div');el.id='item-notice';el.hidden=true;el.setAttribute('role','status');document.querySelector('#inventory-hud').append(el);let timer;
+ function show(text){GameClock.clearTimeout(timer);el.textContent=text;el.hidden=false;SceneMotion.enter(el);timer=GameClock.setTimeout(()=>SceneMotion.change(el,()=>el.hidden=true),3300)}
+ window.addEventListener('inventory:added',({detail:item})=>{
+  if(GameState.restoring)return;
+  const label={badge:'工作证',vitra_report:'病历',old_guide:'旧指南'}[item.id]||item.name;
+  show(item.id==='pending_dose'?'成品已放入背包':label+'已放入背包');
+ });
+ return {show};
+})();
+window.FollowupChapter=(()=>{
+ let started=false,printing=false,collecting=false,printRequested=false;
+ const scene=document.querySelector('#scene');
+ const output=document.createElement('div');output.id='printer-output';scene.append(output);
+ const paper=document.createElement('button');paper.id='printed-report';paper.hidden=true;paper.disabled=true;paper.setAttribute('aria-label','收取打印机出纸口的 Vitra 纸质病历');paper.innerHTML='<span class="printed-sheet"><b>病历 · Vitra</b><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></span>';output.append(paper);
+ const working=document.createElement('div');working.id='printer-working';working.hidden=true;working.setAttribute('role','status');working.textContent='正在打印……';scene.append(working);
+ async function start(first=0){
+  const medicine=GameState.selectedMedicine;if(started||!medicine||!FollowupScript.treatment[medicine.id])return;
+  started=true;GameState.setStage('treatment');AnalyzerScene.close();InventoryUI.close();document.querySelector('main').inert=true;await GameClock.wait(SceneMotion.duration);
+  // Resume at the last explicit emotion, never insert a neutral frame before the branch.
+  first=Number.isInteger(first)?Math.max(0,Math.min(first,FollowupScript.treatment[medicine.id].length-1)):0;
+  const preceding=FollowupScript.treatment[medicine.id].slice(0,first).reverse().find(line=>line.mood);
+  await Encounter.pose(FollowupScript.treatment[medicine.id][first]?.mood||preceding?.mood||GameState.flags.vitraMood||Encounter.mood);
+  for(const [i,line] of FollowupScript.treatment[medicine.id].entries()){if(i<first)continue;if(line.mood)await Encounter.pose(line.mood);await NarrativeDialogue.say({...line,id:'treatment-'+medicine.id+'-'+i})}
+  await NarrativeDialogue.hide();await Encounter.leave();document.querySelector('main').inert=false;GameState.flags.treatmentComplete=true;GameState.flags.reportAvailable=true;GameState.setStage('report');ClinicAudio.mail();
+  await StoryPrompt.show(['Vitra 的病历报告已生成，请点击电脑查看。']);
+ }
+ function requestPrint(){if(!printing&&!GameState.flags.reportPrinted&&GameState.flags.reportOpened&&['report','print'].includes(GameState.stage))printRequested=true}
+ async function reportClosed(){
+  if(printRequested){
+   printRequested=false;GameState.flags.reportReviewed=true;GameState.setStage('print');
+   await GameClock.wait(SceneMotion.duration+50);await print();return;
+  }
+  if(GameState.stage!=='report'||!GameState.flags.reportOpened||GameState.flags.reportReviewed)return;
+  GameState.flags.reportReviewed=true;await GameClock.wait(SceneMotion.duration+50);
+  GameState.setStage('print');await StoryPrompt.show(['可在病历签名旁点击“打印病历”，也可以点击诊疗室的打印机。']);
+ }
+ async function print(){
+  if(printing||GameState.stage!=='print'||!GameState.flags.reportReviewed||GameState.flags.reportPrinted||GameClock.paused)return;
+  DialogueJournal.action('打印了 Vitra 的病历。');printing=true;SceneTask.hide();GameState.setStage('printing');paper.hidden=false;paper.disabled=true;working.hidden=false;ClinicAudio.printer();
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){await GameClock.animate(paper,[{transform:'translateY(-96%)'},{transform:'translateY(-60%)',offset:.32},{transform:'translateY(-34%)',offset:.6},{transform:'translateY(0)'}],{duration:1450,fill:'forwards',easing:'linear'}).finished}else await GameClock.wait(550);
+  paper.style.transform='translateY(0)';paper.getAnimations().forEach(a=>a.cancel());working.hidden=true;printing=false;paper.disabled=false;GameState.flags.reportPrinted=true;GameState.setStage('collect_report');SceneTask.show('打印完成，点击打印机出纸口的病历。',['出纸口','病历']);
+ }
+ async function collect(){
+  if(GameClock.paused||GameState.stage!=='collect_report'||!GameState.flags.reportPrinted||collecting)return;
+  DialogueJournal.action('从出纸口取下了病历。');collecting=true;paper.hidden=true;SceneTask.hide();GameState.setStage('report_notice');
+  await StoryPrompt.show([{text:'病历已保存至物品栏',onShown:()=>{GameState.flags.reportCollected=true;GameState.addItem(PatientReport.item())}},{text:'点击档案柜，将纸质病历归档。',onEnter:()=>GameState.setStage('archive')}]);
+ }
+ paper.onclick=collect;
+ window.addEventListener('medicine-selected',start);window.addEventListener('patient-report-closed',reportClosed);
+ return {start,print,collect,requestPrint,get printing(){return printing}};
+})();
+window.OldGuide={
+ paperReady:PixelArt.prepare('art-revision/guide-page.png'),
+ async open(collect=true){
+  await OldGuide.paperReady;
+  const book=document.createElement('div');book.className='archive-book';
+  book.classList.add('single-sheets');
+  book.innerHTML=`<div class="folio-stack">
+   <section class="folio-spread" data-spread="0" aria-label="治疗指南第一页">
+    <article class="archive-leaf"><header><span>能力调适诊所</span><span>Ⅰ</span></header><h1>治疗指南</h1><h2>治疗目的</h2><blockquote>帮助患者安全控制能力。</blockquote><p>改善身体状况，减少能力失控。</p><button type="button" class="folio-turn forward" data-turn="1" aria-label="翻到第二页，查看配方">下一页 ▶</button></article>
+   </section>
+   <section class="folio-spread" data-spread="1" aria-label="治疗指南第二页：适应配方" hidden>
+    <article class="archive-leaf"><header><span>配方附页</span><span>Ⅱ</span></header><h1><img class="folio-reagent" src="assets/cabinet-bottles/adapt.png" alt="适应药剂图标">适应</h1><dl><div><dt>原料</dt><dd>8 号 · 辅助原料</dd></div><div><dt>规定剂量</dt><dd><strong>2 mL</strong></dd></div><div><dt>配制方法</dt><dd>加热 → 装瓶 → 封装</dd></div></dl><button type="button" class="folio-turn backward" data-turn="0" aria-label="翻回第一页，查看治疗目的">◀ 上一页</button></article>
+   </section>
+  </div><div class="folio-action"><button type="button" data-transcribe hidden>收录至药方</button></div>`;
+  const spreads=[...book.querySelectorAll('[data-spread]')],turns=[...book.querySelectorAll('[data-turn]')],add=book.querySelector('[data-transcribe]'),stack=book.querySelector('.folio-stack');
+  let page=0,thinking=false,turning=false,disposed=false;
+  function paint(){
+   spreads.forEach((spread,i)=>spread.hidden=i!==page);
+   turns.forEach(turn=>turn.disabled=thinking||turning);
+   add.hidden=page!==1||thinking||turning||!collect||!!GameState.flags.oldGuideCollected;
+   book.dataset.page=String(page);
+  }
+  async function turn(index){
+   if(page===index||thinking||turning||GameClock.paused)return;
+   turning=true;paint();
+   DialogueJournal.action(index?'翻到了旧指南的配方附页。':'翻回了治疗指南。');
+   // Turn the leaf inside a fixed-size booklet; the outer paper never moves.
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    await GameClock.animate(spreads[page],[{opacity:1},{opacity:0}],{duration:160,easing:'ease-out'}).finished;
+   }
+   if(disposed)return;
+   page=index;turning=false;
+   thinking=index===1&&collect&&!GameState.flags.oldGuideCollected&&(!DialogueJournal.has('recipe-note')||NarrativeDialogue.resuming('recipe-note'));
+   paint();
+   if(thinking){
+    await NarrativeDialogue.say({id:'recipe-note',speaker:'player',text:'原来柜里那瓶适应原料该用 2 mL。登记表早就写了它的作用，却一直没有给我配制方法。'},{host:book.closest('dialog')});
+    await NarrativeDialogue.hide();if(disposed)return;thinking=false;paint();add.focus({preventScroll:true});
+   }else book.querySelector('[data-spread="'+page+'"] [data-turn]').focus({preventScroll:true});
+  }
+  turns.forEach(button=>button.onclick=()=>turn(Number(button.dataset.turn)));
+  function arrows(e){
+   if(GameClock.paused||thinking||!book.closest('dialog')?.open)return;
+   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();turn(e.key==='ArrowRight'?1:0)}
+  }
+  add.onclick=async()=>{
+   if(GameClock.paused||thinking||turning||page!==1||!collect||GameState.flags.oldGuideCollected)return;
+   add.disabled=true;GameState.flags.oldGuideCollected=true;
+   DialogueJournal.action('将「适应」收进了背包中的药方。','unlock-adaptation');
+   Chapter1.collectOld();InventoryUI.closeReader();
+   window.dispatchEvent(new Event('statechange'));
+   await StoryPrompt.show(['「适应」药方已放入背包。']);
+   SceneTask.show('请先关好柜门，再返回诊疗室。',['档案柜']);
+  };
+  paint();InventoryUI.read('旧指南',book,{type:'old-guide',cleanup:()=>{disposed=true;document.removeEventListener('keydown',arrows,true)}});
+  document.addEventListener('keydown',arrows,true);turns[0].focus({preventScroll:true});
+ }
+};

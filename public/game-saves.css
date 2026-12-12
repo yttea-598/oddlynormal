@@ -1,0 +1,26 @@
+/* Parchment archive cards use the clinic's existing pixel frames. */
+#save-dialog{width:min(880px,94vw);max-height:88dvh;padding:24px 30px 18px;box-sizing:border-box;border:14px solid transparent;border-image:var(--clinic-paper) 12 fill / 14px / 0 stretch;border-radius:0;background:none;color:var(--clinic-ink);font:18px/1.5 IPix,monospace;box-shadow:5px 6px #231c2440}
+#save-dialog::backdrop{background:#261e2a8c}
+#save-dialog header{display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid #ae8b63;padding-bottom:12px}
+#save-dialog h1{font-size:30px;font-weight:400;margin:3px 0 0}
+#save-dialog header small,#save-dialog time,.save-help,#save-dialog [role=status]{color:#806451;font-size:14px}
+#save-dialog .save-help{margin:14px 0}
+.chapter-starts{padding:12px 0 14px;border-bottom:1px solid #ae8b63}
+.chapter-starts h2{font-size:20px;font-weight:400;margin:0 0 4px;color:#75464d}
+.chapter-starts p{font-size:14px;color:#806451;margin:0 0 12px}
+.chapter-starts nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#save-dialog .chapter-starts button{min-width:0;white-space:normal;line-height:1.5;padding:12px 8px}
+.save-list{max-height:calc(55dvh - 145px);min-height:100px;overflow:auto;scrollbar-gutter:stable;padding-right:8px}
+.save-slot{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 12px;margin:0 0 12px;border:8px solid transparent;border-image:var(--clinic-label) 12 fill / 8px / 0 stretch}
+.save-slot h3,.save-slot p{font-size:17px;font-weight:400;margin:0 0 4px}
+.save-slot h3{color:#75464d}
+.save-slot-actions{display:flex;gap:10px;flex-shrink:0}
+#save-dialog button{font:16px IPix,monospace;white-space:nowrap;min-width:72px}
+.save-list h2{font-size:20px;font-weight:400;margin:22px 0 12px;border-top:1px solid #ad8a61;padding-top:14px}
+.save-confirm{padding:12px 0;border-top:1px solid #ad8a61}
+.save-confirm p{margin:0 0 10px}.save-confirm button{margin-right:12px}
+#save-dialog [role=status]{margin:12px 0 0;min-height:1.5em}
+#game-menu #menu-saves{width:auto;min-width:108px;font:16px IPix,monospace;padding-inline:12px}
+@media(max-width:600px){#save-dialog{padding:16px 12px}.save-slot{align-items:stretch;flex-direction:column;gap:8px}.save-slot-actions{justify-content:flex-end}.save-list{max-height:calc(49dvh - 100px)}.chapter-starts nav{gap:6px}#save-dialog .chapter-starts button{font-size:14px;padding:10px 4px}}
+
+.save-transfer{display:flex;gap:16px;padding:8px 0 18px;border-bottom:1px solid #aa8965}.save-transfer button{font:inherit;padding:10px 24px;background:#644551;color:#ead4b1;border:3px double #ae8d65}

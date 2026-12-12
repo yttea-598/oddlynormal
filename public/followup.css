@@ -1,0 +1,62 @@
+/* 背包独立于门诊与特写层，顶层对话框中也保留同一入口。 */
+#inventory-hud{position:fixed;left:1.2vw;bottom:1.8dvh;z-index:240;pointer-events:auto}
+#inventory-hud #inventory-bag{display:block;position:relative;left:auto;bottom:auto;width:clamp(42px,5.8vw,90px);height:auto;margin:0;padding:0;border:0;background:none;aspect-ratio:1;filter:none}
+#inventory-hud #inventory-bag img{display:block;width:100%;height:100%;max-width:none;max-height:none;margin:0;object-fit:contain;image-rendering:pixelated}
+#inventory-hud #inventory-bag:hover img,#inventory-hud #inventory-bag:focus-visible img{filter:drop-shadow(0 0 7px #f5d68d99)}
+#inventory-hud #inventory-bag:disabled{opacity:1;cursor:default}
+#inventory-panel{position:fixed;inset:auto auto calc(1.8dvh + clamp(42px,5.8vw,90px) + 12px) 18px;margin:0;width:min(370px,90vw);max-height:65dvh;overflow:auto;padding:16px;background:#382837f5;color:#f4dfb9;border:2px solid #a37453;border-radius:7px;box-shadow:0 8px 24px #18111e70;font-family:IPix,monospace}
+#inventory-panel::backdrop{background:transparent;pointer-events:none}
+#inventory-panel header{display:flex;justify-content:space-between;margin:0 0 14px;padding:0;border:0}#inventory-panel h2{font:22px IPix;margin:0}#inventory-panel button{font-family:IPix}
+#inventory-panel #inventory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.inventory-card{display:flex;flex-direction:column;background:#6c48513d;border-radius:4px;min-width:0}.inventory-card[draggable=true]{cursor:grab}.inventory-card[draggable=true]:active{cursor:grabbing}
+#inventory-panel .inventory-item{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;height:auto;flex:1;padding:12px 5px;border:0;background:transparent;font-size:18px;line-height:1.4;color:#f0d9b4}
+#inventory-panel .inventory-item:hover{background:#a77a5b24}#inventory-panel .inventory-item img{width:42px;height:50px;object-fit:contain;margin:0;image-rendering:pixelated;pointer-events:none}
+.inventory-close{border:0;background:none;padding:2px 8px;font-size:24px;line-height:1}
+#inventory-reader{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#211927b8;color:#50323d;font-family:IPix,monospace;overflow:hidden}
+#inventory-reader::backdrop{background:#21192750}
+.item-reader-content{height:100%;display:grid;place-items:center;padding:62px 9vw;overflow:auto}
+.item-reader-close{position:fixed;right:82px;top:18px;font:30px IPix;line-height:1;padding:7px 13px;background:#39283de8;border:0;color:#f2ddb6;z-index:3}
+.item-paper,.item-reader-content>.patient-report{width:min(850px,88vw);max-height:80dvh;overflow-y:auto;overscroll-behavior:contain;padding:35px clamp(25px,4vw,60px);background:linear-gradient(110deg,#f5dfbd,#e9cfa6);box-shadow:0 0 0 3px #9a704e,0 12px 35px #1f152967;font-size:clamp(19px,1.65vw,26px);line-height:1.8;color:#593b40}
+.item-paper h1{text-align:center;margin:0 0 24px;font:30px IPix}.item-paper p{margin:0 0 1em}.item-paper li{margin:.45em 0}
+.old-guide-paper{background:linear-gradient(115deg,#dfbb7c,#eed3a1 42%,#d7ad70);color:#62442e;clip-path:polygon(.6% 0,98% .5%,100% 2%,99.4% 98%,97% 100%,1% 99.4%,0 97%,.4% 3%)}
+.old-guide-paper .hint-emphasis{color:#8b3f27;-webkit-text-stroke:.45px currentColor}
+#inventory-reader[data-type=register]{background:#30212c}#inventory-reader[data-type=register] .item-reader-content{display:block;padding:0;overflow:hidden}
+#inventory-reader .register-backdrop{margin:0;max-width:none;max-height:none;width:100%;height:100%}
+#scene-curtain{position:fixed;inset:0;background:#211d29;z-index:38;pointer-events:none}
+#scene-task{position:fixed;left:50%;top:2%;transform:translateX(-50%);max-width:min(850px,80vw);padding:30px 65px;background:url('assets/prompt-smoke.png') center/100% 180% no-repeat;font:clamp(18px,1.6vw,25px)/1.6 IPix;color:#493140;text-shadow:0 1px #fff1d8;text-align:center;z-index:42;pointer-events:none}
+#item-notice{position:fixed;left:calc(2vw + clamp(42px,5.8vw,90px));bottom:4%;padding:12px 20px;background:#38283feb;color:#efd8a8;font:20px IPix;z-index:180;border-radius:5px;pointer-events:none}
+#computer-report{position:absolute;left:19.1%;top:18.6%;width:62%;height:59.5%;background:#f1dac0;border-radius:1%;overflow:hidden;color:#50323d}
+.computer-report-content{height:100%;overflow-y:auto;padding:2cqw 2.8cqw;scrollbar-width:thin;scrollbar-color:#a37c68 #e9ccae}
+#report-close{position:absolute;right:1%;top:1%;padding:.15cqw .7cqw;background:#8f6764;color:#ffe9c7;border:0;font:2cqw IPix;line-height:1;z-index:2}
+.patient-report{font:clamp(19px,1.5cqw,28px)/1.65 IPix;color:#583c43}
+.patient-report h1{font:1.8em IPix;line-height:1.3;text-align:center;margin:0 0 .9em;padding-bottom:.6em;border-bottom:1px solid #a7806266;color:#69404b}
+.patient-report dl{margin:0}.patient-report dl>div{display:flex;gap:.2em;padding:.28em 0}.patient-report dt{flex-shrink:0;color:#824c41;-webkit-text-stroke:.45px currentColor}.patient-report dd{margin:0;flex:1}
+.patient-report .report-treatment dd{display:flex;align-items:center;gap:12px}.patient-report .report-treatment img{width:28px;height:45px;object-fit:contain;margin:0;image-rendering:pixelated}
+/* 报告沿真实前出纸口送出，遮罩隐藏尚在机身内的纸张。 */
+#printer-output{position:absolute;left:72.7%;top:86.2%;width:10.7%;height:9.6%;z-index:4;overflow:hidden;pointer-events:none;transform:skewX(11deg);transform-origin:50% 0}
+#printed-report{position:absolute;left:5%;top:0;width:90%;height:100%;padding:0;border:0;background:none;pointer-events:auto;transform-origin:50% 0;clip-path:polygon(0 0,96% 0,100% 100%,4% 100%)}
+#printed-report .printed-sheet{position:absolute;inset:0;display:flex;flex-direction:column;gap:12%;padding:10% 13%;background:linear-gradient(110deg,#efc9ac,#e1b79e);box-shadow:inset 0 0 0 2px #9e6a63;pointer-events:none}
+#printed-report b{font:clamp(8px,.75vw,15px)/1 IPix;color:#795465;white-space:nowrap;text-align:left}
+#printed-report i{height:5%;min-height:2px;flex-shrink:0;background:#bb8582;width:92%}#printed-report i:last-child{width:58%}
+#printed-report:not(:disabled):hover .printed-sheet{filter:brightness(1.09)}#printed-report:disabled{cursor:default;opacity:1}
+#printer-working{position:absolute;left:69.5%;top:68.8%;padding:7px 16px;background:#39283ee6;color:#f9ddb0;font:clamp(15px,1.35vw,24px) IPix;z-index:4;pointer-events:none}
+.cabinet-plane.interior{transform:scale(1.15);transform-origin:49% 46%}
+#cabinet-unlock{position:absolute;left:50%;bottom:13%;transform:translateX(-50%);font:26px IPix;color:#f9e0b1;background:#624146;border:2px solid #be905b;padding:9px 33px;border-radius:4px}
+/* 直接复用柜内紫色文件夹的原画书脊，保持与相邻档案一致。 */
+#cabinet-file-target,#cabinet-filed-report{position:absolute;left:49.25%;top:52.6%;width:2.5%;height:12.9%;margin:0;padding:0;border:0;background:none;container-type:inline-size;isolation:isolate}
+.archive-folder-art{position:absolute;inset:0;background:url('assets/scene678/cabinet-open.png') 53.4926% 60.3912%/4180% 765.04% no-repeat;image-rendering:pixelated;pointer-events:none}
+.archive-folder-label{position:absolute;left:20%;top:20%;width:60%;height:28%;display:grid;place-items:center;writing-mode:vertical-rl;font:25cqw/1 IPix;color:#623948;pointer-events:none}
+#cabinet-file-target{opacity:.48;transition:opacity .2s,filter .2s}
+#cabinet-file-target.receiving,#cabinet-file-target:hover{opacity:.8;filter:drop-shadow(0 0 7px #e9bdd087)}
+#cabinet-filed-report{pointer-events:none;opacity:1}
+#cabinet-old-guide{position:absolute;left:37.1%;top:50.5%;width:8.3%;height:6%;padding:0;border:0;background:none;cursor:pointer;outline:none}
+#cabinet-old-guide::before{content:'';position:absolute;inset:0;background:#ffe1a06b;clip-path:polygon(5% 42%,49% 1%,100% 25%,64% 95%,0 65%);filter:blur(7px);animation:old-guide-glow 2.8s ease-in-out infinite;pointer-events:none}
+@keyframes old-guide-glow{0%,100%{opacity:.35}50%{opacity:.9}}
+@media(prefers-reduced-motion:reduce){#cabinet-old-guide::before{animation:none;opacity:.6}}
+@media(max-width:800px){.patient-report dl>div{display:block}.patient-report dt{margin-top:.25em}.computer-report-content{padding:2.5cqw}.patient-report{font-size:18px}.patient-report h1{font-size:1.2em}#scene-task{padding:25px 35px;font-size:18px}.item-paper{padding:25px;font-size:18px}}
+
+/* 页面初始化的黑屏先隐藏背包；片头完成后由状态重新显示。 */
+html.story-loading #inventory-bag,html.story-loading #inventory-hud{visibility:hidden}
+
+#conversation-next:disabled{opacity:1;color:#513744;cursor:default}
+#item-notice{position:absolute;left:calc(100% + 14px);bottom:4px;width:max-content;max-width:min(410px,70vw);font-size:clamp(16px,1.45vw,21px);line-height:1.45;text-align:left}

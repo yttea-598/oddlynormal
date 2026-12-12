@@ -1,0 +1,30 @@
+/* Shared warm, matte instrument interface. Content scrolls within a fixed housing. */
+.old-analyzer{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:min(870px,85vw);height:min(640px,79dvh);box-sizing:border-box;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;padding:18px 22px;background:#ead6b4;border:6px double #ad8a65;outline:4px solid #40303d;box-shadow:5px 7px #241a27aa;color:#533c3e;font:clamp(14px,1.2vw,21px)/1.65 IPix;z-index:4}
+.old-analyzer .old-analyzer-heading{display:flex;justify-content:space-between;gap:16px;align-items:center;padding-bottom:12px;border-bottom:2px solid #b59875;background:none}
+.old-analyzer h1{font:1.5em/1.4 IPix;margin:0;color:#633e4e}.old-analyzer h2{font:1.15em/1.5 IPix;margin:.6em 0}.old-analyzer small{font-size:.8em}.old-analyzer nav{display:flex;gap:8px}.old-analyzer button{border:3px double #b79a74;border-radius:0;background:#624650;color:#f3e2c4;padding:.5em .8em;font:inherit;box-shadow:2px 3px #3e2d37;cursor:pointer}.old-analyzer button:hover:enabled{background:#79525c}.old-analyzer button:disabled{opacity:.55;cursor:default}.old-analyzer-path{padding:8px 0;font-size:.85em;color:#88624f}.old-analyzer-path b{font-weight:normal}.old-analyzer .terminal-body{min-height:0;overflow:auto;padding:10px 5px 14px;display:flex;flex-direction:column;gap:14px}.old-analyzer footer{display:flex;justify-content:space-between;padding-top:8px;border-top:1px solid #b59875;font-size:.75em;color:#795b4b;background:none;min-height:0}
+.instrument-modules{display:grid;grid-template-columns:1fr 1fr;gap:18px;flex:1}.old-analyzer .instrument-module{display:grid;justify-items:center;align-content:center;gap:8px;width:100%;min-height:145px;background:#e1c69f;color:#5a4047;box-shadow:3px 4px #a78563;border:4px double #94725c;text-align:center}.old-analyzer .instrument-module:hover:enabled{background:#edd9b7}.instrument-module svg{width:48px;height:48px;color:#78525c}.instrument-module strong{font-weight:normal;font-size:1.2em}.instrument-module small{color:#7e6255}.old-analyzer .instrument-page,.old-analyzer .ch3-paper.assay-result{position:static!important;left:auto!important;top:auto!important;transform:none!important;width:100%!important;height:auto!important;max-height:none!important;min-height:0!important;margin:0;padding:10px 18px!important;background:#f0dfbf!important;border:1px solid #bb9c74;box-shadow:none!important;font:inherit!important;overflow:visible}.old-analyzer .instrument-page header{margin:0 0 .6em}.old-analyzer .terminal-body>button{flex-shrink:0}.old-analyzer .sample-chamber{flex-shrink:0;height:120px}.old-analyzer .sample-chamber img{height:96px}
+.visit-history p{display:block;margin:.25em 0 .65em;white-space:normal}.visit-history p+p{padding-top:.25em}
+/* Camera shows the lower body and complete tail; no horizontal footer slab. */
+.wound-closeup{background:#302c42}.wound-camera{inset:0;background:#302c42;overflow:hidden}.wound-camera img{height:165dvh;top:calc(82dvh - 165dvh);left:50%;transform:translateX(-50%);object-fit:contain}.wound-closeup p{bottom:12%;text-shadow:2px 2px #211c30}.wound-closeup button{bottom:3%}
+.ch3-nox.unstable{animation:nox-hover 3.6s ease-in-out infinite}
+.machine-notice{position:absolute;z-index:9;max-width:25%;padding:9px 13px;background:#e7d0a9;color:#634651;border:3px double #ad8962;box-shadow:3px 4px #352936aa;font:clamp(12px,1.1cqw,20px)/1.6 IPix;pointer-events:none}.machine-notice.analyzer{left:21%;top:24%}.machine-notice.printer{right:8%;top:62%}
+#chapter-three[data-step=floor] .floor-hatch{position:absolute;z-index:2;padding:0;border:0;background:none;overflow:hidden;cursor:pointer}
+#chapter-three[data-step=floor] .floor-clutter{position:absolute;z-index:8;rotate:none!important;filter:none!important;transform:none!important;overflow:hidden;background:none;border:0;box-shadow:none;padding:0;cursor:grab;touch-action:none}
+#chapter-three[data-step=floor] :is(.floor-hatch,.floor-clutter) img{position:absolute;object-fit:fill;max-width:none;max-height:none;filter:none;pointer-events:none;image-rendering:pixelated}
+#chapter-three[data-step=floor] .floor-clutter::after{display:none}
+#dialogue[data-floor-puzzle]{pointer-events:auto;touch-action:none;user-select:none}
+#dialogue[data-floor-puzzle] #conversation-next{pointer-events:none}
+#dialogue[data-floor-puzzle][data-movable=true]:active{cursor:grabbing}
+.filter-tile.liquid.purified{background:#78617e;color:#f0dfbf;box-shadow:inset 0 0 0 2px #bc9fcd}.filter-tile[data-type=E]{color:#efcb90}
+@media(max-width:650px){.old-analyzer{width:94vw;padding:12px;height:82dvh}.old-analyzer nav{flex-direction:column;gap:4px;font-size:12px}.instrument-modules{gap:10px}.old-analyzer .instrument-module{min-height:110px;padding:.4em}.instrument-module svg{width:32px;height:32px}.machine-notice{max-width:35%}}
+
+.old-analyzer .instrument-page{flex:0 0 auto}.old-analyzer .new-recipe img{height:3em}.old-analyzer .new-recipe{padding:.35em 0}.old-analyzer .new-recipe h2{margin:.3em 0}.wound-closeup button{color:#f3e2c4!important;background:#624650!important;border:4px double #b79a74!important;padding:10px 22px;font:18px IPix;opacity:1!important;box-shadow:3px 4px #201927}
+
+/* Use the unlit lamp painting and retain the six objects at the right of the room. */
+.ch2-scenery.clutter-dark-room{filter:brightness(.42) saturate(.7)}
+.ch2-scenery.clutter-dark-room::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:url("chapter2-art/lab-clutter-v6.png") center/100% 100% no-repeat;
+ filter:brightness(.57);
+ mask-image:linear-gradient(to right,transparent 65%,black 70%);
+}

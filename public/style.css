@@ -1,0 +1,86 @@
+*{box-sizing:border-box}body{margin:0;background:#211d29;color:#e8d7bb;font:15px/1.6 system-ui,"PingFang SC",sans-serif}main{max-width:1440px;margin:auto;padding:20px 28px}header,nav,footer,.actions{display:flex;align-items:center;gap:16px}header{justify-content:space-between;margin-bottom:16px}h1{font-size:23px;margin:2px 0}small,.muted{color:#ad9e9b}button,.button,select,input{font:inherit;color:inherit;background:#3b303d;border:1px solid #77616a;border-radius:4px;padding:7px 13px}button,.button{cursor:pointer}button:hover,.button:hover{background:#51404b}button:focus-visible,[tabindex]:focus-visible{outline:2px solid #edc68c}#stage{aspect-ratio:16/9;position:relative;background:#17131c;display:grid;place-items:center;overflow:hidden}#scene{position:relative;width:100%;aspect-ratio:1672/941;max-height:100%;overflow:hidden}#background{width:100%;height:100%;display:block;object-fit:contain}#hotspots{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.debug-rect{fill:#eed296;fill-opacity:.12;stroke:#f4d193;stroke-width:2;cursor:move}.debug-label{fill:#fff0cd;font-size:20px;pointer-events:none;paint-order:stroke;stroke:#211d29;stroke-width:4}.handle{fill:#ffe0a6;stroke:#392938;cursor:nwse-resize}#tooltip{position:absolute;background:#29212be8;border:1px solid #9b7c70;padding:4px 12px;pointer-events:none;white-space:nowrap;transform:translate(-50%,-120%)}footer{min-height:74px;border-bottom:1px solid #5c4952}#inventory{display:flex;gap:10px;flex:1;flex-wrap:wrap}#dialogue{margin-top:12px;border:1px solid #8f7268;background:#352b37;padding:12px;display:flex}#dialogue[hidden]{display:none}#dialogue-next{width:100%;text-align:left;border:0;background:none}#dialogue-next span{display:block;margin:7px 0}#dialogue-next small{display:block;text-align:right}dialog{color:#e8d7bb;background:#302733;border:1px solid #aa8772;border-radius:6px;padding:24px;width:min(720px,92vw);max-height:85vh}dialog::backdrop{background:#100d18b8}dialog header{border-bottom:1px solid #6b525d;padding-bottom:12px}dialog h2{margin:0;font-size:21px}dialog img{display:block;max-width:100%;max-height:50vh;margin:16px auto;object-fit:contain}.system-message{text-align:center;padding:30px 10px;font-size:20px}.document{text-align:center;background:#e5d1ab;color:#483441;padding:24px}.document img{max-height:38vh}#debug{margin:18px 0;padding:18px;border:1px dashed #a88770}#debug h2{margin:0;font-size:18px}#fields{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}#fields label{display:flex;gap:7px;align-items:center}#fields input{width:110px}.actions{flex-wrap:wrap}#mode{color:#d5b981;font-size:13px} [hidden]{display:none!important}@media(max-width:700px){main{padding:12px}header{flex-wrap:wrap}nav{gap:8px;flex-wrap:wrap}h1{font-size:19px}button,.button{padding:5px 9px}footer{gap:8px;font-size:12px}footer small{display:none}}
+/* 帆布包随背景同步缩放，尺寸接近场景中的咖啡杯。 */
+#inventory-bag{position:absolute;left:1.2%;bottom:1.8%;width:5.8%;aspect-ratio:1;display:block;padding:0;border:0;border-radius:0;background:transparent;z-index:2;line-height:0}
+#inventory-bag img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(1px 2px 1px #20142166)}
+#inventory-bag:hover{background:transparent}
+#inventory-bag:hover img,#inventory-bag:focus-visible img{filter:brightness(1.12) drop-shadow(1px 2px 1px #20142166)}
+#modal #inventory{min-height:110px;padding:16px;align-items:center;justify-content:center;gap:12px}
+
+/* 柔和暖黄轮廓；编辑矩形仅用于定位调试。 */
+
+
+
+#inventory-bag:hover img,#inventory-bag:focus-visible img{filter:drop-shadow(1px 0 1px #f3d68a) drop-shadow(-1px 0 1px #f3d68a) drop-shadow(0 0 3px #eace8277)}
+
+/* 正常场景仅以物品轮廓提示互动，不显示名称浮层。 */
+#tooltip{display:none!important}
+
+/* 场景中只保留模糊暖光，不显示清晰轮廓线。 */
+
+#inventory-bag:hover img,#inventory-bag:focus-visible img{filter:drop-shadow(0 0 5px #f1d48caa)}
+#inventory-bag:focus-visible{outline:none}
+main{padding-top:0}
+
+#cabinet-scene{position:absolute;inset:0;z-index:5;background:#241d27}
+#cabinet-view{width:100%;height:100%;object-fit:contain;display:block}
+#cabinet-scene>button{position:absolute;background:#241b25a6;border:0;color:#ead4a8;line-height:1;padding:8px 14px}
+.scene-back{left:2%;top:3%;font-size:clamp(20px,3vw,38px)}
+.view-arrow{top:45%;font-size:clamp(26px,5vw,65px)}
+.previous{left:2%}.next{right:2%}.view-arrow:disabled{opacity:.18;cursor:default}
+#cabinet-scene>#cabinet-lock-hotspot{background:transparent;border:0;border-radius:40%}
+#cabinet-lock-hotspot:hover{box-shadow:0 0 18px 5px #e6cc7c55}
+#lock-wheels{position:absolute;left:35%;top:36%;width:30%;height:29%;display:flex;justify-content:center;gap:3%;background:#372522d9;border-radius:8px;padding:1%}
+#lock-wheels>div{width:22%;display:flex;flex-direction:column}
+#lock-wheels button{padding:0;border:0;flex:1;background:#936932;color:#ffe0a2;border-radius:1px;line-height:1;font-family:monospace;font-size:clamp(14px,2vw,30px)}
+#lock-wheels button:nth-child(2){flex:2;background:#38282a;font-size:clamp(20px,3.8vw,58px)}
+#lock-wheels button:hover{filter:brightness(1.15)}
+
+
+
+/* 不显示原物体，仅输出柔和的外侧光晕。 */
+
+html,body{width:100%;height:100%;overflow:hidden}
+main{max-width:none;width:100%;height:100%;padding:0;margin:0}
+#stage{width:100vw;height:100dvh;aspect-ratio:auto;display:block;position:relative;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x}
+#stage::-webkit-scrollbar{display:none}
+#scene{width:max(100vw,177.6833156dvh);height:max(100dvh,56.2799043vw);max-height:none;position:relative;top:50%;transform:translateY(-50%);aspect-ratio:auto}
+#debug{position:fixed;z-index:20;top:10px;right:10px;max-height:85dvh;max-width:90vw;overflow:auto;background:#302733ed;margin:0}
+#dialogue{position:fixed;z-index:10;bottom:2%;left:4%;width:92%;margin:0}
+#cabinet-scene{position:fixed;overflow:hidden}
+.cabinet-frame{position:absolute;width:max(100vw,177.6833156dvh);height:max(100dvh,56.2799043vw);left:50%;top:50%;transform:translate(-50%,-50%)}
+#cabinet-lock-hotspot{position:absolute;padding:0;background:transparent;border:0;border-radius:40%}
+#lock-wheels{left:36.5%;top:35%;width:26%;height:23%;background:transparent;padding:0;gap:5%}
+#lock-wheels>div{width:21%}
+#lock-wheels button{background:#795327aa}
+#lock-wheels button:nth-child(2){background:#604023;color:#ffe3a3;text-shadow:2px 2px #33202a}
+#cabinet-lock-hotspot:focus-visible{outline:none;box-shadow:0 0 18px 5px #e6cc7c55}
+#stage>#inventory-bag{position:fixed;left:1.2vw;bottom:1.8dvh;width:clamp(42px,5.8vw,90px);z-index:3}
+
+/* 点击轮廓永远不可见；柔光是独立的径向渐变，不对点击路径描边。 */
+.hit,.hit:hover,.hit:focus,.hit:focus-visible{fill:transparent;stroke:none;stroke-width:0;outline:none;filter:none;cursor:pointer;pointer-events:fill}
+.object-aura{opacity:0;pointer-events:none;transition:opacity 160ms ease}
+.object-aura.is-active{opacity:1}
+#cabinet-lock-hotspot:hover,#cabinet-lock-hotspot:focus-visible{box-shadow:none}
+#cabinet-lock-hotspot::before{content:"";position:absolute;inset:-25%;pointer-events:none;opacity:0;background:radial-gradient(ellipse,#ffe8aa04 0%,#ffe8aa06 32%,#ffe4a024 52%,#ffdf9157 70%,#f8d58440 82%,#f1d48c14 93%,#f1d48c00 100%);transition:opacity 160ms ease}
+#cabinet-lock-hotspot:hover::before,#cabinet-lock-hotspot:focus-visible::before{opacity:1}
+/* 只使用生成图中右把手周围的小块区域，其他像素仍来自原背景。 */
+#mug-handle-fix{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;clip-path:polygon(14.47% 79.27%,15.43% 79.27%,15.43% 84.17%,14.47% 84.17%)}
+.lock-number-preview{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#lock-wheels{background:#4d3021;padding:.7%;gap:3%;border-radius:3%;box-shadow:inset 0 0 10px #291c18}
+#lock-wheels>div{width:31%;background:#d2a45f;overflow:hidden}
+#lock-wheels button{font-family:IPix,monospace;background:linear-gradient(#9c6c37,#d3a75d);color:#664323;font-size:clamp(18px,2.4vw,42px);flex:1;text-shadow:none;border-radius:0}
+#lock-wheels button:nth-child(2){flex:1;background:#edc67c;color:#302331;text-shadow:none;font-size:clamp(20px,3vw,50px)}
+/* 锁的柔光沿装饰背板扩散，停用旧的椭圆光斑。 */
+#cabinet-lock-hotspot::before{display:none}
+.lock-outline-glow{position:absolute;inset:-8%;width:116%;height:116%;opacity:0;pointer-events:none;overflow:visible;transition:opacity 160ms ease}
+#cabinet-lock-hotspot:hover .lock-outline-glow,#cabinet-lock-hotspot:focus-visible .lock-outline-glow{opacity:.36}
+#lock-wheels{left:36.6%;top:35%;width:26.6%;height:23%;padding:.3%;gap:3.5%;background:#422719;box-shadow:inset 0 0 9px #1e1621;border-radius:4%}
+#lock-wheels>.roller{position:relative;width:31%;height:100%;overflow:hidden;background:linear-gradient(90deg,#704326,#d69c4e 12%,#f2ca80 35%,#e7b86a 65%,#a46b31 91%,#513124);border-radius:12%/5%;box-shadow:inset 3px 0 #69452d,inset -3px 0 #6a4328}
+.roller-strip{height:166.6667%;display:flex;flex-direction:column;will-change:transform;pointer-events:none}
+.roller-strip span{flex:0 0 20%;display:grid;place-items:center;font-family:IPix,monospace;font-size:clamp(22px,3vw,55px);color:#3e292b;text-shadow:1px 1px #f6d99c}
+.roller::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#40251d99,transparent 32%,transparent 65%,#40251d99);box-shadow:inset 0 2px #5c3925,inset 0 -2px #5c3925}
+#lock-wheels .roller-control,#lock-wheels .roller-control:nth-child(2){position:absolute;left:0;width:100%;height:33.333%;padding:0;background:transparent;border:0;box-shadow:none;z-index:1}
+.roller-control.row-0{top:0}.roller-control.row-1{top:33.333%}.roller-control.row-2{top:66.666%}
+#lock-wheels .roller-control:hover{background:#ffdf9b10;filter:none}
+#computer-scene{animation:none}
+@media(prefers-reduced-motion:reduce){.lock-outline-glow{transition:none}}

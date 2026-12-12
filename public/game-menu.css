@@ -1,0 +1,12 @@
+#game-menu{position:fixed;right:18px;top:16px;z-index:200;display:flex;flex-direction:column;align-items:flex-end;gap:8px;font-family:IPix,monospace}
+#game-menu button,#resume-game{display:grid;place-items:center;width:44px;height:44px;padding:9px;border:1px solid #c69b6a80;border-radius:3px;background:#382a3de8;color:#efd4a4;box-shadow:0 2px 0 #1e172b80;cursor:pointer}
+#game-menu button:hover,#resume-game:hover{background:#5c4058}
+#game-menu svg,#resume-game svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linejoin:miter}
+#menu-actions{display:flex;gap:8px;background:#2b2032d9;padding:8px;border-radius:3px}
+#pause-screen{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#241b2b8c;color:#edd6b3;font-family:IPix,monospace;z-index:210}
+#pause-screen::backdrop{background:#17101b30}
+.pause-message{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-size:clamp(26px,3vw,42px)}
+.pause-message p{margin:0}
+#resume-game{width:58px;height:58px}
+/* 给右上角菜单留出位置，关闭键仍位于特写右侧。 */
+#register-back{right:80px}

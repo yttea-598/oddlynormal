@@ -1,0 +1,55 @@
+/* One persistent patient slip beside every step of the shared dispensary. */
+#dispensary.has-patient-note .bench-panel{left:35%;width:62%;top:6%;height:88%;transform:none;max-height:none}
+.patient-order-note{position:absolute;left:3.2%;top:17%;width:27%;padding:2.2cqw 1.8cqw 1.5cqw;background:#f5dfb0;color:#624337;border:2px solid #b78a60;box-shadow:inset 0 0 0 4px #ecd09b,4px 6px #442a33;transform:rotate(-1deg);font:clamp(15px,1.35cqw,24px)/1.65 IPix;isolation:isolate}
+.patient-order-note::before{content:'';position:absolute;top:-.8cqw;left:38%;width:24%;height:1.5cqw;background:#cbac78;border:2px solid #e7ce97;box-shadow:0 2px #9e7553;transform:rotate(2deg)}
+.patient-order-note>small{color:#987049;font-size:.8em;letter-spacing:.15em}
+.patient-order-note h2{font-size:1.75em;color:#633c51;margin:.25em 0 0;font-weight:normal}
+.patient-order-kind{font-size:.85em;color:#937256;margin:.1em 0 .8em}
+.patient-order-note h3{font-size:1em;font-weight:normal;border-block:1px solid #c4a578;padding:.35em 0;margin:.5em 0}
+.patient-order-note ul{padding-left:1.2em;margin:.6em 0 1em}
+.patient-order-note li{padding:.2em 0}
+.patient-order-note blockquote{margin:1em 0;padding:.6em .8em;border-left:3px solid #b88e62;background:#ebcfa0;font-size:.87em;line-height:1.75}
+.patient-order-reminder{border-top:1px solid #c4a578;padding-top:.7em;margin-bottom:0;font-size:.78em;color:#8c694f}
+#dispensary .stock-body.measuring{display:flex;flex-direction:column}
+#dispensary .stock-body.measuring .reagent-rack{flex:none}
+#dispensary .stock-body.measuring .mixing{flex:1;min-height:240px;grid-template-columns:44% 1fr;gap:1.4em}
+#dispensary .mixing.has-apparatus button.dose-apparatus{min-height:240px;margin:0;align-self:stretch;background:#352637;box-shadow:inset 2px 2px #62424f,inset -2px -2px #281d30}
+.dose-art{height:100%;width:100%;min-height:240px;max-width:none;aspect-ratio:auto}
+.pipette-art{left:50%;top:0;width:38%;height:57%;aspect-ratio:auto;transform:translateX(-50%);transform-origin:50% 92%;background:url('assets/chapter2-refined/pipette-vertical.png') center/auto 100% no-repeat;clip-path:none}
+.dose-vial{left:26%;width:48%;height:40%;bottom:5%;border:3px solid #bfa6be;border-top:4px solid #f5dfc8;border-radius:0 0 6px 6px;background:linear-gradient(90deg,#bda7c033 0 8%,#f8e9d580 8% 11%,#7f628033 11% 87%,#d6bdd140 87%);box-shadow:inset 0 -4px #8f7997,3px 4px #241c2c}
+.vial-liquid{left:0;right:0;bottom:3px;max-height:93%;box-shadow:inset 0 3px #fff4d6aa}
+.vial-ticks{width:22%;right:5%;top:7%;bottom:7%;background:repeating-linear-gradient(to top,#f4dbc2 0 2px,transparent 2px 20%)}
+.vial-max{left:78%;top:53%;font-size:.8em;white-space:nowrap}
+.falling-drop{left:calc(50% - 3px);top:50%;width:6px;height:9px}
+.dispensing .pipette-art{animation:vertical-pipette-press .3s steps(3,end)}
+.dispensing .falling-drop{animation:vertical-pipette-drop .34s linear}
+@keyframes vertical-pipette-press{40%{transform:translateX(-50%) translateY(4px) scaleY(.97)}}
+@keyframes vertical-pipette-drop{0%{opacity:0;transform:translateY(0)}15%{opacity:1}85%{opacity:1;transform:translateY(28px)}100%{opacity:0;transform:translateY(38px)}}
+#dispensary .dose-controls{font-size:1.1em;padding:.7em 0}
+#dispensary .dose-controls>div{display:flex;flex-wrap:wrap;gap:.55em}
+#dispensary .dose-controls>div button{margin:0}
+#dispensary .compound-label{margin:0;color:#ecd6b1;font-size:1.2em}
+#dispensary[data-phase=output] .dose-bottle{height:min(65%,340px);max-width:65%}
+/* Scripted machine reactions must take precedence over the idle float. */
+#chapter-two .ch2-ghost.reacting{animation:none!important}
+/* A shallow storeroom with four complete landscape canvases. */
+#chapter-two .painting-rail{left:31%;right:auto;top:23%;width:38%;height:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto;gap:2cqw;align-items:start;justify-content:normal;z-index:2}
+#chapter-two .gallery-frame{width:100%;height:auto;aspect-ratio:1.5;padding:.35cqw;align-self:center;min-width:0;border:.35cqw ridge #ca985b;box-shadow:inset 0 0 0 2px #573341,3px 5px #30203580;background:#42263c}
+#chapter-two .gallery-frame img{width:100%;height:100%;min-height:0;object-fit:contain;image-rendering:auto}
+.painting-rail .frame-spacer{width:100%;aspect-ratio:1.5}
+#inventory-reader .painting-detail img{width:min(82vw,1050px);height:auto;max-height:74dvh;object-fit:contain;image-rendering:auto}
+#chapter-two .secret-recess{left:29%;top:15%;width:42%;height:77%;background-image:url('assets/chapter2-refined/passage.png');background-position:center;background-size:100% 100%;z-index:1}
+#chapter-two .secret-panel{background-image:url('assets/chapter2-refined/storeroom.png');background-size:476.190476% 129.87013%;background-position-y:65.217391%;display:block}
+#chapter-two .secret-panel.hinge-left{background-position-x:36.708861%}
+#chapter-two .secret-panel.hinge-right{background-position-x:63.291139%}
+#chapter-two .secret-panel .gallery-frame{width:85.714286%;left:9.52381%;top:10.38961%;height:auto;aspect-ratio:1.5}
+#chapter-two .secret-panel.hinge-right .gallery-frame{left:4.761905%}
+#chapter-two .secret-panel .gallery-frame:nth-child(2){top:calc(10.38961% + 14cqw)}
+#chapter-two .ch2-point[aria-label='进入隐藏研究室']{z-index:3}
+@media(prefers-reduced-motion:reduce){.dispensing .pipette-art,.dispensing .falling-drop{animation:none}}
+@media(max-width:800px){
+ #dispensary.has-patient-note .bench-panel{left:32%;width:66%}
+ .patient-order-note{left:1%;width:29%;padding:2em 1em 1em;font-size:13px}
+ #dispensary .stock-body.measuring .mixing{grid-template-columns:45% 1fr;gap:.6em}
+ .dose-controls>small{font-size:.85em}
+}

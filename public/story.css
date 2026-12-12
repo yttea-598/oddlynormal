@@ -1,0 +1,31 @@
+/* 使用原烟雾的透明轮廓，正文覆盖区保持实色，只有外围逐渐变淡。 */
+body{font-family:IPix,monospace;-webkit-text-stroke:.18px currentColor}
+#inventory-guide-arrow{position:fixed;left:calc(1.2vw + clamp(42px,5.8vw,90px)*.5 - 12px);bottom:calc(1.8dvh + clamp(42px,5.8vw,90px) - 3px);width:clamp(46px,4vw,58px);height:clamp(46px,4vw,58px);z-index:55;pointer-events:none;animation:bag-guide 1.6s ease-in-out infinite}
+#inventory-guide-arrow svg{display:block;width:100%;height:100%;overflow:visible}
+#inventory-guide-arrow path{fill:none;stroke:#f6d392;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#inventory-guide-arrow .arrow-shadow{stroke:#493039;stroke-width:8;opacity:.9}
+@keyframes bag-guide{0%,100%{translate:0 -3px;opacity:.85}50%{translate:-2px 3px;opacity:1}}
+@media(prefers-reduced-motion:reduce){#inventory-guide-arrow{animation:none}}
+#story-prompt{position:fixed;inset:0;margin:auto;padding:0;border:0;outline:0;background:transparent;color:#344957;width:min(1080px,98vw);max-width:98vw;max-height:95dvh;overflow:visible;font-family:IPix,monospace}
+#story-prompt::backdrop{background:#21172b24}
+.smoke-card{--smoke-color:#f3e3ce;position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-items:center;width:100%;min-height:0;padding:72px 13%;gap:16px;border:0;border-radius:0;box-shadow:none;background:transparent!important;color:inherit;line-height:1.65;font-family:inherit;cursor:pointer;outline:none!important;font-size:clamp(19px,2vw,28px);overflow:visible}
+.smoke-card::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--smoke-color);pointer-events:none;mask-image:linear-gradient(90deg,#0000,#000 10%,#000 90%,#0000),linear-gradient(#0000,#000 18%,#000 82%,#0000),url('assets/prompt-smoke.png'),url('assets/prompt-smoke.png');mask-position:center;mask-size:100% 100%,100% 100%,125% 360%,125% 360%;mask-repeat:no-repeat;mask-composite:intersect,intersect,add;-webkit-mask-composite:source-in,source-in,source-over}
+.smoke-copy{display:block;width:100%;flex-shrink:0;text-align:center;text-wrap:pretty}
+.smoke-card small{font-family:inherit;font-size:14px;color:#62696c;letter-spacing:.05em;flex-shrink:0}
+.smoke-card:disabled{cursor:default;opacity:1}
+.hint-emphasis{color:#934522;font-family:inherit;font-size:inherit;font-weight:400;-webkit-text-stroke:.26px currentColor}
+#chapter-intro{position:fixed;inset:0;z-index:100;background:#000;color:#e8d7bb;display:grid;place-items:center;font-family:IPix,monospace;font-size:clamp(32px,5vw,70px);letter-spacing:.07em;pointer-events:auto}
+html.story-loading body::after{content:'';position:fixed;inset:0;background:#000;z-index:99}
+.hit[aria-disabled="true"]{pointer-events:none;cursor:default}
+#inventory-bag:disabled{cursor:default;filter:none}
+#inventory-bag:disabled img{filter:drop-shadow(1px 2px 1px #20142166)}
+#modal,#modal button{font-family:IPix,monospace}
+#dialogue{position:fixed;left:8%;right:8%;bottom:3%;z-index:40;margin:0;font-family:IPix,monospace;font-size:clamp(18px,2vw,26px)}
+#dialogue button{font-family:inherit}
+/* 返回提醒没有“点击继续”，允许直接点击其后的空白背景返回。 */
+#reading-hint{position:fixed;z-index:65;pointer-events:none;font-family:IPix,monospace;font-size:clamp(18px,1.35vw,22px);line-height:1.65;height:auto;min-height:0;gap:0;padding:34px 64px;color:#2c4258;--smoke-color:#dfe8ec}
+#reading-hint[data-scene="computer"]{left:50%;top:0;transform:translateX(-50%);width:min(1000px,calc(100vw - 170px));padding:clamp(24px,3.2vh,34px) 64px}
+#reading-hint[data-placement="side"]{left:12px;top:43%;transform:translateY(-50%);padding:44px 36px}
+#reading-hint[data-scene="register"]{left:12px;top:43%;transform:translateY(-50%);padding:44px 36px;color:#354c3c;--smoke-color:#e0e6d3;font-size:clamp(18px,1.3vw,21px)}
+@media(max-width:600px){.smoke-card{padding:64px 13%;font-size:19px;line-height:1.7}.smoke-card small{font-size:12px}#reading-hint{font-size:16px}#reading-hint[data-scene="computer"]{width:calc(100vw - 100px);padding:22px 30px}}
+@media(prefers-reduced-motion:reduce){#story-prompt *,#chapter-intro{animation:none!important;transition:none!important}}

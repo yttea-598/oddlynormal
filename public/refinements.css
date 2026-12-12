@@ -1,0 +1,93 @@
+/* 阅读、纸面与档案操作的统一润色；字体仍使用本地 IPix。 */
+.mail-copy{position:absolute;left:33.85%;top:22.5%;width:46.65%;height:55%;padding:1.15% 1.8% 1%;display:flex;flex-direction:column;border-radius:.65cqw;background:linear-gradient(115deg,#fae5cf,#f3d9bd);box-shadow:inset 0 0 0 1px #e5bfa7;color:#4b3246}
+.mail-heading{display:flex;align-items:center;gap:.8cqw;margin:0 0 .7cqw;padding:0 0 .8cqw;border-bottom:2px solid #b78b8d88}
+.mail-heading svg{flex:0 0 2.2cqw;width:2.2cqw;height:1.8cqw;fill:none;stroke:#77536d;stroke-width:2;shape-rendering:crispEdges}
+.mail-copy h2{position:static;width:auto;height:auto;flex:1;margin:0;padding:0;background:none;color:#53334e;font:1.65cqw/1.4 IPix;white-space:normal}
+.mail-meta{position:static;width:auto;height:auto;padding:0 0 .7cqw;background:none;font:1.35cqw/1.6 IPix;border-bottom:1px solid #c39b8b66}
+.mail-meta span{color:#92634f}
+.mail-letter{position:static;flex:1;width:auto;height:auto;padding:1cqw .2cqw .2cqw;background:none;font:1.62cqw/1.6 IPix}
+.mail-letter p{margin:0 0 .7em}
+.mail-letter .hint-emphasis{color:#984b2c;background:linear-gradient(transparent 60%,#eac68c80 60%);box-decoration-break:clone}
+#computer-scene #mail-attachment{position:relative;inset:auto;display:flex;align-items:center;flex-shrink:0;gap:.9cqw;width:100%;height:auto;min-height:3.7cqw;margin:0;padding:.65cqw 1cqw;border:1px solid #b78b9370;border-radius:.35cqw;background:#ead0bb;pointer-events:auto;text-align:left;color:#66435e}
+#mail-attachment>svg{flex:0 0 1.65cqw;width:1.65cqw;height:1.9cqw;fill:none;stroke:currentColor;stroke-width:1.6;shape-rendering:crispEdges}
+.attachment-label{position:static;width:auto;height:auto;flex:1;background:none;font:1.4cqw/1.4 IPix}
+.attachment-open{font:1.7cqw/1 IPix;color:#8f645e}
+#attachment-hint{position:static;width:auto;margin:.35cqw 0 0;font:1.05cqw/1.35 IPix;min-height:1.5cqw}
+#computer-scene #mail-attachment:hover{background:#f0d9bd;box-shadow:0 0 .7cqw #edc68433}
+#work-guide{font-size:1.62cqw;line-height:1.8;color:#59424a;padding-right:1.1%;scrollbar-color:#af8875 #edd1b800}
+#work-guide strong{color:inherit}
+#work-guide p{margin-bottom:.9em}
+.guide-keypoint{position:relative;padding:.55em .75em .6em 1.5em;background:#cf9d5c19;border-left:2px solid #b7824a70;border-radius:2px;color:#8b482d}
+.guide-keypoint .guide-star{position:absolute;left:.45em;top:.58em;color:#ad7135;font-size:1.1em}
+.guide-keypoint strong,#work-guide .guide-keypoint strong{font-weight:400;color:#8b482d;-webkit-text-stroke:.22px currentColor}
+
+/* 保留四角投影与字形；墨色、细表格线随纸面底色融合。 */
+.register-paper{color:#654739;opacity:.88;mix-blend-mode:multiply;-webkit-text-stroke:0;font-synthesis:none;line-height:1.5;letter-spacing:.012em}
+.register-paper{overflow:hidden;touch-action:auto}
+.register-paper h1{font-size:1.4em;margin:.1em 0 .45em;letter-spacing:.1em}
+.register-paper p{font-size:.96em;line-height:1.45;margin-bottom:.5em;text-wrap:pretty}
+.register-paper th,.register-paper td{padding:.22em .35em;border-color:#80583a35;line-height:1.35}
+.register-paper thead th{border-top:1px solid #80583a80;border-bottom:1px solid #80583a80;padding:.45em .15em}
+.register-paper tbody tr:last-child>*{border-bottom-color:#80583a80}
+.register-paper tbody th{color:#593e34}
+.register-paper tbody tr:nth-child(3n+2){color:#6e4e3d}
+.register-paper .medicine-symbol{opacity:.94}
+
+/* 真实病历的表头、基本信息栏、临床记录栏与署名。 */
+#computer-report{background:#ac8b85}
+.computer-report-content{padding:1.2cqw 2.25cqw;scrollbar-color:#8d695c #c4a18d}
+.patient-report{padding:1.6cqw 2.2cqw;background:linear-gradient(110deg,#f9e8ce,#f1ddbc);border:1px solid #8d6c553d;box-shadow:0 3px 9px #39263324;font:clamp(17px,1.22cqw,25px)/1.65 IPix;color:#624b41;-webkit-text-stroke:.08px currentColor}
+.report-heading{display:flex;align-items:center;justify-content:center;gap:.65em;margin:0 0 .8em;padding:0 0 .65em;border-bottom:3px double #9e7f6270}
+.report-clinic-mark{color:#98705e;font-size:1.45em;line-height:1}
+.patient-report h1{margin:0;padding:0;border:0;color:#644439;font:1.35em/1.4 IPix;letter-spacing:.04em}
+.patient-report dl{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #a1856755;border-left:1px solid #a1856755}
+.patient-report dl>div{display:grid;grid-template-columns:8.4em 1fr;gap:0;grid-column:1/-1;padding:0;border-bottom:1px solid #a1856755;border-right:1px solid #a1856755;min-width:0}
+.patient-report dl>div:nth-child(-n+2){grid-column:auto;grid-template-columns:4.8em 1fr}
+.patient-report dt{padding:.6em .65em;border-right:1px solid #a1856755;background:#c4a27f12;color:#88624c;-webkit-text-stroke:0}
+.patient-report dd{margin:0;padding:.6em .8em;min-width:0;text-wrap:pretty}
+.patient-report .report-treatment dd{gap:.6em}
+.patient-report .report-treatment img{width:1.1em;height:1.8em;flex-shrink:0}
+.report-signature{display:flex;justify-content:flex-end;align-items:baseline;gap:1em;margin:1em 0 0;padding:0;color:#8d6b54;border:0;background:none;font:.85em IPix}
+.report-signature span:last-child{min-width:7em;border-bottom:1px solid #a1856766;padding:0 .4em .25em;text-align:center;color:#624b41;font-size:1.1em}
+#report-close{font:1.5cqw/1 IPix;padding:.35cqw .55cqw;background:#87646b;color:#f8e2c0;border-radius:2px}
+.item-reader-content>.patient-report{padding:32px 40px;font-size:clamp(18px,1.45vw,24px);background:linear-gradient(110deg,#f9e8ce,#f1ddbc);box-shadow:0 6px 25px #21192755;border:1px solid #8d6c5540}
+
+/* 延迟出现的锁提示挂在锁上方，烟雾完整包住文字。 */
+#story-prompt[data-placement=above]{inset:auto;left:0;right:0;top:8px;transform:none;margin:0 auto;width:min(820px,92vw);max-height:none}
+#story-prompt[data-placement=above] .smoke-card{font-size:clamp(18px,1.65vw,25px);gap:10px;padding-inline:11%;--smoke-color:#eee4d2}
+#story-prompt[data-placement=above]::backdrop{background:#21172b0d}
+#lock-wheels .unified-roller{pointer-events:auto;overscroll-behavior:contain}
+#cabinet-scene .scene-back:disabled{opacity:.45;cursor:default}
+#cabinet-file-target{cursor:copy}
+#cabinet-old-guide{container-type:inline-size}
+#cabinet-old-guide:disabled{cursor:default;opacity:1}
+#cabinet-old-guide:disabled::before{animation:none;opacity:0}
+#cabinet-file-dropzone{position:absolute;left:34.5%;top:21%;width:29.7%;height:45%;pointer-events:none}
+#cabinet-file-dropzone.dragging{pointer-events:auto}
+.inventory-card[draggable=true]{user-select:none;-webkit-user-drag:element;touch-action:none}
+.inventory-card.dragging{opacity:.55}
+.archive-transfer{position:fixed;width:48px;height:62px;object-fit:contain;pointer-events:none;z-index:180;image-rendering:pixelated;filter:drop-shadow(2px 3px 1px #261c3540)}
+
+/* 牛皮纸实体与正文分层：纸边保持原样，滚动只发生在页内。 */
+.item-paper.old-guide-paper{display:flex;flex-direction:column;width:min(720px,89vw,67.2dvh);height:84dvh;max-height:900px;padding:clamp(38px,5dvh,60px) clamp(32px,4.8dvh,58px);background:transparent url('assets/polish16/aged-paper.png') center/100% 100% no-repeat;border:0;box-shadow:none;clip-path:none;overflow:hidden;filter:drop-shadow(0 7px 5px #2116244d);font:clamp(18px,2.75dvh,28px)/1.9 IPix;color:#63442f}
+.old-guide-paper h1{flex-shrink:0;margin:0 0 .8em;padding:0 0 .55em;border-bottom:3px double #986d3e70;color:#67442d;font:1.48em/1.6 IPix;letter-spacing:.16em;mix-blend-mode:multiply}
+.old-guide-ink{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a57949 transparent;mix-blend-mode:multiply;opacity:.94;outline:none;-webkit-text-stroke:.05px currentColor}
+.old-guide-ink p{margin:0 0 1.25em;text-wrap:pretty}
+.old-guide-ink p:last-child{margin-bottom:0}
+.old-guide-paper .hint-emphasis{color:#8c412a;-webkit-text-stroke:.2px currentColor;background:#d4a25245;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+@media(max-width:800px){.register-paper h1{font-size:1.4em}.item-reader-content>.patient-report{padding:28px 23px}.patient-report dl>div:nth-child(-n+2){grid-column:1/-1}.patient-report h1{font-size:1.2em}.old-guide-paper h1{font-size:1.4em}}
+
+/* 小幅环境动态：不移动场景物体，只表现原有光源与仪器工作状态。 */
+.clinic-ambience{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.clinic-ambience i{position:absolute;display:block;pointer-events:none}
+.ambient-lantern{left:84%;top:5%;width:6%;height:8%;background:radial-gradient(ellipse,#ffdc7a30,transparent 68%);animation:lantern-warmth 5.7s ease-in-out infinite}
+.ambient-lamp{left:4.5%;top:54.5%;width:9.5%;height:13%;background:radial-gradient(ellipse,#ffe8a31c,transparent 68%);animation:lantern-warmth 6.3s ease-in-out -2s infinite}
+.analyzer-scan{left:24.2%;top:34.7%;width:5.3%;height:8.3%;clip-path:polygon(7% 0,100% 0,91% 100%,0 100%);overflow:hidden}
+.analyzer-scan::before{content:'';position:absolute;inset:0 auto 0 0;width:8%;background:#a9ed8a20;animation:analyzer-sweep 4.8s linear infinite}
+.analyzer-bubble{left:32.7%;top:42%;width:2px;height:2px;background:#e1fbc79c;box-shadow:1px 0 #e1fbc74d;animation:instrument-bubble 4.3s steps(10) infinite}
+.analyzer-bubble.second{left:33.25%;top:41.6%;animation-delay:-2.1s}
+@keyframes lantern-warmth{0%,100%{opacity:.35}38%{opacity:.75}65%{opacity:.5}80%{opacity:.68}}
+@keyframes analyzer-sweep{0%{transform:translateX(-100%);opacity:0}10%,80%{opacity:1}100%{transform:translateX(1400%);opacity:0}}
+@keyframes instrument-bubble{0%{translate:0 0;opacity:0}18%{opacity:.8}82%{opacity:.6}100%{translate:1px -22px;opacity:0}}
+@media(prefers-reduced-motion:reduce){.clinic-ambience{display:none}}
+body:has(#inventory-reader[open]) #scene-task{visibility:hidden}

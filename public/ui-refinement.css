@@ -1,0 +1,49 @@
+/* The painted window X closes its document; the separate outside X leaves the computer. */
+.computer-frame>#computer-exit{position:absolute;left:84.5%;right:auto;top:10.8%;width:2.8cqw;height:2.8cqw;min-width:32px;min-height:32px;z-index:5;padding:0;display:grid;place-items:center;color:#f6dfac;background:#382335c9;border:1px solid #c39469;box-shadow:2px 2px #241b2c;font:2.3cqw/1 IPix}
+.computer-frame>#computer-exit:hover,.computer-frame>#computer-exit:focus-visible{background:#72505b;outline:2px solid #edc58d;outline-offset:2px}
+.document-bar h1{margin-right:0}
+/* Keep the recipe close button attached to its sheet, independent of scene navigation. */
+#inventory-reader .recipe-book{position:relative;padding-top:clamp(25px,3.5vw,44px)}
+#inventory-reader[data-type=recipe] .recipe-heading{padding-right:30px}
+#inventory-reader[data-type=recipe] .item-reader-close{position:absolute;inset:10px 10px auto auto;display:grid;place-items:center;width:32px;height:32px;margin:0;padding:0;background:transparent;color:#79503f;font:30px/1 IPix;border:0;box-shadow:none;border-radius:0;z-index:4}
+#inventory-reader[data-type=recipe] .item-reader-close:hover,#inventory-reader[data-type=recipe] .item-reader-close:focus-visible{background:#d4b58266;outline:1px solid #96744f;outline-offset:1px}
+/* A plain worn manual with actual, mutually exclusive spreads. */
+#inventory-reader[data-type=old-guide] .archive-book{width:min(1100px,94vw,126dvh);font-family:IPix;color:#65452e}
+.archive-book .folio-stack{display:grid;grid-template-columns:1fr;aspect-ratio:1.5;padding:9% 9% 12%;gap:0;background-image:url('assets/ui-refinement/guide-book-aged.png');perspective:1600px}
+.archive-book .folio-spread{grid-area:1/1;display:grid;grid-template-columns:1fr 1fr;gap:14%;min-height:0;min-width:0}
+.archive-book .folio-spread[hidden]{display:none!important}
+.archive-book .archive-leaf{position:relative;min-height:0;grid-area:auto;justify-content:flex-start;gap:0;padding:0;margin:0;transform:none;filter:none;background:none}
+.archive-book .archive-leaf header{font:1.6cqw/1.4 IPix;color:#886747;margin:0 0 3cqw;padding:0 0 1.2cqw;border-bottom:1px solid #9e784b80}
+.archive-book .archive-leaf h1{font:4cqw/1.4 IPix;color:#65452e;text-align:left;margin:0 0 2cqw}
+.archive-book .archive-leaf h2{font:3cqw/1.6 IPix;color:#65452e;margin:3cqw 0}
+.archive-book .archive-leaf p{font:2.25cqw/1.85 IPix;color:#73553a;margin:1.1cqw 0}
+.archive-book .archive-leaf .formula-source{font-size:1.8cqw;color:#96714b;margin-bottom:3cqw}
+.archive-book .archive-leaf dl>div{display:block;padding:1.2cqw 0 2.5cqw;border-bottom:1px solid #9e784b55}
+.archive-book .archive-leaf dt{font:1.8cqw/1.6 IPix;color:#94704d}
+.archive-book .archive-leaf dd{font:2.75cqw/1.6 IPix;color:#65452e;margin:.6cqw 0 0}
+.archive-book .archive-leaf strong{color:inherit;font-weight:normal}
+.archive-book .guide-title-page{align-items:center;justify-content:center;text-align:center;padding-bottom:6cqw}
+.archive-book .guide-title-page h1{font-size:4.6cqw;margin:3cqw 0 1.2cqw;text-align:center;letter-spacing:.15em}
+.archive-book .guide-title-page>small{font-size:1.8cqw;color:#987651}
+.archive-book .guide-title-page p{font-size:1.5cqw;letter-spacing:.3em}
+.archive-book .folio-page-number{position:absolute;bottom:0;left:0;right:0;text-align:center;font:1.25cqw/1.4 IPix;color:#9a7956}
+.archive-book .archive-leaf .folio-turn{position:absolute;top:auto;bottom:-1cqw;transform:none;width:4.5cqw;height:4.5cqw;min-width:32px;min-height:32px;padding:0;margin:0;display:grid;place-items:center;font:4cqw/1 IPix;border:0;border-radius:0;background:transparent;color:#805c35;box-shadow:none}
+.archive-book .archive-leaf .folio-turn.forward{right:-2cqw;left:auto}
+.archive-book .archive-leaf .folio-turn.backward{left:-2cqw;right:auto}
+.archive-book .archive-leaf .folio-turn:is(:hover,:focus-visible){color:#503321;background:#c59d5c33;outline:1px solid #b08a58}
+.archive-book .archive-leaf .folio-turn:disabled{visibility:visible;opacity:.3}
+.folio-moving-page{position:absolute;top:7%;bottom:12%;width:41%;z-index:5;pointer-events:none;background:#d6b778;box-shadow:inset 4px 0 8px #80523244,4px 2px 10px #4f352855;border:1px solid #b88e54}
+.folio-moving-page.turn-forward{left:50%;transform-origin:left center}
+.folio-moving-page.turn-back{right:50%;transform-origin:right center}
+.archive-book .folio-action{margin-top:.3em;min-height:2.8em}
+/* Hint at the door surface with soft light; never draw a rectangle around it. */
+.cabinet-door-hit,.cabinet-door-hit:hover,.cabinet-door-hit:focus-visible{border:0;outline:0;outline-offset:0;background:transparent;box-shadow:none}
+.cabinet-door-hit::before{content:'';position:absolute;inset:5% 14%;border-radius:42%;background:#ffe3a526;box-shadow:0 0 24px 10px #f7cc7359,inset 0 0 24px #ffe5aa59;filter:blur(12px);opacity:.28;animation:cabinet-door-breathe 3s ease-in-out infinite;pointer-events:none}
+.cabinet-door-hit:hover::before,.cabinet-door-hit:focus-visible::before{opacity:.85;animation:none}
+@keyframes cabinet-door-breathe{50%{opacity:.52}}
+@media(prefers-reduced-motion:reduce){.cabinet-door-hit::before{animation:none}}
+@media(max-width:600px) and (max-aspect-ratio:1/1){
+ .computer-frame>#computer-exit{left:auto;right:3%;top:calc(50% - 40dvh - 38px);width:34px;height:34px;font-size:28px}
+ #computer-scene[data-view=guide] #mail-close{display:block;left:auto;right:5%;top:calc(50% - min(36dvh,305px) + 8px);width:32px;height:32px;z-index:4;color:#634151;font-size:24px}
+ #computer-scene[data-view=guide] #mail-close::after{content:'×'}
+}

@@ -1,0 +1,88 @@
+/* The same physical bottles and brass instruments from the cabinet. */
+.pipe-cell.device{cursor:help}
+.pipe-cell .device-tip{position:absolute;left:50%;bottom:92%;transform:translateX(-50%);z-index:12;white-space:nowrap;padding:.4em .65em;background:#f0dfbf;color:#523a42;border:1px solid #a28568;box-shadow:2px 3px #211d29a8;font:clamp(12px,1cqw,18px)/1.4 IPix;opacity:0;visibility:hidden;pointer-events:none}
+.pipe-cell.device:is(:hover,:focus){z-index:10}
+.pipe-cell.device:is(:hover,:focus) .device-tip{opacity:1;visibility:visible}
+.device .device-icon{background:#3d303b;box-shadow:none;inset:7%}
+.device .device-icon img{position:absolute;inset:0;min-height:0;min-width:0;width:100%;height:100%;object-fit:contain}
+.device.goal .device-icon{background:#59434a;filter:drop-shadow(0 0 3px #e7c48788)}
+.process-actions{display:flex;gap:.65em;flex-wrap:wrap}
+.process-actions button{margin:0}
+/* A continuous temperature field, a green safe zone, and a pale pointer. */
+.heat-zone{background:#30483f;border-color:#a48e6b;box-shadow:inset 3px 3px #5c6850,inset -3px -3px #263932}
+.heat-apparatus{background:none}
+.thermometer{width:clamp(65px,6.5cqw,110px);margin-left:0;background:linear-gradient(to top,#789d9f 0%,#aaa985 48%,#b97e64 100%);border:2px solid #829281;outline:0;box-shadow:inset 2px 0 #e4dab730,3px 4px #23372f}
+.thermo-rail,.temperature-ticks{display:none}
+.thermometer .safe-band,.heat-zone.temperature-safe .safe-band{left:-7%;width:114%;background:#8fc48c;box-shadow:none;border:1px solid #a6cf9a}
+.thermometer .heat-needle{height:9px;left:-18%;width:136%;background:#fff1c8;box-shadow:0 2px #6c765577}
+.heat-needle::before{display:none}
+.heat-controls small{color:#f1e1bf}
+.heat-zone.burning{box-shadow:inset 3px 3px #738262,inset -3px -3px #263932}
+.crystal-grid{background:#30483f;border-color:#8a8f78;box-shadow:inset 0 0 0 2px #597166,0 4px #23372f}
+.crystal-grid button,.crystal-grid button.cold{background:#2d4653;border-color:#63777d;box-shadow:inset 2px 2px #435f68,inset -2px -2px #263e49}
+.crystal-grid button:hover{background:#3c5965}
+.crystal-grid button img{width:110%;height:110%}
+/* Read and switch the lamp on the desk itself; the paper is A4 in every view. */
+#chapter-two.research-desk{container-type:size}
+#chapter-two.research-desk .desk-document{position:absolute;left:50%;top:calc(50% - 3dvh);transform:translate(-50%,-50%);width:calc(84dvh * 210 / 297);height:84dvh;aspect-ratio:210/297;max-height:none;max-width:80%;margin:0;padding:4.8dvh 3.5dvh;overflow:hidden;z-index:2;box-sizing:border-box;border:0;box-shadow:none;filter:drop-shadow(4px 5px 3px #20151ca0);background:transparent url('assets/polish16/aged-paper.png') center/100% 100% no-repeat;color:#654a33;font:1.9dvh/1.55 IPix;display:flex;flex-direction:column;justify-content:flex-start}
+#chapter-two .desk-document header{text-align:center;border-bottom:1px solid #9b7958;margin:0 0 2dvh;padding:0 0 1.5dvh}
+#chapter-two .desk-document header>span{font-size:.75em;color:#8f7151}
+#chapter-two .desk-document h1{font-size:2em;line-height:1.4;margin:.3em 0 0;letter-spacing:0}
+#chapter-two .desk-document section{display:block;margin:0;padding:1.5dvh 0;border-bottom:1px solid #946b474d}
+#chapter-two .desk-document h2{font-size:.95em;margin:0 0 .55em;color:#8c6949}
+#chapter-two .desk-document .project-id{font-size:2.25em;line-height:1.4;text-align:center;margin:.2em 0}
+#chapter-two .desk-document .ink-glyphs{display:grid;grid-template-columns:repeat(7,1em);justify-content:center;gap:.2em .04em;font-size:2.2em;line-height:1.5;margin:.35em 0}
+#chapter-two .desk-document .lab-notes{font-size:.95em;line-height:1.7;gap:1dvh;flex:1 0 auto;margin:1dvh 0;padding:0;justify-content:space-evenly}
+#chapter-two .desk-document .lab-notes>div{padding-left:.6em;border-left:1px solid #a9885f80}
+#chapter-two .desk-document .lab-notes .former-goal{padding:0;border:0}
+#chapter-two .desk-document footer{font-size:.78em;margin-top:auto;padding-top:.8em;border-top:1px solid #9b7958}
+.project-fragment{display:inline-block}
+.ink-lit .project-fragment{clip-path:inset(0 0 50% 0)}
+.ink-dark .project-fragment{clip-path:inset(50% 0 0 0)}
+.lab-paper.ink-lit .project-id span,.lab-paper.ink-dark .project-id span{visibility:visible}
+#chapter-two.research-desk .desk-document.ink-dark{background-color:#24252a;background-blend-mode:multiply;color:#b9f2c1;mask:url('assets/polish16/aged-paper.png') center/100% 100% no-repeat}
+#chapter-two .desk-document.ink-dark :is(header,footer,h2,.lab-notes){visibility:hidden}
+#chapter-two .desk-document.ink-dark :is(.ink-glyphs,.project-id){color:#b1efbd;text-shadow:0 0 .18em #88d4a5,0 0 .5em #71d2a17a}
+#chapter-two .desk-document.ink-dark section{border-color:transparent}
+#chapter-two.research-desk .ch2-point{z-index:3}
+#chapter-two.research-desk .desk-lamp:is(:hover,:focus-visible){filter:drop-shadow(0 0 9px #e8c47f);outline:0}
+#chapter-two .desk-actions{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);display:flex;justify-content:center;gap:.6em;z-index:4;font-size:1.25cqw}
+#chapter-two .desk-document.formula-sheet{justify-content:center}
+#chapter-two .desk-document.formula-sheet header{margin-bottom:6dvh}
+#chapter-two .formula-sheet dt{gap:.5em;align-items:center;font-size:1.2em}
+#chapter-two .formula-sheet dt img{width:3em;height:4em;object-fit:contain;image-rendering:pixelated}
+#chapter-two .formula-sheet dt small{display:block;margin-top:.5em;font-size:.7em}
+#chapter-two .formula-sheet dl>div{padding:2dvh 0}
+#chapter-two .formula-sheet dd{font-size:1.3em;white-space:nowrap}
+#chapter-two .desk-document.formula-sheet footer{font-size:1.1em;margin:5dvh 0 0;border:0;padding:0}
+/* The matching A4 archive and transcription sheets also sit at the screen center. */
+#chapter-two.document-view .lab-inspector{padding:4dvh 4vw;background:#211820a8;gap:1.5dvh}
+#chapter-two.document-view .lab-paper,#inventory-reader[data-type=lab-archive] .lab-paper{flex:none;width:calc(82dvh * 210 / 297);height:82dvh;aspect-ratio:210/297;max-width:90vw;max-height:none;padding:4dvh 3.4dvh;box-sizing:border-box;font-size:clamp(12px,1.7dvh,20px);overflow:auto;display:flex;flex-direction:column}
+#chapter-two.document-view .lab-paper.answer-sheet{justify-content:center}
+#chapter-two.document-view .lab-paper.appointment-card{justify-content:center}
+#chapter-two.document-view .lab-paper.appointment-card h1{font-size:3em}
+#inventory-reader[data-type=lab-archive] .item-reader-content{align-items:center;padding:3dvh 4vw;background-image:linear-gradient(#26181dcf,#26181dcf),url('assets/ui-refinement/desk-clear.png')}
+#inventory-reader[data-type=lab-archive] .lab-paper section{display:block}
+#inventory-reader[data-type=lab-archive] .lab-paper h1{font-size:1.9em}
+#chapter-two .appt-icon{top:4%;left:3%;bottom:auto}
+.research-dust{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+.research-dust i{position:absolute;width:2px;height:2px;background:#c2b89a;opacity:.18;animation:research-dust-float 13s linear infinite}
+.research-dust i:nth-child(3n){width:3px;height:2px;opacity:.25}
+@keyframes research-dust-float{0%{transform:translate(0,0);opacity:0}20%,80%{opacity:.25}100%{transform:translate(23px,-42px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.research-dust i{animation:none}}
+@media(max-width:700px){#chapter-two .desk-actions{font-size:12px}#chapter-two .appt-icon{font-size:14px}}
+
+#chapter-two .desk-document.ink-full header{margin-bottom:1dvh;padding-bottom:1dvh}
+#chapter-two .desk-document.ink-full h1{font-size:1.6em}
+#chapter-two .desk-document.ink-full section{padding:1dvh 0}
+#chapter-two .desk-document.ink-full :is(.project-id,.ink-glyphs){font-size:1.65em;line-height:1.4;margin:.2em 0}
+#chapter-two .desk-document.ink-full .lab-notes{font-size:.86em;line-height:1.55;flex:1 1 auto}
+#chapter-two .desk-document.ink-full footer{flex:none}
+#reading-hint[data-scene],#reading-hint[data-placement]{left:50%;top:50%;transform:translate(-50%,-50%);width:min(820px,92vw);padding:40px 10%;text-align:center}
+#scene-task{left:50%;top:50%;transform:translate(-50%,-50%)}
+
+/* Keep document controls within the visible viewport when the scenery is cropped. */
+#chapter-two .chapter-puzzle-skip,#chapter-two.document-view .chapter-puzzle-skip{right:max(16px,calc((100% - 100vw)/2 + 16px));bottom:max(16px,calc((100% - 100dvh)/2 + 16px))}
+#chapter-two .room-tools{right:max(3%,calc((100% - 100vw)/2 + 24px));bottom:max(5%,calc((100% - 100dvh)/2 + 24px))}
+#chapter-two .desk-actions{bottom:max(2dvh,calc((100% - 100dvh)/2 + 2dvh));font-size:clamp(14px,1.25vw,22px)}
+#chapter-two .appt-icon{left:max(3%,calc((100% - 100vw)/2 + 24px));top:max(4%,calc((100% - 100dvh)/2 + 24px))}

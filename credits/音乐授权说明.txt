@@ -1,0 +1,12 @@
+第四章音乐与声音
+
+Lost in a bad place (horror ambience loop)
+作者：congusbongus
+来源：https://opengameart.org/content/lost-in-a-bad-place-horror-ambience-loop
+原文件：https://opengameart.org/sites/default/files/lost_2.ogg
+许可：CC0 1.0，公开页面标注。下载日期：2026-12-12。
+使用文件：chapter2-art/chapter4-lost.ogg（原文件未改动）。
+场景：地下档案探索、身份识别、零号记忆。已与原游戏配乐衔接，音量受音乐设置控制。
+
+其余配乐沿用本工程的原创程序化乐谱；第四章短促幽灵声、冲击提示由 Web Audio 合成。
+终端中文提示为本机系统语音离线录制，音量受音效设置控制。

@@ -1,0 +1,103 @@
+// 电脑场景只切换屏幕内容；外部房间与显示器始终使用同一张邮件底图。
+window.ComputerScene=(()=>{
+ let active=false,view='mail',previousFocus=null,scrollPosition=0;
+ const layer=document.createElement('section');layer.id='computer-scene';layer.hidden=true;layer.setAttribute('aria-label','诊所电脑');
+ layer.innerHTML=`<div class="computer-frame"><img class="computer-base" src="assets/computer-lock-000.png" alt="诊所电脑邮件界面" draggable="false"><img class="computer-lock-fix" src="assets/computer-lock-000.png" alt="" aria-hidden="true" draggable="false">
+ <div id="computer-mail-text">
+ <div class="mail-sidebar"><h2>能力调适诊所</h2><span class="side-inbox">收件箱（1）</span><span class="side-important">重要</span><span class="side-sent">已发送</span><span class="side-draft">草稿</span><span class="side-trash">回收站</span></div>
+ <div class="mail-copy"><header class="mail-heading"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M2 2h28v20H2zM2 3l14 11L30 3M2 22l9-9m19 9-9-9"/></svg><h2>工作流程与现行调适标准的通知</h2></header><div class="mail-meta"><div><span>发件人：</span>医疗管理部门</div><div><span>主题：</span>关于工作流程与现行调适标准</div></div><div class="mail-letter"><p>欢迎加入能力调适诊所。</p><p>请在<strong class="hint-emphasis">首次接诊前</strong>阅读随信附上的工作说明。</p><p>每次配药都会<strong>自动留样</strong>，留样储存在<strong>药剂分析仪</strong>中。</p></div><button id="mail-attachment" class="computer-hotspot" aria-label="阅读附件：工作说明" aria-describedby="attachment-hint"><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M4 1h10l6 6v20H4zM14 1v7h6M8 13h8M8 18h8M8 22h5"/></svg><span class="attachment-label">现行调适指南.pdf（3.2 MB）</span><span class="attachment-open" aria-hidden="true">↗</span></button><span id="attachment-hint"><strong class="hint-emphasis">点击附件</strong>，阅读工作说明</span></div>
+ </div><div id="computer-home" hidden><h1>能力调适诊所</h1><div class="desktop-apps"><button id="desktop-mail"><img class="desktop-folder-icon" src="assets/mail-folder.svg" alt="">邮件</button></div></div>
+ <div id="computer-document" hidden><img src="assets/computer-guide.png" alt="" draggable="false"><header class="document-bar"><img src="assets/guide-icon.svg" alt=""><h1>工作说明</h1></header><article class="guide-copy" id="work-guide" tabindex="0" aria-label="工作说明，可上下滚动阅读">
+${WorkGuide.html}</article></div>
+ <button id="mail-close" class="computer-hotspot" aria-label="关闭邮件，返回电脑主页"></button>
+ <button id="computer-back" data-scene-back aria-label="离开电脑，返回诊疗室">‹ 返回</button>
+ </div></section>`;
+ document.body.append(layer);
+ const $=s=>layer.querySelector(s),guide=$('#work-guide');
+ const firstMail={title:$('.mail-heading h2').textContent,meta:$('.mail-meta').innerHTML,html:$('.mail-letter').innerHTML};
+ function renderMail(letter,copy=$('.mail-copy')){
+  copy.querySelector('.mail-heading h2').textContent=letter?.title||firstMail.title;
+  const meta=copy.querySelector('.mail-meta');meta.replaceChildren();
+  if(letter){for(const [label,value] of [['发件人：',letter.sender],['主题：',letter.subject]]){const row=document.createElement('div'),caption=document.createElement('span');caption.textContent=label;row.append(caption,document.createTextNode(value));meta.append(row)}}
+  else meta.innerHTML=firstMail.meta;
+  const body=copy.querySelector('.mail-letter');body.innerHTML=letter?.html||firstMail.html;body.scrollTop=0;
+ }
+
+ function mailMemory(letter){
+  const memory=document.createElement('section');memory.className='c4-mail-memory';
+  memory.setAttribute('aria-label','回忆中的诊所邮箱');
+  const frame=document.createElement('div');frame.className='computer-frame';
+  const sidebar=$('.mail-sidebar').cloneNode(true),copy=$('.mail-copy').cloneNode(true);
+  copy.hidden=false;copy.querySelector('#mail-attachment').remove();copy.querySelector('#attachment-hint').remove();
+  renderMail(letter,copy);
+  copy.querySelector('.mail-letter').tabIndex=0;
+  frame.append($('.computer-base').cloneNode(false),sidebar,copy);memory.append(frame);
+  return memory;
+ }
+ const report=document.createElement('section');report.id='computer-report';report.hidden=true;report.innerHTML='<div class="computer-report-content"></div>';layer.querySelector('.computer-frame').append(report);
+ const records=document.createElement('button');records.id='desktop-records';records.hidden=true;records.innerHTML='<img class="desktop-folder-icon" src="assets/records-folder.svg" alt=""><span>病历</span><small>新病历</small>';$('#computer-home .desktop-apps').append(records);records.onclick=()=>setView('report');
+ function updateMailGuidance(){const needed=view==='mail'&&!GameState.flags.workGuideRead;$('#mail-attachment').classList.toggle('needs-reading',needed);$('#attachment-hint').hidden=!needed}
+ function setView(next){if(StoryPrompt.active||GameClock.paused)return;SceneMotion.change(layer.querySelector('.computer-frame'),()=>applyView(next))}
+ function applyView(next){
+  if(view==='guide'&&next!=='guide')leaveGuide();
+  view=next==='mail'&&window.Chapter3?.active&&Chapter3.round===6&&['mail','mailThought','archiveMap','archiveLab','archives','transferred','transferRecord','permission','floor','passageStatus','complete'].includes(Chapter3.step)?'third-mail':next;
+  DialogueJournal.action({home:'打开了电脑桌面。',mail:'查看了医疗管理部门的邮件。',guide:'打开了附件《现行调适指南》。','third-mail':'查看了永久调适方案通知。',report:window.Chapter3?.active?('查阅了 '+ThirdChapterVisits[Chapter3.round].name+' 的复诊病历。'):window.Chapter2?.active?(Chapter2.dose?'查阅了 Nox 的治疗报告。':'查看并记录了 Nox 的症状。'):GameState.sample?'查看了 Vitra 的治疗报告。':'查看并记录了 Vitra 的症状。'}[view]);
+  layer.dataset.view=view;
+  updateMailGuidance();
+  $('#computer-home').hidden=view!=='home';
+  $('#computer-mail-text').hidden=['home','report'].includes(view);
+  layer.querySelector('.mail-copy').hidden=!['mail','third-mail'].includes(view);
+  $('#computer-document').hidden=view!=='guide';
+  $('#mail-attachment').hidden=view!=='mail';
+  $('#mail-close').hidden=['home','report'].includes(view);
+  report.hidden=view!=='report';
+  records.querySelector('small').textContent=(window.Chapter2?.active?Chapter2.dose:GameState.sample)?'新病历':'记录症状';
+  records.hidden=!window.Chapter3?.active&&!window.Chapter2?.active&&!GameState.flags.reportAvailable&&!GameState.flags.vitraInterviewComplete;
+  $('#mail-close').setAttribute('aria-label',view==='guide'?'关闭附件，返回邮件':'关闭邮件，返回电脑主页');
+  const pendingMail=window.Chapter3?.active&&Chapter3.step==='mail'&&view!=='third-mail';$('#desktop-mail').classList.toggle('unread-mail',pendingMail);$('#desktop-mail').setAttribute('aria-label',pendingMail?'邮件：新的永久调适通知':'邮件');
+  if(view==='third-mail'){renderMail(Chapter3.mail());$('#mail-close').focus({preventScroll:true})}else if(view==='report'){
+   const content=report.querySelector('.computer-report-content');
+   if(window.Chapter3?.active){content.replaceChildren(Chapter3.report())}
+   else if(window.Chapter2?.active){content.replaceChildren(Chapter2.report())}
+   else if(GameState.sample){
+    content.replaceChildren(PatientReport.create());GameState.flags.reportOpened=true;
+    if(!GameState.flags.reportPrinted&&['report','print'].includes(GameState.stage)){
+     const actions=document.createElement('div');actions.className='report-print-actions';
+     const print=document.createElement('button');print.type='button';print.id='report-print';print.textContent='打印病历';
+     print.onclick=()=>{if(print.disabled||GameClock.paused||StoryPrompt.active)return;print.disabled=true;FollowupChapter.requestPrint();close()};
+     actions.append(print);content.querySelector('.visit-sign').append(actions);
+    }
+   }
+   else{content.replaceChildren(PatientReport.intake());if(!GameState.flags.symptomsRead)PatientReport.typeSymptoms(content.querySelector('.symptoms-line'));GameState.flags.symptomsRead=true}
+   VisitRecords.attach(content,window.Chapter3?.active?Chapter3.round:window.Chapter2?.active?2:1);
+   $('#computer-back').focus({preventScroll:true});
+  }else if(view==='guide'){
+   ReadingHint.stop('computer');
+   guide.focus({preventScroll:true});
+   guide.scrollTop=scrollPosition;
+   GameState.flags.workGuideOpened=true;
+   requestAnimationFrame(checkRead);
+  }else if(view==='home')$('#desktop-mail').focus();
+  else if(view==='mail'){renderMail();$('#mail-attachment').focus()}
+ }
+ function open(initialView){window.SceneTask?.hide();if(active||GameClock.paused)return;previousFocus=document.activeElement;active=true;document.querySelector('main').inert=true;layer.hidden=false;const next=window.Chapter3?.active||window.Chapter2?.active||GameState.flags.reportAvailable||GameState.flags.vitraInterviewComplete?'home':'mail';const needsRecord=window.Chapter3?.active?['observe','medical','reviewNew'].includes(Chapter3.step):window.Chapter2?.active?Chapter2.step==='medical':!GameState.flags.reportReviewed;records.classList.toggle('unread-report',needsRecord);records.querySelector('small').hidden=!needsRecord;applyView(typeof initialView==='string'?initialView:next);SceneMotion.enter(layer);if((initialView||next)==='mail'){GameState.flags.emailOpened=true;window.dispatchEvent(new Event('computer-mail-opened'));if(GameState.flags.workGuideRead)ReadingHint.arm('computer',layer)}if(matchMedia('(max-width:800px)').matches)requestAnimationFrame(()=>layer.scrollLeft=(layer.scrollWidth-layer.clientWidth)/2)}
+ function close(){if(!active||StoryPrompt.active||GameClock.paused)return;if(view==='guide')leaveGuide();DialogueJournal.action('离开了诊所电脑。');const wasReport=view==='report';ReadingHint.stop('computer');SceneMotion.change(layer,()=>{active=false;layer.hidden=true;document.querySelector('main').inert=false;previousFocus?.focus({preventScroll:true});window.dispatchEvent(new Event('computer-closed'));if(wasReport)window.dispatchEvent(new Event('patient-report-closed'))})}
+ $('#mail-attachment').onclick=()=>setView('guide');$('#mail-close').onclick=()=>setView(view==='guide'?'mail':'home');$('#desktop-mail').onclick=()=>setView('mail');$('#computer-back').onclick=close;
+ // 仅电脑外部房间背景退出；屏幕、显示器边框及底座不会误触返回。
+ const frame=layer.querySelector('.computer-frame');let press=null;
+ frame.addEventListener('pointerdown',e=>press=[e.clientX,e.clientY]);
+ frame.addEventListener('click',e=>{if(e.target.closest('button,article,#computer-home'))return;if(press&&Math.hypot(e.clientX-press[0],e.clientY-press[1])>8)return;const r=frame.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;if(x<.16||x>.845||y<.125||y>.94||(y>.865&&(x<.34||x>.66)))close()});
+ function checkRead(){
+  if(!active||view!=='guide'||GameClock.paused||!guide.clientHeight)return;
+  const atEnd=guide.scrollHeight-guide.scrollTop-guide.clientHeight<=2;
+  if(atEnd)WorkGuide.collect();
+ }
+ function leaveGuide(){
+  checkRead();
+  scrollPosition=GameState.flags.workGuideRead?0:guide.scrollTop;
+ }
+ window.addEventListener('work-guide-read',()=>{updateMailGuidance();if(active)ReadingHint.arm('computer',layer)});
+ window.addEventListener('game:pause',checkRead);guide.addEventListener('scroll',checkRead,{passive:true});new ResizeObserver(checkRead).observe(guide);
+ document.addEventListener('keydown',e=>{if(!active||StoryPrompt.active||GameClock.paused)return;if(e.key==='Escape'){e.preventDefault();if(view==='guide')setView('mail');else if(['mail','third-mail'].includes(view))setView('home');else close()}});
+ return {open,close,setView,mailMemory,get active(){return active},get view(){return view}};
+})();

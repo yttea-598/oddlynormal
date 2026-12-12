@@ -1,0 +1,29 @@
+/* 场景与文字共用同一坐标系；表格显示在原夹板纸面内。 */
+#register-scene{position:fixed;inset:0;z-index:30;overflow:hidden;background:#30212c;color:#52333f;font-family:IPix,monospace}
+.register-frame{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100vw,177.6833156dvh);height:max(100dvh,56.2799043vw);container-type:inline-size}
+.register-backdrop{display:block;width:100%;height:100%;object-fit:fill;image-rendering:pixelated;user-select:none;pointer-events:none}
+.register-paper{position:absolute;left:50%;top:23.5%;transform:translateX(-50%);width:min(39%,calc(100vw - 40px));height:57.5%;padding:.3% .7% 1%;overflow:hidden;touch-action:auto;outline:none;font-size:clamp(16px,1.12cqw,32px);line-height:1.45}
+.register-paper h1{font-family:inherit;font-size:1.65cqw;line-height:1.4;font-weight:400;text-align:center;margin:0 0 .65em;color:#4a2f3a}
+.register-paper p{margin:0 0 .8em}
+.register-paper table{width:100%;border-collapse:collapse;table-layout:fixed;font-family:inherit;font-size:inherit;line-height:1.4}
+.register-number{width:8%}.register-symbol{width:9%}.register-name{width:25%}.register-effect{width:58%}
+.register-paper th,.register-paper td{border:1px solid #a16e6655;padding:.27em .3em;vertical-align:middle;font-weight:400;text-align:left;overflow-wrap:anywhere}
+.register-paper thead th{background:#a8736320;color:#4a2f3a;text-align:center;white-space:nowrap;padding:.4em .1em;border-bottom:2px solid #986e6280}
+.register-paper tbody td:nth-child(-n+2){text-align:center}
+.register-paper tbody th{white-space:nowrap}
+.medicine-symbol{display:inline-block;width:1em;height:1em;vertical-align:middle;fill:currentColor;color:#704856}
+#register-back{position:fixed;left:2%;top:3%;padding:8px 14px;border:0;background:#241b25a6;color:#ead4a8;font-family:IPix,monospace;font-size:clamp(24px,3vw,40px);line-height:1}
+#register-back:hover{background:#48313cbf}
+@media(max-aspect-ratio:4/3){.register-paper{font-size:clamp(16px,2.3vw,23px);padding:1% .5%;height:57.5%}.register-paper h1{font-size:1.4em}.register-number{width:9%}.register-symbol{width:10%}.register-name{width:28%}.register-effect{width:53%}.register-paper tbody th{white-space:normal}}
+
+/* IPix 墨迹乘色融入纸张，不加投影；四角投影由 register.js 随窗口计算。 */
+.register-paper{left:0;top:0;transform-origin:0 0;padding:2px 8px 14px;color:#704c53;mix-blend-mode:multiply;opacity:.9;text-shadow:none;font-family:IPix,monospace;font-size:clamp(16px,1.12cqw,32px)}
+.register-paper h1{color:inherit;font-family:inherit;font-weight:400}
+.register-paper th,.register-paper td{border-color:#996b6842}
+.register-paper thead th{background:transparent;color:inherit;border-bottom:1px solid #996b6870}
+.register-paper .medicine-symbol{color:inherit}
+#register-back{left:auto;right:2%;top:3%;font-size:clamp(25px,3vw,40px)}
+@media(max-aspect-ratio:4/3){.register-paper{font-size:clamp(16px,2.3vw,23px);padding:2px 6px 12px}}
+.register-paper th,.register-paper td{padding:.2em .3em;line-height:1.35}
+.register-paper h1{margin-bottom:.45em}
+.register-paper p{margin-bottom:.5em}

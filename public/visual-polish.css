@@ -1,0 +1,89 @@
+/* The crafting instruments use the clinic's plum wood, warm brass and pixel edges. */
+.bench-panel:has(.process-body){background:#352235;border:4px solid #bb8151;outline:3px solid #442937;box-shadow:inset 0 0 0 3px #704454,inset 0 0 0 6px #3d293d,0 7px #221827}
+.bench-panel:has(.process-body) header{display:flex;align-items:center;justify-content:space-between;gap:1em}
+.bench-panel:has(.process-body) header h1{font-size:clamp(23px,2.1cqw,38px)}
+.process-body{display:flex;flex-direction:column;align-items:center;gap:.65em}
+.process-body>.pipe-grid{width:min(100%,55dvh);height:auto;flex:none;aspect-ratio:1;margin:.25em auto;border:4px solid #d6a267;outline:3px solid #634347;background:#482c40;box-shadow:0 0 0 6px #281d2e,5px 6px #211725}
+.pipe-cell{border:1px solid #6c4657;background:#493045;box-shadow:inset 2px 2px #664053,inset -2px -2px #302435;overflow:visible}
+.pipe-cell:nth-child(even){background:#412b40}
+.pipe-cell.void{background:#302336;box-shadow:inset 2px 2px #271e2e}
+.pipe-cell:focus-visible{outline:3px solid #ffe9aa;outline-offset:-3px;z-index:3}
+.pipe-cell.goal{outline:2px solid #f7d78f;outline-offset:-4px;background:#6b4553}
+.pipe-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
+.device .device-icon{position:absolute;inset:8%;display:grid;place-items:center;padding:0;background:#3d2939;border:0;line-height:1;box-shadow:2px 2px #201927}
+.device-icon svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.device-icon img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.device.goal .device-icon{background:#513346}
+.pipe-cell.flowing:not(.device){background:#554050}
+.process-body>button{align-self:flex-start}
+.heat-zone{width:100%;height:54dvh;max-height:none;min-height:220px;flex:none;display:grid;grid-template-columns:58% 42%;gap:0;align-items:center;border:3px solid #9f6c55;background:#35263b;box-shadow:inset 3px 3px #644055,inset -3px -3px #231b2d;cursor:default}
+.heat-apparatus{height:100%;min-height:0;position:relative;display:block;background:repeating-linear-gradient(0deg,transparent 0,transparent 62px,#64415333 62px,#64415333 64px)}
+.heater-illustration{position:absolute;top:4%;left:50%;transform:translateX(-50%);height:92%;aspect-ratio:1061/1450}
+.heater-illustration>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;image-rendering:pixelated}
+.heater-illustration>.burner-flame{position:absolute;inset:0;background:url('assets/pixel-polish-v2/heater.png') center/100% 100% no-repeat;clip-path:polygon(50% 66%,64% 66%,64% 77%,50% 77%);transform:none;transform-origin:57% 77%;image-rendering:pixelated}
+.heater-sprite{height:100%;width:auto;max-width:100%;image-rendering:pixelated;overflow:visible}
+.heat-controls{height:88%;min-height:0;display:flex;flex-direction:column;align-items:center;gap:1.1em;padding:1em 0}
+.heat-controls small{font-size:clamp(12px,1.05cqw,19px);color:#dec8ab;white-space:nowrap}
+.thermometer{position:relative;width:clamp(42px,4.2cqw,78px);height:auto;flex:1;min-height:160px;margin-left:1.8em;background:repeating-linear-gradient(0deg,#783d50 0,#783d50 12px,#8f4655 12px,#8f4655 14px);border:4px solid #d4a776;outline:3px solid #4d3345;box-shadow:inset 4px 0 #4c2b41,inset -4px 0 #4c2b41,4px 5px #231b2c;cursor:pointer;touch-action:none;user-select:none}
+.thermometer:focus-visible{outline:3px solid #fff0b9;outline-offset:5px}
+.thermometer .safe-band{background:#789869;box-shadow:inset 0 3px #c0d99a,inset 0 -3px #425b54;z-index:1;left:0;width:100%}
+.thermometer .heat-needle{z-index:4;height:4px;background:#fff0c7;left:-22%;width:144%;box-shadow:0 3px #3e2940}
+.heat-needle::before{content:'';position:absolute;left:-6px;top:-4px;width:10px;height:12px;background:#f6cf8a;clip-path:polygon(0 0,50% 0,100% 50%,50% 100%,0 100%)}
+.thermo-rail{position:absolute;inset:0;z-index:2;background:repeating-linear-gradient(0deg,transparent 0,transparent calc(10% - 2px),#eac99b99 calc(10% - 2px),#eac99b99 10%);width:24%;right:0;left:auto;pointer-events:none}
+.temperature-ticks{position:absolute;inset:-.6em calc(100% + 13px) -.6em auto;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;color:#d5bda0;font-size:.8em;pointer-events:none}
+.temperature-ticks em{font-style:normal}
+.burner-flame{transform-box:fill-box;transform-origin:50% 100%;transform:scale(.7,.65)}
+.heat-zone.burning{box-shadow:inset 3px 3px #8d5d55,inset -3px -3px #231b2d}
+.burning .burner-flame{animation:burner-flicker .32s steps(2,end) infinite}
+.burning .flask-bubbles{animation:bubble-rise .7s steps(4,end) infinite}
+.heat-zone.temperature-safe .safe-band{background:#90b47b}
+@keyframes burner-flicker{0%,100%{transform:scale(1.04,1.12);filter:brightness(1.07)}50%{transform:scale(1.12,1.04);filter:brightness(1.2)}}
+@keyframes bubble-rise{0%{transform:translateY(0);opacity:.8}75%{transform:translateY(-8px);opacity:1}100%{transform:translateY(-9px);opacity:0}}
+.process-body progress{display:block;flex:none;appearance:none;height:15px;width:100%;margin:.3em 0;border:2px solid #a77b56;background:#211c2b;box-shadow:0 2px #1e1725}
+.process-body progress::-webkit-progress-bar{background:#211c2b}
+.process-body progress::-webkit-progress-value{background:#d6ae6b;box-shadow:inset 0 3px #ffe3a2,inset 0 -3px #987149}
+.process-body progress::-moz-progress-bar{background:#d6ae6b}
+.process-actions{align-self:flex-start}
+.crystal-grid{width:min(100%,55dvh);flex:none;gap:.55em;margin:.25em auto;padding:1em;background:#302337;border:3px solid #ad7a59;box-shadow:inset 0 0 0 3px #543549,0 4px #211829}
+.crystal-grid button{border:2px solid #8f6654;background:#423048;box-shadow:inset 2px 2px #644355,inset -3px -3px #271d32;min-width:0;padding:0;display:grid;place-items:center;overflow:hidden}
+.crystal-grid button::before{content:none}
+.crystal-grid button img{display:block;width:116%;max-width:none;height:116%;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+.crystal-grid button.cold{border-color:#7f8c9c;background:#333249;box-shadow:inset 2px 2px #555771,inset -3px -3px #231e32}
+.crystal-grid button:focus-visible{outline:3px solid #ffe2a1;outline-offset:3px}
+.report-print-actions{display:flex;justify-content:flex-end;margin:.85em 0 .15em}
+#report-print{font:inherit;font-size:.85em;padding:.45em 1.35em;color:#ffebc5;background:#624050;border:2px solid #a98159;box-shadow:inset 0 0 0 2px #7d5260,2px 3px #ceb28c;cursor:pointer}
+#report-print:hover{background:#7a4c5b}#report-print:disabled{opacity:.65}
+/* A two-page, bound volume. Text remains selectable and sharp. */
+#inventory-reader[data-type=old-guide] .item-reader-content{display:grid;place-items:center;padding:2dvh 2vw;overflow:auto}
+.archive-book{width:min(1100px,94vw,124dvh);color:#67422f;font:clamp(14px,1.5vw,22px)/1.55 IPix;text-align:left}
+.folio-stack{display:grid;grid-template-columns:1fr 1fr;gap:8%;aspect-ratio:1.5;padding:13% 10% 13%;background:url('assets/pixel-polish-v2/guide-book.png') center/100% 100% no-repeat;image-rendering:pixelated;isolation:isolate}
+.folio-stack::before{content:none}
+.archive-leaf{grid-area:auto;display:flex;flex-direction:column;justify-content:flex-start;min-height:0;padding:0;background:none;filter:none;transform:none;margin:0}
+.archive-leaf header{margin:0 0 1.6cqw;padding:0 0 .8cqw;border-bottom:2px solid #b28d6455;font:1.35cqw/1.4 IPix;color:#886747}
+.archive-leaf h1{font:3.4cqw/1.3 IPix;margin:0 0 2cqw;color:#63384a;text-align:center}
+.archive-leaf h2{font:1.7cqw/1.5 IPix;margin:1.1cqw 0 .7cqw;color:#77503c}
+.archive-leaf blockquote{font:2cqw/1.6 IPix;margin:.6cqw 0 1.4cqw;border:0;border-block:2px solid #b78e6966;padding:1.4cqw .4cqw;background:none}
+.archive-leaf p,.archive-leaf dd{font:clamp(16px,2.15cqw,24px)/1.65 IPix;margin:0}
+.archive-leaf dl>div{grid-template-columns:38% 1fr;padding:1.1cqw 0;gap:.5cqw;border-color:#b08b6266}
+.archive-leaf dt{font:clamp(14px,1.8cqw,21px)/1.65 IPix;color:#89674c}
+.archive-leaf strong{color:#69434a}
+.archive-leaf .folio-turn{position:static;transform:none;width:auto;height:auto;align-self:flex-end;margin-top:auto;padding:.3em .6em;font:1.55cqw/1.4 IPix;border-bottom:2px solid #a58157;background:none}
+.archive-leaf .folio-turn:disabled{visibility:hidden}
+.folio-action{min-height:2.8em;margin:.6em 0 0;text-align:center}
+.folio-action button{font:inherit;font-size:.9em}
+.archive-leaf .ledger-link{font:1.5cqw/1.4 IPix;margin-top:1.2cqw;padding:.45em .6em;color:#69434a;border:1px solid #9c7951;background:#ecd2a4}
+#inventory-reader[data-type=old-guide]:has(#dialogue:not([hidden])) .item-reader-content{height:auto}
+#inventory-reader[data-type=old-guide]:has(#dialogue:not([hidden])) .archive-book{width:min(1000px,90vw,98dvh)}
+.cabinet-door-hit{position:absolute;top:14%;height:55%;width:10%;padding:0;border:0;background:transparent;cursor:pointer;z-index:5;clip-path:polygon(0 0,100% 9%,100% 91%,0 100%)}
+.cabinet-door-hit[data-side=left]{left:23.5%}.cabinet-door-hit[data-side=right]{right:24%;transform:scaleX(-1)}
+.cabinet-door-animation{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated;z-index:6}
+.cabinet-door-hit:focus-visible,.cabinet-door-hit:hover{background:#ffd38915;outline:3px solid #f3c37c;outline-offset:-7px}
+.cabinet-door-hit[hidden]{display:none}
+#cabinet-scene .scene-back:disabled{opacity:.4;cursor:default}
+#title-screen.chapter-transition{display:grid;place-items:center;padding:0;background:#000;z-index:120}
+.chapter-transition h1{margin:0;font:clamp(30px,4vw,64px)/1.4 IPix;color:#f1dbb9;letter-spacing:.12em}
+.chapter-entry-veil{position:fixed;inset:0;z-index:120;background:#000;display:grid;place-items:center;pointer-events:auto}
+.chapter-entry-veil h1{margin:0;font:clamp(30px,4vw,64px)/1.4 IPix;color:#f1dbb9;letter-spacing:.12em}
+body:has(#title-screen.chapter-transition:not([hidden])) #game-menu,body:has(#title-screen.chapter-transition:not([hidden])) #inventory-hud{visibility:hidden}
+@media(prefers-reduced-motion:reduce){.burning .burner-flame,.burning .flask-bubbles{animation:none}.burning .burner-flame{transform:scale(1,1.1)}}
+@media(max-width:700px){.bench-panel:has(.process-body){left:4%;width:92%}.heat-controls small{white-space:normal;text-align:center}.archive-book{width:96vw}.archive-leaf header{font-size:1.6cqw}.archive-leaf p,.archive-leaf dd{font-size:2cqw}}

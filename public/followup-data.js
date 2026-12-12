@@ -1,0 +1,20 @@
+window.FollowupScript = {
+ treatment:{
+  stabilizer:[
+   {speaker:'player',text:'这瓶药会帮助你稳定魔力，减少石化意外触发，也会缓解紧张。'},
+   {speaker:'Vitra',mood:'worried',text:'所以它不能压制我的石化能力？'},
+   {speaker:'player',text:'不能。但它会让你的能力变得更好控制。不过你仍然需要佩戴护目镜，不能完全排除意外风险。'},
+   {speaker:'Vitra',mood:'neutral',text:'我还是能使用自己的能力，对吗？'},
+   {speaker:'Vitra',mood:'happy',text:'那我愿意试试。我努力一下吧！'},
+   {speaker:'player',text:'不要忘记下次的复诊时间。'}
+  ],
+  suppressant:[
+   {speaker:'player',text:'这瓶药会降低石化能力，从根源上减少石化发生的可能性，同时缓解紧张。'},
+   {speaker:'Vitra',mood:'worried',text:'希望这次能通过公司的评估。'},
+   {speaker:'Vitra',mood:'neutral',text:'听起来不错。'},
+   {speaker:'Vitra',mood:'happy',text:'希望它能有用……'},
+   {speaker:'player',text:'不要忘记下次的复诊时间。'}
+  ]
+ },
+ plans:{stabilizer:'预计改善能力控制，保留能力。',suppressant:'预计降低能力强度。'}
+};
