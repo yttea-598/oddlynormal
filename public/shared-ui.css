@@ -14,7 +14,5 @@
 .mail-letter{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#98709b #e9cfbc;pointer-events:auto}
 #computer-scene[data-view=third-mail] .mail-letter{flex:1}
 #computer-scene[data-view=third-mail] #attachment-hint{display:none}
-/* Thin light follows the perspective contours of the two paper sheets. */
-.ch2-aura .paper-contour{filter:drop-shadow(0 0 2px #ffd18b);stroke-linejoin:round}
 
 .visit-sign .report-print-actions{margin:0 0 0 .5em;flex-shrink:0}

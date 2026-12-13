@@ -11,14 +11,21 @@ window.GameSaves=(()=>{
  function doseValid(d){return object(d)&&['stabilizer','suppressant'].includes(d.medicine)&&Array.isArray(d.formula)&&d.formula.length>=2&&d.formula.length<=5&&d.formula.every(t=>object(t)&&Number.isFinite(t.id)&&Number.isFinite(t.ml))}
  function valid(r){
   const p=r?.payload,a=p?.at;
-  if(r?.version!==1||![1,2,3,4].includes(r.chapter)||!Number.isFinite(r.createdAt)||!object(a)||!GameState.stages.includes(a.stage)||!object(a.flags)||typeof p.name!=='string'||!p.name||!Array.isArray(p.journal)||!object(p.row)||typeof p.row.id!=='string'||typeof p.row.text!=='string')return false;
+  if(r?.version!==1||![1,2,3,4].includes(r.chapter)||!Number.isFinite(r.createdAt)||!object(a)||!GameState.stages.includes(a.stage)||!object(a.flags)||typeof p.name!=='string'||(!p.name&&!(a.stage==='intro'&&a.film>=0))||!Array.isArray(p.journal)||!object(p.row)||typeof p.row.id!=='string'||typeof p.row.text!=='string')return false;
   if(p.sample&&!doseValid(p.sample))return false;
   if(p.journal.some(e=>!object(e)||typeof e.id!=='string'||typeof e.text!=='string'))return false;
   if((r.chapter===2)!==!!a.two||(r.chapter>=3)!==!!a.three)return false;
   if(a.three&&(!(thirdLabels[a.three.step]||window.Chapter4?.titleFor(a.three.step))||!ThirdChapterVisits[a.three.round]||!Array.isArray(a.three.records)||a.three.records.some(d=>!doseValid(d))))return false;
   if(a.two&&(!object(a.two)||!secondSteps.has(a.two.step)||!Number.isInteger(a.two.line)||a.two.line<0||!Array.isArray(a.two.order)||a.two.order.length!==4||new Set(a.two.order).size!==4||a.two.order.some(n=>![0,1,2,3].includes(n))||!Array.isArray(a.two.draftAnswers)||a.two.draftAnswers.some(v=>typeof v!=='string')||a.two.dose&&!doseValid(a.two.dose)))return false;
   const b=a.bench;
-  if(b&&(!object(b)||!['stock','choose-base','pipe','filter','heat','cool','output','taken'].includes(b.phase)||!object(b.tubes)||Object.values(b.tubes).some(t=>!object(t)||!Number.isFinite(t.ml))||!Array.isArray(b.cells)||!Array.isArray(b.crystals)||!Number.isInteger(b.step)||b.pending&&!doseValid(b.pending)))return false;
+  if(b){
+   const phases=b.brewingVersion===2?['stock','pipe','filter','heat','transport','cork','labels','output','taken']:['stock','choose-base','pipe','filter','heat','cool','output','taken'];
+   if(!object(b)||!phases.includes(b.phase)||!object(b.tubes)||Object.values(b.tubes).some(t=>!object(t)||!Number.isFinite(t.ml))||!Array.isArray(b.cells)||!Number.isInteger(b.step)||b.step<0||b.pending&&!doseValid(b.pending))return false;
+   if(b.brewingVersion===2&&b.phase!=='stock'){
+    const board=BrewBoards[a.three?.round||(a.two?2:1)];
+    if(!board||b.step>=board.routes.length||b.phase!=='taken'&&(b.cells.length!==board.layout.length||b.cells.some(c=>typeof c!=='string')))return false;
+   }
+  }
   return true;
  }
  function empty(){return {version:1,manual:[null,null,null],chapters:{}}}
@@ -28,8 +35,10 @@ window.GameSaves=(()=>{
  }
  function latest(){try{const r=JSON.parse(StoryStorage.getItem(currentKey));return valid(r)?r:null}catch{return null}}
  function canCapture(){
-  if(inHistoryReplay||GameState.mode!=='story'||restoring||!GameState.pharmacistName||NameEntry.active||document.querySelector('#title-screen:not([hidden])')||document.querySelector('#chapter-intro')||JournalReplay.active||document.querySelector('#dialogue-journal[open]'))return false;
-  if(CraftTutorial.active||GameState.restoring||NarrativeDialogue.busy||StoryPrompt.busy||CabinetPuzzle.busy||FollowupChapter.printing||Dispensary.phase==='transport')return false;
+  if(inHistoryReplay||GameState.mode!=='story'||restoring||GameState.restoring||NameEntry.active||JournalReplay.active||document.querySelector('#dialogue-journal[open]'))return false;
+  const title=document.querySelector('#title-screen:not([hidden])');
+  if(title)return title.classList.contains('film-screen')&&!!title.querySelector('.history-stage[data-line]');
+  if(!GameState.pharmacistName||NarrativeDialogue.busy||StoryPrompt.busy||CabinetPuzzle.busy||FollowupChapter.printing)return false;
   if(Encounter.active&&!NarrativeDialogue.active&&!Encounter.inspectReady)return false;
   if(document.querySelector('main').inert&&!NarrativeDialogue.active&&!StoryPrompt.active&&!InventoryUI.readerActive&&!Dispensary.active&&!Encounter.inspectReady&&!ComputerScene.active&&!RegisterScene.active&&!CabinetScene.active)return false;
   return true;
@@ -37,7 +46,7 @@ window.GameSaves=(()=>{
  function capture(chapter=null){
   if(!chapter&&!canCapture())return null;
   let at=JournalReplay.capture(),row={id:'',text:'',kind:'checkpoint'};
-  if(!at||!GameState.pharmacistName)return null;
+  if(!at)return null;
   if(!chapter&&NarrativeDialogue.active)row={id:at.line||'',text:NarrativeDialogue.text,kind:'line'};
   if(chapter===1){at={stage:'intro',flags:{...GameState.flags},reader:'药剂师'};row.text='工作证'}
   if(chapter===2)at={stage:'chapter2',flags:{...GameState.flags},two:Chapter2.bookmark()};
@@ -45,7 +54,7 @@ window.GameSaves=(()=>{
   const r=clone({version:1,chapter:chapter||(at.three?(at.three.chapter4||at.three.round>=7?4:3):at.two?2:1),createdAt:Date.now(),payload:{at,row,name:GameState.pharmacistName,sample:GameState.sample,journal:DialogueJournal.entries}});
   return valid(r)?r:null;
  }
- let dialog=null,frozen=null,pausedHere=false,focusBefore=null,restoring=false,navigating=false,timer=null,storageWarned=false,confirmAction=null;
+ let dialog=null,frozen=null,playing=false,pausedHere=false,focusBefore=null,restoring=false,navigating=false,timer=null,storageWarned=false,confirmAction=null;
  function warn(){if(!storageWarned){storageWarned=true;ItemNotice.show('存档未能写入，请保持此页面打开。')}}
  function persistCurrent(r){if(!valid(r))return false;try{StoryStorage.setItem(currentKey,JSON.stringify(r));storageWarned=false;return true}catch{warn();return false}}
  function checkpoint(){if(dialog?.open||navigating)return;const r=capture();if(r)persistCurrent(r)}
@@ -97,7 +106,7 @@ window.GameSaves=(()=>{
  function startChapter(chapter){
   const record=chapterOpening(chapter);if(!record)return;
   const begin=()=>load(record);
-  if(frozen)confirm('从'+chapterNames[chapter]+'开头重新开始？手动存档会保留。',begin);else begin();
+  if(playing)confirm('从'+chapterNames[chapter]+'开头重新开始？手动存档会保留。',begin);else begin();
  }
  function message(text){dialog.querySelector('[role=status]').textContent=text}
  function button(text,fn,disabled=false){const b=PixelUI.button(text,fn,{disabled});b.type='button';return b}
@@ -112,12 +121,12 @@ window.GameSaves=(()=>{
  }
  function saveSlot(index){
   if(!frozen||!valid(frozen))return message('请回到游戏，待当前场景显示完成后再存档。');
-  try{const b=bank();const r=clone(frozen);r.createdAt=Date.now();b.manual[index]=r;StoryStorage.setItem(namespace,JSON.stringify(b));persistCurrent(r);render();message('已保存至手动存档 '+(index+1)+'。')}
+  try{const b=bank();const r=clone(frozen);r.createdAt=Date.now();b.manual[index]=r;StoryStorage.setItem(namespace,JSON.stringify(b));render();message('已保存至手动存档 '+(index+1)+'。')}
   catch{message('保存失败，原有存档未被覆盖。请保持此页面打开。')}
  }
  function load(r){
   if(!valid(r)){if(dialog)message('这个存档无法读取，请选择其他存档。');return false}
-  try{sessionStorage.setItem(pendingKey,JSON.stringify(r))}
+  try{sessionStorage.setItem(pendingKey,StoryStorage.pack(JSON.stringify(r)))}
   catch{if(dialog)message('暂时无法读取存档，请保持此页面打开。');else ItemNotice.show('暂时无法读取存档。');return false}
   // A fresh page cancels all old dialogue, animation and puzzle callbacks together.
   navigating=true;clearTimeout(timer);const url=new URL(location.href);url.searchParams.delete('mode');url.searchParams.delete('sceneReplay');url.hash='';location.replace(url.href);return true;
@@ -131,9 +140,10 @@ window.GameSaves=(()=>{
    if(usable){const time=document.createElement('time');time.dateTime=new Date(r.createdAt).toISOString();time.textContent=new Date(r.createdAt).toLocaleString('zh-CN',{hour12:false});copy.append(time)}
    const actions=document.createElement('div');actions.className='save-slot-actions';
    if(index!==null)actions.append(button('保存',()=>r?confirm('覆盖手动存档 '+(index+1)+'？',()=>saveSlot(index)):saveSlot(index),!frozen));
-   actions.append(button('读取',()=>frozen?confirm('读取此存档并离开当前场景？',()=>load(r)):load(r),!usable));section.append(copy,actions);body.append(section);
+   actions.append(button('读取',()=>playing?confirm('读取此存档并离开当前场景？',()=>load(r)):load(r),!usable));section.append(copy,actions);body.append(section);
   }
   b.manual.forEach((r,i)=>slot('手动存档 '+(i+1),r,i));
+  slot('最近自动存档',latest(),null);
   const heading=document.createElement('h2');heading.textContent='章节自动存档';body.append(heading);
   const chapters=Object.keys(b.chapters).sort((a,c)=>Number(a)-Number(c));
   if(!chapters.length){const p=document.createElement('p');p.className='save-empty';p.textContent='进入新章节时，会在这里自动保存。';body.append(p)}
@@ -157,7 +167,12 @@ window.GameSaves=(()=>{
  }
  function open(){
   if(inHistoryReplay||dialog?.open)return;
-  focusBefore=document.activeElement;const available=canCapture();pausedHere=!GameClock.paused;if(pausedHere)GameClock.pause({keepMusic:true});frozen=available?capture():null;if(frozen)persistCurrent(frozen);
+  focusBefore=document.activeElement;
+  const live=capture();
+  playing=!document.querySelector('#title-screen:not([hidden]):not(.film-screen)');
+  if(live)persistCurrent(live);
+  frozen=live||latest();
+  pausedHere=!GameClock.paused;if(pausedHere)GameClock.pause({keepMusic:true});
   if(!dialog){
    dialog=document.createElement('dialog');dialog.id='save-dialog';dialog.setAttribute('aria-labelledby','save-title');
    dialog.innerHTML='<header><div><small>能力调适诊所 · 旅程档案</small><h1 id="save-title">存档与读取</h1></div></header><section class="chapter-starts" aria-labelledby="chapter-starts-title"><h2 id="chapter-starts-title">从章节开头开始</h2><p>直接检查各章内容，自动备齐前章所需资料；手动存档保留。</p><nav aria-label="选择章节开头"></nav></section><p class="save-help">手动存档随时保留；新章节自动保存至独立档案。</p><div class="save-list"></div><div class="save-confirm" hidden></div><p role="status" aria-live="polite"></p>';
@@ -165,11 +180,12 @@ window.GameSaves=(()=>{
    const transfer=document.createElement('section');transfer.className='save-transfer';const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.hidden=true;input.setAttribute('aria-label','选择导入的游戏存档');input.onchange=()=>{importSave(input.files[0]);input.value=''};transfer.append(button('导出存档',exportSave),button('导入存档',()=>input.click()),input);dialog.querySelector('.save-help').after(transfer);
    dialog.querySelector('header').append(button('返回',close));dialog.addEventListener('cancel',e=>{e.preventDefault();close()});document.body.append(dialog);
   }
-  message(frozen?'存档保存在当前浏览器中。':'可以读取已有存档。开始游戏或当前过场结束后即可手动保存。');render();dialog.showModal();dialog.querySelector('header button').focus();
+  dialog.querySelector('.save-help').textContent='进度会自动保存。三个手动存档可分别保留想回来的位置。';
+  message(live?'选择一个手动存档，保存当前位置。':frozen?'可将最近的自动进度保存到手动存档。':'开始游戏后，这里即可保存和读取进度。');render();dialog.showModal();dialog.querySelector('header button').focus();
  }
  function resumePending(){
   if(inHistoryReplay)return false;
-  let r;try{const raw=sessionStorage.getItem(pendingKey);if(!raw)return false;r=JSON.parse(raw);sessionStorage.removeItem(pendingKey)}catch{try{sessionStorage.removeItem(pendingKey)}catch{}return false}
+  let r;try{const raw=StoryStorage.unpack(sessionStorage.getItem(pendingKey));if(!raw)return false;r=JSON.parse(raw);sessionStorage.removeItem(pendingKey)}catch{try{sessionStorage.removeItem(pendingKey)}catch{}return false}
   if(!valid(r)){setTimeout(()=>ItemNotice.show('这个存档无法读取，请选择其他存档。'),100);return false}
   // Early chapter shortcuts could store a generic occupation over the original badge.
   if(r.chapter===4&&r.payload.name==='药剂师'&&!chosenIdentity(r.payload.name,r.payload.at.flags,r.payload.journal)&&!r.payload.at.three.needsPlayerName){
@@ -191,7 +207,7 @@ window.GameSaves=(()=>{
   setTimeout(interactive,100);return true;
  }
  function newJourney(){if(inHistoryReplay)return;window.Chapter3?.clear();clearTimeout(timer);try{StoryStorage.removeItem(currentKey);sessionStorage.removeItem(pendingKey)}catch{warn()}}
- for(const e of ['chapter3:checkpoint','chapter:stage','journal:record','statechange','narrative:line','story:prompt'])window.addEventListener(e,schedule);
+ for(const e of ['brew:stage','chapter3:checkpoint','chapter:stage','journal:record','statechange','narrative:line','story:prompt'])window.addEventListener(e,schedule);
  document.addEventListener('click',schedule);document.addEventListener('keyup',schedule);document.addEventListener('pointerup',schedule);document.addEventListener('input',schedule);
  window.addEventListener('pagehide',checkpoint);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)checkpoint()});

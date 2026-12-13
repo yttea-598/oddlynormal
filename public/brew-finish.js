@@ -75,7 +75,7 @@ window.BrewFinish=(()=>{
   const clock=runClock(tick,()=>{pointer=null});ready();
   if(saved?.tracking){({s,good,t,restLeft,nextRest,r,tracking}=saved);circle()}
   collected();score.textContent=s?(100*good/s).toFixed(1)+'%':'—';say('按住绿色圆圈，沿玻璃棒跟随。整次达到 '+threshold*100+'% 即可。');
-  return {stop:clock.stop,reset,retry(){
+  return {stop:clock.stop,reset,skip(){if(!complete){complete=true;done()}},retry(){
    if(complete)return;ready();score.textContent='—';say('本次引流已复位。按住杯嘴旁的绿色圆圈重新开始。');
   },snapshot:()=>({successes,s,good,t,restLeft,nextRest,r,tracking})};
  }
@@ -85,13 +85,16 @@ window.BrewFinish=(()=>{
   ['sss',1.28,.35],['ssss',1.12,.33],['shss',1.05,.31],['shssh',.98,.29],
   ['shdssh',.92,.27],['shdssd',.86,.25],['shdscd',.82,.23],['shdsscd',.78,.21]
  ];
- function cork({body,round,say,done}){
+ function cork({body,round,say,done,saved}){
   const [types,interval,tolerance]=corkRounds[round-1],held=new Set(),poolPick=a=>a[Math.floor(Math.random()*a.length)];
   let previous='',time=0,index=0,pressedAt=null,finished=false;
-  const notes=Array.from(types,type=>{
+  let holdRemaining=2;
+  const notes=Array.from(types,(type,index)=>{
    let pair;
    if(type==='d'||type==='c'){pair=[poolPick(keys.slice(0,2)),poolPick(keys.slice(2,4))];if(Math.random()<.5)pair.reverse()}
    else pair=[poolPick(keys.filter(k=>k!==previous))];
+   const stored=saved?.pairs?.[index];
+   if(Array.isArray(stored)&&stored.length===pair.length&&stored.every(k=>keys.includes(k)))pair=stored;
    previous=pair.length===1?pair[0]:'';return {type,pair};
   });
   let at=2.05;
@@ -110,7 +113,7 @@ window.BrewFinish=(()=>{
    track.append(mark);note.mark=mark;
   }
   function paint(){
-   station.querySelector('output').textContent='瓶塞 '+index+' / '+notes.length;
+   station.querySelector('output').textContent=finished?'封装成功':'瓶塞 '+index+' / '+notes.length;
    station.style.setProperty('--pressed',(index/notes.length)*18+'px');
    notes.forEach((note,i)=>{
     const x=24+(note.at-time)*35;
@@ -124,12 +127,22 @@ window.BrewFinish=(()=>{
    if(finished)return;index=0;time=0;pressedAt=null;held.clear();say(message);paint()
   }
   function fail(){reset('瓶塞滑开了。跟随新一遍指令，再试一次。')}
+  function seatCork(){
+   finished=true;index=notes.length;held.clear();paint();
+   say('瓶塞已压紧。');
+  }
   function hit(){
-   ClinicAudio.wheel();index++;pressedAt=null;paint();
-   if(index===notes.length){finished=true;done()}else say('瓶塞压入了一点。');
+   ClinicAudio.wheel();index++;pressedAt=null;
+   if(index===notes.length)seatCork();
+   else {paint();say('瓶塞压入了一点。')}
   }
   function tick(dt){
-   if(finished)return;time+=dt;const n=notes[index];
+   if(finished){
+    holdRemaining-=dt;
+    if(holdRemaining<=0){clock.stop();done()}
+    return;
+   }
+   time+=dt;const n=notes[index];
    if(n.type==='h'&&pressedAt!==null&&time-pressedAt>=.65){hit();return}
    let deadline=n.at+tolerance;
    if(pressedAt!==null){
@@ -168,7 +181,16 @@ window.BrewFinish=(()=>{
   }
   window.addEventListener('keydown',e=>{if(!keys.includes(e.code)||GameClock.paused)return;e.preventDefault();if(!e.repeat)down(e.code)},clock.listener);
   window.addEventListener('keyup',e=>{if(!keys.includes(e.code))return;if(!GameClock.paused)e.preventDefault();up(e.code)},clock.listener);
-  reset();return {stop:clock.stop,reset};
+  if(saved?.holdRemaining>0){
+   holdRemaining=Math.min(2,saved.holdRemaining);seatCork();
+  }else{
+   reset();
+   if(Number.isInteger(saved?.index)&&saved.index>=0&&saved.index<notes.length&&Number.isFinite(saved.time)){
+    index=saved.index;time=Math.max(0,Math.min(saved.time,notes[index].at-.7));paint();
+   }
+  }
+  return {stop:clock.stop,reset,skip(){if(!finished)seatCork()},
+   snapshot:()=>finished?{holdRemaining}:{pairs:notes.map(n=>n.pair),index,time}};
  }
  const fields=[['赭红','苔绿','灰蓝','藤紫','琥珀'],['☾','◇','○','✦','❄','△'],['solid','double','dashed'],['↑','↓','←','→'],['01','02','03','04','05','06','07','08']];
  const inks=['#9d5746','#637448','#486c82','#7d5a78','#90652e'];
@@ -184,6 +206,13 @@ window.BrewFinish=(()=>{
   }
   const ref=ticket(target,'div');station.firstChild.append(ref);
   let finished=false;
+  function affix(){
+   if(finished)return;
+   finished=true;ref.classList.add('affixed');
+   const packed=document.createElement('div');packed.className='label-packed';
+   const img=new Image();img.src=bottle;img.alt='已封装的药剂';packed.append(img,ref.cloneNode(true));
+   station.replaceChildren(packed);ClinicAudio.crystal();done();
+  }
   function reset(){
    if(finished)return;
    const options=[target],order=[1,4,0,2,3].slice(0,round===1?1:round===2?3:round===3?4:5);
@@ -194,15 +223,12 @@ window.BrewFinish=(()=>{
     const el=ticket(v,'button');tray.append(el);el.onclick=()=>{
      if(GameClock.paused||finished)return;
      if(v!==target){say('标签不匹配。再核对颜色、符号、边框、方向和编号。');return}
-     finished=true;el.classList.add('affixed');ref.classList.add('affixed');
-     const packed=document.createElement('div');packed.className='label-packed';
-     const img=new Image();img.src=bottle;img.alt='已封装的药剂';packed.append(img,ref.cloneNode(true));
-     station.replaceChildren(packed);ClinicAudio.crystal();done();
+     affix();
     };
    }
    say('从候选标签中选出与目标完全相同的一张。');
   }
-  reset();return {stop(){finished=true},reset};
+  reset();return {stop(){finished=true},reset,skip:affix};
  }
  return {filter,cork,labels};
 })();

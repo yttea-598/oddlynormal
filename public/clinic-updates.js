@@ -4,6 +4,7 @@ window.VisitRecords=(()=>{
  const ordinal=n=>['第一次就诊','第二次就诊','第三次就诊','第四次就诊'][Math.floor((n-1)/2)];
  const name=n=>n%2?'Vitra':'Nox';
  const label=n=>name(n)+' '+ordinal(n);
+ const sampleLabel=(round,patient=name(round))=>(dates[round]?.split(' ')[0]||'日期不详')+' · '+patient+'留样';
  function samples(){return window.Chapter3?.active?Chapter3.allSamples():[GameState.sample,window.Chapter2?.dose].filter(Boolean)}
  function historical(n){if(n===1&&GameState.sample)return PatientReport.create();const dose=samples().find(x=>x.round===n),who=name(n),v=n>2?ThirdChapterVisits[n]:null,sections=[];
   if(n===2)sections.push({title:'患者自述',text:'对呀！我上次想穿过墙去拿我的杯子，结果撞了一脑袋包。',quote:true});
@@ -20,24 +21,25 @@ window.VisitRecords=(()=>{
    page.querySelector('.visit-sign').prepend(wrap);
   }nav(currentNode,currentRound);
  }
- return {dates,ordinal,label,attach,historical};
+ return {dates,ordinal,label,sampleLabel,attach,historical};
 })();
 window.VisitAppointment=(()=>{
  function notification(openLetter){
   const note=document.createElement('div');
   note.className='appointment-incoming';
-  note.innerHTML='<p role="status">你收到了一封预约通知。</p><button type="button" aria-label="打开预约通知"><span class="envelope-seal" aria-hidden="true">✚</span><span>预约通知</span></button>';
-  note.querySelector('button').onclick=()=>{if(!GameClock.paused)openLetter()};
+  note.innerHTML='<button type="button" aria-label="打开预约通知"><i class="appointment-cross" aria-hidden="true"></i><span><small>能力调适诊所</small>新的复诊预约</span><b aria-hidden="true">›</b></button>';
+  note.querySelector('button').onclick=event=>{if(!GameClock.paused){event.currentTarget.disabled=true;openLetter()}};
   return note;
  }
  function card(round,accept){
   const el=document.createElement('article');
-  el.className='visit-appointment appointment-envelope';
-  el.setAttribute('aria-label','复诊预约信');
-  el.innerHTML='<div class="appointment-letter"><small>能力调适诊所　·　预约通知</small><h1></h1><strong></strong><time></time></div><div class="envelope-pocket" aria-hidden="true"><i>✚</i></div><button class="ch2-button" type="button">准备接诊</button>';
+  el.className='visit-appointment';
+  el.setAttribute('aria-label','复诊预约卡');
+  el.innerHTML='<header><i class="appointment-cross" aria-hidden="true"></i>能力调适诊所</header><section><h1></h1><strong></strong><dl><div><dt>就诊日期</dt><dd></dd></div><div><dt>预约时间</dt><dd></dd></div></dl><button type="button" aria-label="准备接诊">准备接诊 <span aria-hidden="true">→</span></button></section>';
   el.querySelector('h1').textContent=['第一次复诊','第二次复诊','第三次复诊'][Math.floor((round-3)/2)];
   el.querySelector('strong').textContent=round%2?'Vitra':'Nox';
-  el.querySelector('time').textContent=VisitRecords.dates[round];
+  const [date,time]=VisitRecords.dates[round].split(' ');
+  const fields=el.querySelectorAll('dd');fields[0].textContent=date;fields[1].textContent=time;
   el.querySelector('button').onclick=e=>{if(!GameClock.paused){e.currentTarget.disabled=true;accept()}};
   return el;
  }

@@ -3,37 +3,6 @@
 
 #chapter-three.c4-black-end{background:#17121c!important}.ch3-paper.c4-final{height:auto;min-height:0;max-height:80%;width:min(700px,85vw);top:50%;transform:translate(-50%,-50%);font-size:clamp(16px,1.5vw,23px)}.ch3-paper.c4-new-guide{height:auto;min-height:0;width:min(500px,70vw);top:12%;transform:translateX(-50%)}
 
-/* Folded correspondence used throughout the clinic. */
-.appointment-incoming,.visit-appointment.appointment-envelope{
- position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);z-index:6;
- display:grid;justify-items:center;align-content:center;text-align:center;font-family:IPix,monospace;
-}
-.appointment-incoming{gap:1em;width:min(92vw,28em);font-size:clamp(15px,1.5vw,22px)}
-.appointment-incoming p{margin:0;color:#fff0d0;background:#49333f;padding:.48em 1.1em;border:2px solid #a48763;box-shadow:3px 3px #261b28}
-.appointment-incoming button{
- position:relative;isolation:isolate;overflow:hidden;display:grid;place-content:center;gap:.45em;
- width:11.5em;height:6.8em;padding:0;font:inherit;color:#50303b;cursor:pointer;
- background:#dfbd85;border:3px solid #72503d;border-radius:2px;box-shadow:inset 0 0 0 3px #f3d99f,4px 5px #2f2029;
-}
-.appointment-incoming button::before,.envelope-pocket::before{
- content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
- background:linear-gradient(32deg,transparent 49.5%,#9f7958 50%,#a8825e 50.7%,transparent 51%) left top/50% 100% no-repeat,
- linear-gradient(-32deg,transparent 49.5%,#9f7958 50%,#a8825e 50.7%,transparent 51%) right top/50% 100% no-repeat;
-}
-.appointment-incoming button span:last-child{position:absolute;right:.65em;bottom:.35em;font-size:.78em}
-.envelope-seal,.envelope-pocket i{display:grid;place-items:center;width:1.85em;height:1.85em;background:#814751;
- border:3px double #d99878;border-radius:48% 44% 42% 45%;color:#eec391;box-shadow:1px 2px #62423a;font-style:normal}
-.appointment-incoming button:hover,.appointment-incoming button:focus-visible{translate:0 -2px;outline:2px solid #e9bd7c;outline-offset:3px}
-.visit-appointment.appointment-envelope{width:min(390px,76vw,75dvh);padding:0;border:0;background:none;box-shadow:none;gap:0}
-.appointment-letter{position:relative;z-index:1;box-sizing:border-box;width:92%;padding:.95em 1em 1.35em;
- background:#f1dfba url('assets/polish16/aged-paper.png') center/100% 100%;border:2px solid #a3815f;
- box-shadow:0 0 0 2px #4a3530,2px 3px #463031;display:grid;justify-items:center;gap:.25em}
-.appointment-letter small{font-size:.78em;color:#72553f}.appointment-letter h1{margin:.2em 0 0}
-.appointment-envelope .envelope-pocket{position:relative;isolation:isolate;z-index:2;margin-top:-.55em;height:4em;width:100%;display:grid;place-items:center;
- background:#d6ae78;border:3px solid #7d5741;box-shadow:inset 0 -2px #b78e62,3px 4px #38272c}
-.envelope-pocket i{font-size:.8em}
-.appointment-envelope .ch2-button{margin:.95em 0 0}
-
 /* Evidence sheets and their collection controls. */
 .c4-reading{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);
  width:min(760px,84vw);max-height:84dvh;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,2dvh,18px)}
@@ -43,13 +12,13 @@
 .c4-reading .c4-document h1{margin:.35em 0}.c4-reading .c4-document h2{margin:.9em 0 .25em}
 .c4-page-actions,.ch3-actions.below-document{display:flex;justify-content:center;align-items:center;gap:.65em;flex-wrap:wrap}
 .c4-page-actions{flex:none}
-#chapter-three .c4-page-actions button,#chapter-three .below-document button,#chapter-two .visit-appointment button,#chapter-three .visit-appointment button{
+#chapter-three .c4-page-actions button,#chapter-three .below-document button{
  width:auto;min-height:38px;padding:.45em 1.2em;font:clamp(14px,1.45vw,21px)/1.4 IPix,monospace;
  color:#543e35;background:#e6cfa5;border:4px double #866448;box-shadow:2px 3px #39282d;cursor:pointer}
 #chapter-three :is(.c4-page-actions,.below-document) button:hover{background:#f5dfb7}
 #chapter-three:has(.below-document) .old-analyzer{top:43%;height:min(620px,66dvh)}
 #chapter-three .ch3-actions.below-document{top:calc(43% + min(310px,33dvh) + 12px);bottom:auto;max-width:90vw;z-index:6}
-.c4-clue-light{filter:grayscale(1) brightness(1.16)}
+
 .in-chapter-three #hotspots{visibility:hidden}
 /* The CRT glass is centred at (50%, 45%) in the basement illustration. */
 .terminal-approach{
@@ -105,17 +74,11 @@ dialog.c4-camera::backdrop{background:#08132030}
 .c4-faces figure{background:#17171b;border:1px solid #5c5148}.c4-faces img{height:min(42dvh,360px)}
 .c4-faces figcaption{padding:.4em;font-size:clamp(12px,1.3vw,20px)}
 @media(prefers-reduced-motion:reduce){.terminal-approach{transition:none}.c4-case-file::after{animation:none}}
-@media(max-height:460px){.appointment-incoming{gap:4px}.appointment-incoming button{height:4.8em}.appointment-envelope .appointment-letter{padding:.35em .75em}.appointment-envelope .envelope-pocket{height:1.6em}}
 
 @media(prefers-reduced-motion:reduce){.terminal-approach[data-distance],.terminal-approach::after{transition:none}}
-.envelope-pocket::before{background:
- linear-gradient(to top right,transparent 49%,#967450 50%,#b68c61 51%,transparent 52%) left/50% 100% no-repeat,
- linear-gradient(to top left,transparent 49%,#967450 50%,#b68c61 51%,transparent 52%) right/50% 100% no-repeat}
 @media(prefers-reduced-motion:no-preference){
- .appointment-letter{animation:letter-unfold .3s ease-out both}
  .below-document,.c4-page-actions{animation:reading-controls-in .22s ease-out both}
 }
-@keyframes letter-unfold{from{opacity:.6;translate:0 .8em}to{opacity:1;translate:0}}
 @keyframes reading-controls-in{from{opacity:0}to{opacity:1}}
 
 .old-analyzer{grid-template-rows:auto minmax(0,1fr)}
@@ -171,7 +134,7 @@ dialog.c4-camera::backdrop{background:#08132030}
 .c4-camera .camera-refuse:disabled{opacity:.45;cursor:default}
 #chapter-three[data-step=c4-welcome]{background:#000!important}
 .c4-welcome{display:grid;place-items:center;background:#000}
-.c4-welcome svg{width:100%;height:min(100%,100dvh);font:bold 380px IPix,monospace;fill:#e12031}
+.c4-welcome svg{width:100%;height:min(100%,100dvh);font:bold 380px IPix,monospace;fill:#fff}
 body:has(#chapter-three:not([hidden]):is([data-step=c4-permission],[data-step=c4-welcome])) :is(#inventory-hud,.corner-back){visibility:hidden}
 
 /* Keep the evidence in view while its dialogue runs. */
@@ -305,7 +268,6 @@ body:has(#chapter-three:not([hidden]):is([data-step=c4-permission],[data-step=c4
  position:relative;isolation:isolate;display:grid;place-items:center;width:100%;margin:0;padding:0;background:none;
 }
 .c4-sample,.item-reader-content>.c4-sample{--vial-length:min(50dvh,390px,80vw);height:var(--vial-length)}
-.inventory-item[data-item-id=zero-sample] img{rotate:90deg}
 .c4-sample::before{
  content:"";position:absolute;z-index:-1;inset:0 5%;
  background:radial-gradient(ellipse closest-side at 50% 88%,#36251b78 0 20%,transparent 70%),
@@ -423,3 +385,12 @@ body:has(#chapter-three:not([hidden]):is([data-step=c4-permission],[data-step=c4
  }
  #chapter-three:is([data-step=c4-case],[data-step=c4-experiment],[data-step=c4-samplePickup]) :is(.ch3-point,.c4-clue-light){translate:var(--clue-pan) 0}
 }
+
+/* A felt-lined specimen tray, shared with the bag inspection. */
+.c4-sample::before{
+ inset:-3% auto;width:min(88%,calc(var(--vial-length)*.94));box-sizing:border-box;
+ border:5px ridge #9b7957;border-radius:5px;
+ background:radial-gradient(ellipse at 48% 35%,#665344,#463b33 78%),#504136;
+ box-shadow:inset 0 0 0 2px #342a25,inset 0 0 16px #241b1888,2px 5px 0 #31231ecc;
+}
+.c4-sample>img{width:calc(var(--vial-length)*.87)}

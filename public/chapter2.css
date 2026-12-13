@@ -69,7 +69,7 @@
 .ch2-aura{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 #chapter-two .ch2-point.marked{border:0;box-shadow:none;animation:none}
 #chapter-two[data-step=frames] .gallery-frame,#chapter-two .appt-icon{animation:target-light 3s ease-in-out infinite}
-@keyframes target-light{0%,100%{filter:drop-shadow(0 0 1px #ffe1a066)}50%{filter:drop-shadow(0 0 .45cqw #ffe1a0ad)}}
+@keyframes target-light{0%,100%{filter:drop-shadow(0 0 1px #fffaf066)}50%{filter:drop-shadow(0 0 .45cqw #fffaf0ad)}}
 #skip-cabinet{position:absolute;right:3%;bottom:5%}
 #chapter-two .chapter-puzzle-skip{position:absolute;right:2%;bottom:3%;z-index:4}
 .game-skip,#chapter-two .game-skip{font:clamp(12px,1.12vw,20px)/1.3 IPix,monospace;color:#ffe1ae;border:1px solid #a57b5a;padding:.45em .75em;background:#48303ef2;cursor:pointer}
@@ -113,7 +113,7 @@ body:has(#dialogue:not([hidden])) .ch2-ghost{
  max-height:max(12%,calc(98% - var(--dialogue-clearance,0px)));
 }
 #computer-home #desktop-records.unread-report img,#printed-report:enabled:not([hidden]){animation:target-light 3s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){#computer-home #desktop-records.unread-report img,#printed-report:enabled:not([hidden]){animation:none;filter:drop-shadow(0 0 3px #ffe1a0)}}
+@media(prefers-reduced-motion:reduce){#computer-home #desktop-records.unread-report img,#printed-report:enabled:not([hidden]){animation:none;filter:drop-shadow(0 0 3px #fffaf0)}}
 #chapter-two .ch2-point:is(:hover,:focus,:active){background:transparent;border:0;box-shadow:none;outline:none}
 .ch2-aura[hidden]{display:none}
 #chapter-two[data-step=frames] .gallery-frame{animation:none}

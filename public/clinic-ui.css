@@ -176,6 +176,8 @@ button:focus-visible{outline:2px solid #ebc991;outline-offset:3px}
 .assay h1{font-weight:400;border-bottom:2px solid #aa8864;padding-bottom:14px;color:#6c493c}
 .assay [aria-live]{padding:16px 0 0;border-top:1px solid #baa17b;line-height:1.8;color:#674d3c}
 .assay [aria-live]:empty{border:0;padding:0}
+.assay-samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:8px}
+#inventory-reader .assay-samples button{margin:0;font-size:clamp(14px,1.3vw,19px);line-height:1.4;padding:8px 6px;text-wrap:balance}
 .answer-sheet input{border:1px solid #a98b67;border-bottom:3px solid #876548;background:#f5e9cb;box-shadow:inset 1px 1px #c5b391;padding:10px 12px}
 .answer-sheet input:focus{outline:2px solid #8c6453;outline-offset:3px}
 .answer-feedback{font-size:.9em;color:#8c473a;padding-top:10px}

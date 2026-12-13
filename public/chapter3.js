@@ -31,9 +31,7 @@ window.Chapter3=(()=>{
  function bottleImg(id){return '<img src="assets/cabinet-bottles/'+bottle[id]+'.png" alt="'+MedicineRegisterData.rows[id-1].name+'">'}
  function allSamples(){return [GameState.sample,...(state?.records||[])].filter((r,i,a)=>r&&a.findIndex(x=>x?.round===r.round)===i).sort((a,b)=>a.round-b.round)}
  function restoreItems(){
-  for(const sample of state.records){if(sample.round<3)continue;item('sample-'+sample.round,'第 '+sample.round+' 轮 '+sample.patient+' 留样',()=>AnalyzerScene.open(),sample.round%2?'assets/chapter2/compound-bottle.png':'assets/chapter2-refined/compound-teal.png')}
   if(state.oldRead)item('third-old-report','旧分析仪扩展报告',()=>InventoryUI.read('旧分析仪扩展报告',oldReport()));
-  if(state.extended)item('third-recipes','治愈与冷却配方',()=>InventoryUI.read('辅助原料配方',recipePage()));
  }
  async function start({origin=null,checkpoint=null}={}){
   if(active)return;Chapter2.stop();active=true;PixelArt.prepare('assets/polish16/aged-paper.png');PixelArt.prepare('chapter2-art/basement-archive-center.png?v=basement-original-1212');PixelArt.prepare('chapter2-art/lab-stairs.png');
@@ -96,7 +94,7 @@ window.Chapter3=(()=>{
   if(!base||dose.formula.length!==required.length||new Set(dose.formula.map(x=>x.id)).size!==required.length||!required.every(id=>dose.formula.some(t=>t.id===id&&t.ml===doses[id]))||dose.harmony!==cfg.harmony[base-1]||!(dose.sealed??dose.cooled)||!['完成','跳'].includes(dose.heat)||(state.round>=5&&!dose.filtered))return false;
   state.records.push(Object.freeze({...dose,formula:Object.freeze(dose.formula.map(t=>Object.freeze({...t})))}));GameState.treatmentRecords[current().name]=state.records.filter(x=>x.patient===current().name);restoreItems();go('treated');return true;
  }
- function oldReport(){const stable=record(3)?.medicine==='stabilizer';const p=paper('<header><h1>药剂检测报告</h1><p>旧分析仪 · Vitra 第二次就诊留样</p></header><section><h2>和谐指数 '+(stable?88:48)+'</h2><p>'+(stable?'能力控制改善，未见新增机能损伤风险。':'能力减弱，但自主控制未改善；存在进一步视力衰退风险。')+'</p></section><section><h2>配方成分</h2><p>'+record(3).formula.map(t=>MedicineRegisterData.rows[t.id-1].name+' '+t.ml+' mL').join(' ＋ ')+'</p></section>');p.classList.add('assay-result');return p}
+ function oldReport(){const stable=record(3)?.medicine==='stabilizer';const p=paper('<header><h1>药剂检测报告</h1><p>旧分析仪 · '+VisitRecords.sampleLabel(3)+'</p></header><section><h2>和谐指数 '+(stable?88:48)+'</h2><p>'+(stable?'能力控制改善，未见新增机能损伤风险。':'能力减弱，但自主控制未改善；存在进一步视力衰退风险。')+'</p></section><section><h2>配方成分</h2><p>'+record(3).formula.map(t=>MedicineRegisterData.rows[t.id-1].name+' '+t.ml+' mL').join(' ＋ ')+'</p></section>');p.classList.add('assay-result');return p}
  function recipePage(){return paper('<header><h1>辅助原料配方</h1></header><section class="new-recipe">'+bottleImg(7)+'<h2>♡ 治愈</h2><strong>2 mL</strong></section><section class="new-recipe">'+bottleImg(9)+'<h2>❄ 冷却</h2><strong>1 mL</strong></section><section><h2>四原料制药</h2><p>融合 → 过滤 → 加热 → 装瓶 → 封装</p><p>四种及以上原料，融合后须经过滤网，再进行加热、装瓶和封装。</p></section>')}
  function compare(){const wrap=document.createElement('div');wrap.className='guide-comparison';const newGuide=paper('<h1>现行调适指南</h1>'+WorkGuide.html);newGuide.innerHTML=newGuide.innerHTML.replace('减少特殊能力对社会环境的影响','<mark>减少特殊能力对社会环境的影响</mark>');const old=paper('<h1>治疗指南</h1><h2>治疗目的</h2><p class=guide-purpose><strong><mark>帮助患者安全控制能力，改善身体状况</mark>，减少能力失控。</strong></p><h2>配方附页</h2><section class="new-recipe">'+bottleImg(8)+'<h3>适应</h3><strong>2 mL</strong></section><p>8 号 · 辅助原料</p><p>配制方法　加热 → 装瓶 → 封装</p>');newGuide.querySelector('.guide-intro').classList.add('guide-purpose');wrap.append(newGuide,old);return wrap}
  function computerWindow(title){const w=OldAnalyzerUI.create({title,view:state.step,home:state.step==='oldTesting'?null:()=>go('oldHome'),close:state.step==='oldTesting'?null:()=>go(state.permission?'floor':state.round>=6?'archiveLab':'oldLab')});root.append(w);return w.querySelector('.terminal-body')}
@@ -162,9 +160,9 @@ window.Chapter3=(()=>{
     ['player','现行的和谐指数，会不会更看重能力对外界的影响，而不是患者本人的健康？只看分数，恐怕还不能决定下一次该怎么用药。'],
     ['player','旧研究记录提过身体机能检测。我把这次复诊的同一份留样交给旧分析仪，配方不变，只换检测设备，再对比两边的报告。']],'toLab');break;
    case 'toLab':map('oldLab');idle(2000,()=>hint('点击左上角地图，前往隐藏研究室检测同一份样本。'));break;
-   case 'oldLab':ClinicMap.show({...mapOptions('lab'),travel:()=>go('oldLab'),back:()=>go('toLab')});point('检测第 3 轮同一留样',54,32,15,23,()=>go('oldHome'));idle(1600,()=>hint('点击旧分析仪，检测第 3 轮 Vitra 的同一份留样。'));break;
+   case 'oldLab':ClinicMap.show({...mapOptions('lab'),travel:()=>go('oldLab'),back:()=>go('toLab')});point('检测'+VisitRecords.sampleLabel(3),54,32,15,23,()=>go('oldHome'));idle(1600,()=>hint('点击旧分析仪，检测「'+VisitRecords.sampleLabel(3)+'」。'));break;
    case 'oldHome':case 'folder':analyzerHome();break;
-   case 'oldSelect':{const b=computerWindow('旧药剂分析仪');b.innerHTML='<div class=sample-chamber><img src=assets/chapter2/compound-bottle.png alt=Vitra留样></div><div><h2>Vitra 第二次就诊留样</h2><p>'+VisitRecords.dates[3]+'</p><p>配方成分已载入</p></div>';b.append(button('开始检测',()=>{go('oldTesting')}));break}
+   case 'oldSelect':{const b=computerWindow('旧药剂分析仪');b.innerHTML='<div class=sample-chamber><img src=assets/chapter2/compound-bottle.png alt=Vitra留样></div><div><h2>'+VisitRecords.sampleLabel(3)+'</h2><p>配方成分已载入</p></div>';b.append(button('开始检测',()=>{go('oldTesting')}));break}
    case 'oldTesting':{const b=computerWindow('样本检测中');b.innerHTML='<div class="sample-chamber scanning"><img src=assets/chapter2/compound-bottle.png alt=正在检测留样><i></i></div><p>正在分析身体机能反应……</p>';ClinicAudio.printer();later(1800,()=>go('oldResult'));break}
    case 'oldResult':{terminalPage(oldReport(),button('保存检测报告',()=>{const read=state.oldRead;state.oldRead=true;restoreItems();go(read?'oldHome':'difference')}));break}
    case 'difference':lines([['player','同一份样本，怎么会得到完全不同的结果？'],['player','两台设备对药剂的评价正好相反……这个的评判标准到底是什么……']],'compare');break;
@@ -172,12 +170,12 @@ window.Chapter3=(()=>{
    case 'comparisonThought':lines([['player','两份指南的治疗目标不同：现行标准强调减少能力对外界的影响，旧标准还关注患者自己的控制和身体状况。难怪同一份留样会得到相反的评价……'],['player','旧分析仪的主面板里还有“配方资料”。回去看看，或许有改善这些身体症状的办法。']],'oldHome');break;
    case 'document':{const b=computerWindow('配方资料');b.append(button('辅助原料配方',()=>go('recipes')));break}
    case 'recipes':case 'recipeThought':case 'collect':{
-    terminalPage(recipePage(),button(state.extended?'返回主面板':'收录至药剂手册',()=>{
+    terminalPage(recipePage(),button(state.extended?'返回主面板':'收录至药方',()=>{
      if(state.extended){go('oldHome');return}
      if(!state.oldRead||!state.newRead||!state.comparison){go('oldHome');return}
      state.extended=true;GameState.flags.extendedRecipes=true;restoreItems();Chapter1.collectManual();
-     DialogueJournal.action('将治愈、冷却配方收录至药剂手册。','ch3-collect-recipes');
-     ClinicAudio.unlock();go('returnClinic');ItemNotice.show('已收录至药剂手册：治愈、冷却。');
+     DialogueJournal.action('将治愈、冷却配方收录至药方。','ch3-collect-recipes');
+     ClinicAudio.unlock();go('returnClinic');ItemNotice.show('治愈与冷却已收录至药方。');
     }));
     break;
    }

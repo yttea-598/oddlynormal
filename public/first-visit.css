@@ -142,6 +142,7 @@ body .history-frame{position:relative;width:min(100%,177.64dvh);height:auto;aspe
 .item-paper .recipe-aux li{display:grid;grid-template-columns:1.6em minmax(6em,.8fr) 1fr;align-items:center;gap:.45em;padding:.36em .2em;margin:0;border-bottom:1px solid #ba9b744f}
 .recipe-symbol{font:1.05em/1 system-ui;color:#8d5265;text-align:center}
 .recipe-aux li>span:last-child{font-size:.87em;color:#735b4d}
+#inventory-reader .recipe-aux .recipe-origin{display:inline;font-size:.86em;line-height:inherit;color:#76604e}
 .recipe-steps{display:flex;align-items:baseline;flex-wrap:wrap;gap:.3em 1em;margin-top:1em;padding-top:.55em;border-top:3px double #ac896e;font-size:.88em}
 .recipe-steps b{color:#785146}.recipe-steps ol{display:flex;flex-wrap:wrap}
 .item-paper .recipe-steps li{margin:0}.recipe-steps li+li::before{content:'→';padding:0 .5em;color:#996947}

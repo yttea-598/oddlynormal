@@ -31,18 +31,26 @@ window.CraftTutorial = (() => {
    const mark=document.createElement('i');mark.className='tutorial-target';mark.style.cssText=`left:${r.left-4}px;top:${r.top-4}px;width:${r.width+8}px;height:${r.height+8}px`;dialog.append(mark);
   }}
  }
- function show(key,{automatic=false,round=1,targets}={}){
+ function show(key,{automatic=false,round=1,targets,onSkip}={}){
   const lesson=lessons[key];if(!lesson||active||GameClock.paused)return false;
   const seen=GameState.flags.craftTutorialSeen||{};
   if(automatic&&(inHistoryReplay||seen[key]||round!==(lesson.round||1)))return false;
-  focusBefore=document.activeElement;active={...lesson,key,targets:targets||lesson.targets,keepMusic:true};armed=false;
+  focusBefore=document.activeElement;active={...lesson,key,onSkip,targets:targets||lesson.targets,keepMusic:true};armed=false;
   SceneMotion.finishEnter(document.querySelector('#dispensary'));
   ownedPause=!GameClock.paused;GameClock.pause({keepMusic:active.keepMusic});
   dialog.innerHTML='<article class="tutorial-paper"><small>操作说明</small><h2 id="craft-tutorial-title"></h2><div class="tutorial-demo" data-demo="'+(lesson.demo||'none')+'">'+demonstration(lesson.demo)+'</div><div class="tutorial-copy"></div><footer>点击任意位置继续 <span aria-hidden="true">▸</span></footer></article>';
   dialog.querySelector('h2').textContent=lesson.title;
   const copy=dialog.querySelector('.tutorial-copy');for(const line of lesson.text){const p=document.createElement('p');p.textContent=line;copy.append(p)}
   if(lesson.note){const p=document.createElement('p');p.className='tutorial-note';p.textContent=lesson.note;copy.append(p)}
+  if(onSkip){
+   const skip=PixelUI.button('跳过小游戏',()=>{});skip.dataset.skipCraft='';
+   dialog.querySelector('footer').append(skip);
+  }
   dialog.showModal();outline();dialog.focus({preventScroll:true});return true;
+ }
+ function finish(skip){
+  const advance=skip&&active?.onSkip;
+  dismiss();if(advance)advance();
  }
  function dismiss(){
   if(!active)return;
@@ -55,13 +63,21 @@ window.CraftTutorial = (() => {
  for(const type of ['pointerdown','pointerup','pointermove','pointercancel','mousedown','mouseup','click','dblclick','contextmenu','touchstart','touchend','wheel']){
   window.addEventListener(type,e=>{
    if(!active){if((type==='click'||type==='dblclick')&&e.detail>1&&performance.now()-closedAt<500){e.preventDefault();e.stopImmediatePropagation()}return}
-   e.preventDefault();e.stopImmediatePropagation();
+   e.stopImmediatePropagation();
+   if(type==='wheel'&&e.target.closest('.tutorial-paper'))return;
+   if(type==='touchstart'||type==='touchend')return;
+   e.preventDefault();
    if(type==='pointerdown'&&e.button===0)armed=true;
    if(type==='pointercancel')armed=false;
-   if(type==='click'&&e.button===0&&(armed||e.detail===0))queueMicrotask(dismiss);
+   if(type==='click'&&e.button===0&&(armed||e.detail===0))finish(!!e.target.closest('[data-skip-craft]'));
   },{capture:true,passive:false});
  }
- window.addEventListener('keydown',e=>{if(!active)return;e.preventDefault();e.stopImmediatePropagation();if(e.key==='Enter'&&!e.repeat)queueMicrotask(dismiss)},true);
+ window.addEventListener('keydown',e=>{
+  if(!active)return;e.stopImmediatePropagation();
+  if(e.key==='Tab')return;
+  e.preventDefault();
+  if(!e.repeat&&['Enter',' ','Escape'].includes(e.key))finish(e.key!=='Escape'&&!!e.target.closest('[data-skip-craft]'));
+ },true);
  window.addEventListener('keyup',e=>{if(active){e.preventDefault();e.stopImmediatePropagation()}},true);
  dialog.addEventListener('cancel',e=>e.preventDefault());window.addEventListener('resize',()=>{if(active)outline()});
  return {show,get active(){return !!active},get lesson(){return active?.key||null},get keepMusic(){return !!active?.keepMusic}};

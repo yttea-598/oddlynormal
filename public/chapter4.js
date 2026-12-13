@@ -17,11 +17,12 @@ window.Chapter4=(()=>{
   later:['Patient #000','<h2>治疗目标变更</h2><p><del>帮助患者控制能力，改善身体状况。</del></p><p>降低能力反应，继而永久消除怪物能力。</p><h2>后续实验</h2><p>'+treatment239+'（239）：抑制怪物能力 → 消除怪物能力。原能力反应未检出。</p><p>额外外貌转换治疗。</p><p>额外记忆消除治疗。</p><p>最新记录：000 号经后续额外治疗，最终以人类身份重新登记。</p>'],
   experiment:['Project Zero · 实验报告','<p>零号实验完成后，治疗程序暂封存。</p><h2>研究目标</h2><p><del>帮助怪物安全控制自身能力。</del></p><p>永久消除怪物能力，实施后续人类化改造。</p><h2>实验结论</h2><p>239 核心方案可令原能力反应消失。身体疼痛及机能变化仍需跟踪。外貌转换与原始记忆清除须另行实施。</p>'],
   identity:['身份转换记录','<p>病人 000 已符合现行人类社会适应标准。</p><p>原能力反应未检出。</p><p>接受 239 后，另行完成记忆消除及身份转换实验。</p><p>原有记忆已消除。</p><p>原身份封存，重新建立工作人员个人档案。</p><h2>工作人员编号</h2><strong class="zero-number">STIN20213303</strong>'],
-  old:['历史留样 · 旧药剂分析仪',analysisReport('和谐指数',55,'身体反应','身体疼痛、特殊能力大幅减弱。未见自主控制改善。')],
-  modern:['历史留样 · 新药剂分析仪',analysisReport('官方和谐指数',100,'评价','特殊能力反应已达到现行调适标准。')],
+  old:['旧药剂分析仪',analysisReport('和谐指数',55,'身体反应','身体疼痛、特殊能力大幅减弱。未见自主控制改善。')],
+  modern:['新药剂分析仪',analysisReport('官方和谐指数',100,'评价','特殊能力反应已达到现行调适标准。')],
   staff:['工作人员档案','<p>工作人员编号：STIN20213303</p><p>原身份：Patient #000</p><p>原种族：吸血鬼</p><p>身份重建：已完成</p><p>记忆处理：已完成</p>']
  };
- function sheet(key){const [title,html]=docs[key],p=document.createElement('article');p.className='c4-document';p.dataset.file=key;p.innerHTML='<h1>'+title+'</h1>'+html;return p}
+ function sheet(key){const [title,html]=docs[key],p=document.createElement('article');p.className='c4-document';p.dataset.file=key;const sample=key==='old'||key==='modern' ? '<p class="c4-report-sample">'+VisitRecords.sampleLabel(null,'000号')+'</p>' : '';
+  p.innerHTML='<h1>'+title+'</h1>'+sample+html;return p}
  // A short attachment opens at the top edge of its cover report, including after a restore or resize.
  function dossier(root,page,turn=null){
   const reader=OldAnalyzerUI.readPaper(root,page,[],turn);
@@ -63,7 +64,7 @@ window.Chapter4=(()=>{
  function analysisPanel(key){
   const panel=document.createElement('section');panel.className='c4-analysis';panel.dataset.instrument=key;
   panel.setAttribute('role','status');
-  panel.innerHTML=`<h1>正在读取000号历史留样</h1>
+  panel.innerHTML=`<h1>${VisitRecords.sampleLabel(null,'000号')}</h1>
    <div class="analysis-display" aria-hidden="true">
     <div class="analysis-cell"><img src="${bottleArt}" alt=""><i></i></div>
     <svg viewBox="0 0 180 72" preserveAspectRatio="none"><path pathLength="1" d="M0 60H15l4-3 3 3h6l5-13 4 13h6l7-41 7 41h10l5-6 3 6h9l7-26 5 26h11l4-8 4 8h10l8-49 6 49h7l4-13 4 13h20"/></svg>
@@ -71,10 +72,9 @@ window.Chapter4=(()=>{
   return panel;
  }
  function restoreItems(state){
-  if(state.sampleCollected||state.zeroTests?.length)GameState.addItem({id:'zero-sample',name:'零号历史留样',icon:bottleArt,inspect:()=>InventoryUI.read('零号历史留样',sampleCard(),{type:'zero-sample'})});
   for(const key of state.evidence||[]){
    if(!docs[key])continue;
-   const name=key==='zero'?'Patient #000 · 第一页':key==='later'?'Patient #000 · 第二页':docs[key][0];
+   const name=key==='modern'||key==='old'?docs[key][0]+'检测报告':key==='zero'?'Patient #000 · 第一页':key==='later'?'Patient #000 · 第二页':docs[key][0];
    GameState.addItem({id:'zero-'+key,name,icon:'assets/report-icon.svg',inspect:()=>{
     const page=sheet(key);page.tabIndex=0;InventoryUI.read(name,page,{type:'zero-document'});
    }});
@@ -99,6 +99,32 @@ window.Chapter4=(()=>{
   lens.classList.toggle('terminal-powered',powered);
   lens.setAttribute('aria-hidden','true');root.prepend(lens);
   return lens;
+ }
+ function welcomeScreen(root,later,finish){
+  const screen=document.createElement('div');screen.className='c4-welcome';
+  screen.innerHTML='<svg viewBox="0 0 1000 400" preserveAspectRatio="none" role="img" aria-label="欢迎回家"><text x="500" y="341" text-anchor="middle" textLength="950" lengthAdjust="spacingAndGlyphs"></text></svg>';
+  const text=screen.querySelector('text');
+  const letters=Array.from('欢迎回家',letter=>{
+   const span=document.createElementNS(text.namespaceURI,'tspan');
+   span.textContent=letter;span.style.opacity='0';text.append(span);return span;
+  });
+  root.append(screen);
+  // Syllable onsets in terminal-welcome.wav, following the introductory “通过验证”.
+  const cues=[1.28,1.49,1.70,1.94],duration=3.51;
+  const voice=TerminalVoice.play('welcome');
+  let shown=0;
+  function sync(){
+   const time=voice.currentTime;
+   while(shown<cues.length&&time>=cues[shown])letters[shown++].style.opacity='1';
+   if(voice.ended){finish();return}
+   if(voice.error||voice.paused){
+    // Keep the same cutscene timing when the browser cannot play the recording.
+    for(let i=shown;i<cues.length;i++)later((cues[i]-time)*1000,()=>{letters[i].style.opacity='1'});
+    later(Math.max(0,duration-time)*1000,finish);return;
+   }
+   later(25,sync);
+  }
+  later(25,sync);
  }
  function render(state,a){
   const {root,go,bg,button,point,paper,hint,lines,later,save,nextVisit,departPatient}=a,s=state.step.slice(3);state.chapter4=true;state.evidence||=[];state.zeroTests||=[];
@@ -146,7 +172,7 @@ window.Chapter4=(()=>{
     point('查看桌上的历史留样',...deskClues.bottle.rect,()=>to('sampleDetail'),false);
     lightClue(root,deskClues.bottle);
     a.idle(5000,()=>hint('查看病历旁横放的旧药瓶。'));break;
-   case 'sampleDetail':showPage(sampleCard(),button('收起',()=>{state.sampleCollected=true;restoreItems(state);to('tests')}));break;
+   case 'sampleDetail':showPage(sampleCard(),button('收起',()=>{state.sampleCollected=true;to('tests')}));break;
    case 'tests':{
     const tests=[['old','旧药剂分析仪','testOld'],['modern','新药剂分析仪','testNew']];
     const controls=tests.map(([key,title,next])=>button(title+(state.zeroTests.includes(key)?' · 已检测':''),()=>to(next)));
@@ -199,7 +225,7 @@ window.Chapter4=(()=>{
      terminalView(root,'desk');
      const reader=document.querySelector('#inventory-reader');
      if(!reader.open||reader.dataset.type!=='staff-badge')Chapter1.badge();
-     NarrativeDialogue.say({id:'ch3-'+state.round+'-c4-recognition-0',speaker:'player',text:rows[0][1]},{host:reader,advanceOnReveal:true}).then(()=>{
+     NarrativeDialogue.say({id:'ch3-'+state.round+'-c4-recognition-0',speaker:'player',text:rows[0][1]},{host:reader}).then(()=>{
       if(state.step==='c4-recognition'&&state.line===0)to('recoil');
      });
     }else{
@@ -238,7 +264,7 @@ window.Chapter4=(()=>{
     terminalView(root,'near',true);
     const field=document.createElement('div');field.className='c4-pressure';field.setAttribute('aria-hidden','true');root.append(field);
     const box=document.createElement('dialog');box.className='c4-camera';box.setAttribute('aria-labelledby','camera-title');
-    box.innerHTML='<header><span class="camera-window-icon" aria-hidden="true"></span>Crooked Town</header><div class="camera-request"><span class="camera-device" aria-hidden="true"></span><div><h1 id="camera-title">Crooked Town 正在申请访问你的摄像头</h1><p>用于终端身份识别。</p></div></div><nav></nav>';
+    box.innerHTML='<header><span class="camera-window-icon" aria-hidden="true"></span>Oddly Normal</header><div class="camera-request"><span class="camera-device" aria-hidden="true"></span><div><h1 id="camera-title">Oddly Normal 正在申请访问你的摄像头</h1><p>用于终端身份识别。</p></div></div><nav></nav>';
     let accepted=false;
     const yes=button('同意',()=>{
      if(accepted)return;accepted=true;
@@ -263,11 +289,7 @@ window.Chapter4=(()=>{
     if(state.cameraDenied)deny();break;
    }
    case 'scan':to('welcome');break;
-   case 'welcome':{
-    const screen=document.createElement('div');screen.className='c4-welcome';
-    screen.innerHTML='<svg viewBox="0 0 1000 400" preserveAspectRatio="none" role="img" aria-label="欢迎回家"><text x="500" y="341" text-anchor="middle" textLength="950" lengthAdjust="spacingAndGlyphs">欢迎回家</text></svg>';
-    root.append(screen);TerminalVoice.play('welcome');later(500,()=>to('desktop'));break;
-   }
+   case 'welcome':welcomeScreen(root,later,()=>to('desktop'));break;
    case 'desktop':{
     const lens=terminalView(root,'desktop',true);
     lens.removeAttribute('aria-hidden');
@@ -428,7 +450,7 @@ window.Chapter4=(()=>{
  }
  const openEndings=()=>Chapter4Endings.open();
  async function crossWall(img,good){if(!img)return;img.style.animation='none';const x=Math.min(innerWidth*.32,470),frames=good?[{transform:'translateX(0)',opacity:1},{transform:'translateX('+x+'px)',opacity:1,offset:.4},{transform:'translateX('+(x+50)+'px)',opacity:0,offset:.52},{transform:'translateX(-240px)',opacity:0,offset:.64},{transform:'translateX(-170px)',opacity:1,offset:.78},{transform:'translateX(0)',opacity:1}]:[{transform:'translateX(0)'},{transform:'translateX('+x+'px)',offset:.55},{transform:'translateX('+(x-15)+'px)',offset:.66},{transform:'translateX('+(x-10)+'px)'}];const animation=GameClock.animate(img,frames,{duration:good?2200:1500,easing:'ease-in-out',fill:'forwards'});try{await animation.finished}catch{}animation.cancel();img.style.animation='';}
- return {render,restoreItems,titleFor,results,openEndings,docs,crossWall};
+ return {render,restoreItems,titleFor,results,openEndings,docs,crossWall,sampleCard};
 })();
 
 window.addEventListener('narrative:line',({detail})=>{
@@ -442,4 +464,4 @@ window.addEventListener('narrative:line',({detail})=>{
   if(lens.isConnected&&Chapter3.step==='c4-recognition'&&dialogue.dataset.entry===detail.id&&NarrativeDialogue.active)NarrativeDialogue.next();
  },(first?3940:1440)+2000);
 });
-window.TerminalVoice=(()=>{let voice=null,resume=false;function stop(){voice?.pause();voice=null;resume=false}function play(key){stop();voice=new Audio('chapter2-art/terminal-'+key+'.wav');voice.volume=ChapterAudio.level('sfx')*.7;voice.play().catch(()=>{});}window.addEventListener('narrative:line',e=>{stop();if(e.detail.role==='终端')play(e.detail.text.includes('持续识别')?'recognize':'closer')});window.addEventListener('game:pause',e=>{if(e.detail.paused){resume=!!voice&&!voice.paused;voice?.pause()}else if(resume){resume=false;voice?.play().catch(()=>{})}});window.addEventListener('volume:sfx',()=>{if(voice)voice.volume=ChapterAudio.level('sfx')*.7});window.addEventListener('pagehide',stop);return {play,stop};})();
+window.TerminalVoice=(()=>{let voice=null,resume=false;function stop(){voice?.pause();voice=null;resume=false}function play(key){stop();voice=new Audio('chapter2-art/terminal-'+key+'.wav');voice.volume=ChapterAudio.level('sfx')*.7;voice.play().catch(()=>{});return voice}window.addEventListener('narrative:line',e=>{stop();if(e.detail.role==='终端')play(e.detail.text.includes('持续识别')?'recognize':'closer')});window.addEventListener('game:pause',e=>{if(e.detail.paused){resume=!!voice&&!voice.paused;voice?.pause()}else if(resume){resume=false;voice?.play().catch(()=>{})}});window.addEventListener('volume:sfx',()=>{if(voice)voice.volume=ChapterAudio.level('sfx')*.7});window.addEventListener('pagehide',stop);return {play,stop};})();

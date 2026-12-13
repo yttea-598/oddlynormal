@@ -139,7 +139,7 @@ window.OldGuide={
    DialogueJournal.action('将「适应」收进了背包中的药方。','unlock-adaptation');
    Chapter1.collectOld();InventoryUI.closeReader();
    window.dispatchEvent(new Event('statechange'));
-   await StoryPrompt.show(['「适应」药方已放入背包。']);
+   await StoryPrompt.show(['适应已收录至药方。']);
    SceneTask.show('请先关好柜门，再返回诊疗室。',['档案柜']);
   };
   paint();InventoryUI.read('旧指南',book,{type:'old-guide',cleanup:()=>{disposed=true;document.removeEventListener('keydown',arrows,true)}});

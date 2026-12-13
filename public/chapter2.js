@@ -4,7 +4,7 @@ window.Chapter2=(()=>{
  const nox='assets/chapter2/nox.png',litRoom='chapter2-art/lab-clutter-v6.png',darkRoom='chapter2-art/lab-dark-smallbulb.png';
  const overhead='chapter2-art/desk-two-sheets-matte.png',sideDoor='chapter2-art/side-door-clinic.png';
  const galleryRoom='chapter2-art/storeroom.png',passage='chapter2-art/passage.png';
- const art=['assets/chapter2-refined/painting-1.png','assets/chapter2-refined/painting-3.png','assets/chapter2-refined/painting-2.png','assets/chapter2-refined/painting-4.png'];
+ const art=['assets/chapter2-refined/painting-1.png','assets/chapter2-refined/painting-2.png','assets/chapter2-refined/painting-3.png','assets/chapter2-refined/painting-4.png'];
  const paintingNames=['两界','烽火','盟约','开业'];
  const fullGoal='研究目标变更为消除怪物能力';
  const symptoms='非自主穿墙；外部机械振动引起身体不稳。';
@@ -69,9 +69,11 @@ window.Chapter2=(()=>{
   g.removeAttribute('data-aura-for');g.setAttribute('class','object-aura next-object');
   if(!original){
    const shape=document.createElementNS(ns,outline?.paths?'path':'polygon');
-   if(outline?.paths){shape.setAttribute('d',outline.paths);shape.setAttribute('fill','none');shape.setAttribute('stroke','#ffe2a0');shape.setAttribute('stroke-width','2');shape.classList.add('paper-contour');g.append(shape);svg.append(g);root.append(svg);return svg}
-   const corners=outline||[[5,5],[95,5],[95,95],[5,95]];
-   shape.setAttribute('points',corners.map(([u,v])=>[(x+w*u/100)*16.72,(y+h*v/100)*9.41].join(',')).join(' '));
+   if(outline?.paths)shape.setAttribute('d',outline.paths);
+   else {
+    const corners=outline||[[5,5],[95,5],[95,95],[5,95]];
+    shape.setAttribute('points',corners.map(([u,v])=>[(x+w*u/100)*16.72,(y+h*v/100)*9.41].join(',')).join(' '));
+   }
    shape.setAttribute('fill','white');shape.setAttribute('filter','url(#pixel-aura)');g.append(shape);
   }
   svg.append(g);root.append(svg);return svg;
@@ -269,7 +271,7 @@ window.Chapter2=(()=>{
   if(formula)nav.append(tool('收录药方',()=>{
    if(!state.recordDone||!state.lit)return;
    GameState.flags.labRecipes=state.recipes=true;recipeItem();action('获得了「活力」和「感官增强」药方。','ch2-formula');
-   ItemNotice.show('「活力」和「感官增强」药方已放入背包');ClinicAudio.unlock();transition('learned');
+   ItemNotice.show('活力与感官增强已收录至药方');ClinicAudio.unlock();transition('learned');
   }));
  }
  const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]/gu,'').replace(/[標變為]/gu,c=>({標:'标',變:'变',為:'为'})[c]);

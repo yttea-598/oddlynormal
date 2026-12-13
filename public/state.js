@@ -3,8 +3,31 @@ window.inHistoryReplay = window.parent!==window && new URLSearchParams(location.
 // A replay uses its own chapter saves, even if it reaches the next chapter or restarts.
 window.StoryStorage=(()=>{
  const temporary=new Map();
- return {getItem:k=>inHistoryReplay?(temporary.get(k)??null):localStorage.getItem(k),
-  setItem:(k,v)=>inHistoryReplay?temporary.set(k,v):localStorage.setItem(k,v),
+ // Journal entries capture the same flags, patient records and pipe layout many
+ // times. Store identical JSON subtrees once across a whole bank of slots.
+ const prefix='ODDLY/1\n';
+ function pack(raw){
+  if(typeof raw!=='string'||raw.length<65536)return raw;
+  const pool=[],indices=new Map();
+  const root=JSON.parse(raw,(_key,value)=>{
+   if(!value||typeof value!=='object')return value;
+   const key=JSON.stringify(value);
+   let index=indices.get(key);
+   if(index===undefined){index=pool.length;pool.push(value);indices.set(key,index)}
+   return [index];
+  });
+  const packed=prefix+JSON.stringify([root,pool]);
+  return packed.length<raw.length?packed:raw;
+ }
+ function unpack(raw){
+  if(!raw?.startsWith(prefix))return raw;
+  const [root,pool]=JSON.parse(raw.slice(prefix.length));
+  const resolve=value=>Array.isArray(value)?pool[value[0]]:value;
+  for(const node of pool)for(const key of Object.keys(node))node[key]=resolve(node[key]);
+  return JSON.stringify(resolve(root));
+ }
+ return {pack,unpack,getItem:k=>inHistoryReplay?(temporary.get(k)??null):unpack(localStorage.getItem(k)),
+  setItem:(k,v)=>inHistoryReplay?temporary.set(k,v):localStorage.setItem(k,pack(v)),
   removeItem:k=>inHistoryReplay?temporary.delete(k):localStorage.removeItem(k)};
 })();
 window.GameState = {

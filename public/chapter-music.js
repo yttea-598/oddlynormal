@@ -37,7 +37,7 @@ window.CrockScore = (() => {
   [[0,74,.45],[1.5,71,.6]], [[.5,74,.5],[2,76,.65]],
   [[0,73,.55],[1.5,76,.55],[3,73,.45]], [[0,74,1.7]]
  ];
- const moods=['clinic','consultation','puzzle','discovery','exploration'];
+ const moods=['clinic','consultation','puzzle','discovery','exploration','basement','terminal','memory'];
  function events(mood,bar){
   const i=((bar%16)+16)%16, cycle=Math.floor(bar/16), chord=[...harmony[i]], out=[];
   const puzzle=mood==='puzzle', quiet=mood==='consultation', discovery=mood==='discovery';
@@ -45,7 +45,13 @@ window.CrockScore = (() => {
   if(puzzle&&[0,4,15].includes(i))chord.splice(0,5,35,47,54,57,62);
   const note=(at,pitch,length,instrument,volume,pan=0)=>out.push({at:at*beat,pitch,length:length*beat,instrument,volume,pan});
   if(['basement','terminal','memory'].includes(mood)){
-   const low=mood==='terminal'?31:35;note(0,low,4,'pad',.024,-.2);
+   const low=mood==='terminal'?31:[35,31,38,33][Math.floor(i/4)];
+   note(0,low,4,'pad',mood==='terminal'?.037:.057,-.2);
+   note(0,low+12,3.85,'pad',.022,.2);
+   if(mood==='basement'&&i%2===0){
+    const pair=[[66,62],[62,59],[69,66],[64,61]][Math.floor(i/4)];
+    note(.5,pair[0],1.2,'felt',.074,-.14);note(2.25,pair[1],1.45,'felt',.055,.1);
+   }
    if(i%4===0)note(2,[71,66,69,62][Math.floor(i/4)],2.1,'bell',mood==='terminal'?.035:.02,.2);
    if(mood==='terminal'&&i%2===0)note(1,low+1,.4,'bass',.06,-.1);
    if(mood==='memory'&&i%2===1)note(1.5,[66,62,59,61][Math.floor(i/2)%4],1.3,'felt',.035,0);
@@ -128,7 +134,7 @@ window.ChapterMusic = (() => {
  const history=[],tracks=new Map(),crossfadeSeconds=.65;
  let transition=null;
  try{muted=localStorage.getItem('crock.music.muted')==='true'}catch{}
- function musicLevel(){return muted||window.Chapter3?.inFourthChapter||document.body.classList.contains('history-showing')?0:CrockScore.level*ChapterAudio.level('music')}
+ function musicLevel(){return muted||document.body.classList.contains('history-showing')?0:CrockScore.level*ChapterAudio.level('music')}
  function syncVolume(){if(volumeGain&&!ended){const now=context.currentTime;volumeGain.gain.cancelScheduledValues(now);volumeGain.gain.setTargetAtTime(musicLevel(),now,.035)}}
  window.addEventListener('history:sound',syncVolume);window.addEventListener('chapter:audio-mode',syncVolume);
  function hold(param,time){if(param.cancelAndHoldAtTime)param.cancelAndHoldAtTime(time);else{const value=param.value;param.cancelScheduledValues(time);param.setValueAtTime(value,time)}}
@@ -139,7 +145,7 @@ window.ChapterMusic = (() => {
    if(step.startsWith('c4-')){
     const part=step.slice(3);
     if(['recognition','permission','scan','welcome','desktop','faces','inherit','investigation','revoked'].includes(part))wanted='terminal';
-    else if(['memory','realization','careerMail','resign'].includes(part))wanted='memory';
+    else if(['memory','mailRecall','evidenceFlash','realization','careerMail','resign'].includes(part))wanted='memory';
     else if(part==='newClinic'||part==='final'&&Chapter4.results()?.career==='new')wanted='discovery';
     else if(part==='final')wanted='memory';
     else if(['tomorrow','lastAppointment','endVitra','vitraCard','endNox','noxCard','career'].includes(part))wanted='consultation';

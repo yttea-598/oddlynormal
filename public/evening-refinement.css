@@ -12,6 +12,38 @@
 @media(max-height:740px){#dispensary .bench-panel>header{flex-basis:48px;min-height:48px;margin-bottom:8px}#dispensary .bench-panel .bench-status{flex-basis:48px;height:48px;min-height:48px;margin-top:8px;padding-top:6px}}
 @media(max-aspect-ratio:1/1){#dispensary .bench-panel,#dispensary.has-patient-note .bench-panel{left:4%;width:92%;top:7%;height:88%}#dispensary .patient-order-note{display:none}}
 
+/* Keep all nine drawers and the appointment action on one preparation screen. */
+#dispensary .stock-body.preparing{
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(4px,1dvh,10px);
+ overflow:visible;scrollbar-gutter:auto;
+}
+#dispensary .stock-body.preparing nav{margin:0;flex-wrap:nowrap}
+#dispensary .stock-body.preparing .reagent-rack{margin:0;grid-template-rows:repeat(3,minmax(0,1fr));align-items:stretch}
+#dispensary .stock-body.preparing .reagent-rack button[data-act=pick]{
+ min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;
+ padding:clamp(2px,.65dvh,8px) 2px;gap:2px;
+}
+#dispensary .stock-body.preparing .stock-bottle{height:100%;min-height:0;max-height:85px;max-width:55%;object-fit:contain;align-self:end}
+#dispensary .stock-body.preparing .drawer-label{line-height:1;padding:2px 5px}
+#dispensary .stock-body.preparing .drawer-meta{font-size:clamp(10px,1.4dvh,14px);line-height:1.2}
+#dispensary .stock-body.preparing .start-work{margin:0;justify-self:end}
+#dispensary .bench-panel:has(.preparing) .bench-status{flex:0 0 auto;height:auto;min-height:2.7em;overflow:visible}
+#craft-tutorial .tutorial-paper{display:flex;flex-direction:column;overflow:visible;width:clamp(300px,32vw,460px);max-width:94vw;max-height:92dvh}
+#craft-tutorial .tutorial-copy{overflow:auto;min-height:0}
+#craft-tutorial .tutorial-demo{flex-shrink:1;min-height:0}
+#craft-tutorial .tutorial-demo svg{max-height:16dvh}
+#craft-tutorial .tutorial-paper footer{flex:none}
+#craft-tutorial [data-skip-craft]{display:block;margin:8px auto 0;font:inherit;padding:5px 18px}
+@media(max-height:520px){
+ #dispensary .bench-panel:has(.preparing)>header{flex-basis:30px;min-height:30px;margin-bottom:4px;padding-bottom:3px}
+ #dispensary .stock-body.preparing nav button,#dispensary .stock-body.preparing .start-work{padding:3px 8px;min-height:24px}
+ #dispensary .stock-body.preparing .reagent-rack button[data-act=pick]{grid-template-columns:30% minmax(0,1fr);grid-template-rows:1fr 1fr;column-gap:2px;border-bottom-width:2px}
+ #dispensary .stock-body.preparing .stock-bottle{grid-area:1/1/span 2;max-width:100%;max-height:42px;align-self:center}
+ #dispensary .stock-body.preparing .drawer-label{grid-area:1/2;align-self:end}
+ #dispensary .stock-body.preparing .drawer-meta{grid-area:2/2;align-self:start}
+ #dispensary .bench-panel:has(.preparing) .bench-status{margin-top:3px;padding-top:3px}
+}
+
 /* Gender is chosen before the ID portrait is revealed. */
 #name-dialog{width:min(500px,92vw)}
 #name-dialog .name-card{box-sizing:border-box;width:100%;max-width:100%;min-width:0}
