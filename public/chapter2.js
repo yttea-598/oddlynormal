@@ -212,7 +212,15 @@ window.Chapter2=(()=>{
  async function flickerInk(){
   const ink=root.querySelector('.ink-glyphs');if(!ink)return;
   ClinicFoley.play('ink-static',.4);
-  await GameClock.animate(ink,[{textShadow:'none'},{textShadow:'0 0 .08em #d4d693',color:'#9b9359',offset:.25},{textShadow:'none',offset:.45},{textShadow:'0 0 .06em #c9c289',offset:.65},{textShadow:'none'}],{duration:240}).finished;
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   const desk=root.querySelector('.ch2-scenery');
+   if(desk){
+    const base=getComputedStyle(desk).filter;
+    const dim=(base==='none'?'':base+' ')+'brightness(.46)';
+    GameClock.animate(desk,[{filter:base},{filter:dim,offset:.25},{filter:base,offset:.45},{filter:dim,offset:.65},{filter:base}],{duration:440});
+   }
+  }
+  await GameClock.animate(ink,[{textShadow:'none'},{textShadow:'0 0 .08em #d4d693',color:'#9b9359',offset:.25},{textShadow:'none',offset:.45},{textShadow:'0 0 .06em #c9c289',offset:.65},{textShadow:'none'}],{duration:440}).finished;
  }
  function repeatInk(){
   const version=renderVersion;if(state.seenDark||!state.lit)return;
@@ -256,7 +264,8 @@ window.Chapter2=(()=>{
   root.classList.add('research-desk');
   const formula=['formula','learned'].includes(state.step);
   const paper=recordPaper(state.recordDone?'full':state.lit?'lit':'dark');
-  paper.classList.add('desk-document');root.append(paper);if(formula){const recipe=formulary();recipe.classList.add('desk-document');root.append(recipe)}
+  paper.classList.add('desk-document');root.append(paper);
+  const recipe=formulary();recipe.classList.add('desk-document');recipe.classList.toggle('unread-formula',!formula);root.append(recipe);
   const interactive=['papers','record','research','formula'].includes(state.step);
   if(!interactive)return;
   if(!state.recordDone)observeInk();
@@ -370,7 +379,7 @@ window.Chapter2=(()=>{
   state.mapSeen={clinic:true,...state.mapSeen};
   if(gallery||lab||s==='done')state.mapSeen.gallery=true;
   if(lab||s==='done')state.mapSeen.lab=true;
-  if(s==='title')window.ClinicMap?.hide();
+  if(!['observe','medical','brew','nextRoom','entrance','lamp','papers','appointment'].includes(s))window.ClinicMap?.hide();
   else window.ClinicMap?.show({current:gallery?'gallery':lab?'lab':'clinic',discovered:state.mapSeen});
   if(gallery)pictureWall();
   else if(['research','ink','discovery','record','answers','solved','formula','learned'].includes(s)){
@@ -385,7 +394,7 @@ window.Chapter2=(()=>{
   if(['observe','medical','brew'].includes(s))point('检测治疗留样',20,32,20,13,()=>AnalyzerScene.open(),false);
   if(sequences[s]||s==='treated'){if(!deferDialogue)playLines(s,sequences[s]||treatmentLines());return}
   switch(s){
-   case 'title':SceneCurtain.title('第二章',()=>{},{delayBefore:2400,reveal:'fade',narrate:false}).then(()=>transition('arrival'));break;
+   case 'title':SceneCurtain.title('第二章',()=>{},{delayBefore:2400,reveal:'fade'}).then(()=>transition('arrival'));break;
    case 'observe':transition('medical');break;
    case 'medical':
     idle(2000,()=>cue('点击电脑打开病历，记录本次症状。'));point('打开电脑',13,55,23,29,()=>ComputerScene.open());break;

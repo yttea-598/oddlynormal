@@ -44,17 +44,36 @@ window.CrockScore = (() => {
   // 解谜使用相对小调色彩，结尾仍回到温暖的大调，不加入惊吓音效。
   if(puzzle&&[0,4,15].includes(i))chord.splice(0,5,35,47,54,57,62);
   const note=(at,pitch,length,instrument,volume,pan=0)=>out.push({at:at*beat,pitch,length:length*beat,instrument,volume,pan});
-  if(['basement','terminal','memory'].includes(mood)){
+  // 地下病历室《墙后的回声》。两遍共 80 秒，持续低音下藏着下行的半音和远近两次敲击。
+  if(mood==='basement'){
+   const answer=cycle%2, root=[33,33,32,33,33,29,32,33][Math.floor(i/2)];
+   note(0,root,4.6,'bow',.073,-.09);
+   note(.12,root+12,4.1,'bow',.031,.15);
+   if(i%4!==3)note(.58,[52,51,46,52][Math.floor(i/4)],4.4,'swell',.023,i%2?.38:-.32);
+   const pulse=[.26,1.35,.04,2.5,.78,.16,1.88,.35][i%8];
+   if(![3,7,12,15].includes(i)){
+    note(pulse,39,.72,'knock',.092,-.08);
+    note(pulse+.43,36,.63,'knock',.051,.1);
+   }
+   const echo={0:69,2:68,5:63,6:62,9:57,11:58,14:56}[i];
+   if(echo){
+    const at=i%2?.45:1.6,pitch=echo-(answer?12:0);
+    note(at,pitch,3.4,'rail',.04,-.34);
+    note(at+.71,pitch-.18,2.9,'rail',.014,.49);
+   }
+   if([3,10,15].includes(i))note(.05,answer?57:58,4.8,'swell',.029,.33);
+   return out;
+  }
+  if(['terminal','memory'].includes(mood)){
    const low=mood==='terminal'?31:[35,31,38,33][Math.floor(i/4)];
    note(0,low,4,'pad',mood==='terminal'?.037:.057,-.2);
    note(0,low+12,3.85,'pad',.022,.2);
-   if(mood==='basement'&&i%2===0){
-    const pair=[[66,62],[62,59],[69,66],[64,61]][Math.floor(i/4)];
-    note(.5,pair[0],1.2,'felt',.074,-.14);note(2.25,pair[1],1.45,'felt',.055,.1);
-   }
+   // 给小音箱保留中音区旋律，终端对白时让出人声空间。
+   if(mood==='terminal')note(.65,[62,59,57,54][i%4],1.85,'felt',.059,.08);
+   if(mood==='memory'&&i%2===0)note(.25,[71,69,66,64][i/2%4],2.3,'felt',.082,-.08);
    if(i%4===0)note(2,[71,66,69,62][Math.floor(i/4)],2.1,'bell',mood==='terminal'?.035:.02,.2);
    if(mood==='terminal'&&i%2===0)note(1,low+1,.4,'bass',.06,-.1);
-   if(mood==='memory'&&i%2===1)note(1.5,[66,62,59,61][Math.floor(i/2)%4],1.3,'felt',.035,0);
+   if(mood==='memory'&&i%2===1)note(1.5,[66,62,59,61][Math.floor(i/2)%4],1.3,'felt',.074,0);
    return out;
   }
   if(mood==='exploration'){
@@ -102,7 +121,26 @@ window.CrockScore = (() => {
     else {env.gain.exponentialRampToValueAtTime(.0001,stop-.015);env.gain.linearRampToValueAtTime(0,stop)}
     oscillator.connect(env);env.connect(output);oscillator.start(start);oscillator.stop(stop);voices.push(oscillator);nodes.push(env);end=Math.max(end,stop);
    }
-   if(instrument==='brush'){
+   if(instrument==='bow'||instrument==='swell'){
+    const swell=instrument==='swell',attack=swell?length*.65:.46;
+    // Long overlapping tails and slow detuning keep the room alive between knocks.
+    partial(1,.62,length,attack,'triangle',true);
+    partial(1.008,.38,length,attack,'sine',true);
+    partial(2.003,.21,length,attack,'sine',true);
+    if(swell)voices.forEach((voice,i)=>{
+     voice.frequency.setValueAtTime(voice.frequency.value,start);
+     voice.frequency.exponentialRampToValueAtTime(frequency*[.949,1.015,1.92][i],start+length);
+    });
+   }else if(instrument==='knock'){
+    partial(1,.75,length,.012);partial(2.04,.34,length*.86,.009);
+    for(const v of voices){
+     const f=v.frequency.value;v.frequency.setValueAtTime(f*1.52,start);
+     v.frequency.exponentialRampToValueAtTime(f,start+.126);
+    }
+   }else if(instrument==='rail'){
+    partial(1,.72,length,.015);partial(1.013,.31,length*.84,.02);
+    partial(2.67,.18,length*.47,.009);partial(4.23,.06,.29,.005);
+   }else if(instrument==='brush'){
     const source=context.createBufferSource(),filter=context.createBiquadFilter(),env=context.createGain();source.buffer=noise;filter.type='bandpass';filter.frequency.value=1850;filter.Q.value=.6;
     env.gain.setValueAtTime(0,start);env.gain.linearRampToValueAtTime(.6,start+.008);env.gain.exponentialRampToValueAtTime(.0001,start+.11);source.connect(filter);filter.connect(env);env.connect(output);source.start(start);source.stop(start+.12);voices.push(source);nodes.push(filter,env);end=start+.12;
    }else if(instrument==='tap'){
@@ -140,6 +178,9 @@ window.ChapterMusic = (() => {
  function hold(param,time){if(param.cancelAndHoldAtTime)param.cancelAndHoldAtTime(time);else{const value=param.value;param.cancelScheduledValues(time);param.setValueAtTime(value,time)}}
  function chooseMood(){
   const state=window.GameState,stage=state?.stage;
+  // A map visit keeps the story checkpoint unchanged. Score the room on screen.
+  const visit=window.ClinicMap?.visiting;
+  if(visit){wanted=visit==='basement'?'basement':visit==='clinic'?'consultation':'exploration';return}
   if(window.Chapter3?.active){
    const step=Chapter3.step;
    if(step.startsWith('c4-')){
@@ -148,7 +189,7 @@ window.ChapterMusic = (() => {
     else if(['memory','mailRecall','evidenceFlash','realization','careerMail','resign'].includes(part))wanted='memory';
     else if(part==='newClinic'||part==='final'&&Chapter4.results()?.career==='new')wanted='discovery';
     else if(part==='final')wanted='memory';
-    else if(['tomorrow','lastAppointment','endVitra','vitraCard','endNox','noxCard','career'].includes(part))wanted='consultation';
+    else if(['arrivalThought','personnel','returnAppointment','doseReport','visitsComplete','tomorrow','lastAppointment','endVitra','vitraCard','endNox','noxCard','career'].includes(part))wanted='consultation';
     else wanted='basement';
    }else wanted=['title','arrival','observe','medical','brew','dose','treated','question','leave','reviewNew','missingBody','toLab','appointment','vitraAppointment','days','mail','mailThought','archiveMap'].includes(step)?'consultation':'exploration';
    return;

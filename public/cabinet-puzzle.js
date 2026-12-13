@@ -16,7 +16,7 @@ window.CabinetPuzzle=(()=>{
   skip.hidden=submit.hidden;skip.disabled=submit.disabled;
   finish.hidden=true;finish.disabled=busy||CabinetScene.closing;
   const filing=GameState.stage==='filing';
-  target.hidden=!inside||filing||!!GameState.flags.reportFiled;target.classList.toggle('receiving',selected&&canFile());filed.hidden=!inside||(!filing&&!GameState.flags.reportFiled);guide.hidden=!inside||!GameState.flags.reportFiled;guide.disabled=busy;
+  target.hidden=!inside||filing||!!GameState.flags.reportFiled;target.classList.toggle('receiving',selected&&canFile());filed.hidden=!inside||(!filing&&!GameState.flags.reportFiled);guide.hidden=!inside||!GameState.flags.reportFiled||GameState.flags.oldGuideCollected;guide.disabled=busy;
   dropzone.hidden=!canFile();dropzone.classList.toggle('dragging',selected&&canFile());
   layer.querySelector('.scene-back').disabled=busy||CabinetScene.closing;
  }
@@ -32,7 +32,7 @@ window.CabinetPuzzle=(()=>{
  async function discoverGuide(){await NarrativeDialogue.say({id:'old-guide-discovery',speaker:'player',text:'咦？这里还有一本指南？'});await NarrativeDialogue.hide();}
  function archiveHint(){SceneTask.show('将背包中的 Vitra 病历拖入柜内归档。',['归档'],{placement:'top'})}
  function cancelHint(){GameClock.clearTimeout(hintTimer);hintTimer=null;hintPending=false}
- function lockHint(){
+ async function lockHint(){
   cancelHint();SceneTask.hide();sync();if(!CabinetScene.active||!GameState.flags.reportCollected||GameState.flags.cabinetUnlocked)return;
   if(['front','left','right'].includes(CabinetScene.view)){
    let elapsed=0;
@@ -45,6 +45,12 @@ window.CabinetPuzzle=(()=>{
    check();return;
   }
   if(CabinetScene.view!=='lock')return;
+  if((!GameState.flags.lockThought&&!GameState.restoring||NarrativeDialogue.resuming('lock-symbols'))&&!NarrativeDialogue.active){
+   GameState.flags.lockThought=true;
+   await NarrativeDialogue.say({speaker:'player',id:'lock-symbols',text:'（这几个符号……我好像在哪里见过。）'});
+   await NarrativeDialogue.hide();
+   if(!CabinetScene.active||CabinetScene.view!=='lock'||GameState.flags.cabinetUnlocked)return;
+  }
   function schedule(level){hintTimer=GameClock.setTimeout(()=>{
    if(!CabinetScene.active||CabinetScene.view!=='lock'||GameState.flags.cabinetUnlocked)return;
    if(InventoryUI.readerActive||InventoryUI.active||StoryPrompt.active||NarrativeDialogue.active){schedule(level);return}
@@ -73,7 +79,7 @@ window.CabinetPuzzle=(()=>{
    }
    await GameClock.animate(filed,[{transform:'translateX(8px)',opacity:.48},{transform:'translateX(0)',opacity:1}],{duration:180,easing:'ease-out'}).finished;filed.style.removeProperty('opacity');
   }
-  DialogueJournal.action('归档了 Vitra 的纸质病历。','filed-vitra');GameState.flags.reportFiled=true;GameState.removeItem(PatientReport.id);sync();
+  GameState.flags.reportFiled=true;GameState.removeItem(PatientReport.id);DialogueJournal.action('归档了 Vitra 的纸质病历。','filed-vitra');sync();
   await GameClock.wait(3000);
   await discoverGuide();
   busy=false;GameState.setStage('old_guide');sync();SceneTask.show('点击柜内的指南。',['指南']);return true;

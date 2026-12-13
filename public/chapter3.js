@@ -8,9 +8,15 @@ window.Chapter3=(()=>{
  function compareGuides(){InventoryUI.read('两份调适指南',compare(),{type:'comparison',afterClose:()=>{state.comparison=true;go('comparisonThought')}})}
  const current=()=>ThirdChapterVisits[state.round];
  const record=n=>state?.records.find(r=>r.round===n);
- function saved(){try{const s=JSON.parse(StoryStorage.getItem(key));return s?.version===1&&ThirdChapterVisits[s.round]&&Array.isArray(s.records)?s:null}catch{return null}}
+ function saved(){
+  const current=window.GameSaves?.latest();
+  if(current?.payload.at.three)return {...current.payload.at.three,journal:current.payload.journal,draft:current.payload.at.bench};
+  return null;
+ }
+ function legacySave(){try{const s=JSON.parse(StoryStorage.getItem(key));return s?.version===1&&ThirdChapterVisits[s.round]&&Array.isArray(s.records)?s:null}catch{return null}}
  function bookmark(){return clone({...state,first:GameState.sample,flags:GameState.flags,name:GameState.pharmacistName})}
- function save(){if(!active||GameState.restoring)return;try{StoryStorage.setItem(key,JSON.stringify({...bookmark(),draft:Dispensary.checkpoint(),journal:DialogueJournal.entries}));window.dispatchEvent(new Event('chapter3:checkpoint'))}catch{ItemNotice.show('第三章存档未能写入，请保持本页打开。')}}
+ // 统一由 GameSaves 保存场景和制药进度，避免将整份历史写入第二个存档。
+ function save(){if(active&&!GameState.restoring)window.dispatchEvent(new Event('chapter3:checkpoint'))}
  function cancel(){version++;for(const t of timers)GameClock.clearTimeout(t);timers=[];root.querySelectorAll('button').forEach(b=>b.disabled=true)}
  function later(ms,fn){const v=version;const id=GameClock.setTimeout(()=>{timers=timers.filter(t=>t!==id);if(active&&v===version)fn()},ms);timers.push(id)}
  function idle(ms,fn){const v=version;let t=0;const tick=()=>{if(v!==version)return;if(!document.hidden&&!GameClock.paused&&!NarrativeDialogue.active&&!InventoryUI.active&&!InventoryUI.readerActive&&!ComputerScene.active&&!Dispensary.active&&!StoryPrompt.active)t+=250;if(t>=ms)fn();else later(250,tick)};later(250,tick)}
@@ -35,14 +41,17 @@ window.Chapter3=(()=>{
  }
  async function start({origin=null,checkpoint=null}={}){
   if(active)return;Chapter2.stop();active=true;PixelArt.prepare('assets/polish16/aged-paper.png');PixelArt.prepare('chapter2-art/basement-archive-center.png?v=basement-original-1212');PixelArt.prepare('chapter2-art/lab-stairs.png');
-  state={...initial(),...(checkpoint||{})};state.records=state.records.map(r=>Object.freeze({...r,formula:Object.freeze((r.formula||[]).map(x=>Object.freeze({...x})))}));
+  state={...initial(),...(checkpoint||{})};
+  delete state.journal;delete state.draft;
+  if(state.step==='complete'){state.step='c4-title';state.chapter4=true;state.dialogueMoved=true}
+  state.records=state.records.map(r=>Object.freeze({...r,formula:Object.freeze((r.formula||[]).map(x=>Object.freeze({...x})))}));
   if(!inHistoryReplay&&checkpoint){
    if(state.step==='c4-permission')state.cameraDenied=false;
    if(state.step==='c4-welcome'||state.step==='c4-scan')state.step='c4-desktop';
   }
   if(origin?.dose&&!record(2))state.records.push(origin.dose);
   if(checkpoint?.first&&!GameState.sample)GameState.recordFirstDose(checkpoint.first);
-  Object.assign(GameState.flags,{introComplete:true,basicRead:true,registerRead:true,guideCollected:true,registerCollected:true,oldGuideCollected:true,labRecipes:true,undergroundOpen:state.step==='complete'||!!state.dialogueMoved},checkpoint?.flags||{}, {extendedRecipes:state.extended});
+  Object.assign(GameState.flags,{introComplete:true,basicRead:true,registerRead:true,guideCollected:true,registerCollected:true,oldGuideCollected:true,labRecipes:true,undergroundOpen:!!state.dialogueMoved},checkpoint?.flags||{}, {extendedRecipes:state.extended});
   GameState.pharmacistName=GameState.flags.registeredName||checkpoint?.name||GameState.pharmacistName||'药剂师';
   if(state.needsPlayerName){
    await NameEntry.open();
@@ -114,10 +123,15 @@ window.Chapter3=(()=>{
   ])grid.append(OldAnalyzerUI.module(module));b.append(grid);
  }
  function mapOptions(current){
-  const basement=!!GameState.flags.undergroundOpen||state.step==='complete';
+  const basement=!!GameState.flags.undergroundOpen;
   return {current,discovered:{clinic:true,gallery:true,lab:true,basement},stairs:basement||!!state.permission||['permission','floor','passageStatus'].includes(state.step)};
  }
- function map(next){ClinicMap.show({...mapOptions('clinic'),travel:()=>go(next),underground:()=>go('complete')})}
+ function enterBasement(){
+  if(state.chapter4)return;
+  state.dialogueMoved=true;state.chapter4=true;GameState.flags.undergroundOpen=true;
+  go('c4-title');GameSaves.chapterEntry(4);
+ }
+ function map(next){ClinicMap.show({...mapOptions('clinic'),travel:()=>go(next)})}
  async function nextVisit(n){busy=true;await SceneCurtain.cover(()=>{state.round=n;state.mood=null;state.step='arrival';state.line=0;Dispensary.configureRound(n,current());save();render({deferArrival:true})});if(active&&state.round===n&&state.step==='arrival')lines(intro(),n===5?'medical':'observe')}
  function render({deferArrival=false}={}){
   if(NarrativeDialogue.held)NarrativeDialogue.hide();
@@ -126,9 +140,9 @@ window.Chapter3=(()=>{
   window.dispatchEvent(new Event('chapter:audio-mode'));
   if(state.step.startsWith('c4-')){Chapter4.render(state,{root,go,bg,button,point,actions,paper,hint,lines,linesInline,later,idle,save,nextVisit,departPatient,showPatient});return}
   const s=state.step,clinic=['title','arrival','observe','medical','brew','dose','treated','question','leave','reviewNew','missingBody','toLab','appointment','vitraAppointment','days','mail','mailThought'].includes(s);
-  if(!['title','days'].includes(s))ClinicMap.show(mapOptions(clinic||s==='archiveMap'?'clinic':s==='complete'?'basement':'lab'));
+  if(['observe','medical','brew','reviewNew','mail'].includes(s))ClinicMap.show(mapOptions('clinic'));
   if(clinic&&['arrival','observe','medical','brew','dose','treated','question'].includes(s))showPatient(existingNox);else Encounter.leave();
-  if(!clinic)bg('chapter2-art/lab-clutter-v6.png');
+  if(!clinic&&s!=='archiveMap')bg(['floor','passageStatus'].includes(s)?'chapter2-art/floor-cleared-v4.png':'chapter2-art/lab-clutter-v6.png');
   if(['medical','brew','reviewNew','toLab','mail','appointment'].includes(s))point('检测治疗留样',20,32,20,13,()=>AnalyzerScene.open(),false);
   switch(s){
    case 'title':SceneCurtain.title('第三章',()=>{state.step='arrival';state.line=0;save();render({deferArrival:true})}).then(()=>{if(active&&state.step==='arrival')lines(intro(),state.round===5?'medical':'observe')});break;
@@ -186,14 +200,14 @@ window.Chapter3=(()=>{
    case 'mail':point('查看医疗管理部门的新邮件',13,55,23,29,()=>ComputerScene.open());ClinicAudio.mail();idle(2200,()=>hint('点击电脑，查看新邮件。'));break;
    case 'mailThought':lines([['player','重新启用？也就是说，这种治疗方法以前就已经使用过了？'],['player','之前发现的零号计划，研究目标也是消除怪物能力……这两件事会不会有什么联系？']],'archiveMap');break;
    case 'archiveMap':bg(null);map('archiveLab');hint('点击左上角地图，前往隐藏研究室查阅历史实验记录。');break;
-   case 'archiveLab':ClinicMap.show({...mapOptions('lab'),travel:()=>go('archiveLab'),back:()=>go('archiveMap'),underground:()=>go('complete')});point('查看旧分析仪历史记录',54,32,15,23,()=>go('oldHome'));break;
+   case 'archiveLab':ClinicMap.show({...mapOptions('lab'),travel:()=>go('archiveLab'),back:()=>go('archiveMap')});point('查看旧分析仪历史记录',54,32,15,23,()=>go('oldHome'));break;
    case 'archives':{const b=computerWindow('历史研究档案');for(const [name,moved] of [['01　能力控制治疗',false],['02　抑制药剂反应记录',false],['03　Project Zero',true],['04　治疗对象病历',true]])b.append(button(name+'　'+(moved?'原始档案已转移':'已归档'),()=>{if(moved){state.triedArchive=true;go('transferred')}else ItemNotice.show('已归档')}));b.append(button('设备维护与档案转移记录',()=>go('transferRecord')));break}
    case 'transferred':{const b=computerWindow('原始档案已转移');b.innerHTML='<p>原始档案已转移至封存区，本设备无法读取。</p>';b.append(button('设备维护与档案转移记录',()=>go('transferRecord')));if(!state.transferThought){state.transferThought=true;linesInline([['player','为什么这两份档案被转移了？哪有还有封存区？']],()=>idle(10000,()=>linesInline([['player','既然档案被转移过，应该会留下相关记录吧。']])))}else idle(10000,()=>linesInline([['player','既然档案被转移过，应该会留下相关记录吧。']]));break}
    case 'transferRecord':{const b=computerWindow('设备维护与档案转移记录');b.innerHTML='<p>研究项目终止后，Project Zero的原始数据及病历已停止电子调阅，相关纸质档案仍保存在本研究室的地下诊疗室。</p><p>如需查阅原始资料，请在本设备中申请调阅。</p>';b.append(button('申请调阅',()=>{if(!state.extended)return;state.permission=true;go('permission')}));linesInline([['player','这里居然还有一个地下空间……那些被封存的实验记录肯定就在那里了吧。']]);break}
    case 'permission':{const b=computerWindow('调阅申请已确认');b.innerHTML='<p>地下通道正在开启……</p>';ClinicFoley.play('reel',.38);later(700,()=>ClinicFoley.play('wood-door',.75));later(1600,()=>{b.innerHTML='<p>地下通道已开启，通行权限正常。</p>';b.append(button('关闭旧分析仪',()=>go('floor')));linesInline([['player','什么声音？']])});break}
    case 'floor':floorPuzzle();break;
    case 'passageStatus':{const b=computerWindow('通道状态');b.innerHTML='<p>地下通道已开启，通行权限正常。</p>';b.append(button('返回研究室',()=>go('floor')));linesInline([['player','入口已经打开了，通行权限也没有问题……']]);break}
-   case 'complete':{bg('chapter2-art/basement-archive-center.png?v=basement-original-1212');ClinicMap.show({...mapOptions('basement'),travel:()=>go('archiveLab'),back:()=>go('archiveMap'),underground:()=>go('complete')});hint('地下诊疗室已开放。');actions(button('继续探索地下诊疗室',()=>{state.chapter4=true;go('c4-title');GameSaves.chapterEntry(4)}));break}
+
   }
  }
  async function linesInline(rows,after,{keep=false}={}){const v=version;busy=true;for(const [speaker,text] of rows){await NarrativeDialogue.say({id:'ch3-'+state.step+'-note-'+rows.indexOf(rows.find(x=>x[1]===text)),speaker,text});if(v!==version)return}if(!keep)await NarrativeDialogue.hide();busy=false;after?.()}
@@ -217,7 +231,7 @@ window.Chapter3=(()=>{
   const cleared=()=>pieces.every(p=>state.removed.includes(p.id));
   const entrance=button('',()=>{
    if(!cleared()||overlap())return;
-   state.dialogueMoved=true;GameState.flags.undergroundOpen=true;save();SceneCurtain.cover(()=>go('complete'));
+   entrance.disabled=true;enterBasement();
   },'floor-hatch');entrance.setAttribute('aria-label','通往地下诊疗室的入口');root.append(entrance);entrance.hidden=!cleared();
   const metrics=CLUTTER_BOUNDS;
   function sprite(el,id){const {size:[iw,ih],box:[x,y,x1,y1]}=metrics[id],img=new Image();img.src='chapter2-art/'+id+'.png';img.alt='';Object.assign(img.style,{width:iw/(x1-x)*100+'%',height:ih/(y1-y)*100+'%',left:-x/(x1-x)*100+'%',top:-y/(y1-y)*100+'%'});el.append(img);return (y1-y)/(x1-x)}
@@ -263,5 +277,5 @@ window.Chapter3=(()=>{
  window.addEventListener('computer-closed',()=>{if(!active)return;if(state.step==='c4-doseReport')go('treated');else if(['observe','medical'].includes(state.step)&&state.intakes.includes(state.round))go('brew');else if(state.step==='reviewNew'&&state.newRead)go('missingBody');else if(state.step==='mail'&&state.mailRead)go('mailThought')});
  window.addEventListener('inventory:read',({detail})=>{if(active&&state.step==='c4-badge'&&detail.type==='staff-badge'){state.badgeChecked=true;save();later(0,()=>go('c4-recognition'))}});
  window.addEventListener('pagehide',save);window.addEventListener('narrative:line',({detail})=>{if(active&&detail.id?.startsWith('ch3-'))save()});
- return {start,save,saved,bookmark,report,record,allSamples,give,compareGuides,mail:openMail,permanentMail,awaitDose:()=>go('dose'),remix:()=>go('brew'),clear:()=>StoryStorage.removeItem(key),get step(){return state?.step},get inFourthChapter(){return active&&(!!state?.chapter4||state?.round>=7||!!state?.step?.startsWith('c4-'))},get round(){return state?.round},get active(){return active}};
+ return {start,save,saved,legacySave,bookmark,report,record,allSamples,give,compareGuides,mail:openMail,permanentMail,awaitDose:()=>go('dose'),remix:()=>go('brew'),clear:()=>StoryStorage.removeItem(key),get hasZeroSample(){return !!state?.sampleCollected},get step(){return state?.step},get inFourthChapter(){return active&&(!!state?.chapter4||state?.round>=7||!!state?.step?.startsWith('c4-'))},get round(){return state?.round},get active(){return active}};
 })();

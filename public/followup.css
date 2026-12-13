@@ -43,7 +43,8 @@
 .cabinet-plane.interior{transform:scale(1.15);transform-origin:49% 46%}
 #cabinet-unlock{position:absolute;left:50%;bottom:13%;transform:translateX(-50%);font:26px IPix;color:#f9e0b1;background:#624146;border:2px solid #be905b;padding:9px 33px;border-radius:4px}
 /* 直接复用柜内紫色文件夹的原画书脊，保持与相邻档案一致。 */
-#cabinet-file-target,#cabinet-filed-report{position:absolute;left:49.25%;top:52.6%;width:2.5%;height:12.9%;margin:0;padding:0;border:0;background:none;container-type:inline-size;isolation:isolate}
+.cabinet-previous{position:absolute;inset:0;pointer-events:none}
+#cabinet-file-target,#cabinet-filed-report,.cabinet-previous .filed-copy{position:absolute;left:49.25%;top:52.6%;width:2.5%;height:12.9%;margin:0;padding:0;border:0;background:none;container-type:inline-size;isolation:isolate}
 .archive-folder-art{position:absolute;inset:0;background:url('assets/scene678/cabinet-open.png') 53.4926% 60.3912%/4180% 765.04% no-repeat;image-rendering:pixelated;pointer-events:none}
 .archive-folder-label{position:absolute;left:20%;top:20%;width:60%;height:28%;display:grid;place-items:center;writing-mode:vertical-rl;font:25cqw/1 IPix;color:#623948;pointer-events:none}
 #cabinet-file-target{opacity:.48;transition:opacity .2s,filter .2s}

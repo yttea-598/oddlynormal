@@ -22,7 +22,7 @@ function makePipeBoard(layout,devices){
  }
  return {layout,devices,rotate,inspect,size,routes};
 }
-// Full initial layouts and stage-specific ports from the December 12 script, appendix IV.
+// 融合瓶仅有一个入口。第 4、5、6、8 轮补上合流所需的三通。
 window.BrewBoards=[null,
  makePipeBoard([
   'R1 NSW ESW NSW NE R2',
@@ -50,30 +50,30 @@ window.BrewBoards=[null,
  ].join(' ').split(' '),{"R1":{"in":"","out":"S"},"R2":{"in":"","out":"S"},"R3":{"in":"","out":"S"},"M":{"in":"N","out":"S"},"H":{"in":"N","out":"E"},"P":{"in":"S","out":""}}),
  makePipeBoard([
   'R1 NSW R2 NE ES R3',
-  'ES NW ES NE EW EW',
+  'ES NW ES NE ESW ESW',
   'EW SW EW EW ESW M',
   'NE NS NS ES NE SW',
   'EW SW NW P ES NW',
   'SW ES SW EW H ES'
- ].join(' ').split(' '),{"R1":{"in":"","out":"S"},"R2":{"in":"","out":"S"},"R3":{"in":"","out":"S"},"M":{"in":"NW","out":"S"},"H":{"in":"E","out":"W"},"P":{"in":"N","out":""}}),
+ ].join(' ').split(' '),{"R1":{"in":"","out":"S"},"R2":{"in":"","out":"S"},"R3":{"in":"","out":"S"},"M":{"in":"N","out":"S"},"H":{"in":"E","out":"W"},"P":{"in":"N","out":""}}),
  makePipeBoard([
   'R1 NS R2 NSW R3 NE R4',
-  'NS ES SW NE SW NE NS',
+  'NS ES SW ESW SW NE ESW',
   'NW NS NS NSW NS NSW M',
   'SW NS NS NW P NW EW',
   'SW EW H SW EW ES NS',
   'ESW NSW EW ESW F NS SW',
   'NE NW ES NS NE NE NES'
- ].join(' ').split(' '),{"R1":{"in":"","out":"S"},"R2":{"in":"","out":"S"},"R3":{"in":"","out":"S"},"R4":{"in":"","out":"S"},"M":{"in":"NW","out":"S"},"F":{"in":"E","out":"S"},"H":{"in":"S","out":"W"},"P":{"in":"E","out":""}}),
+ ].join(' ').split(' '),{"R1":{"in":"","out":"S"},"R2":{"in":"","out":"S"},"R3":{"in":"","out":"S"},"R4":{"in":"","out":"S"},"M":{"in":"N","out":"S"},"F":{"in":"E","out":"S"},"H":{"in":"S","out":"W"},"P":{"in":"E","out":""}}),
  makePipeBoard([
   'R1 NSW R2 NE R3 EW R4',
-  'EW NSW NW NS NSW ES EW',
+  'EW NSW NW NS NSW ESW ESW',
   'ES NS NS NS NS NES M',
   'NW NE NS NW EW EW ES',
   'EW EW NW NW F NE ES',
   'EW ES NS NW ES NE EW',
   'SW P EW SW EW EW H'
- ].join(' ').split(' '),{"R1":{"in":"","out":"S"},"R2":{"in":"","out":"S"},"R3":{"in":"","out":"S"},"R4":{"in":"","out":"S"},"M":{"in":"NW","out":"S"},"F":{"in":"W","out":"S"},"H":{"in":"N","out":"W"},"P":{"in":"W","out":""}}),
+ ].join(' ').split(' '),{"R1":{"in":"","out":"S"},"R2":{"in":"","out":"S"},"R3":{"in":"","out":"S"},"R4":{"in":"","out":"S"},"M":{"in":"N","out":"S"},"F":{"in":"W","out":"S"},"H":{"in":"N","out":"W"},"P":{"in":"W","out":""}}),
  makePipeBoard([
   'R1 NSW R2 NES R3 R4 ES R5',
   'EW NW ES NW ES NES NW EW',
@@ -86,14 +86,14 @@ window.BrewBoards=[null,
  ].join(' ').split(' '),{"R1":{"in":"","out":"S"},"R2":{"in":"","out":"S"},"R3":{"in":"","out":"S"},"R4":{"in":"","out":"S"},"R5":{"in":"","out":"S"},"M":{"in":"N","out":"S"},"F":{"in":"E","out":"W"},"H":{"in":"S","out":"E"},"P":{"in":"E","out":""}}),
  makePipeBoard([
   'R1 SW R2 SW R3 R4 EW R5',
-  'NS SW NS ES SW ESW NE NS',
-  'EW SW NW NS NS NS ESW EW',
+  'NS SW ESW ES SW ESW NE ESW',
+  'EW SW NW NS NS ESW ESW EW',
   'ES NS NS NS NS NS NES M',
   'NW EW F EW EW NE NW ES',
   'NW NS ES NE ES NW SW P',
   'H NS NE EW EW SW NW EW',
   'SW EW EW ES SW ES SW ES'
- ].join(' ').split(' '),{"R1":{"in":"","out":"S"},"R2":{"in":"","out":"S"},"R3":{"in":"","out":"S"},"R4":{"in":"","out":"S"},"R5":{"in":"","out":"S"},"M":{"in":"NW","out":"S"},"F":{"in":"E","out":"W"},"H":{"in":"E","out":"S"},"P":{"in":"S","out":""}})
+ ].join(' ').split(' '),{"R1":{"in":"","out":"S"},"R2":{"in":"","out":"S"},"R3":{"in":"","out":"S"},"R4":{"in":"","out":"S"},"R5":{"in":"","out":"S"},"M":{"in":"N","out":"S"},"F":{"in":"E","out":"W"},"H":{"in":"E","out":"S"},"P":{"in":"S","out":""}})
 ];
 window.FirstPipeBoard=BrewBoards[1];
 window.SecondPipeBoard=BrewBoards[2];

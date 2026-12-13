@@ -394,3 +394,20 @@ body:has(#chapter-three:not([hidden]):is([data-step=c4-permission],[data-step=c4
  box-shadow:inset 0 0 0 2px #342a25,inset 0 0 16px #241b1888,2px 5px 0 #31231ecc;
 }
 .c4-sample>img{width:calc(var(--vial-length)*.87)}
+
+/* The vial itself carries 239. Keep its ingredients legible off to the side. */
+.c4-memory-formula{
+ position:absolute;top:9%;left:max(5%,calc(50% - 46vw));display:grid;
+ padding:.8em 1.15em;gap:.3em;color:#f8e5be;background:#342324ea;
+ border:3px double #bb9568;font:clamp(14px,1.23vw,22px)/1.38 IPix,monospace;
+}
+.c4-memory-formula strong{color:#f4c389;font-weight:400;border-bottom:1px solid #986e54;padding-bottom:.35em;margin-bottom:.12em}
+@media(max-aspect-ratio:6/5){
+ .c4-memory-formula{font-size:clamp(12px,2.8vw,16px);display:flex;flex-wrap:wrap;justify-content:center;
+  top:56%;left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;padding:.5em}
+ .c4-memory-formula strong{border:0;margin:0;padding:0}
+}
+.c4-memory-plan{left:50%;top:21%;transform:translateX(-50%);width:19%;font-size:clamp(12px,1.12cqw,20px)}
+@media(max-aspect-ratio:6/5){
+ .c4-memory-plan{top:8%;width:32vw;padding:.6em;font-size:clamp(11px,2vw,15px)}
+}

@@ -1,0 +1,94 @@
+/* Only artwork participates. Keep live text, interaction hitboxes and the
+   game's original colour correction and narrative effects independent. */
+:root[data-art=pixel] {
+ --pixel-ink:url(#pixel-finish);
+ --room-ink:url(#restrained-warm-colours) var(--pixel-ink);
+}
+:root[data-art=pixel] :is(#background,#room-antique-cabinet,#mug-handle-fix,
+ #clinic-foreground img,#register-clip-foreground,.encounter-background,.title-landscape,
+ .computer-base,.computer-lock-fix,#computer-document>img,.register-backdrop,#cabinet-view,
+ .cabinet-door-animation,.cabinet-image-fade,.history-art,.ch2-scenery) {
+ filter:var(--room-ink);
+ image-rendering:pixelated;
+}
+:root[data-art=pixel] #chapter-two .ch2-scenery.clutter-dark-room {filter:var(--pixel-ink) brightness(.42) saturate(.7)}
+:root[data-art=pixel] #chapter-three .c4-mail-memory .computer-base {filter:var(--pixel-ink)}
+
+/* Keep the scene behind the negative-z terminal zoom and all narrative UI.
+   Black screens must stay opaque, including the two verification branches. */
+:root[data-art=pixel] #chapter-three.has-scenery:not(.c4-black-end,[data-step=c4-faces],[data-step=c4-welcome]) {
+ background-image:none;
+}
+:root[data-art=pixel] #chapter-three.has-scenery:not(.c4-black-end,[data-step=c4-faces],[data-step=c4-welcome])::before {
+ content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
+ background:var(--third-art) center/100% 100% no-repeat;
+ background-position:inherit;
+ image-rendering:pixelated;filter:var(--pixel-ink);
+}
+:root[data-art=pixel] #chapter-three.has-scenery[data-step=c4-mailRecall]::before {
+ background-image:linear-gradient(#201a25a6,#201a25a6),var(--third-art);
+}
+:root[data-art=pixel] .c4-memory-shot {background:none}
+:root[data-art=pixel] .c4-memory-shot::before {
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:var(--third-art) center/100% 100% no-repeat;
+ image-rendering:pixelated;filter:var(--pixel-ink);
+}
+:root[data-art=pixel] :is(.terminal-approach:not([data-distance=desktop]),.floor-cleared-patch,
+ .map-visit-scenery,.map-visit-paintings img,
+ .secret-panel,.bench-art,.vitra-body,.ch2-ghost,.ch3-nox,
+ .gallery-frame img,.painting-detail img,.c4-flashback>img,
+ img[src*="zero-child-"],img[src*="pharmacist-"],img[src*="zero-sample."],
+ img[src*="cabinet-bottles/"],.sample-chamber img,.analysis-cell img) {
+ image-rendering:pixelated;filter:var(--pixel-ink);
+}
+:root[data-art=pixel] .c4-sample>img {filter:var(--pixel-ink) drop-shadow(4px 8px 5px #28160f75)}
+:root[data-art=pixel] .bottle-wrap img {filter:var(--pixel-ink) drop-shadow(0 4px 2px #603b4526)}
+
+/* Default for the same cutouts in the bag, the register and the closeups.
+   Hover states and special silhouette effects still take precedence. */
+:where(:root[data-art=pixel] img[src*=".png"]) {
+ image-rendering:pixelated;filter:var(--pixel-ink);
+}
+:root[data-art=pixel] :is(#dispensary .stock-bottle,#dispensary .pipette-art,
+ #dispensary .heater-illustration>.burner-flame,.archive-folder-art,.lock-art,
+ .dose-bottle,.wound-camera img,.drain-glass image,.specimen-bottle img) {
+ image-rendering:pixelated;filter:var(--pixel-ink);
+}
+:root[data-art=pixel] #chapter-three[data-step=floor] :is(.floor-hatch,.floor-clutter) img {
+ filter:var(--pixel-ink);
+}
+@media(prefers-reduced-motion:reduce) {
+ :root[data-art=pixel] .ch2-ghost.unstable {filter:var(--pixel-ink) drop-shadow(0 0 .35cqw #ffdda8)}
+}
+/* Draw the backing separately so text, dates and editable fields stay sharp. */
+:root[data-art=pixel] :is(#computer-home,#inventory-reader .staff-badge,
+ #chapter-two .answer-sheet,.c4-folio>.c4-reading-scroll,
+ #inventory-reader[data-type=zero-document] .item-reader-content,.c4-compare-leaf) {
+ isolation:isolate;background-image:none;
+}
+:root[data-art=pixel] :is(.c4-folio:not(.c4-dossier)>.c4-reading-scroll,.c4-compare-leaf,
+ #inventory-reader[data-type=zero-document] .item-reader-content) {position:relative}
+:root[data-art=pixel] :is(#computer-home,#inventory-reader .staff-badge,
+ #chapter-two .answer-sheet,.c4-folio>.c4-reading-scroll,
+ #inventory-reader[data-type=zero-document] .item-reader-content,.c4-compare-leaf)::before {
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:var(--backing-art,url('assets/polish16/aged-paper.png')) center/var(--backing-size,100% 100%) no-repeat;
+ image-rendering:pixelated;filter:var(--pixel-ink);
+}
+:root[data-art=pixel] #computer-home::before {--backing-art:url('assets/computer-wallpaper.png');--backing-size:cover}
+:root[data-art=pixel] #inventory-reader .staff-badge::before {--backing-art:url('art-revision/staff-credential.png')}
+:root[data-art=pixel] :is(.item-paper,.archive-leaf,.folio-stack,.lab-paper,.ch3-paper,
+ .desk-document,.c4-document,.secret-recess,.computer-frame,.drain-glass,#title-screen.title-subpage) {
+ image-rendering:pixelated;
+}
+:root[data-art=pixel] .map-visit-scenery:is([data-room=clinic],[data-room=gallery]) {filter:var(--room-ink)}
+:root[data-art=pixel] :is(#chapter-two .gallery-frame,#inventory-reader .painting-detail) img {image-rendering:pixelated}
+/* Clip the magnified monitor to the viewport before processing it. Its
+   desktop controls and the terminal text have their own native pixel grid. */
+:root[data-art=pixel] .terminal-approach[data-distance=desktop] {background:none}
+:root[data-art=pixel] .terminal-approach[data-distance=desktop]::before {
+ content:"";position:absolute;pointer-events:none;left:50%;top:45%;transform:translate(-50%,-49%);
+ width:100vw;height:100dvh;image-rendering:pixelated;filter:var(--pixel-ink);
+ background:var(--third-art) 50% calc(45% + 4dvh)/520vw calc(520vw * 941 / 1672) no-repeat;
+}

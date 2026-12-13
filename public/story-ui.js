@@ -59,7 +59,7 @@ window.ClinicAudio=(()=>{
  // 每种声音只合成一次，使用同一响度标准，音效出现时让配乐轻轻让位。
  const soundBuffers=new Map();
  async function play(kind,volume=1,delay=0){
-  if(window.Chapter3?.inFourthChapter)return;unlock();if(!context||GameClock.paused||document.hidden)return;
+  if(kind!=='drop'&&window.Chapter3?.inFourthChapter)return;unlock();if(!context||GameClock.paused||document.hidden)return;
   if(context.state==='suspended'){try{await context.resume()}catch{return}}
   if(context.state!=='running')return;
   let sound=soundBuffers.get(kind);if(!sound){sound=ClinicSoundDesign.create(context,kind);soundBuffers.set(kind,sound)}
@@ -80,5 +80,5 @@ window.ClinicAudio=(()=>{
   osc.connect(gain);gain.connect(context.destination);osc.onended=()=>{osc.disconnect();gain.disconnect()};osc.start();osc.stop(t+seconds);
  }
  function burn(){if(window.Chapter3?.inFourthChapter)return null;unlock();if(!context)return null;const osc=context.createOscillator(),gain=context.createGain();osc.type='triangle';osc.frequency.value=72;gain.gain.value=.025*ChapterAudio.level('sfx');osc.connect(gain);gain.connect(context.destination);osc.start();return {stop(){osc.stop();osc.disconnect();gain.disconnect()}}}
- return {burn,crystal:()=>tone(780,1120,.13),flow:()=>tone(270,580,.32,'triangle'),mail,knock,wheel,printer,unlock:unlockChime,start:unlock,get context(){return context}};
+ return {burn,drop:()=>play('drop',.76),crystal:()=>tone(780,1120,.13),flow:()=>tone(270,580,.32,'triangle'),mail,knock,wheel,printer,unlock:unlockChime,start:unlock,get context(){return context}};
 })();

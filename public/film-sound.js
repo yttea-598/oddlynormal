@@ -37,7 +37,7 @@ window.ClinicFoley=(()=>{
   buffers.set(kind,buf);return buf;
  }
  function play(kind,level=1,repeat=false){
-  if(window.Chapter3?.inFourthChapter)return;
+  if(window.Chapter3?.inFourthChapter&&kind!=='key')return;
   ClinicAudio.start();const ctx=ClinicAudio.context;if(!ctx)return;
   const source=ctx.createBufferSource(),gain=ctx.createGain();
   source.buffer=samples(ctx,kind);source.loop=repeat;source.connect(gain);gain.connect(ctx.destination);

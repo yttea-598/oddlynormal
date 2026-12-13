@@ -104,7 +104,7 @@ window.Chapter1 = (() => {
  window.addEventListener('computer-closed',()=>{guideClosed();diagnosed()});window.addEventListener('register-closed',registerClosed);
  // Keep the journal when a cutscene is replayed from its preceding safe checkpoint.
  window.addEventListener('journal:record',()=>{
-  if(window.Chapter2?.active||window.Chapter2?.preview||GameState.restoring||GameState.stage==='intro')return;
+  if(window.Chapter2?.active||window.Chapter3?.active||window.Chapter2?.preview||GameState.restoring||GameState.stage==='intro')return;
   const checkpoint=saved();if(!checkpoint)return;
   checkpoint.journal=DialogueJournal.entries;checkpoint.historyVersion=2;
   try{StoryStorage.setItem(saveKey,JSON.stringify(checkpoint))}

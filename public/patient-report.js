@@ -11,10 +11,10 @@ window.PatientReport=(()=>{
   let beat=0;
   line.textContent='';
   function tick(){
-   if(!line.isConnected||line.closest('[hidden]'))return;
+   if(!line.isConnected||line.closest('[hidden]')){line.textContent=text;return}
    beat++;
    line.textContent=strokes.slice(0,beat).join('');
-   ClinicFoley.play('key',.30);
+   ClinicFoley.play('key',.43);
    if(beat<strokes.length)GameClock.setTimeout(tick,interval);
   }
   GameClock.setTimeout(tick,60);

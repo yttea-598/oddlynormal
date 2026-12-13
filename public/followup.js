@@ -8,7 +8,7 @@ window.SceneCurtain=(()=>{
  }
  async function cover(change){InventoryUI.close();veil.hidden=false;veil.style.opacity='0';await fade(0,1,650);await change();await fade(1,0,750);veil.hidden=true}
  async function dim(){InventoryUI.close();veil.hidden=false;veil.style.opacity='0';await fade(0,.78,1600)}
- async function title(text,change=()=>{},{delayBefore=0,reveal='type',narrate=text!=='几天后'&&text!=='第二章'}={}){
+ async function title(text,change=()=>{},{delayBefore=0,reveal='type'}={}){
   SceneTask.hide();InventoryUI.close();const card=document.createElement('div');card.className='story-transition';card.style.opacity='0';card.setAttribute('role','status');const heading=document.createElement('h1');card.append(heading);document.body.append(card);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   async function opacity(element,from,to,duration){
@@ -19,7 +19,6 @@ window.SceneCurtain=(()=>{
    await opacity(card,0,1,650);
    if(reveal==='fade'){heading.style.opacity='0';heading.textContent=text;await opacity(heading,0,1,650)}
    else{for(const char of Array.from(text)){heading.textContent+=char;ClinicFoley.play('key',.55);await GameClock.wait(reduced?35:150)}ClinicFoley.play('returnKey',.45)}
-   if(narrate&&!window.Chapter3?.inFourthChapter&&window.speechSynthesis){const voice=speechSynthesis.getVoices().find(v=>v.lang.startsWith('zh'));if(voice){const line=new SpeechSynthesisUtterance(text);line.voice=voice;line.lang='zh-CN';line.rate=.85;line.volume=ChapterAudio.level('sfx')*.65;speechSynthesis.speak(line)}}
    await GameClock.wait(800);
    if(reveal==='fade')await opacity(heading,1,0,450);
    await change();await opacity(card,1,0,750);

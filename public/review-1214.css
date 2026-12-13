@@ -1,0 +1,57 @@
+.scene-load-status{position:absolute;z-index:120;bottom:2%;left:50%;transform:translateX(-50%);padding:8px 16px;font:16px IPix;color:#ffeecf;background:#48353a;border:2px solid #c7a574;cursor:pointer}
+.scene-load-status:disabled{cursor:wait}
+/* 通用弹窗会把插图限制到半屏，房间背景必须铺满视口。 */
+dialog.map-room-visit[open]{border-radius:0}
+.map-room-visit .map-visit-scenery{margin:0;max-height:none;max-width:none}
+.map-room-visit .map-visit-paintings img{margin:0;max-height:none}
+
+#chapter-two .formula-sheet.unread-formula{opacity:.62}
+#chapter-two .formula-sheet.unread-formula :is(dl,footer){opacity:.72}
+@media(prefers-reduced-motion:no-preference){
+ #chapter-two .formula-sheet:not(.unread-formula){animation:clarify-formula .55s ease-out}
+ @keyframes clarify-formula{from{opacity:.62}to{opacity:1}}
+}
+#dispensary .patient-order-note{box-sizing:border-box;top:17%;height:56%;max-height:64%;overflow-y:auto;scrollbar-width:thin}
+#dispensary .bench-body:has(>.pipe-grid){container-type:size;overflow:visible;gap:6px;justify-content:space-between;scrollbar-gutter:auto}
+#dispensary .process-body>.pipe-grid{box-sizing:border-box;flex:none;width:min(99cqw,calc(100cqh - 56px));height:auto;margin:0 auto;aspect-ratio:1}
+#dispensary .pipe-grid .pipe-cell{border:1px solid #584440;transition:none;animation:none}
+#dispensary .pipe-grid .device{background:#49373a}
+#dispensary .pipe-grid .device-icon{inset:13%;background:inherit}
+#dispensary .pipe-grid .outlet{background:#433639;box-shadow:inset 0 0 0 2px #aa8462}
+#dispensary .pipe-grid .inlet{background:#604744;box-shadow:inset 0 0 0 2px #ffda90;outline:0}
+#dispensary .pipe-grid .pipe-art{transform-origin:center;transition:none}
+#dispensary .patient-order-note:not([hidden]){display:flex;flex-direction:column}
+#dispensary .patient-order-note .patient-order-reminder{margin-top:auto}
+@media(max-height:670px) and (min-aspect-ratio:1/1){
+ #dispensary .patient-order-note{height:64%;padding:12px;font-size:clamp(12px,2.2dvh,15px)}
+ #dispensary .patient-order-note h2{font-size:1.55em}
+ #dispensary .patient-order-note ul{margin:.3em 0}
+ #dispensary .patient-order-note li{padding:0}
+}
+.computer-report-content:has(.visit-note){overflow:hidden}
+.computer-report-content>.visit-note{height:100%;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-gutter:stable}
+.computer-report-content>.visit-note>.visit-body{min-height:0;grid-template-rows:minmax(0,1fr);container-type:size}
+.computer-report-content .visit-patient{width:min(100%,calc(100cqh - 2.2em));justify-self:center}
+.computer-report-content .visit-patient>div{width:100%}
+.computer-report-content .visit-sign{flex:none;gap:.35em}
+.computer-report-content .visit-sign .record-nav{padding:0;gap:.2em .7em}
+.computer-report-content .record-link{padding:.2em 0}
+.computer-report-content .visit-heading{flex:none}
+.computer-report-content .visit-details{max-height:100%;overflow-y:auto;scrollbar-width:thin;scrollbar-gutter:stable}
+@media(max-width:800px),(max-height:540px){
+ #computer-report .computer-report-content:has(.visit-note){height:74dvh}
+ .computer-report-content>.visit-note>.visit-body{min-height:12em}
+}
+.port-arrow{position:absolute;width:28%;aspect-ratio:1;z-index:2;background:#fff0cf;clip-path:polygon(0 25%,100% 25%,50% 86%);pointer-events:none}
+.inlet .port-arrow{background:#ffce64}
+.port-N{left:36%;top:-5%;rotate:180deg}
+.port-E{right:-5%;top:36%;rotate:-90deg}
+.port-S{left:36%;bottom:-5%}
+.port-W{left:-5%;top:36%;rotate:90deg}
+.inlet .port-arrow{transform:rotate(180deg)}
+#dispensary .device.outlet:has(.port-S) .device-icon{inset:4% 14% 17%}
+#dispensary .device.inlet:has(.port-N) .device-icon{inset:17% 14% 4%}
+#dispensary .label-station .specimen-tag{
+ border:4px var(--border) var(--tint)!important;border-image:none!important;
+ padding:3px 4px!important;background:#ead4aa!important;color:#3c3030!important;box-shadow:1px 2px 0 #1d1720!important;
+}

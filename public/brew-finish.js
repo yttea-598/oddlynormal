@@ -215,9 +215,15 @@ window.BrewFinish=(()=>{
   }
   function reset(){
    if(finished)return;
-   const options=[target],order=[1,4,0,2,3].slice(0,round===1?1:round===2?3:round===3?4:5);
-   for(let i=0;i<round;i++){const v=[...target],k=order[i%order.length];v[k]=(v[k]+1+Math.floor(i/order.length))%fields[k].length;options.push(v)}
-   for(const indices of [[0,1],[2,3,4]]){const v=[...target];for(const k of indices)v[k]=(v[k]+1)%fields[k].length;options.push(v)}
+   const options=[target];
+   // 每张干扰项至少有一个不同的符号、方向或编号，辨认不依赖色差和细边框。
+   for(let i=0;i<round+2;i++){
+    const v=[...target],k=[1,3,4][i%3],offset=1+Math.floor(i/3);
+    v[k]=(v[k]+offset)%fields[k].length;
+    if(i%2===0)v[0]=(v[0]+offset)%inks.length;
+    if(i%3===1)v[2]=(v[2]+1)%fields[2].length;
+    options.push(v);
+   }
    const tray=station.lastChild;tray.replaceChildren();
    for(const v of shuffle(options)){
     const el=ticket(v,'button');tray.append(el);el.onclick=()=>{

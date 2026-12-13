@@ -29,7 +29,7 @@ window.TitleScreen = (() => {
   root.append(world);
   const landscape=world.querySelector('.title-landscape');
   const revealTitle=()=>world.classList.add('art-ready');
-  if(landscape.complete&&landscape.naturalWidth)revealTitle();else landscape.addEventListener('load',revealTitle,{once:true});
+  PixelArt.watchScene(landscape,world,revealTitle);
   // Arrow navigation supplements native Tab/Enter; disabled entries are skipped.
   menu.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;const entries=[...menu.querySelectorAll('button:not(:disabled)')],i=entries.indexOf(document.activeElement);const n=e.key==='Home'?0:e.key==='End'?entries.length-1:(i+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1)+entries.length)%entries.length;e.preventDefault();entries[n]?.focus()});
  }
@@ -50,7 +50,7 @@ window.TitleScreen = (() => {
    action(p,'进入 第二章',()=>Chapter2.start());action(p,'历史回顾',()=>DialogueJournal.open());action(p,'回到诊疗室',()=>{root.hidden=true;document.querySelector('#scene-curtain').hidden=true;Dispensary.clearDraft();GameState.setStage('review');DialogueJournal.action('返回诊疗室。')});action(p,'返回主菜单',()=>{DialogueJournal.action('返回了主菜单。');location.reload()});return;
   }
   chapterTransition=true;root.hidden=true;document.querySelector('main').inert=true;
-  try{await NarrativeDialogue.hide();await SceneCurtain.title('第二章',()=>{},{delayBefore:2400,reveal:'fade',narrate:false});await Chapter2.start({entryTitleShown:true})}finally{chapterTransition=false}
+  try{await NarrativeDialogue.hide();await SceneCurtain.title('第二章',()=>{},{delayBefore:2400,reveal:'fade'});await Chapter2.start({entryTitleShown:true})}finally{chapterTransition=false}
  }
 
  return {open,completed,playOpening};

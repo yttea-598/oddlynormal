@@ -42,11 +42,12 @@
   if(previous!==b&&previous?.matches(':popover-open'))previous.hidePopover();
   previous=b;
   if(b&&!b.hidden&&!b.matches(':popover-open'))b.showPopover();
+  window.ClinicMap?.sync();
  }
  function request(){if(!pending){pending=true;queueMicrotask(sync)}}
  new MutationObserver(changes=>{
   if(changes.some(change=>change.type==='attributes'||[...change.addedNodes,...change.removedNodes].some(n=>n.nodeType===1)))request();
- }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open','hidden','data-view','data-scene-back','aria-expanded']});
+ }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open','hidden','inert','data-view','data-scene-back','aria-expanded']});
  document.addEventListener('toggle',e=>{if(e.target.id==='inventory-panel')request()},true);
  // Blank-space return is bounded to the active surface, never to gameplay clicks.
  let press=null;

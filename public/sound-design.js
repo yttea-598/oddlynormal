@@ -1,13 +1,16 @@
 // 短音效按 50ms 内的有效响度统一校准，避免只比较整段含静音的平均值。
 window.ClinicSoundDesign=(()=>{
- const durations={mail:.36,knock:.24,wheel:.19,printer:1.45,unlock:.31};
+ const durations={drop:.18,mail:.36,knock:.24,wheel:.19,printer:1.45,unlock:.31};
  function create(context,kind){
   const rate=context.sampleRate,duration=durations[kind],buffer=context.createBuffer(1,Math.ceil(rate*duration),rate),out=buffer.getChannelData(0);
   let seed=419,noise=0,x1=0,x2=0,y1=0,y2=0;
   const w=2*Math.PI*700/rate,alpha=Math.sin(w)/(2*.7),a0=1+alpha,b0=alpha/a0,b2=-alpha/a0,a1=-2*Math.cos(w)/a0,a2=(1-alpha)/a0;
   for(let i=0;i<out.length;i++){
    const t=i/rate;seed=(Math.imul(seed,1664525)+1013904223)>>>0;const random=seed/4294967296*2-1;
-   if(kind==='mail'){
+   if(kind==='drop'){
+    const phase=2*Math.PI*(390*t+4400*t*t);
+    out[i]=Math.min(1,t/.005)*Math.exp(-t*32)*(Math.sin(phase)+.16*Math.sin(phase*2.03)+.12*random*Math.exp(-t*130));
+   }else if(kind==='mail'){
     for(const [start,hz] of [[0,660],[.12,880]]){const d=t-start;if(d>=0&&d<.2){const envelope=d<.012?d/.012:Math.exp(-Math.log(55)*(d-.012)/.178)*Math.min(1,(.2-d)/.01);out[i]+=Math.sin(2*Math.PI*hz*d)*envelope}}
    }else if(kind==='knock'){
     noise=noise*.32+random*.68;

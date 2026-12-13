@@ -17,8 +17,10 @@ window.InventoryUI=(()=>{
  }
  function render(){
   const list=panel.querySelector('#inventory');list.replaceChildren();
-  if(!GameState.inventory.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='物品栏为空';list.append(empty)}
-  for(const item of GameState.inventory){
+  const items=GameState.inventory.slice();
+  if(AnalyzerScene.hasSamples())items.push({id:'sample-collection',name:'留样',icon:'assets/chapter2/compound-bottle.png'});
+  if(!items.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='物品栏为空';list.append(empty)}
+  for(const item of items){
    const card=document.createElement('div');card.className='inventory-card';card.dataset.itemId=item.id;
    const b=document.createElement('button');b.className='inventory-item';b.dataset.itemId=item.id;const img=new Image();img.src=item.icon||'assets/guide-icon.svg';img.alt='';img.draggable=false;const label=document.createElement('span');label.textContent=item.name;b.append(img,label);b.onclick=()=>inspect(item);card.append(b);
    if(item.id==='vitra_report'){
@@ -43,6 +45,7 @@ window.InventoryUI=(()=>{
  function inspect(item){
   if(GameClock.paused)return;
   if(window.Chapter3?.active&&Chapter3.step==='compare'&&['current_guide','old_guide'].includes(item.id)){Chapter3.compareGuides();return}
+  if(item.id==='sample-collection'){AnalyzerScene.open(true);return}
   if(item.id==='medicine_register'){const view=RegisterScene.createReadView();read(item.name,view.element,{type:'register',cleanup:view.dispose});view.align();return}
   if(item.id==='current_guide'){
    const paper=document.createElement('article');

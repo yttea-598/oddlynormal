@@ -6,7 +6,7 @@ function validate(c){if(c.version!==1||c.width!==1672||c.height!==941||![5,6].in
 function load(c){validate(c);config=structuredClone(SCENE_DEFAULTS);for(const o of config.objects){const saved=c.objects.find(x=>x.id===o.id);if(saved){o.rect=saved.rect;o.polygon=saved.polygon}}}
 try{const s=localStorage.getItem(KEY);if(s)load(JSON.parse(s))}catch(e){console.warn('忽略无法读取的本机配置',e)}
 $('#background').src=config.background;
-$('#background').onerror=()=>UI.system('背景加载失败，请检查 '+SCENE_DEFAULTS.background);
+PixelArt.watchScene($('#background'),$('#stage'));
 function svg(tag,attrs){const el=document.createElementNS(NS,tag);for(const [k,v]of Object.entries(attrs))el.setAttribute(k,v);return el}
 function current(){return config.objects.find(o=>o.id===selected)}
 function fields(){const el=$('#fields');el.replaceChildren();['x','y','宽度','高度'].forEach((label,i)=>{const l=document.createElement('label');l.textContent=label;const n=document.createElement('input');n.type='number';n.step=1;n.value=Math.round(current().rect[i]);n.onchange=()=>{const r=[...current().rect];r[i]=Number(n.value);if(r.every(Number.isFinite)){r[2]=Math.max(10,Math.min(r[2],1672));r[3]=Math.max(10,Math.min(r[3],941));r[0]=Math.max(0,Math.min(r[0],1672-r[2]));r[1]=Math.max(0,Math.min(r[1],941-r[3]));current().rect=r;render()}else fields()};l.append(n);el.append(l)})}
@@ -53,7 +53,7 @@ $('#hotspots').onpointermove=e=>{if(!drag)return;const p=point(e),[x,y,w,h]=drag
 $('#hotspots').onpointerup=$('#hotspots').onpointercancel=()=>drag=null;
 for(const o of config.objects){const opt=document.createElement('option');opt.value=o.id;opt.textContent=o.name;$('#object-select').append(opt)}$('#object-select').onchange=e=>{selected=e.target.value;fields()};
 function toggle(){debug=!debug;$('#debug').hidden=!debug;$('#tooltip').hidden=true;render()}
-document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='d'&&!GameClock.paused&&!window.NameEntry?.active&&!window.Encounter?.active&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&!UI.modal.open&&!StoryPrompt.active&&GameState.stage!=='intro')toggle()});
+document.addEventListener('keydown',e=>{if(debug&&e.key==='Escape'){toggle();return}if(GameState.mode==='explore'&&new URLSearchParams(location.search).get('debug')==='1'&&e.key.toLowerCase()==='d'&&!GameClock.paused&&!window.NameEntry?.active&&!window.Encounter?.active&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&!UI.modal.open&&!StoryPrompt.active&&GameState.stage!=='intro')toggle()});
 function status(s){$('#save-status').textContent=s}
 $('#save').onclick=()=>{try{localStorage.setItem(KEY,JSON.stringify(config));status('已保存在当前浏览器；重新打开同一地址仍有效。建议同时导出 JSON 备份。')}catch(e){status('浏览器存储不可用，请导出 JSON 保存。')}};
 $('#export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(config,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='scene-config.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};

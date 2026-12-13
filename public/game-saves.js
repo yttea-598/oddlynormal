@@ -33,7 +33,21 @@ window.GameSaves=(()=>{
   const raw=StoryStorage.getItem(namespace);if(!raw)return empty();
   const b=JSON.parse(raw);if(b?.version!==1||!Array.isArray(b.manual)||b.manual.length!==3||!object(b.chapters))throw Error('存档目录暂时无法读取，请保留此浏览器的数据。');return b;
  }
- function latest(){try{const r=JSON.parse(StoryStorage.getItem(currentKey));return valid(r)?r:null}catch{return null}}
+ function latest(){
+  try{
+   const r=JSON.parse(StoryStorage.getItem(currentKey));
+   if(valid(r))return r;
+   if(Chapter2.preview||inHistoryReplay)return null;
+   // 兼容仅保存了第三章独立进度的旧版本。正常游戏只写统一存档。
+   const old=window.Chapter3?.legacySave();if(!old)return null;
+   const {journal=[],draft,...three}=old;
+   const at={stage:'chapter3',flags:three.flags||{},three};
+   if(draft?.pending)at.bench={phase:'taken',tubes:{},cells:[],step:0,pending:draft.pending};
+   const migrated={version:1,chapter:three.chapter4||three.round>=7||three.step.startsWith('c4-')?4:3,createdAt:Date.now(),
+    payload:{at,row:{id:'',text:'',kind:'checkpoint'},name:three.name,sample:three.first,journal}};
+   return valid(migrated)?migrated:null;
+  }catch{return null}
+ }
  function canCapture(){
   if(inHistoryReplay||GameState.mode!=='story'||restoring||GameState.restoring||NameEntry.active||JournalReplay.active||document.querySelector('#dialogue-journal[open]'))return false;
   const title=document.querySelector('#title-screen:not([hidden])');
@@ -59,10 +73,17 @@ window.GameSaves=(()=>{
  function persistCurrent(r){if(!valid(r))return false;try{StoryStorage.setItem(currentKey,JSON.stringify(r));storageWarned=false;return true}catch{warn();return false}}
  function checkpoint(){if(dialog?.open||navigating)return;const r=capture();if(r)persistCurrent(r)}
  function schedule(){if(inHistoryReplay||navigating||restoring)return;clearTimeout(timer);timer=setTimeout(checkpoint,350)}
+ function storeOpening(r,onlyIfMissing=false){
+  try{
+   const b=bank();
+   if(onlyIfMissing&&valid(b.chapters[r.chapter]))return;
+   b.chapters[r.chapter]=r;StoryStorage.setItem(namespace,JSON.stringify(b));
+  }catch{warn()}
+ }
  function chapterEntry(chapter){
   if(inHistoryReplay||restoring)return;
   const r=capture(chapter);if(!r)return;
-  try{const b=bank();b.chapters[chapter]=r;StoryStorage.setItem(namespace,JSON.stringify(b));persistCurrent(r)}catch{warn()}
+  persistCurrent(r);storeOpening(r);
  }
  const thirdLabels={title:'章节开场',arrival:'复诊问询',observe:'观察病症',medical:'复诊病历',brew:'配制药剂',dose:'确认给药',treated:'治疗反馈',question:'和谐指数',leave:'复诊结束',reviewNew:'查阅新报告',missingBody:'检测疑问',toLab:'前往研究室',oldLab:'旧分析仪',oldHome:'旧分析仪主面板',vitraAppointment:'Vitra 复诊预约',oldSelect:'选择留样',oldTesting:'检测留样',oldResult:'扩展报告',difference:'对照检测结果',compare:'核对指南',comparisonThought:'治疗目标',folder:'配方档案',document:'辅助原料配方',recipes:'阅读配方',recipeThought:'新配方',collect:'收录配方',returnClinic:'返回诊疗室',days:'几天后',appointment:'复诊预约',mail:'医疗管理部门邮件',mailThought:'永久调适方案',archiveMap:'前往研究室',archiveLab:'历史研究档案',archives:'历史研究档案',transferred:'封存档案',transferRecord:'档案转移记录',permission:'调阅申请',floor:'地下入口',passageStatus:'通道状态',complete:'地下诊疗室已开放'};
  function description(r){const a=r.payload.at;return chapterNames[r.chapter]+' · '+((a.three?'第 '+a.three.round+' 轮 · '+(thirdLabels[a.three.step]||window.Chapter4?.titleFor(a.three.step)||'诊所'):labels[a.two?.step||a.stage])||'诊所')}
@@ -197,6 +218,7 @@ window.GameSaves=(()=>{
    }
   }
   restoring=true;persistCurrent(r);
+  if(r.payload.at.chapterOpening===r.chapter&&r.chapter>1)storeOpening(r,true);
   // enter() may await a player-controlled line. Do not treat that wait as loading.
   const ready=()=>{if(restoring){restoring=false;schedule()}};
   JournalReplay.restore(clone(r.payload)).then(ready,()=>{restoring=false;ItemNotice.show('这个场景未能载入，可返回主菜单选择其他存档。')});

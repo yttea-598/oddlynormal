@@ -163,7 +163,7 @@ window.Dispensary = (() => {
  }
  function renderMeasuringTools(){
   body.querySelector('.mixing')?.remove();
-  const help=body.querySelector('.craft-help');help.hidden=!activeId;
+  const help=body.querySelector('.craft-help');
   const mixing=document.createElement('div');mixing.className='mixing';
   if(!activeId){
    const hint=document.createElement('p');hint.textContent='选择原料后，按压滴管取量。';
@@ -219,7 +219,7 @@ window.Dispensary = (() => {
   if(action==='drop'){
    if(!t.ml&&activeId<=2&&tubes[3-activeId]){say('稳定与抑制不能混用，请先移除原药底。');return}
    if(!t.ml&&Object.keys(tubes).length>=auxiliary().length+1){say('已达到本轮原料种数，请先清空一个量杯。');return}
-   t.ml++;t.ok=false;
+   t.ml++;t.ok=false;ClinicAudio.drop();
    if(t.ml>doses[activeId]){delete tubes[activeId];t.ml=0;message='超过规定剂量，当前量杯已清空。'}
    else tubes[activeId]=t;
    const tool=body.querySelector('.dose-apparatus');
@@ -252,16 +252,55 @@ window.Dispensary = (() => {
  const devices={M:'融合',F:'过滤',H:'加热',P:'成品瓶'};
  function guideKey(){
   if(phase==='cork')return round>=7?'corkCombo':round>=5?'corkPair':round>=3?'corkHold':'cork';
-  return phase==='stock'?'measure':phase==='filter'?'filterFlow':phase;
+  return phase==='stock'?(activeId?'measure':'stock'):phase==='filter'?'filterFlow':phase;
  }
  function showBrewingHelp(automatic=false){
   if(shelf.hidden||StoryPrompt.active||InventoryUI.readerActive)return;
-  if(phase==='stock'&&(!brewing()||!activeId))return;
+  if(phase==='stock'&&(!brewing()||(!activeId&&automatic)))return;
   if(automatic&&phase==='pipe'&&step!==0)return;
-  const canSkip=['filter','heat','cork','labels'].includes(phase);
+  const canSkip=['stock','pipe','filter','heat','cork','labels'].includes(phase)&&!locked;
   release();CraftTutorial.show(guideKey(),{automatic,round,onSkip:canSkip?skipCurrentGame:null});
  }
+ // Skipping the mechanics cannot make the treatment decision for the player.
+ function autoFill(scheme){
+  if(phase!=='stock'||!brewing()||alreadyGiven())return;
+  const ids=round<7?[scheme==='stabilizer'?1:2,...auxiliary()]:
+   FinalTreatment.sets[round].find(set=>FinalTreatment.direction(set)===scheme);
+  if(!ids||!ids.every(unlocked)){say('请先获得本轮需要的药方。');return}
+  tubes=Object.fromEntries(ids.map(id=>[id,{ml:doses[id],ok:true}]));
+  activeId=null;
+  DialogueJournal.action('跳过选药和取量，按'+FinalTreatment.names[scheme]+'方案配齐本轮原料。');
+  mix();
+ }
+ function skipStock(){
+  if(!activeId){
+   if(tubes[1]){autoFill('stabilizer');return}
+   if(initialDirection==='permanent'||(round>=7&&finalDirection()==='permanent')){autoFill('permanent');return}
+   if(tubes[2]){autoFill('suppressant');return}
+   const panel=body.querySelector('.mixing');
+   panel.replaceChildren(button('auto-stable','稳定药底'),button('auto-suppress','抑制药底'));
+   say('请选择治疗药底，其他原料与剂量将自动配齐。');return;
+  }
+  const id=activeId;
+  if(id<=2&&tubes[3-id]){say('稳定与抑制不能混用，请先移除原药底。');return}
+  if(!tubes[id]&&Object.keys(tubes).length>=auxiliary().length+1){say('请先清空一个量杯。');return}
+  const before=finalDirection();
+  tubes[id]={ml:doses[id],ok:true};
+  if(round>=7&&before!==finalDirection()){updateDirection();directionChange(before)}
+  updateDose();
+  body.querySelector('.reagent-rack .chosen')?.classList.remove('chosen');
+  activeId=null;renderMeasuringTools();
+  const text=stock[id-1].name+'已取量 '+doses[id]+' mL。';
+  DialogueJournal.action('跳过滴管，'+text);say(text);
+ }
  function skipCurrentGame(){
+  if(phase==='stock'){skipStock();return}
+  if(phase==='pipe'){
+   if(locked)return;
+   const target=board.routes[step][1];
+   DialogueJournal.action('跳过了通往'+devices[target]+'的管道连接。');
+   finishPipe(target);return;
+  }
   if(phase==='heat'){completeHeat(true);return}
   station?.skip();
  }
@@ -280,13 +319,15 @@ window.Dispensary = (() => {
  }
  function resetPipeStage(){
   GameClock.clearTimeout(timer);locked=false;
-  cells=stageStart.slice();pipeView(true);
+  cells=stageStart.slice();pipeView(true,true);
  }
- function pipeView(refresh=false){
+ const side={N:'上',E:'右',S:'下',W:'左'};
+ function pipeView(refresh=false,reset=false){
   phase='pipe';
   if(!refresh){clearBody('管道制药台');back.hidden=true}
   const net=board.inspect(cells,step),ingredients=Object.keys(tubes).map(Number).sort((a,b)=>a-b);
-  const grid=refresh?body.querySelector('.pipe-grid'):document.createElement('div');grid.className='pipe-grid';grid.setAttribute('aria-label',board.size+'行'+board.size+'列管道盘面');grid.style.gridTemplateColumns='repeat('+board.size+',minmax(0,1fr))';grid.style.gridTemplateRows='repeat('+board.size+',minmax(0,1fr))';
+  const grid=refresh?body.querySelector('.pipe-grid'):document.createElement('div');
+  if(!refresh){grid.className='pipe-grid';grid.setAttribute('aria-label',board.size+'行'+board.size+'列管道盘面');grid.style.gridTemplateColumns='repeat('+board.size+',minmax(0,1fr))';grid.style.gridTemplateRows='repeat('+board.size+',minmax(0,1fr))'}
   cells.forEach((v,i)=>{
    const src=board.layout[i],fixed=board.devices[src],cell=refresh?grid.children[i]:fixed||v==='-'?document.createElement('div'):button('rotate','');
    if(!refresh){cell.className='pipe-cell';cell.dataset.cell=i;grid.append(cell)}
@@ -294,25 +335,39 @@ window.Dispensary = (() => {
    const n=net.networks.findIndex(s=>s.has(i));
    const fluid=n<0?'':step===0?colors[ingredients[n]-1]:({F:'#c89cda',H:round>=5?'#b1dca0':'#c89cda',P:'#ffad63'})[net.target];
    const dirs=fixed?(net.sources.includes(src)?fixed.out:net.target===src?fixed.in:''):v;
-   const drawing=dirs+'|'+fluid;
-   if(cell.dataset.drawing!==drawing){
-    cell.dataset.drawing=drawing;cell.style.setProperty('--fluid',fluid);
-    cell.querySelector('.pipe-art')?.remove();
-    cell.insertAdjacentHTML('afterbegin',AlchemyArt.pipe(dirs,fluid));
-    cell.classList.toggle('flowing',n>=0);
+   if(!fixed){
+    // 保留 SVG 节点，旋转或重新着色时不替换整张棋盘里的任何图标。
+    if(!refresh)cell.insertAdjacentHTML('afterbegin',AlchemyArt.pipe(src,'var(--fluid)'));
+    if(cell.dataset.ports!==v){
+     let turns=0,ports=src;
+     while(ports!==v&&turns<4){ports=board.rotate(ports);turns++}
+     cell.querySelector('.pipe-art').style.transform='rotate('+turns*90+'deg)';
+     cell.dataset.ports=v;
+    }
+    if(cell.dataset.liquid!==fluid){
+     cell.style.setProperty('--fluid',fluid||'#756077');cell.dataset.liquid=fluid;
+     cell.classList.toggle('flowing',n>=0);
+    }
    }
    if(fixed){if(refresh)return;cell.classList.add('device');const tag=document.createElement('span');const id=src.startsWith('R')?ingredients[Number(src.slice(1))-1]:null;
     tag.className='device-icon';
     if(src==='P'){const bottle=new Image();bottle.src=compoundBottle();bottle.alt='';tag.append(bottle)}
     else if(id){const bottle=new Image();bottle.className='source-bottle';bottle.src=bottles[id-1];bottle.alt='';tag.append(bottle)}
     else tag.innerHTML=AlchemyArt.device(src);
-    cell.append(tag);if(src===net.target)cell.classList.add('goal');cell.setAttribute('role','img');cell.setAttribute('aria-label',id?stock[id-1].symbol+' '+stock[id-1].name:devices[src]);
-    const name=id?stock[id-1].name+'药剂 · '+tubes[id].ml+' mL':devices[src];
+    cell.append(tag);
+    if(dirs){
+     const port=document.createElement('i');port.className='port-arrow port-'+dirs;
+     port.setAttribute('aria-hidden','true');cell.append(port);
+     cell.classList.add(src===net.target?'inlet':'outlet');
+    }
+    if(src===net.target)cell.classList.add('goal');cell.setAttribute('role','img');cell.setAttribute('aria-label',id?stock[id-1].symbol+' '+stock[id-1].name:devices[src]);
+    const name=(id?stock[id-1].name+'药剂 · '+tubes[id].ml+' mL':devices[src])+(dirs?' · '+side[dirs]+'方'+(src===net.target?'入口':'出口'):'');
     cell.tabIndex=0;cell.setAttribute('aria-label',name);const tip=document.createElement('span');tip.className='device-tip';tip.setAttribute('role','tooltip');tip.textContent=name;cell.append(tip);
    }else{cell.setAttribute('aria-label','第'+(Math.floor(i/board.size)+1)+'行第'+(i%board.size+1)+'列管道，端口 '+v);cell.disabled=locked}
   });
   if(!refresh){const actions=document.createElement('div');actions.className='process-actions';actions.append(button('reset-board','重置本段管道'),helpButton());body.append(grid,actions);queueBrewingHelp()}
-  say(step===0?'转动管道，将所有原料连接至融合容器。':'请连接'+devices[net.sources[0]]+'与'+devices[net.target]+'。');
+  const inlet=side[board.devices[net.target].in];
+  if(!refresh||reset)say(step===0?'原料向下流出。用三通合成一路，从'+inlet+'方接入融合瓶。':devices[net.sources[0]]+'从'+side[board.devices[net.sources[0]].out]+'方流出，接入'+devices[net.target]+'的'+inlet+'方入口。');
   if(net.success&&!locked){
    DialogueJournal.action('接通了'+devices[net.target]+'。');locked=true;say('管道连通，正在输送药液……');ClinicAudio.flow();
    timer=GameClock.setTimeout(()=>finishPipe(net.target),550);
@@ -397,6 +452,8 @@ window.Dispensary = (() => {
  shelf.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled||GameClock.paused)return;
   switch(b.dataset.act){
+   case 'auto-stable':autoFill('stabilizer');break;
+   case 'auto-suppress':autoFill('suppressant');break;
    case 'direction-stable':case 'direction-permanent':initialDirection=b.dataset.act==='direction-stable'?'stabilizer':'permanent';stockView();break;
    case 'brewing-help':release();showBrewingHelp();break;
    case 'close':close();break;case 'recipe':recipe();break;
@@ -428,7 +485,6 @@ window.Dispensary = (() => {
  // Unfinished manufacturing resumes at ingredient selection. A collected dose survives until confirmed.
  function checkpoint(){if(round>=7&&alreadyGiven())return null;if(phase==='taken'&&pending)return {phase,pending};return shelf.hidden?null:{phase:'stock'}}
  window.addEventListener('pagehide',()=>{if(round===2)window.Chapter2?.save()});
- shelf.addEventListener('click',()=>{if(round>=3)Chapter3.save();else if(round===2)Chapter2.save()});
  function bookmark(){
   if((shelf.hidden&&room.hidden)||(round>=7&&alreadyGiven()))return null;
   const thermal=phase==='heat'&&heat?{pointer:heat.pointer,center:heat.center,progress:heat.progress,time:heat.time}:null;
@@ -447,6 +503,17 @@ window.Dispensary = (() => {
    step=Math.min(step||0,board.routes.length-1);
   }
   stageStart=b.stageStart?.length===board.layout.length?b.stageStart.slice():(step&&cells?.length?cells:board.layout).slice();
+  // 旧存档仍保留每根未换型管件的朝向和当前工序。
+  for(const layout of [cells,stageStart]){
+   if(layout?.length===board.layout.length)board.layout.forEach((piece,i)=>{
+    if(board.devices[piece]){layout[i]=piece;return}
+    let ports=piece;
+    for(let turns=0;turns<4;turns++,ports=board.rotate(ports)){
+     if(ports.split('').sort().join('')===String(layout[i]).split('').sort().join('')){layout[i]=ports;return}
+    }
+    layout[i]=piece;
+   });
+  }
   if(phase==='taken'&&pending){
    shelf.hidden=true;document.querySelector('main').inert=false;room.hidden=false;
    packDose();

@@ -11,7 +11,8 @@
 }
 .appointment-cross{display:inline-block;flex:none;width:15px;height:15px;background:currentColor;
  clip-path:polygon(33.33% 0,66.67% 0,66.67% 33.33%,100% 33.33%,100% 66.67%,66.67% 66.67%,66.67% 100%,33.33% 100%,33.33% 66.67%,0 66.67%,0 33.33%,33.33% 33.33%)}
-.appointment-incoming button{display:flex;align-items:center;gap:12px;padding:11px 17px;
+.appointment-envelope{flex:none;width:24px;height:18px}
+.appointment-incoming button{display:flex;align-items:center;gap:12px;padding:11px 12.5px;transform:scale(1.05);
  border-left:6px solid #805668;font:inherit;text-align:left;color:inherit;cursor:pointer}
 .appointment-incoming small{display:block;font-size:12px;color:#785d65}
 .appointment-incoming b{font-weight:400;font-size:23px;margin-left:8px}

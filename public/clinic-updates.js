@@ -13,7 +13,7 @@ window.VisitRecords=(()=>{
  }
  function attach(content,currentRound){
   const currentNode=content.querySelector('.visit-note'),available=[...new Set([...samples().map(x=>x.round),currentRound])].filter(n=>n<=currentRound).sort((a,b)=>a-b);
-  function show(n){const page=n===currentRound?currentNode:historical(n);content.replaceChildren(page);nav(page,n);window.dispatchEvent(new CustomEvent('patient-record-opened',{detail:{round:n,patient:name(n)}}))}
+  function show(n){const page=n===currentRound?currentNode:historical(n);content.replaceChildren(page);content.scrollTop=0;nav(page,n);window.dispatchEvent(new CustomEvent('patient-record-opened',{detail:{round:n,patient:name(n)}}))}
   function nav(page,n){page.querySelector('.record-nav')?.remove();const wrap=document.createElement('nav');wrap.className='record-nav';wrap.setAttribute('aria-label','按患者及日期查阅病历');
    const add=(text,fn)=>{const b=document.createElement('button');b.type='button';b.className='record-link';b.textContent=text;b.onclick=e=>{e.stopPropagation();SceneTask.hide();fn()};wrap.append(b);return b};
    available.filter(k=>name(k)===name(n)).forEach(k=>{const b=add(label(k)+'病历 · '+dates[k].slice(5,12),()=>show(k));b.setAttribute('aria-current',String(k===n));});
@@ -21,13 +21,13 @@ window.VisitRecords=(()=>{
    page.querySelector('.visit-sign').prepend(wrap);
   }nav(currentNode,currentRound);
  }
- return {dates,ordinal,label,sampleLabel,attach,historical};
+ return {dates,ordinal,label,sampleLabel,attach,historical,samples};
 })();
 window.VisitAppointment=(()=>{
  function notification(openLetter){
   const note=document.createElement('div');
   note.className='appointment-incoming';
-  note.innerHTML='<button type="button" aria-label="打开预约通知"><i class="appointment-cross" aria-hidden="true"></i><span><small>能力调适诊所</small>新的复诊预约</span><b aria-hidden="true">›</b></button>';
+  note.innerHTML='<button type="button" aria-label="打开预约通知"><svg class="appointment-envelope" viewBox="0 0 24 18" shape-rendering="crispEdges" aria-hidden="true"><path fill="#503843" d="M0 0h24v18H0z"/><path fill="#d9a875" d="M2 2h20v14H2z"/><path fill="#ffe6b3" d="M2 2h20v2h-3v2h-3v2h-3v2h-2V8H8V6H5V4H2z"/><path fill="#805668" d="M2 4h3v2H2zm3 2h3v2H5zm3 2h8v2H8zm8-2h3v2h-3zm3-2h3v2h-3zM2 13h3v2H2zm3-2h3v2H5zm11 0h3v2h-3zm3 2h3v2h-3z"/><path fill="#993e4d" d="M10 8h4v1h1v4h-1v1h-4v-1H9V9h1z"/><path fill="#f1a879" d="M10 9h3v1h-3z"/></svg><span><small>能力调适诊所</small>新的复诊预约</span><b aria-hidden="true">›</b></button>';
   note.querySelector('button').onclick=event=>{if(!GameClock.paused){event.currentTarget.disabled=true;openLetter()}};
   return note;
  }
@@ -54,7 +54,7 @@ window.VisitAppointment=(()=>{
  return {card,notification,deliver};
 })();
 window.PatientEmotion=(()=>{
- function mood(text){if(/小蛇|我的蛇/.test(text))return 'pointing';if(/好的，嘶嘶|好的吧|我明白/.test(text))return 'neutral';if(/太好|好啦|好多了|痊愈|舒服|好控制|好了一些|控制能力了|控制能力|愿意|控制能力了|拥有.*控制/.test(text)&&!/没有|无法|不能/.test(text))return 'happy';if(/疲劳|特别累|模糊|衰退|看不清|不佳|伤口|没有.*能力|不怎么动|眼睛.*差/.test(text))return 'sad';return 'worried'}
+ function mood(text){if(/不舒服|不太舒服|难受|再次伤到|模糊|不怎么动|看不清|衰退|眼睛.*差/.test(text))return 'sad';if(/小蛇|我的蛇/.test(text))return 'pointing';if(/好的，嘶嘶|好的吧|我明白/.test(text))return 'neutral';if(/太好|好啦|好多了|痊愈|舒服|好控制|好了一些|控制能力了|控制能力|愿意|控制能力了|拥有.*控制/.test(text)&&!/没有|无法|不能/.test(text))return 'happy';if(/疲劳|特别累|模糊|衰退|看不清|不佳|伤口|没有.*能力|不怎么动|眼睛.*差/.test(text))return 'sad';return 'worried'}
  const sprites=new WeakMap(),readySprites=new Map();
  function readySprite(source){
   if(!readySprites.has(source)){const asset=new Image();asset.src=source;readySprites.set(source,asset.decode().then(()=>asset.src).catch(error=>{readySprites.delete(source);throw error}))}

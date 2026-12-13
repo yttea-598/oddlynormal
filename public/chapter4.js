@@ -136,9 +136,9 @@ window.Chapter4=(()=>{
    OldAnalyzerUI.readPaper(root,sheet(key),[],turn);
   }
   const clinic=['arrivalThought','personnel','visitsComplete','doseReport','tomorrow','returnAppointment','lastAppointment','endVitra','vitraCard','endNox','noxCard','career','careerMail','resign','inherit','investigation','revoked','final'].includes(s);bg(clinic?null:art);ClinicMap.hide();
-  if(!['evidenceFlash','trialSign','visitsComplete','doseReport','title','recoil','recognition','permission','scan','welcome','desktop','faces','memory','mailRecall','realization','tomorrow','endVitra','vitraCard','endNox','noxCard','final','newClinic'].includes(s))ClinicMap.show({current:clinic?'clinic':'basement',discovered:{clinic:true,gallery:true,lab:true,basement:true},stairs:true});
+  if(['case','experiment','samplePickup'].includes(s))ClinicMap.show({current:clinic?'clinic':'basement',discovered:{clinic:true,gallery:true,lab:true,basement:true},stairs:true});
   switch(s){
-   case 'title':SceneCurtain.title('第四章',()=>{}).then(()=>to('enter'));break;
+   case 'title':root.classList.add('c4-black-end');SceneCurtain.title('第四章',()=>{}).then(()=>to('enter'));break;
    case 'enter':speak([['player','（桌上好像有什么东西，点开看看吧……）']],'case');break;
    case 'case':case 'experiment':{
     const report=s==='experiment';
@@ -238,26 +238,26 @@ window.Chapter4=(()=>{
     const lens=terminalView(root,'desk'),reader=document.querySelector('#inventory-reader');
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     const thought={id:'ch3-'+state.round+'-c4-recognition-0',speaker:'player',text:badgeReaction};
-    if(!reader.open)NarrativeDialogue.hold(thought);
+    if(!reader.open)Chapter1.badge();
     // Timings start when the matched-number thought is fully visible.
-    later(900,()=>{
+    later(2450,()=>{
      if(reader.open&&reader.dataset.type==='staff-badge'&&!reduced){
       GameClock.animate(reader.querySelector('.staff-badge'),[{translate:'0 0',opacity:1},{translate:'0 12dvh',opacity:0}],{duration:240,fill:'forwards'});
      }
     });
-    later(1140,()=>{
+    later(2690,()=>{
      NarrativeDialogue.hold(thought);
      if(reader.open&&reader.dataset.type==='staff-badge')InventoryUI.closeReader();
      InventoryUI.close();
     });
-    later(2000,()=>{
+    later(3550,()=>{
      lens.dataset.distance='medium';
      if(!reduced)GameClock.animate(lens,[
       {translate:'0 0'},{translate:'-7px 5px'},{translate:'5px -4px'},{translate:'-3px 2px'},{translate:'0 0'}
      ],{duration:340,easing:'ease-out'});
     });
-    later(2340,()=>lens.classList.add('terminal-powered'));
-    later(3250,()=>go('c4-recognition',1));
+    later(3890,()=>lens.classList.add('terminal-powered'));
+    later(4800,()=>go('c4-recognition',1));
     break;
    }
    case 'permission':{
@@ -304,6 +304,7 @@ window.Chapter4=(()=>{
     adult.src=female?'ui-assets/pharmacist-female.png':'ui-assets/pharmacist-male.png';
     root.append(wrap);Promise.all([...wrap.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))).then(()=>{if(state.step==='c4-faces')speak([['player','（！！！）'],['player','（怎么可能……这个人是我……吗？？）']],'evidenceFlash')});break}
    case 'evidenceFlash':{
+    PixelArt.prepare('memory-000-street.png');
     const shot=memoryShot(root),flash=document.createElement('div');flash.className='c4-flashback';shot.append(flash);
     const cut=content=>{flash.replaceChildren(content);memoryCut(shot)};
     const photo=(src,alt)=>{const img=new Image();img.src=src;img.alt=alt;return img};
@@ -323,22 +324,26 @@ window.Chapter4=(()=>{
    }
    case 'memory':{
     const frames=[
-     ['assets/history/history-04.png','我曾经也住在歪歪镇。那时候，我每天和街上的怪物们一起玩。'],
-     ['assets/history/history-05.png','那天的阳光太强了。我抬手去挡，手已经烧伤了，只能去诊所求助。'],
-     ['assets/history/history-06.png','医生一次又一次递给我药剂。可每次照镜子，脸上的烧伤都还在。'],
-     ['chapter2-art/desk-two-sheets-matte.png','那只药瓶上有三个符号……2、3、9。我喝了下去。'],
-     [art,'医生又检查了一遍。他们发现我的能力消失了，互相看了一眼，笑了。他们收起我的病历，拿出了另一份计划。'],
-     [art,'他们把我带进地下实验室，反复检查我的能力有没有恢复。后来我在镜子里，已经看不到原来那对尖牙了。'],
-     ['assets/computer-lock-000.png','能力永久抑制成功。人类化改造完成。开始清除原始记忆。']
+     ['memory-000-street.png','我曾经也住在歪歪镇。那时候，我每天和街上的怪物们一起玩。'],
+     ['memory-000-sunlight.png','那天的阳光太强了。我抬手去挡，手已经烧伤了，只能去诊所求助。'],
+     ['memory-000-medicine.png','医生一次又一次递给我药剂。可每次照镜子，脸上的烧伤都还在。'],
+     ['memory-000-dose-239.png','那只药瓶上有三个符号……2、3、9。我喝了下去。'],
+     ['memory-000-project.png','医生又检查了一遍。他们发现我的能力消失了，互相看了一眼，笑了。他们收起我的病历，拿出了另一份计划。'],
+     ['memory-000-mirror.png','他们把我带进地下实验室，反复检查我的能力有没有恢复。后来我在镜子里，已经看不到原来那对尖牙了。'],
+     ['memory-000-terminal.png','能力永久抑制成功。人类化改造完成。开始清除原始记忆。']
     ];
     const i=state.memoryIndex||0;
     if(i>=frames.length){state.memoryIndex=0;to('realization');break}
     const [src,text]=frames[i];bg(src);root.dataset.memoryFrame=i;
     const shot=memoryShot(root);memoryCut(shot);
+    // Warm just the upcoming still while the current line is on screen.
+    if(frames[i+1])PixelArt.prepare(frames[i+1][0]);
     if(i===3){
-     OldAnalyzerUI.readPaper(shot,paper('<h1>最终治疗</h1><p>'+treatment239+'（239）</p>'));
+     const slip=document.createElement('aside');slip.className='c4-memory-formula';
+     slip.innerHTML='<strong>最终治疗（239）</strong>'+treatment239;shot.append(slip);
     }else if(i===4){
-     OldAnalyzerUI.readPaper(shot,paper('<h1>Project Zero</h1><p><del>帮助怪物控制能力</del></p><p>永久消除怪物能力，实现人类化改造。</p>'));
+     const plan=document.createElement('aside');plan.className='c4-memory-formula c4-memory-plan';
+     plan.innerHTML='<strong>Project Zero</strong><del>帮助怪物控制能力</del><span>永久消除怪物能力，实现人类化改造。</span>';shot.append(plan);
     }
     const entry={id:'ch3-'+state.round+'-c4-memory-'+i,speaker:i===6?'电脑记录':'回忆',text};
     (async()=>{

@@ -161,6 +161,7 @@ window.JournalReplay=(()=>{
   if(at.film>=0){Chapter1.replay(at.film);return}
   const title=text.match(/^(?:查看|收起)了「(.+?)」。/)?.[1]||at.reader;
   if(at.two?.step==='frames'&&title?.startsWith('画框 · '))Chapter2.reopenPainting(title.slice(5));
+  else if(title==='留样')AnalyzerScene.open(true);
   else if(title==='留样检测')AnalyzerScene.open();
   else if(title==='旧指南'){await OldGuide.open(!GameState.flags.oldGuideCollected);if(at.guidePage===1)document.querySelector('.archive-book [data-turn="1"]')?.click()}
   else if(['药方','药剂手册','旧药方','治愈与冷却配方'].includes(title)||(title==='辅助原料配方'&&at.three?.extended))Dispensary.recipe();
@@ -175,6 +176,9 @@ window.JournalReplay=(()=>{
   document.querySelector('#title-screen').hidden=true;
   const data={name,flags:{...at.flags},sample:null,journal,historyVersion:2};
   const id=row.id.split('~')[0],text=row.text,stage=at.stage;
+  if(stage==='filing'||id==='filed-vitra'||id==='old-guide-discovery'){
+   data.flags.reportFiled=true;data.flags.cabinetUnlocked=true;
+  }
   NarrativeDialogue.resumeAt((!row.kind||row.kind==='line')?row.id:at.line);
   if(at.three){
    data.sample=sample;await Chapter1.restore({...data,stage:'review'},{handoff:true});await Chapter3.start({checkpoint:{...at.three,name:name||at.three.name,draft:at.bench?.pending?{phase:'taken',pending:at.bench.pending}:null}});if(!NarrativeDialogue.active){await toolsAt({...at,bench:at.bench?.phase==='taken'?null:at.bench},row);if(at.reader==='两份调适指南')Chapter3.compareGuides();}return;
@@ -191,7 +195,7 @@ window.JournalReplay=(()=>{
    else if(!Object.hasOwn(afterLine,checkpoint.step))await toolsAt(at,row);
    return;
   }
-  const line=id.startsWith('opening-')||EncounterScript.some(e=>e.id===id)||['clinic-arrival','cabinet-locked','old-guide-discovery','recipe-note','diagnosis-thought'].includes(id)||id.startsWith('treatment-')?id:at.line?.split('~')[0];
+  const line=id.startsWith('opening-')||EncounterScript.some(e=>e.id===id)||['clinic-arrival','cabinet-locked','lock-symbols','old-guide-discovery','recipe-note','diagnosis-thought'].includes(id)||id.startsWith('treatment-')?id:at.line?.split('~')[0];
   const film=ClinicHistory.captions.findIndex(c=>c.id===line);
   if(film>=0||stage==='intro'&&at.film>=0){
    DialogueJournal.restore(data);GameState.pharmacistName=name;TitleScreen.playOpening(film>=0?film:at.film);return;
@@ -229,6 +233,8 @@ window.JournalReplay=(()=>{
    CabinetScene.open();
    if(line==='cabinet-locked')return;
    if(at.cabinet==='lock'||/密码锁|开锁/.test(text)){
+    // 旧版已拨好的数字必须能直接恢复，避免新增的独白拦住滚轮输入。
+    if(at.digits?.some(Boolean)&&line!=='lock-symbols')GameState.flags.lockThought=true;
     CabinetScene.near();(at.digits||text.match(/\d{3}/)?.[0].split('').map(Number)||[]).forEach((n,i)=>CabinetScene.setDigit(i,n));
    }else if(at.cabinet==='left'||at.cabinet==='right')CabinetScene.move(at.cabinet==='left'?-1:1);
    if(line==='old-guide-discovery'){await CabinetPuzzle.discoverGuide();return}

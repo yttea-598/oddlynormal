@@ -8,14 +8,21 @@ window.ClinicMap=(()=>{
  function known(){const seen={clinic:true,...routes?.discovered};if(routes?.current)seen[routes.current]=true;return seen}
  function endVisit(){if(!excursion)return;excursion.dialog.close();excursion.dialog.remove();excursion=null;if(pauseOwned){pauseOwned=false;GameClock.resume()}}
  function hide(){if(modal.open)modal.close();endVisit();trigger.hidden=true;routes=null}
- function show(options){if(excursion)endVisit();routes={...options,discovered:{clinic:true,...options.discovered}};trigger.hidden=false;trigger.classList.toggle('map-needed',options.current==='clinic'&&!!options.travel)}
+ function blocked(){
+  return !!document.querySelector('main[inert],dialog[open],#inventory-panel:popover-open,#menu-actions:not([hidden]),#title-screen:not([hidden]),#scene-curtain:not([hidden]),#dialogue:not([hidden]),#dispensary:not([hidden]),#dose-decision:not([hidden]),#register-scene:not([hidden]),#computer-scene:not([hidden]),#cabinet-scene:not([hidden]),.corner-back:popover-open');
+ }
+ function sync(){
+  const hidden=!routes||travelling||blocked();
+  if(trigger.hidden!==hidden)trigger.hidden=hidden;
+ }
+ function show(options){if(excursion)endVisit();routes={...options,discovered:{clinic:true,...options.discovered}};sync();trigger.classList.toggle('map-needed',options.current==='clinic'&&!!options.travel)}
  function close(){modal.close();mapFocus?.focus({preventScroll:true})}
  function visit(room){
-  if(!known()[room]||room===current())return;
+  if(!routes||!known()[room]||room===current())return;
   endVisit();SceneTask.hide();
   const dialog=document.createElement('dialog');dialog.className='map-room-visit';dialog.setAttribute('aria-label',names[room]);
-  const source=room==='gallery'?'chapter2-art/storeroom.png':room==='lab'?'chapter2-art/lab-clutter-v6.png':room==='basement'?'chapter2-art/underground-matte.png':document.querySelector('#background').getAttribute('src');
-  const art=new Image();art.src=source;art.alt=names[room];art.className='map-visit-scenery';dialog.append(art);
+  const source=room==='gallery'?'chapter2-art/storeroom.png':room==='lab'?(known().basement?'chapter2-art/floor-cleared-v4.png':'chapter2-art/lab-clutter-v6.png'):room==='basement'?'chapter2-art/basement-archive-center.png?v=basement-original-1212':document.querySelector('#background').getAttribute('src');
+  const art=new Image();art.src=source;art.alt=names[room];art.className='map-visit-scenery';art.dataset.room=room;dialog.append(art);
   if(room==='gallery'){const wall=document.createElement('div');wall.className='map-visit-paintings';for(const n of [1,2,3,4]){const frame=document.createElement('div'),img=new Image();img.src='assets/chapter2-refined/painting-'+n+'.png';img.alt='已整理的画作';frame.append(img);wall.append(frame)}dialog.append(wall)}
   const nav=document.createElement('nav');nav.innerHTML='<button type="button" class="ch2-button" data-open-map>地图</button><span></span><button type="button" class="ch2-button" data-return>返回'+names[routes.current]+'</button>';nav.querySelector('span').textContent=names[room];dialog.append(nav);document.body.append(dialog);
   pauseOwned=!GameClock.paused;if(pauseOwned)GameClock.pause({keepMusic:true});excursion={room,dialog};dialog.showModal();
@@ -25,7 +32,7 @@ window.ClinicMap=(()=>{
   if(travelling)return;travelling=true;
   // A top-layer visit dialog must not cover the transition; fade its own layer first.
   if(excursion){if(pauseOwned){pauseOwned=false;GameClock.resume()}await SceneMotion.exit(excursion.dialog,()=>endVisit())}
-  try{await SceneCurtain.cover(change)}finally{travelling=false}
+  try{await SceneCurtain.cover(change)}finally{travelling=false;sync()}
  }
  function returnVisit(){roomFade(()=>{}).then(()=>trigger.focus({preventScroll:true}))}
  function travel(room){
@@ -40,7 +47,7 @@ window.ClinicMap=(()=>{
  }
 
  function open(){
-  if(!routes||(!excursion&&(GameClock.paused||NarrativeDialogue.active||window.StoryPrompt?.active)))return;
+  if(!routes||travelling||(!excursion&&(blocked()||GameClock.paused||NarrativeDialogue.active||window.StoryPrompt?.active)))return;
   SceneTask.hide();mapFocus=document.activeElement;
   const seen=known(),here=current(),art=ClinicMapArt;
   const level=seen.basement?5:routes.stairs?4:seen.lab?3:seen.gallery?2:1;
@@ -60,5 +67,5 @@ window.ClinicMap=(()=>{
  function firstChapter(){if(window.Chapter2?.active||window.Chapter3?.active)return;if(GameState.stage==='intro'||document.querySelector('#title-screen:not([hidden])')){hide();return}show({current:'clinic',discovered:{clinic:true}})}
  window.addEventListener('chapter:stage',firstChapter);window.addEventListener('statechange',()=>{if(!routes)firstChapter()});
  trigger.onclick=open;modal.addEventListener('cancel',e=>{e.preventDefault();close()});
- return {show,hide,open,get active(){return modal.open},get discovered(){return {...known()}}};
+ return {show,hide,open,sync,get active(){return modal.open},get visiting(){return excursion?.room},get discovered(){return {...known()}}};
 })();

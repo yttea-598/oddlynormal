@@ -1,13 +1,39 @@
-// 美术统一在版本化素材中完成。运行时只解码缓存，不缩小、量化颜色或添加滤镜。
+// 保留原尺寸解码缓存。全章像素轮廓由独立的场景绘制层处理。
 window.PixelArt=(()=>{
  const sceneWidth=1672,cache=new Map();
  const selector='#background,#room-antique-cabinet,#mug-handle-fix,#clinic-foreground img,#register-clip-foreground,.encounter-background,.computer-base,.computer-lock-fix,#computer-document>img,.register-backdrop,#cabinet-view,#inventory-bag img,.bottle-wrap img,.lock-art';
  const source=img=>img.dataset.artSource||img.getAttribute('src');
+ // 小镇和诊室是首屏大图。慢连接保留菜单，失败时仅重试该图，不刷新存档。
+ function watchScene(image,host,onReady=()=>{}){
+  const notice=document.createElement('button');
+  notice.type='button';notice.className='scene-load-status';notice.hidden=true;host.append(notice);
+  let timer,retries=0;
+  const status=text=>{notice.textContent=text;notice.hidden=false};
+  function waiting(){
+   clearTimeout(timer);notice.hidden=true;notice.disabled=true;
+   timer=setTimeout(()=>status('场景加载中…'),1800);
+  }
+  function loaded(){clearTimeout(timer);notice.hidden=true;onReady()}
+  function retry(){
+   const url=new URL(image.src,location.href);url.searchParams.set('retry',String(++retries));
+   waiting();image.src=url.href;
+  }
+  function failed(){
+   clearTimeout(timer);
+   if(!retries){timer=setTimeout(retry,650);return}
+   onReady();notice.disabled=false;status('场景未载入 · 点击重试');
+  }
+  notice.onclick=retry;
+  image.addEventListener('load',loaded);image.addEventListener('error',failed);
+  if(image.complete)image.naturalWidth?loaded():failed();else waiting();
+ }
  function prepare(src){
   if(!cache.has(src)){
    const image=new Image();image.src=src;
    // 保留已解码对象；换镜头时直接使用原尺寸资源，不再逐像素计算或创建 blob。
-   cache.set(src,{image,promise:image.decode().then(()=>src).catch(()=>src)});
+   cache.set(src,{image,promise:image.decode().then(()=>src).catch(()=>{
+    cache.delete(src);return src;
+   })});
   }
   return cache.get(src).promise;
  }
@@ -30,5 +56,5 @@ window.PixelArt=(()=>{
  }).observe(document.body,{subtree:true,childList:true});
  scan(document.body);
  document.addEventListener('DOMContentLoaded',()=>prepare('assets/computer-wallpaper.png'));
- return {prepare,assign,source,sceneWidth,portraitWidth:Math.round(sceneWidth*.235)};
+ return {watchScene,prepare,assign,source,sceneWidth,portraitWidth:Math.round(sceneWidth*.235)};
 })();

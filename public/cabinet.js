@@ -70,8 +70,13 @@ window.CabinetScene=(()=>{
   const next=interior?openedArt:front;
   if(PixelArt.source(view)!==next){
    const old=view.cloneNode();old.removeAttribute('id');old.className='cabinet-image-fade';old.setAttribute('aria-hidden','true');old.style.pointerEvents='none';
-   plane.insertBefore(old,view.nextSibling);apply();
-   PixelArt.assign(view,next).then(()=>SceneMotion.exit(old,()=>old.remove()));
+   // 合门时让已归档的病历和开门画面一起淡出，避免书脊先消失。
+   const previous=document.createElement('div');previous.className='cabinet-previous';
+   previous.setAttribute('aria-hidden','true');previous.append(old);
+   const report=plane.querySelector('#cabinet-filed-report:not([hidden])');
+   if(report){const copy=report.cloneNode(true);copy.removeAttribute('id');copy.className='filed-copy';previous.append(copy)}
+   plane.insertBefore(previous,view.nextSibling);apply();
+   PixelArt.assign(view,next).then(()=>SceneMotion.exit(previous,()=>previous.remove()));
   }else apply();
  }
 
