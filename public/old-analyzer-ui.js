@@ -36,7 +36,6 @@ window.OldAnalyzerUI=(()=>{
  return {create,module,readPaper};
 })();
 window.MachineActivity=(()=>{
- function notice(kind,host){host.querySelector('.machine-notice')?.remove();const note=document.createElement('div');note.className='machine-notice '+kind;note.setAttribute('role','status');note.textContent=kind==='printer'?'打印机刚才启动，发出一阵运转声……':'药剂分析仪刚才突然运转了……';host.append(note);GameClock.setTimeout(()=>note.remove(),3400);return note}
- async function react(img,kind,host){if(!img)return;notice(kind,host);if(kind==='printer')ClinicAudio.printer();else ClinicFoley.play('reel',.8);if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const a=GameClock.animate(img,[{opacity:1},{opacity:.5},{opacity:1},{opacity:.35},{opacity:1}],{duration:1100,easing:'linear'});try{await a.finished}finally{a.cancel()}}
- return {notice,react};
+ async function react(img,kind){if(!img)return;if(kind==='printer')ClinicAudio.printer();else ClinicAudio.analyzer();if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const a=GameClock.animate(img,[{opacity:1},{opacity:.5},{opacity:1},{opacity:.35},{opacity:1}],{duration:1100,easing:'linear'});try{await a.finished}finally{a.cancel()}}
+ return {react};
 })();

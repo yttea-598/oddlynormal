@@ -7,7 +7,7 @@
 /* Camera shows the lower body and complete tail; no horizontal footer slab. */
 .wound-closeup{background:#302c42}.wound-camera{inset:0;background:#302c42;overflow:hidden}.wound-camera img{height:165dvh;top:calc(82dvh - 165dvh);left:50%;transform:translateX(-50%);object-fit:contain}.wound-closeup p{bottom:12%;text-shadow:2px 2px #211c30}.wound-closeup button{bottom:3%}
 .ch3-nox.unstable{animation:nox-hover 3.6s ease-in-out infinite}
-.machine-notice{position:absolute;z-index:9;max-width:25%;padding:9px 13px;background:#e7d0a9;color:#634651;border:3px double #ad8962;box-shadow:3px 4px #352936aa;font:clamp(12px,1.1cqw,20px)/1.6 IPix;pointer-events:none}.machine-notice.analyzer{left:21%;top:24%}.machine-notice.printer{right:8%;top:62%}
+
 #chapter-three[data-step=floor] .floor-hatch{position:absolute;z-index:2;padding:0;border:0;background:none;overflow:hidden;cursor:pointer}
 #chapter-three[data-step=floor] .floor-clutter{position:absolute;z-index:8;rotate:none!important;filter:none!important;transform:none!important;overflow:hidden;background:none;border:0;box-shadow:none;padding:0;cursor:grab;touch-action:none}
 #chapter-three[data-step=floor] :is(.floor-hatch,.floor-clutter) img{position:absolute;object-fit:fill;max-width:none;max-height:none;filter:none;pointer-events:none;image-rendering:pixelated}
@@ -16,7 +16,7 @@
 #dialogue[data-floor-puzzle] #conversation-next{pointer-events:none}
 #dialogue[data-floor-puzzle][data-movable=true]:active{cursor:grabbing}
 .filter-tile.liquid.purified{background:#78617e;color:#f0dfbf;box-shadow:inset 0 0 0 2px #bc9fcd}.filter-tile[data-type=E]{color:#efcb90}
-@media(max-width:650px){.old-analyzer{width:94vw;padding:12px;height:82dvh}.old-analyzer nav{flex-direction:column;gap:4px;font-size:12px}.instrument-modules{gap:10px}.old-analyzer .instrument-module{min-height:110px;padding:.4em}.instrument-module svg{width:32px;height:32px}.machine-notice{max-width:35%}}
+@media(max-width:650px){.old-analyzer{width:94vw;padding:12px;height:82dvh}.old-analyzer nav{flex-direction:column;gap:4px;font-size:12px}.instrument-modules{gap:10px}.old-analyzer .instrument-module{min-height:110px;padding:.4em}.instrument-module svg{width:32px;height:32px}}
 
 .old-analyzer .instrument-page{flex:0 0 auto}.old-analyzer .new-recipe img{height:3em}.old-analyzer .new-recipe{padding:.35em 0}.old-analyzer .new-recipe h2{margin:.3em 0}.wound-closeup button{color:#f3e2c4!important;background:#624650!important;border:4px double #b79a74!important;padding:10px 22px;font:18px IPix;opacity:1!important;box-shadow:3px 4px #201927}
 

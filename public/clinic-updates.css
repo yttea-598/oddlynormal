@@ -1,39 +1,21 @@
 /* Requested presentation corrections; scoped to the affected chapter views. */
 .story-transition{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#09080b;color:#ecddbd;font-family:IPix;pointer-events:auto}.story-transition h1{font:clamp(32px,4vw,72px)/1.5 IPix;letter-spacing:.2em}
-/* One appointment card for every follow-up visit. */
-.appointment-incoming,.visit-appointment{
- position:absolute;z-index:6;left:50%;top:47%;transform:translate(-50%,-50%);
- font:16px/1.4 IPix,monospace;letter-spacing:0;text-align:left;color:#513b46;
-}
-.visit-appointment,.appointment-incoming button{
- box-sizing:border-box;background:#f5eddd;border:2px solid #614952;border-radius:0;
- box-shadow:3px 3px 0 #382a35b0;
-}
-.appointment-cross{display:inline-block;flex:none;width:15px;height:15px;background:currentColor;
- clip-path:polygon(33.33% 0,66.67% 0,66.67% 33.33%,100% 33.33%,100% 66.67%,66.67% 66.67%,66.67% 100%,33.33% 100%,33.33% 66.67%,0 66.67%,0 33.33%,33.33% 33.33%)}
-.appointment-envelope{flex:none;width:24px;height:18px}
-.appointment-incoming button{display:flex;align-items:center;gap:12px;padding:11px 12.5px;transform:scale(1.05);
- border-left:6px solid #805668;font:inherit;text-align:left;color:inherit;cursor:pointer}
-.appointment-incoming small{display:block;font-size:12px;color:#785d65}
-.appointment-incoming b{font-weight:400;font-size:23px;margin-left:8px}
-.visit-appointment{width:min(304px,85vw);border-top:5px solid #805668;overflow:auto;max-height:80dvh}
-.visit-appointment header{display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:9px 16px;
- border-bottom:1px solid #cbbab4;font-size:13px;color:#704c5c}
-.visit-appointment section{padding:12px 16px 14px}
-.visit-appointment h1{font:14px/1.4 IPix,monospace;color:#765865;margin:0}
-.visit-appointment strong{display:block;font:32px/1.25 IPix,monospace;color:#493441}
-.visit-appointment dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:9px 0 12px;
- padding-top:8px;border-top:1px solid #ccbbb6;font-size:14px}
-.visit-appointment dt{color:#785f69;font-size:12px}.visit-appointment dd{margin:1px 0 0}
-.visit-appointment button{display:flex;align-items:center;justify-content:space-between;width:100%;
- min-height:32px;box-sizing:border-box;padding:6px 11px;background:#674958;color:#fff3df;
- border:1px solid #503644;border-radius:0;font:15px/1.4 IPix,monospace;cursor:pointer}
-.visit-appointment button:hover{background:#795667}.appointment-incoming button:hover{background:#fff6e7}
-:is(.visit-appointment,.appointment-incoming) button:focus-visible{outline:2px solid #9b7057;outline-offset:2px}
-@media(max-height:420px){
- .visit-appointment header{padding-block:6px}.visit-appointment section{padding-block:7px}
- .visit-appointment strong{font-size:26px}.visit-appointment dl{margin:4px 0 6px;padding-top:4px}
-}
+/* A single mailbox above the satchel, including inside story rehearsals. */
+#inventory-hud #clinic-mail{position:absolute;left:11%;bottom:calc(100% + .5rem);width:78%;aspect-ratio:1.25;padding:0;border:0;background:none;box-shadow:none;cursor:pointer;display:grid;place-items:center;filter:drop-shadow(1px 3px 0 #321c3280)}
+#clinic-mail svg{width:100%;display:block}
+#inventory-hud #clinic-mail:is(:hover,:focus-visible){translate:0 -2px;filter:drop-shadow(0 0 4px #fff5df)}
+#clinic-mail b{display:none}
+#clinic-mail.unread b{display:grid;place-items:center;position:absolute;right:-15%;top:-14%;width:42%;aspect-ratio:1;background:#cc3443;color:white;border:2px solid #ffefce;box-shadow:1px 2px 0 #452538;border-radius:50%;font:clamp(11px,1.1vw,18px)/1 IPix;text-shadow:none}
+body:has(#computer-scene:not([hidden]),#dispensary:not([hidden]),#dialogue:not([hidden]),#register-scene:not([hidden]),#cabinet-scene:not([hidden]),.story-transition,.map-room-visit,dialog[open],#inventory-panel:popover-open) #inventory-hud #clinic-mail{display:none}
+#computer-scene[data-view=letter] .mail-letter{outline:none;font-size:1.4cqw;line-height:1.5}
+#computer-scene[data-view=letter] .mail-letter p{margin:0 0 .45em}
+.mail-visit{margin:1.2cqw 0 0;display:flex;justify-content:space-between;border-top:1px solid #bf9b78;padding-top:.9cqw}
+.mail-visit dt{color:#86584d;font-size:1.15cqw}
+.mail-visit dd{margin:.2em 0 0;color:#583749;font-size:1.65cqw}
+.mail-controls:not([hidden]){display:flex;justify-content:flex-end;padding-top:.5cqw;pointer-events:auto}
+.mail-controls .mail-accept{font:1.45cqw/1.4 IPix;color:#fff0cf;cursor:pointer;background:#70424d;padding:.38cqw 1.3cqw;border:2px solid #523446;box-shadow:inset 0 0 0 1px #c79379,0 2px #523446}
+.mail-controls .mail-accept:is(:hover,:focus-visible){background:#905763}
+
 .record-nav{display:flex;flex-wrap:wrap;gap:5px 12px;flex:1 1 100%;align-items:center;padding:8px 0}.record-nav .record-link{font:clamp(12px,1.05vw,18px)/1.45 IPix;color:#67462f;background:transparent;border:0;border-bottom:1px solid #a48760;box-shadow:none;padding:4px 2px;border-radius:0}.record-link[aria-current=true]{color:#432c35;border-bottom:2px solid #684154}.visit-sign:has(.record-nav){flex-wrap:wrap;gap:8px}
 .wound-closeup{padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#252438;color:#f0dfc2;border:0;overflow:hidden;text-align:center}.wound-closeup::backdrop{background:#171320}.wound-camera{position:absolute;inset:0 0 14%;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#545273,#272637 70%)}.wound-camera img{position:absolute;height:300%;width:auto;max-width:none;max-height:none;margin:0;left:50%;top:50dvh;transform:translate(-59.5%,-78%);image-rendering:pixelated}.wound-closeup p{position:absolute;bottom:11%;width:100%;margin:0;font:clamp(16px,1.5vw,28px)/1.6 IPix}.wound-closeup button{position:absolute;bottom:3%;left:50%;transform:translateX(-50%)}
 #desktop-mail.unread-mail img{filter:drop-shadow(0 0 5px #fffaf0) drop-shadow(0 0 14px #fffaf088);animation:mail-pulse 1.8s ease-in-out infinite}#desktop-mail.unread-mail::after{content:'新邮件';display:block;color:#ffe9a8;font:clamp(12px,1.25vw,22px)/1.4 IPix;margin-top:.3em}@keyframes mail-pulse{50%{filter:drop-shadow(0 0 10px #fffaf0) drop-shadow(0 0 22px #fffaf099)}}
@@ -64,3 +46,11 @@
 @media(prefers-reduced-motion:reduce){.ch3-nox,.ch3-nox.unstable,.ch3-terminal[data-view=folder] .old-folder img{animation:none}}
 .floor-move-hint{left:calc(50% + 30vw);width:18vw}
 .visit-sign:has(.report-print-actions) .record-nav{flex:1 1 auto}
+
+/* Keep the decision, signature and action visible together on longer notices. */
+#computer-scene[data-view=letter] .mail-copy:has(.department-letter) .mail-meta{display:flex;gap:1.5cqw;font-size:1.15cqw}
+#computer-scene[data-view=letter] .department-letter{font-size:1.29cqw;line-height:1.4;padding-top:.65cqw}
+#computer-scene[data-view=letter] .department-letter p{margin-bottom:.28em}
+#computer-scene[data-view=letter] .mail-formula{gap:.5em;margin:.45em 0}
+#computer-scene[data-view=letter] .mail-formula>div{display:flex;align-items:center;justify-content:center;gap:.45em;padding:.22em}
+#computer-scene[data-view=letter] .mail-formula img{height:2.2em}

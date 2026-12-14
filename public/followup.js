@@ -44,7 +44,8 @@ window.ItemNotice=(()=>{
   const label={badge:'工作证',vitra_report:'病历',old_guide:'旧指南'}[item.id]||item.name;
   show(item.id==='pending_dose'?'成品已放入背包':label+'已放入背包');
  });
- return {show};
+ function dismissMail(){if(el.textContent.endsWith('收到一封新邮件。')){GameClock.clearTimeout(timer);el.hidden=true}}
+ return {show,dismissMail};
 })();
 window.FollowupChapter=(()=>{
  let started=false,printing=false,collecting=false,printRequested=false;

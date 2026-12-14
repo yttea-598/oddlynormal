@@ -1,6 +1,6 @@
 window.Chapter4=(()=>{
  const art='chapter2-art/basement-archive-center.png?v=basement-original-1212';
- const labels={visitsComplete:'接诊完成',doseReport:'治疗病历',trialSign:'试营业',evidenceFlash:'封存线索',arrivalThought:'复诊来信',experimentFile:'实验报告',identityForm:'零号信息采集表',mailRecall:'方案回忆',personnel:'工作人员管理系统',title:'第四章',enter:'地下病历',case:'零号病历',earlyPage:'早期病历',caseLater:'后续病历',samplePickup:'桌上的留样',sampleDetail:'零号历史留样',experimentPage:'封存实验报告',returnAppointment:'复诊预约',sample:'历史留样',tests:'双仪器检测',testOld:'旧仪器报告',testNew:'新仪器报告',discrepancy:'历史方案',experiment:'实验报告',identity:'身份转换记录',badge:'核对工作证',recoil:'撞到主机',recognition:'身份终端',permission:'模拟身份验证',scan:'正在识别',welcome:'欢迎回家',desktop:'零号档案',faces:'身份档案',memory:'封存记忆',realization:'零号的身份',tomorrow:'第二天',lastAppointment:'最后一次复诊',endVitra:'美杜莎回访',vitraCard:'美杜莎结局',endNox:'幽灵回访',noxCard:'幽灵结局',career:'最终工作评估',careerMail:'工作评估邮件',resign:'辞职申请',newClinic:'新的诊所',inherit:'永久调适记录',investigation:'调查通知',revoked:'执业资格',final:'旅程终点'};
+ const labels={visitsComplete:'几天后',doseReport:'治疗病历',trialSign:'试营业',evidenceFlash:'封存线索',arrivalThought:'复诊来信',experimentFile:'实验报告',identityForm:'零号信息采集表',mailRecall:'方案回忆',personnel:'工作人员管理系统',title:'第四章',enter:'地下病历',case:'零号病历',earlyPage:'早期病历',caseLater:'后续病历',samplePickup:'桌上的留样',sampleDetail:'零号历史留样',experimentPage:'封存实验报告',returnAppointment:'复诊预约',sample:'历史留样',tests:'双仪器检测',testOld:'旧仪器报告',testNew:'新仪器报告',discrepancy:'历史方案',experiment:'实验报告',identity:'身份转换记录',badge:'核对工作证',recoil:'撞到主机',recognition:'身份终端',permission:'模拟身份验证',scan:'正在识别',welcome:'欢迎回家',desktop:'零号档案',faces:'身份档案',memory:'封存记忆',realization:'零号的身份',tomorrow:'第二天',lastAppointment:'最后一次复诊',endVitra:'美杜莎回访',vitraCard:'美杜莎结局',endNox:'幽灵回访',noxCard:'幽灵结局',career:'最终工作评估',careerMail:'工作评估邮件',resign:'辞职申请',newClinic:'新的诊所',inherit:'几周后',investigation:'调查通知',revoked:'执业资格',final:'旅程终点'};
  const badgeReaction='（这怎么跟我的工作编号一样？！）';
  const titleFor=s=>labels[s.replace(/^c4-/,'')];
  const treatment239=[2,3,9].map(number=>{
@@ -148,6 +148,7 @@ window.Chapter4=(()=>{
    case 'evidenceFlash':PixelArt.warm(frames[0][0]);break;
    case 'realization':case 'tomorrow':case 'arrivalThought':case 'returnAppointment':Chapter3.warmVisit(7);break;
    case 'lastAppointment':Chapter3.warmVisit(8);break;
+   case 'careerMail':case 'investigation':Clinic.warmFor('mail');break;
    case 'doseReport':Clinic.warmFor('report');break;
    case 'endVitra':case 'vitraCard':PixelArt.warm('assets/chapter2/nox.png');break;
    case 'resign':case 'personnel':PixelArt.warm(newClinic);break;
@@ -157,6 +158,12 @@ window.Chapter4=(()=>{
   const {root,go,bg,button,point,paper,hint,lines,later,save,nextVisit,departPatient}=a,s=state.step.slice(3);state.chapter4=true;state.evidence||=[];state.zeroTests||=[];
   const to=step=>go('c4-'+step),speak=(rows,next)=>lines(rows,'c4-'+next);
   const showPage=(content,...controls)=>OldAnalyzerUI.readPaper(root,content,controls);
+  function departmentMail(title,html,continueStory){
+   if(state.acknowledgedMail===s||state.line>0){continueStory();return}
+   VisitAppointment.notify(s,{title,sender:'医疗管理部门',subject:'关于'+(s==='investigation'?'永久调适治疗结果的调查':'本次诊疗周期的工作评估'),html},()=>{
+    state.acknowledgedMail=s;save();continueStory();
+   });
+  }
   function keep(key,next){collect(state,key);to(next)}
   function pageTurn(key,next,label){
    const turn=button(label,()=>keep(key,next));
@@ -374,10 +381,10 @@ window.Chapter4=(()=>{
    }
    case 'tomorrow':SceneCurtain.title('第二天',()=>{}).then(()=>to('arrivalThought'));break;
    case 'arrivalThought':speak([['player','（有人来复诊了……我先去工作吧……）']],'returnAppointment');break;
-   case 'returnAppointment':VisitAppointment.deliver(root,7,()=>nextVisit(7));break;
-   case 'lastAppointment':VisitAppointment.deliver(root,8,()=>nextVisit(8));break;
+   case 'returnAppointment':VisitAppointment.deliver(7,()=>nextVisit(7));break;
+   case 'lastAppointment':VisitAppointment.deliver(8,()=>nextVisit(8));break;
    case 'doseReport':ComputerScene.open('report');break;
-   case 'visitsComplete':SceneCurtain.title('全部接诊已完成',()=>{},{reveal:'fade'}).then(()=>to('endVitra'));break;
+   case 'visitsComplete':SceneCurtain.title('几天后',()=>{},{reveal:'fade'}).then(()=>to('endVitra'));break;
    case 'endVitra':{
     const end=results();if(!end){hint('尚有诊疗记录未完成，请返回存档继续接诊。');break}
     state.endings=end;save();
@@ -389,32 +396,29 @@ window.Chapter4=(()=>{
    }
    case 'vitraCard':case 'noxCard':{
     const end=state.endings||results(),vitra=s==='vitraCard',who=vitra?'vitra':'nox';
-    const name=vitra?'Vitra':'Nox',outcome=end[who],good=outcome==='recovered',permanent=outcome==='permanent';
+    const name=vitra?'Vitra':'Nox',outcome=end[who],good=outcome==='recovered';
     const title=vitra?(good?'完好无损':'最安全的员工'):(good?'自由穿行':'请走正门');
-    let leaving=false;
     async function proceed(){
-     if(leaving)return;leaving=true;
      await departPatient();await SceneCurtain.title(name+' · '+title,()=>{},{reveal:'fade'});
      Chapter4Endings.record(who,end);
      if(inHistoryReplay&&state.replayEnding===who)JournalReplay.exit();else to(vitra?'endNox':'career');
     }
-    if(good)proceed();
-    else{
-     const text=vitra?(permanent?'永久调适完成。能力异常风险：0。':'特殊能力严重衰退，原有能力尚未恢复。'):(permanent?'永久调适完成。穿墙能力反应：未检出。':'穿墙能力严重衰退，自主穿墙功能尚未恢复。');
-     showPage(paper('<h1>'+name+' · '+(permanent?'官方报告':'后续评估')+'</h1><p>'+text+'</p>'),button('继续',proceed));
-    }
+    proceed();
     break;
    }
    case 'endNox':{
     const end=state.endings||results(),n=new Image();n.src='assets/chapter2/nox.png';n.className='ch3-nox';n.alt='Nox';root.append(n);
     const strong=FinalTreatment.stableCount(Chapter3.allSamples(),8)>=3;
     if(end.nox==='recovered'){
-     MachineActivity.react(n,'printer',root);
+     MachineActivity.react(n,'printer');
      speak([['Nox','以前每次听到机器声，我都会担心自己突然掉进地板里。'],['Nox',strong?'现在好多了！虽然偶尔还是会有点不舒服，但我已经能控制住了。':'现在好多了！虽然有时候还是会控制不住，穿墙也没有以前那么轻松，但至少我已经能慢慢控制自己的能力了。'],['Nox','看！这次可是我自己决定的！']],'noxCard');
     }else speak([['Nox','我昨天想穿过家里的墙，突然发现自己做不到了。'],['Nox',end.nox==='permanent'?'原来不会失控，也可能是因为根本没有能力了。':'以前总是担心自己会突然穿过去，现在想穿过去，反而做不到了。']],'noxCard');break;
    }
    case 'career':to(state.endings.career==='new'?'careerMail':'inherit');break;
-   case 'careerMail':{const p=paper('<h1>医疗管理部门｜最终工作评估</h1><p>本次诊疗周期已结束。</p><p>经审核，你未采用医疗管理部门推荐的永久调适方案。</p><p>现要求你继续执行现行诊疗标准，并在下一诊疗周期重新评估患者的能力调适情况。</p>');showPage(p);speak([['player','又是一样的要求……他们还是不满意。'],['player',['明明是想帮助他们，最后却让他们失去了那么多……我真的做对了吗？','如果当时能作出不同的选择，结果应该会更圆满吧？','可是，他们明明已经比以前好多了。'][Chapter4Endings.goodCount(state.endings)]]],'resign');break}
+   case 'careerMail':
+    departmentMail('最终工作评估',
+     '<p>本次诊疗周期已结束。</p><p>经审核，你未采用医疗管理部门推荐的永久调适方案。</p><p>现要求你继续执行现行诊疗标准，并在下一诊疗周期重新评估患者的能力调适情况。</p>',
+     ()=>speak([['player','又是一样的要求……他们还是不满意。'],['player',['明明是想帮助他们，最后却让他们失去了那么多……我真的做对了吗？','如果当时能作出不同的选择，结果应该会更圆满吧？','可是，他们明明已经比以前好多了。'][Chapter4Endings.goodCount(state.endings)]]],'resign'));break;
    case 'resign':{
     showPage(compareSheets('staff','zero'));
     speak([['player','以前他们决定了我的一切，一直在操控我……'],['player','但现在，我可以自己决定要不要继续留在这里。']],'personnel');break;
@@ -442,15 +446,11 @@ window.Chapter4=(()=>{
     const sign=document.createElement('div');sign.className='c4-shop-sign';sign.innerHTML='<h1>怪物能力诊所</h1><p>试营业中</p>';root.append(sign);
     later(2600,()=>to('final'));break;
    }
-   case 'inherit':{
-    const rounds=state.endings.permanentRounds;
-    const bottles=[2,3,9].map(id=>'<div><img src="assets/cabinet-bottles/'+({2:'blue',3:'ease',9:'cool'}[id])+'.png" alt=""><strong>'+id+' 号 '+MedicineRegisterData.rows[id-1].name+'</strong></div>').join('');
-    const records=rounds.map(n=>'<p>第 '+n+' 轮 · '+(n===7?'Vitra':'Nox')+' · 和谐指数 100</p>').join('');
-    const replay=showPage(paper('<h1>永久调适方案</h1>'+records+'<div class="mail-formula c4-replay-bottles">'+bottles+'</div>'));
-    later(2800,()=>{replay.remove();showPage(paper('<h1>永久调适存档报告</h1>'+records+'<p>能力异常风险：0</p>'))});
-    later(5600,()=>SceneCurtain.title('几周后',()=>{},{reveal:'fade'}).then(()=>to('investigation')));break;
-   }
-   case 'investigation':{const p=paper('<h1>医疗管理部门｜关于永久调适治疗结果的调查通知</h1><p>近期复查发现，你负责的下列永久调适治疗记录出现不可逆的能力损伤及持续性身体异常。</p>'+state.endings.permanentRounds.map(n=>'<p>第 '+n+' 轮 · '+(n===7?'Vitra':'Nox')+'</p>').join('')+'<p>经调查，相关药剂由你负责配制并确认给药。</p><p>按照诊疗管理规定，药剂师应对最终给药决定及患者后续治疗结果承担相应责任。</p><p>现决定撤销你的药剂师执业资格，并终止你在本诊所的工作。</p>');showPage(p);speak([['player','等等……'],['player','这不是他们批准的方案吗？']],'revoked');break}
+   case 'inherit':SceneCurtain.title('几周后',()=>{},{reveal:'fade'}).then(()=>to('investigation'));break;
+   case 'investigation':
+    departmentMail('关于永久调适治疗结果的调查通知',
+     '<p>近期复查发现，你负责的下列永久调适治疗记录出现不可逆的能力损伤及持续性身体异常。</p><p>'+state.endings.permanentRounds.map(n=>'第 '+n+' 轮 · '+(n===7?'Vitra':'Nox')).join('　／　')+'</p><p>经调查，相关药剂由你负责配制并确认给药。</p><p>按照诊疗管理规定，药剂师应对最终给药决定及患者后续治疗结果承担相应责任。</p><p>现决定撤销你的药剂师执业资格，并终止你在本诊所的工作。</p>',
+     ()=>speak([['player','等等……'],['player','这不是他们批准的方案吗？']],'revoked'));break;
    case 'revoked':{const p=sheet('staff');p.insertAdjacentHTML('beforeend','<h2>工作状态：执业资格已撤销</h2>');showPage(p,button('继续',()=>to('final')));break}
    case 'final':{
     root.classList.add('c4-black-end');ClinicMap.hide();

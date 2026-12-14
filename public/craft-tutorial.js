@@ -30,7 +30,7 @@ window.CraftTutorial = (() => {
     '<image href="assets/ui-refinement/device-mix.png" x="190" y="55" width="42" height="42"/>');
   }
   if(kind==='heat')return svg('<defs><linearGradient id="demo-temperature" x2="0" y2="1"><stop stop-color="#b37d65"/><stop offset="1" stop-color="#739b9e"/></linearGradient></defs><rect x="76" y="8" width="42" height="96" fill="url(#demo-temperature)"/><rect class="demo-band" x="70" y="36" width="54" height="28" fill="#87b88d"/><rect class="demo-needle" x="65" y="77" width="64" height="4" fill="#fff5d9"/><text class="demo-hold" x="145" y="45">按住 ↑</text><text class="demo-release" x="145" y="80">松开 ↓</text>'+mouse);
-  if(kind==='drain')return svg('<path d="M24 23l39 18 97 45" stroke="#b9a68b" stroke-width="6" fill="none"/><path d="M137 62h73l-34 34v9h-8V94z" fill="#c6a570"/><circle cx="97" cy="57" r="13" fill="none" stroke="#83ae86" stroke-width="4"/>');
+  if(kind==='drain')return svg('<g transform="translate(58 -6) scale(.23)"><image href="filter-apparatus.png" width="533" height="640"/><circle class="demo-drain" cx="219" cy="180" r="23" stroke="#bbecae" stroke-width="8" fill="#a8d6a72e"/></g>');
   if(kind==='keys')return svg('<path d="M10 49h220" stroke="#9d8062" stroke-width="12"/><path d="M62 25h37v49H62z" fill="#83a282"/><text x="72" y="56">F</text><text x="147" y="56">J</text>');
   if(kind==='tags')return svg('<g fill="#dfbe89" stroke="#9b7653" stroke-width="3"><rect x="25" y="30" width="76" height="50"/><rect x="139" y="30" width="76" height="50"/></g><text x="47" y="62">◇ ↑</text><text x="159" y="62">◇ ↓</text>');
   return '';

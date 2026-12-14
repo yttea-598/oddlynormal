@@ -308,7 +308,7 @@ window.Chapter2=(()=>{
  }
  async function machineReaction(){
   const img=root.querySelector('.ch2-ghost');if(!img)return;
-  MachineActivity.notice('printer',root);img.classList.add('reacting');ClinicAudio.printer();
+  img.classList.add('reacting');ClinicAudio.printer();
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const frames=reduced?[{opacity:1},{opacity:.55},{opacity:1}]:Array.from({length:9},(_,i)=>({opacity:i%2?.12:1,transform:i%2?'translateY(-6px)':'translateY(0)',offset:i/8}));
   await GameClock.animate(img,frames,{duration:reduced?500:1600,easing:'linear'}).finished;
@@ -357,12 +357,12 @@ window.Chapter2=(()=>{
   if(stage==='treated')action('已保存 Nox 的病历和官方和谐指数。','ch2-nox-filed');
   if(stage==='treated')await GameClock.wait(700);
   if(stage==='solved'&&!state.lit)light();
-  if(stage==='learned')ClinicAudio.mail();transition(after[stage]);
+  transition(after[stage]);
  }
  function report(){
   const sections=[{title:'患者自述',text:'我上次想穿过墙去拿我的杯子，结果撞了一脑袋包。',quote:true}];
   if(state.dose)sections.push({title:'给药记录 · 和谐指数 '+state.dose.harmony,text:state.dose.medicine==='stabilizer'?'稳定 3 mL ＋ 适应 2 mL。能力波动预计减少，能力强度保留。':'抑制 3 mL ＋ 适应 2 mL。穿墙能力强度预计降低。'});
-  const page=PatientReport.visit({name:'Nox',species:'幽灵',portrait:nox,time:'2026年10月15日 09:40',symptoms,sections});
+  const page=PatientReport.visit({name:'Nox',species:'幽灵',portrait:nox,time:VisitRecords.dates[2],symptoms,sections});
   if(!state.recorded){state.recorded=true;save();PatientReport.typeSymptoms(page.querySelector('.symptoms-line'))}
   return page;
  }
@@ -381,7 +381,7 @@ window.Chapter2=(()=>{
   }
  }
  function render(message,{deferDialogue=false}={}){
-  renderVersion++;GameClock.clearTimeout(hintTimer);SceneTask.hide();root.replaceChildren();root.className='';root.hidden=false;
+  VisitAppointment.clear();renderVersion++;GameClock.clearTimeout(hintTimer);SceneTask.hide();root.replaceChildren();root.className='';root.hidden=false;
   if(state.step==='darkness')state.step='lamp';
   const documentView=false;
   const host=documentView?document.body:document.querySelector('#scene');
@@ -440,9 +440,10 @@ window.Chapter2=(()=>{
     break;
    case 'answers':answers();break;
    case 'formula':break;
-   case 'appointment':{
-    root.append(VisitAppointment.notification(()=>{action('查看了下一位患者的预约。');transition('notice')}));break}
-   case 'notice':root.append(VisitAppointment.card(3,()=>{action('确认了 Vitra 的复诊预约，回到诊疗室。');transition('done')}));break;
+   case 'appointment':case 'notice':
+    VisitAppointment.deliver(3,()=>transition('done'));
+    if(s==='notice'){state.step='appointment';root.dataset.step=state.step;VisitAppointment.open()} // Older saves had already opened the appointment.
+    break;
    case 'done':{if(window.Chapter3){active=false;root.hidden=true;document.body.classList.remove('in-chapter-two');Chapter3.start({origin:bookmark()})}break}
   }
  }

@@ -1,6 +1,6 @@
 // 短音效按 50ms 内的有效响度统一校准，避免只比较整段含静音的平均值。
 window.ClinicSoundDesign=(()=>{
- const durations={drop:.18,mail:.36,knock:.24,wheel:.19,printer:1.45,unlock:.31};
+ const durations={drop:.18,mail:.36,knock:.24,wheel:.19,printer:1.45,analyzer:1.22,unlock:.31};
  function create(context,kind){
   const rate=context.sampleRate,duration=durations[kind],buffer=context.createBuffer(1,Math.ceil(rate*duration),rate),out=buffer.getChannelData(0);
   let seed=419,noise=0,x1=0,x2=0,y1=0,y2=0;
@@ -21,6 +21,13 @@ window.ClinicSoundDesign=(()=>{
     const slide=noise*.1*Math.sin(Math.PI*Math.min(1,t/.13))**2;
     const click=d<0?0:(.5*Math.sin(2*Math.PI*1370*d)+.22*Math.sin(2*Math.PI*2793*d)+noise*.75)*Math.exp(-d*125);
     out[i]=(slide+click)*.5;
+   }else if(kind==='analyzer'){
+    // A rotor accelerating under a short, higher scan tone.
+    const phase=2*Math.PI*(92*t+55*t*t),spin=Math.max(0,Math.min(1,t/.12,(1.1-t)/.28));
+    noise=noise*.86+random*.14;
+    out[i]=spin*(.38*Math.sin(phase)+.18*Math.sin(2*phase)+.14*noise)*(.8+.2*Math.sin(42*t));
+    const d=t-.89;
+    if(d>0)out[i]+=.36*Math.sin(2*Math.PI*928*d)*Math.min(1,d/.01)*Math.exp(-14*d);
    }else if(kind==='printer'){
     const input=random*(.35+.65*Math.sin(t*18)**2),filtered=b0*input+b2*x2-a1*y1-a2*y2;
     x2=x1;x1=input;y2=y1;y1=filtered;

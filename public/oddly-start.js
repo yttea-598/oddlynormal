@@ -567,7 +567,6 @@ window.FollowupScript = {
 // 屏幕、纸质报告和背包共用一个数据来源，治疗方案只读取实际选择。
 window.PatientReport=(()=>{
  const id='vitra_report';
- const visitTime='2026年10月14日 09:20';
  // 两名患者的症状录入共用同一段键击节奏。
  function typeSymptoms(line){
   const text=line.textContent;
@@ -585,7 +584,7 @@ window.PatientReport=(()=>{
   }
   GameClock.setTimeout(tick,60);
  }
- function visit({name,species,portrait,time=visitTime,timeLabel='日期',symptoms,sections=[]}){
+ function visit({name,species,portrait,time=VisitRecords.dates[1],timeLabel='日期',symptoms,sections=[]}){
   const page=document.createElement('article');page.className='visit-note';
   page.innerHTML='<header class="visit-heading"><h1>病历</h1><div><span></span><time></time></div></header><div class="visit-body"><figure class="visit-patient"><div><img></div><figcaption><strong></strong><span></span></figcaption></figure><div class="visit-details"></div></div><footer class="visit-sign"><span>记录药剂师</span><b></b></footer>';
   page.querySelector('.visit-heading span').textContent=timeLabel;
@@ -726,7 +725,7 @@ window.HintText = (() => {
 /* sound-design.js */
 // 短音效按 50ms 内的有效响度统一校准，避免只比较整段含静音的平均值。
 window.ClinicSoundDesign=(()=>{
- const durations={drop:.18,mail:.36,knock:.24,wheel:.19,printer:1.45,unlock:.31};
+ const durations={drop:.18,mail:.36,knock:.24,wheel:.19,printer:1.45,analyzer:1.22,unlock:.31};
  function create(context,kind){
   const rate=context.sampleRate,duration=durations[kind],buffer=context.createBuffer(1,Math.ceil(rate*duration),rate),out=buffer.getChannelData(0);
   let seed=419,noise=0,x1=0,x2=0,y1=0,y2=0;
@@ -747,6 +746,13 @@ window.ClinicSoundDesign=(()=>{
     const slide=noise*.1*Math.sin(Math.PI*Math.min(1,t/.13))**2;
     const click=d<0?0:(.5*Math.sin(2*Math.PI*1370*d)+.22*Math.sin(2*Math.PI*2793*d)+noise*.75)*Math.exp(-d*125);
     out[i]=(slide+click)*.5;
+   }else if(kind==='analyzer'){
+    // A rotor accelerating under a short, higher scan tone.
+    const phase=2*Math.PI*(92*t+55*t*t),spin=Math.max(0,Math.min(1,t/.12,(1.1-t)/.28));
+    noise=noise*.86+random*.14;
+    out[i]=spin*(.38*Math.sin(phase)+.18*Math.sin(2*phase)+.14*noise)*(.8+.2*Math.sin(42*t));
+    const d=t-.89;
+    if(d>0)out[i]+=.36*Math.sin(2*Math.PI*928*d)*Math.min(1,d/.01)*Math.exp(-14*d);
    }else if(kind==='printer'){
     const input=random*(.35+.65*Math.sin(t*18)**2),filtered=b0*input+b2*x2-a1*y1-a2*y2;
     x2=x1;x1=input;y2=y1;y1=filtered;
@@ -833,7 +839,7 @@ window.ClinicAudio=(()=>{
  // 每种声音只合成一次，使用同一响度标准，音效出现时让配乐轻轻让位。
  const soundBuffers=new Map();
  async function play(kind,volume=1,delay=0){
-  if(kind!=='drop'&&window.Chapter3?.inFourthChapter)return;unlock();if(!context||GameClock.paused||document.hidden)return;
+  if(window.Chapter3?.inFourthChapter&&!['drop','mail','printer','analyzer'].includes(kind))return;unlock();if(!context||GameClock.paused||document.hidden)return;
   if(context.state==='suspended'){try{await context.resume()}catch{return}}
   if(context.state!=='running')return;
   let sound=soundBuffers.get(kind);if(!sound){sound=ClinicSoundDesign.create(context,kind);soundBuffers.set(kind,sound)}
@@ -854,7 +860,7 @@ window.ClinicAudio=(()=>{
   osc.connect(gain);gain.connect(context.destination);osc.onended=()=>{osc.disconnect();gain.disconnect()};osc.start();osc.stop(t+seconds);
  }
  function burn(){if(window.Chapter3?.inFourthChapter)return null;unlock();if(!context)return null;const osc=context.createOscillator(),gain=context.createGain();osc.type='triangle';osc.frequency.value=72;gain.gain.value=.025*ChapterAudio.level('sfx');osc.connect(gain);gain.connect(context.destination);osc.start();return {stop(){osc.stop();osc.disconnect();gain.disconnect()}}}
- return {burn,drop:()=>play('drop',.76),crystal:()=>tone(780,1120,.13),flow:()=>tone(270,580,.32,'triangle'),mail,knock,wheel,printer,unlock:unlockChime,start:unlock,get context(){return context}};
+ return {burn,drop:()=>play('drop',.76),crystal:()=>tone(780,1120,.13),flow:()=>tone(270,580,.32,'triangle'),mail,knock,wheel,printer,analyzer:()=>play('analyzer'),unlock:unlockChime,start:unlock,get context(){return context}};
 })();
 ;
 /* chapter-music.js */
@@ -1210,7 +1216,7 @@ window.CraftTutorial = (() => {
     '<image href="assets/ui-refinement/device-mix.png" x="190" y="55" width="42" height="42"/>');
   }
   if(kind==='heat')return svg('<defs><linearGradient id="demo-temperature" x2="0" y2="1"><stop stop-color="#b37d65"/><stop offset="1" stop-color="#739b9e"/></linearGradient></defs><rect x="76" y="8" width="42" height="96" fill="url(#demo-temperature)"/><rect class="demo-band" x="70" y="36" width="54" height="28" fill="#87b88d"/><rect class="demo-needle" x="65" y="77" width="64" height="4" fill="#fff5d9"/><text class="demo-hold" x="145" y="45">按住 ↑</text><text class="demo-release" x="145" y="80">松开 ↓</text>'+mouse);
-  if(kind==='drain')return svg('<path d="M24 23l39 18 97 45" stroke="#b9a68b" stroke-width="6" fill="none"/><path d="M137 62h73l-34 34v9h-8V94z" fill="#c6a570"/><circle cx="97" cy="57" r="13" fill="none" stroke="#83ae86" stroke-width="4"/>');
+  if(kind==='drain')return svg('<g transform="translate(58 -6) scale(.23)"><image href="filter-apparatus.png" width="533" height="640"/><circle class="demo-drain" cx="219" cy="180" r="23" stroke="#bbecae" stroke-width="8" fill="#a8d6a72e"/></g>');
   if(kind==='keys')return svg('<path d="M10 49h220" stroke="#9d8062" stroke-width="12"/><path d="M62 25h37v49H62z" fill="#83a282"/><text x="72" y="56">F</text><text x="147" y="56">J</text>');
   if(kind==='tags')return svg('<g fill="#dfbe89" stroke="#9b7653" stroke-width="3"><rect x="25" y="30" width="76" height="50"/><rect x="139" y="30" width="76" height="50"/></g><text x="47" y="62">◇ ↑</text><text x="159" y="62">◇ ↓</text>');
   return '';
@@ -1479,13 +1485,15 @@ ${WorkGuide.html}</article></div>
  </div></section>`;
  document.body.append(layer);
  const $=s=>layer.querySelector(s),guide=$('#work-guide');
+ let currentLetter=null;
+ const controls=document.createElement('div');controls.className='mail-controls';controls.hidden=true;$('.mail-copy').append(controls);
  const firstMail={title:$('.mail-heading h2').textContent,meta:$('.mail-meta').innerHTML,html:$('.mail-letter').innerHTML};
  function renderMail(letter,copy=$('.mail-copy')){
   copy.querySelector('.mail-heading h2').textContent=letter?.title||firstMail.title;
   const meta=copy.querySelector('.mail-meta');meta.replaceChildren();
   if(letter){for(const [label,value] of [['发件人：',letter.sender],['主题：',letter.subject]]){const row=document.createElement('div'),caption=document.createElement('span');caption.textContent=label;row.append(caption,document.createTextNode(value));meta.append(row)}}
   else meta.innerHTML=firstMail.meta;
-  const body=copy.querySelector('.mail-letter');body.innerHTML=letter?.html||firstMail.html;body.scrollTop=0;
+  const body=copy.querySelector('.mail-letter');body.classList.toggle('department-letter',letter?.sender==='医疗管理部门');body.innerHTML=letter?.html||firstMail.html;body.scrollTop=0;
  }
 
  function mailMemory(letter){
@@ -1493,7 +1501,7 @@ ${WorkGuide.html}</article></div>
   memory.setAttribute('aria-label','回忆中的诊所邮箱');
   const frame=document.createElement('div');frame.className='computer-frame';
   const sidebar=$('.mail-sidebar').cloneNode(true),copy=$('.mail-copy').cloneNode(true);
-  copy.hidden=false;copy.querySelector('#mail-attachment').remove();copy.querySelector('#attachment-hint').remove();
+  copy.querySelector('.mail-controls').remove();copy.hidden=false;copy.querySelector('#mail-attachment').remove();copy.querySelector('#attachment-hint').remove();
   renderMail(letter,copy);
   copy.querySelector('.mail-letter').tabIndex=0;
   frame.append($('.computer-base').cloneNode(false),sidebar,copy);memory.append(frame);
@@ -1506,21 +1514,29 @@ ${WorkGuide.html}</article></div>
  function applyView(next){
   if(view==='guide'&&next!=='guide')leaveGuide();
   view=next==='mail'&&window.Chapter3?.active&&Chapter3.round===6&&['mail','mailThought','archiveMap','archiveLab','archives','transferred','transferRecord','permission','floor','passageStatus','complete'].includes(Chapter3.step)?'third-mail':next;
-  DialogueJournal.action({home:'打开了电脑桌面。',mail:'查看了医疗管理部门的邮件。',guide:'打开了附件《现行调适指南》。','third-mail':'查看了永久调适方案通知。',report:window.Chapter3?.active?('查阅了 '+ThirdChapterVisits[Chapter3.round].name+' 的复诊病历。'):window.Chapter2?.active?(Chapter2.dose?'查阅了 Nox 的治疗报告。':'查看并记录了 Nox 的症状。'):GameState.sample?'查看了 Vitra 的治疗报告。':'查看并记录了 Vitra 的症状。'}[view]);
+  if(view!=='letter')DialogueJournal.action({home:'打开了电脑桌面。',mail:'查看了医疗管理部门的邮件。',guide:'打开了附件《现行调适指南》。','third-mail':'查看了永久调适方案通知。',report:window.Chapter3?.active?('查阅了 '+ThirdChapterVisits[Chapter3.round].name+' 的复诊病历。'):window.Chapter2?.active?(Chapter2.dose?'查阅了 Nox 的治疗报告。':'查看并记录了 Nox 的症状。'):GameState.sample?'查看了 Vitra 的治疗报告。':'查看并记录了 Vitra 的症状。'}[view]);
   layer.dataset.view=view;
   updateMailGuidance();
   $('#computer-home').hidden=view!=='home';
   $('#computer-mail-text').hidden=['home','report'].includes(view);
-  layer.querySelector('.mail-copy').hidden=!['mail','third-mail'].includes(view);
+  $('.mail-copy').hidden=!['mail','third-mail','letter'].includes(view);
+  controls.hidden=view!=='letter';controls.replaceChildren();
   $('#computer-document').hidden=view!=='guide';
   $('#mail-attachment').hidden=view!=='mail';
   $('#mail-close').hidden=['home','report'].includes(view);
   report.hidden=view!=='report';
   records.querySelector('small').textContent=(window.Chapter2?.active?Chapter2.dose:GameState.sample)?'新病历':'记录症状';
   records.hidden=!window.Chapter3?.active&&!window.Chapter2?.active&&!GameState.flags.reportAvailable&&!GameState.flags.vitraInterviewComplete;
-  $('#mail-close').setAttribute('aria-label',view==='guide'?'关闭附件，返回邮件':'关闭邮件，返回电脑主页');
+  $('#mail-close').setAttribute('aria-label',view==='guide'?'关闭附件，返回邮件':view==='letter'?'关闭邮件，返回房间':'关闭邮件，返回电脑主页');
   const pendingMail=window.Chapter3?.active&&Chapter3.step==='mail'&&view!=='third-mail';$('#desktop-mail').classList.toggle('unread-mail',pendingMail);$('#desktop-mail').setAttribute('aria-label',pendingMail?'邮件：新的永久调适通知':'邮件');
-  if(view==='third-mail'){renderMail(Chapter3.mail());$('#mail-close').focus({preventScroll:true})}else if(view==='report'){
+  if(view==='letter'){
+   renderMail(currentLetter);
+   const next=document.createElement('button');next.type='button';next.className='mail-accept';
+   next.textContent=currentLetter.action;
+   next.onclick=()=>{if(active&&view==='letter'&&!GameClock.paused)close(currentLetter.accept)};
+   controls.append(next);
+   $('.mail-letter').tabIndex=0;$('.mail-letter').focus({preventScroll:true});
+  }else if(view==='third-mail'){renderMail(Chapter3.mail());$('#mail-close').focus({preventScroll:true})}else if(view==='report'){
    const content=report.querySelector('.computer-report-content');
    if(window.Chapter3?.active){content.replaceChildren(Chapter3.report())}
    else if(window.Chapter2?.active){content.replaceChildren(Chapter2.report())}
@@ -1545,10 +1561,14 @@ ${WorkGuide.html}</article></div>
   }else if(view==='home')$('#desktop-mail').focus();
   else if(view==='mail'){renderMail();$('#mail-attachment').focus()}
  }
+ function openLetter(letter){
+  if(active||GameClock.paused)return;
+  currentLetter=letter;open('letter');
+ }
  function open(initialView){window.SceneTask?.hide();if(active||GameClock.paused)return;
   if(GameState.stage==='email')PixelArt.warm('assets/computer-guide.png','assets/register-closeup.png');previousFocus=document.activeElement;active=true;document.querySelector('main').inert=true;layer.hidden=false;const next=window.Chapter3?.active||window.Chapter2?.active||GameState.flags.reportAvailable||GameState.flags.vitraInterviewComplete?'home':'mail';const needsRecord=window.Chapter3?.active?['observe','medical','reviewNew'].includes(Chapter3.step):window.Chapter2?.active?Chapter2.step==='medical':!GameState.flags.reportReviewed;records.classList.toggle('unread-report',needsRecord);records.querySelector('small').hidden=!needsRecord;applyView(typeof initialView==='string'?initialView:next);SceneMotion.enter(layer);if((initialView||next)==='mail'){GameState.flags.emailOpened=true;window.dispatchEvent(new Event('computer-mail-opened'));if(GameState.flags.workGuideRead)ReadingHint.arm('computer',layer)}if(matchMedia('(max-width:800px)').matches)requestAnimationFrame(()=>layer.scrollLeft=(layer.scrollWidth-layer.clientWidth)/2)}
- function close(){if(!active||StoryPrompt.active||GameClock.paused)return;if(view==='guide')leaveGuide();DialogueJournal.action('离开了诊所电脑。');const wasReport=view==='report';ReadingHint.stop('computer');SceneMotion.change(layer,()=>{active=false;layer.hidden=true;document.querySelector('main').inert=false;previousFocus?.focus({preventScroll:true});window.dispatchEvent(new Event('computer-closed'));if(wasReport)window.dispatchEvent(new Event('patient-report-closed'))})}
- $('#mail-attachment').onclick=()=>setView('guide');$('#mail-close').onclick=()=>setView(view==='guide'?'mail':'home');$('#desktop-mail').onclick=()=>setView('mail');$('#computer-back').onclick=close;
+ function close(after){if(!active||StoryPrompt.active||GameClock.paused)return;if(view==='guide')leaveGuide();const wasLetter=view==='letter';if(!wasLetter)DialogueJournal.action('离开了诊所电脑。');const wasReport=view==='report';ReadingHint.stop('computer');SceneMotion.change(layer,()=>{active=false;layer.hidden=true;document.querySelector('main').inert=false;previousFocus?.focus({preventScroll:true});if(wasLetter){currentLetter=null;$('.mail-letter').removeAttribute('tabindex');if(typeof after==='function')after();return}window.dispatchEvent(new Event('computer-closed'));if(wasReport)window.dispatchEvent(new Event('patient-report-closed'))})}
+ $('#mail-attachment').onclick=()=>setView('guide');$('#mail-close').onclick=()=>view==='letter'?close():setView(view==='guide'?'mail':'home');$('#desktop-mail').onclick=()=>setView('mail');$('#computer-back').onclick=close;
  // 仅电脑外部房间背景退出；屏幕、显示器边框及底座不会误触返回。
  const frame=layer.querySelector('.computer-frame');let press=null;
  frame.addEventListener('pointerdown',e=>press=[e.clientX,e.clientY]);
@@ -1565,7 +1585,7 @@ ${WorkGuide.html}</article></div>
  window.addEventListener('work-guide-read',()=>{updateMailGuidance();if(active)ReadingHint.arm('computer',layer)});
  window.addEventListener('game:pause',checkRead);guide.addEventListener('scroll',checkRead,{passive:true});new ResizeObserver(checkRead).observe(guide);
  document.addEventListener('keydown',e=>{if(!active||StoryPrompt.active||GameClock.paused)return;if(e.key==='Escape'){e.preventDefault();if(view==='guide')setView('mail');else if(['mail','third-mail'].includes(view))setView('home');else close()}});
- return {open,close,setView,mailMemory,get active(){return active},get view(){return view}};
+ return {open,openLetter,close,setView,mailMemory,get active(){return active},get view(){return view}};
 })();
 ;
 /* register-data.js */
@@ -2145,7 +2165,7 @@ window.Chapter1 = (() => {
   if(['intro','name'].includes(from))window.GameSaves?.chapterEntry(1);
   if(from!=='arrival')await new Promise(resolve=>badge(resolve));
   await NarrativeDialogue.say({id:'clinic-arrival',speaker:'player',text:'这就是我要负责的诊所？看起来已经很久没有人来过了。'});await NarrativeDialogue.hide();
-  ClinicAudio.mail();GameState.setStage('email');await StoryPrompt.show(['你收到一封新邮件。点击电脑查看。']);document.querySelector('main').inert=false;
+  ClinicAudio.mail();GameState.setStage('email');await StoryPrompt.show(['你收到一封新邮件。点击背包上方的信封查看。']);document.querySelector('main').inert=false;
  }
  async function restore(s,{handoff=false}={}){
   Clinic.prepare();
@@ -2404,7 +2424,8 @@ window.ItemNotice=(()=>{
   const label={badge:'工作证',vitra_report:'病历',old_guide:'旧指南'}[item.id]||item.name;
   show(item.id==='pending_dose'?'成品已放入背包':label+'已放入背包');
  });
- return {show};
+ function dismissMail(){if(el.textContent.endsWith('收到一封新邮件。')){GameClock.clearTimeout(timer);el.hidden=true}}
+ return {show,dismissMail};
 })();
 window.FollowupChapter=(()=>{
  let started=false,printing=false,collecting=false,printRequested=false;
@@ -2846,30 +2867,28 @@ window.BrewFinish=(()=>{
   let successes=saved?.successes||0,s=0,good=0,t=0,restLeft=0,nextRest=.7,tracking=false,pointer=null,x=0,y=0,r=radius,complete=false;
   const board=document.createElement('section');board.className='drain-station';
   board.innerHTML='<div class="drain-readout"><span>引流 <b></b></span><span>整体准确率 <output></output></span></div>'+
-  '<svg class="drain-glass" viewBox="0 0 600 340" aria-label="沿玻璃棒跟随绿色圆圈" role="img">'+
-  '<defs><linearGradient id="brew-glass"><stop stop-color="#dfd1bd" stop-opacity=".27"/><stop offset=".5" stop-color="#c6c2aa" stop-opacity=".06"/><stop offset="1" stop-color="#ffe1ba" stop-opacity=".24"/></linearGradient></defs>'+
-  '<g stroke="#9d7958" fill="none" stroke-width="6"><path d="M499 80v224m-36 2h73M499 153h-48"/></g>'+
-  '<g fill="url(#brew-glass)" stroke="#e1c7a7" stroke-width="3" stroke-linejoin="round">'+
-  '<path d="M353 234l7 6h103l-4 62h-101z"/><path d="M301 152h159l-67 66-9 54h-8l2-60z"/>'+
-  '<path fill="#d1b58c" d="M313 157h135l-62 50z"/>'+
-  '<path d="M66 40l113 56-1 7-13-2-34 62-94-48z"/></g>'+
-  '<path fill="#c88b58" d="M50 95h104l-24 61-86-43z"/><path d="M56 82l12 5m-19 8 9 4m-14 7 11 4" stroke="#ede1c8" stroke-width="2"/>'+
-  '<path class="drain-pool" d="M359 298h98" stroke="#8ba77e" stroke-width="3"/>'+
-  '<path d="M168 97l185 103" stroke="#a69583" stroke-width="9" stroke-linecap="round"/><path d="M168 95l185 103" stroke="#e9dac6" stroke-width="3"/>'+
-  '<path class="drain-stream" d="M178 101l176 98m26 74v21" fill="none" stroke="#97c99a" stroke-width="4"/>'+
-  '<path class="drain-splash" d="M352 201l-6-6m10 8 8-3m-9 6 3 5" fill="none" stroke="#e6b38a" stroke-width="2"/><g class="drain-target"><circle fill="#a8d6a72e" stroke="#bbecae" stroke-width="4"/><circle r="2.5" fill="#edf6dd"/></g></svg>';
+  '<svg class="drain-glass" viewBox="0 0 533 640" aria-label="从杯嘴沿玻璃棒跟随绿色圆圈至漏斗内" role="img">'+
+  '<image href="filter-apparatus.png" width="533" height="640"/>'+
+  '<defs><clipPath id="flask-interior"><path d="M210 541L214 526L253 427H305L346 525L350 541L338 550H222Z"/></clipPath></defs>'+
+  '<g clip-path="url(#flask-interior)"><rect class="drain-pool" x="205" width="150" fill="#b35d03" opacity=".85"/></g>'+
+  '<path class="filter-drop" d="M281 426l-3 6v3h6v-3z"/>'+
+  '<path class="drain-stream" d="M219 180L254 274" fill="none" stroke="#c89855" stroke-width="3"/>'+
+  '<path class="drain-splash" d="M254 274l-8-6m12 7 8-3m-10 6 3 5" fill="none" stroke="#e6b38a" stroke-width="2"/>'+
+  '<g class="drain-target"><circle fill="#a8d6a72e" stroke="#bbecae" stroke-width="4"/><circle r="2.5" fill="#edf6dd"/></g></svg>';
   body.prepend(board);
   const svg=board.querySelector('svg'),target=board.querySelector('.drain-target'),ring=target.firstElementChild,score=board.querySelector('output'),meter=board.querySelector('b');
-  function circle(){const f=s/length;target.setAttribute('transform','translate('+(179+174*f)+' '+(103+97*f)+')');ring.setAttribute('r',r)}
+  // Keep the original timing units for saved runs. Draw and hit-test on the same rod.
+  const rodX=()=>219+35*s/length,rodY=()=>180+94*s/length;
+  function circle(){target.setAttribute('transform','translate('+rodX()+' '+rodY()+')');ring.setAttribute('r',r)}
   function collected(){
    meter.textContent=successes+' / '+needed;
-   const depth=3+45*successes/needed;const pool=board.querySelector('.drain-pool');
-   pool.setAttribute('d','M359 '+(300-depth/2)+'h98');pool.setAttribute('stroke-width',depth);
+   const depth=25+55*successes/needed,pool=board.querySelector('.drain-pool');
+   pool.setAttribute('y',550-depth);pool.setAttribute('height',depth);
   }
   function ready(){s=good=t=restLeft=0;nextRest=.7;r=radius;tracking=false;pointer=null;board.removeAttribute('data-flow');circle()}
   function accuracy(){return (100*good/length).toFixed(1)+'%'}
   function point(e){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());x=p.x;y=p.y}
-  function onTarget(){return Math.hypot(x-179-174*s/length,y-103-97*s/length)<=r}
+  function onTarget(){return Math.hypot(x-rodX(),y-rodY())<=r}
   function tick(dt){
    if(!tracking||complete)return;
    t+=dt;
@@ -3039,14 +3058,15 @@ window.BrewFinish=(()=>{
    if(finished)return;
    const options=[target];
    // 每张干扰项至少有一个不同的符号、方向或编号，辨认不依赖色差和细边框。
-   for(let i=0;i<round+2;i++){
+   const count=2+2*Math.ceil(round/2);
+   for(let i=0;i<count-1;i++){
     const v=[...target],k=[1,3,4][i%3],offset=1+Math.floor(i/3);
     v[k]=(v[k]+offset)%fields[k].length;
     if(i%2===0)v[0]=(v[0]+offset)%inks.length;
     if(i%3===1)v[2]=(v[2]+1)%fields[2].length;
     options.push(v);
    }
-   const tray=station.lastChild;tray.replaceChildren();
+   const tray=station.lastChild;tray.replaceChildren();tray.style.setProperty('--columns',count/2);
    for(const v of shuffle(options)){
     const el=ticket(v,'button');tray.append(el);el.onclick=()=>{
      if(GameClock.paused||finished)return;
@@ -3137,7 +3157,7 @@ window.Dispensary = (() => {
  }
  function open(savedHeat,savedStation){
   if(GameClock.paused||!shelf.hidden)return;
-  if(!preparing())PixelArt.warm(compoundBottle(),'art-revision/pipette.png','display-art/heater-16bit.png');
+  if(!preparing())PixelArt.warm(compoundBottle(),'art-revision/pipette.png','display-art/heater-16bit.png',round>=5&&'filter-apparatus.png');
   DialogueJournal.action('打开了配药柜。');shelf.hidden=false;document.querySelector('main').inert=true;back.hidden=false;
   if(phase==='stock')stockView();
   else if(phase==='output')output();
@@ -3920,7 +3940,8 @@ window.JournalReplay=(()=>{
   if(at.bench)Dispensary.revisit(at.bench);
   else if(/打开了配药柜/.test(text)||(/试管|滴入|取量|接通了|转动第|制备药剂|加热器|冷却盘/.test(text)&&['brew','prepare'].includes(at.two?.step||at.stage)))Dispensary.open();
   const view=documentView(text)||at.computer;
-  if(view)ComputerScene.open(view);
+  if(view==='letter'||at.three?.step==='mail'&&['home','third-mail'].includes(view))VisitAppointment.open();
+  else if(view)ComputerScene.open(view);
   if(at.register||text==='查看了药剂登记表。')RegisterScene.open();
   if(at.film>=0){Chapter1.replay(at.film);return}
   const title=text.match(/^(?:查看|收起)了「(.+?)」。/)?.[1]||at.reader;
@@ -4027,8 +4048,11 @@ window.DialogueJournal = (() => {
   if(!text||!speaker||GameState.restoring)return;
   const key=id||speaker+'|'+text;
   if(seen.has(key))return;
-  const row={id:key,speaker,text,kind};row.at=JournalReplay.capture();
-  seen.add(key);entries.push(row);
+  // UI operations still trigger autosave, without storing a replay snapshot for each click.
+  // The name marker is used by the save picker to distinguish a chosen name from the default.
+  if(kind==='line'||id==='named'){
+   seen.add(key);entries.push({id:key,speaker,text,kind,at:JournalReplay.capture()});
+  }
   window.dispatchEvent(new Event('journal:record'));
  }
  function eventId(){return 'event-'+(++serial)}
@@ -4103,20 +4127,25 @@ window.DialogueJournal = (() => {
   ownsPause=!GameClock.paused&&!document.body.classList.contains('history-showing');
   if(ownsPause)GameClock.pause();
   list.replaceChildren();
-  if(!rows.length){const li=document.createElement('li');li.textContent='还没有历史记录。';list.append(li)}
+  // Keep original row indices for restoring earlier saves and inferring replay checkpoints.
+  const shown=new Set();
   for(const [index,row] of rows.entries()){
+   if((row.kind&&row.kind!=='line')||/^(?:ch2-hint-|event-\d+$|obtained-)/.test(row.id)||row.speaker==='诊所提示')continue;
+   const key=row.speaker+'|'+row.text.replace(/\s+/g,'');
+   if(shown.has(key))continue;
+   shown.add(key);
    const li=document.createElement('li'),label=document.createElement('b'),message=document.createElement('span');
    li.dataset.kind=row.kind||'line';
    label.textContent=row.speaker==='Vitra'?'Vitra（美杜莎）':NarrativeDialogue.speakerName(row,name);
-   message.textContent=(!row.kind||row.kind==='line')?NarrativeDialogue.format(row):row.text;
+   message.textContent=NarrativeDialogue.format(row);
    const jump=document.createElement('button');jump.type='button';jump.className='journal-jump';
    const arrow=document.createElement('small');arrow.textContent='跳转 ▸';arrow.setAttribute('aria-hidden','true');
-   const words=document.createElement('span');words.append(label,document.createTextNode(row.kind==='action'?'　':'：'),message);
+   const words=document.createElement('span');words.append(label,document.createTextNode('：'),message);
    jump.append(words,arrow);jump.title='从这条记录对应的情节开始试玩';
    jump.onclick=()=>JournalReplay.open(rows,index,name,save);
    li.append(jump);list.append(li);
   }
-  if(!save)action('查看了历史回顾。');
+  if(!shown.size){const li=document.createElement('li');li.textContent='还没有剧情记录。';list.append(li)}
   dialog.showModal();dialog.querySelector('button').focus({preventScroll:true});
   scroll.scrollTop=scroll.scrollHeight;
  }
@@ -4450,7 +4479,7 @@ window.Chapter2=(()=>{
  }
  async function machineReaction(){
   const img=root.querySelector('.ch2-ghost');if(!img)return;
-  MachineActivity.notice('printer',root);img.classList.add('reacting');ClinicAudio.printer();
+  img.classList.add('reacting');ClinicAudio.printer();
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const frames=reduced?[{opacity:1},{opacity:.55},{opacity:1}]:Array.from({length:9},(_,i)=>({opacity:i%2?.12:1,transform:i%2?'translateY(-6px)':'translateY(0)',offset:i/8}));
   await GameClock.animate(img,frames,{duration:reduced?500:1600,easing:'linear'}).finished;
@@ -4499,12 +4528,12 @@ window.Chapter2=(()=>{
   if(stage==='treated')action('已保存 Nox 的病历和官方和谐指数。','ch2-nox-filed');
   if(stage==='treated')await GameClock.wait(700);
   if(stage==='solved'&&!state.lit)light();
-  if(stage==='learned')ClinicAudio.mail();transition(after[stage]);
+  transition(after[stage]);
  }
  function report(){
   const sections=[{title:'患者自述',text:'我上次想穿过墙去拿我的杯子，结果撞了一脑袋包。',quote:true}];
   if(state.dose)sections.push({title:'给药记录 · 和谐指数 '+state.dose.harmony,text:state.dose.medicine==='stabilizer'?'稳定 3 mL ＋ 适应 2 mL。能力波动预计减少，能力强度保留。':'抑制 3 mL ＋ 适应 2 mL。穿墙能力强度预计降低。'});
-  const page=PatientReport.visit({name:'Nox',species:'幽灵',portrait:nox,time:'2026年10月15日 09:40',symptoms,sections});
+  const page=PatientReport.visit({name:'Nox',species:'幽灵',portrait:nox,time:VisitRecords.dates[2],symptoms,sections});
   if(!state.recorded){state.recorded=true;save();PatientReport.typeSymptoms(page.querySelector('.symptoms-line'))}
   return page;
  }
@@ -4523,7 +4552,7 @@ window.Chapter2=(()=>{
   }
  }
  function render(message,{deferDialogue=false}={}){
-  renderVersion++;GameClock.clearTimeout(hintTimer);SceneTask.hide();root.replaceChildren();root.className='';root.hidden=false;
+  VisitAppointment.clear();renderVersion++;GameClock.clearTimeout(hintTimer);SceneTask.hide();root.replaceChildren();root.className='';root.hidden=false;
   if(state.step==='darkness')state.step='lamp';
   const documentView=false;
   const host=documentView?document.body:document.querySelector('#scene');
@@ -4582,9 +4611,10 @@ window.Chapter2=(()=>{
     break;
    case 'answers':answers();break;
    case 'formula':break;
-   case 'appointment':{
-    root.append(VisitAppointment.notification(()=>{action('查看了下一位患者的预约。');transition('notice')}));break}
-   case 'notice':root.append(VisitAppointment.card(3,()=>{action('确认了 Vitra 的复诊预约，回到诊疗室。');transition('done')}));break;
+   case 'appointment':case 'notice':
+    VisitAppointment.deliver(3,()=>transition('done'));
+    if(s==='notice'){state.step='appointment';root.dataset.step=state.step;VisitAppointment.open()} // Older saves had already opened the appointment.
+    break;
    case 'done':{if(window.Chapter3){active=false;root.hidden=true;document.body.classList.remove('in-chapter-two');Chapter3.start({origin:bookmark()})}break}
   }
  }
@@ -4827,9 +4857,8 @@ window.OldAnalyzerUI=(()=>{
  return {create,module,readPaper};
 })();
 window.MachineActivity=(()=>{
- function notice(kind,host){host.querySelector('.machine-notice')?.remove();const note=document.createElement('div');note.className='machine-notice '+kind;note.setAttribute('role','status');note.textContent=kind==='printer'?'打印机刚才启动，发出一阵运转声……':'药剂分析仪刚才突然运转了……';host.append(note);GameClock.setTimeout(()=>note.remove(),3400);return note}
- async function react(img,kind,host){if(!img)return;notice(kind,host);if(kind==='printer')ClinicAudio.printer();else ClinicFoley.play('reel',.8);if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const a=GameClock.animate(img,[{opacity:1},{opacity:.5},{opacity:1},{opacity:.35},{opacity:1}],{duration:1100,easing:'linear'});try{await a.finished}finally{a.cancel()}}
- return {notice,react};
+ async function react(img,kind){if(!img)return;if(kind==='printer')ClinicAudio.printer();else ClinicAudio.analyzer();if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const a=GameClock.animate(img,[{opacity:1},{opacity:.5},{opacity:1},{opacity:.35},{opacity:1}],{duration:1100,easing:'linear'});try{await a.finished}finally{a.cancel()}}
+ return {react};
 })();
 ;
 /* chapter4-config.js */
@@ -5025,7 +5054,7 @@ window.Chapter4Endings=(()=>{
 /* chapter4.js */
 window.Chapter4=(()=>{
  const art='chapter2-art/basement-archive-center.png?v=basement-original-1212';
- const labels={visitsComplete:'接诊完成',doseReport:'治疗病历',trialSign:'试营业',evidenceFlash:'封存线索',arrivalThought:'复诊来信',experimentFile:'实验报告',identityForm:'零号信息采集表',mailRecall:'方案回忆',personnel:'工作人员管理系统',title:'第四章',enter:'地下病历',case:'零号病历',earlyPage:'早期病历',caseLater:'后续病历',samplePickup:'桌上的留样',sampleDetail:'零号历史留样',experimentPage:'封存实验报告',returnAppointment:'复诊预约',sample:'历史留样',tests:'双仪器检测',testOld:'旧仪器报告',testNew:'新仪器报告',discrepancy:'历史方案',experiment:'实验报告',identity:'身份转换记录',badge:'核对工作证',recoil:'撞到主机',recognition:'身份终端',permission:'模拟身份验证',scan:'正在识别',welcome:'欢迎回家',desktop:'零号档案',faces:'身份档案',memory:'封存记忆',realization:'零号的身份',tomorrow:'第二天',lastAppointment:'最后一次复诊',endVitra:'美杜莎回访',vitraCard:'美杜莎结局',endNox:'幽灵回访',noxCard:'幽灵结局',career:'最终工作评估',careerMail:'工作评估邮件',resign:'辞职申请',newClinic:'新的诊所',inherit:'永久调适记录',investigation:'调查通知',revoked:'执业资格',final:'旅程终点'};
+ const labels={visitsComplete:'几天后',doseReport:'治疗病历',trialSign:'试营业',evidenceFlash:'封存线索',arrivalThought:'复诊来信',experimentFile:'实验报告',identityForm:'零号信息采集表',mailRecall:'方案回忆',personnel:'工作人员管理系统',title:'第四章',enter:'地下病历',case:'零号病历',earlyPage:'早期病历',caseLater:'后续病历',samplePickup:'桌上的留样',sampleDetail:'零号历史留样',experimentPage:'封存实验报告',returnAppointment:'复诊预约',sample:'历史留样',tests:'双仪器检测',testOld:'旧仪器报告',testNew:'新仪器报告',discrepancy:'历史方案',experiment:'实验报告',identity:'身份转换记录',badge:'核对工作证',recoil:'撞到主机',recognition:'身份终端',permission:'模拟身份验证',scan:'正在识别',welcome:'欢迎回家',desktop:'零号档案',faces:'身份档案',memory:'封存记忆',realization:'零号的身份',tomorrow:'第二天',lastAppointment:'最后一次复诊',endVitra:'美杜莎回访',vitraCard:'美杜莎结局',endNox:'幽灵回访',noxCard:'幽灵结局',career:'最终工作评估',careerMail:'工作评估邮件',resign:'辞职申请',newClinic:'新的诊所',inherit:'几周后',investigation:'调查通知',revoked:'执业资格',final:'旅程终点'};
  const badgeReaction='（这怎么跟我的工作编号一样？！）';
  const titleFor=s=>labels[s.replace(/^c4-/,'')];
  const treatment239=[2,3,9].map(number=>{
@@ -5173,6 +5202,7 @@ window.Chapter4=(()=>{
    case 'evidenceFlash':PixelArt.warm(frames[0][0]);break;
    case 'realization':case 'tomorrow':case 'arrivalThought':case 'returnAppointment':Chapter3.warmVisit(7);break;
    case 'lastAppointment':Chapter3.warmVisit(8);break;
+   case 'careerMail':case 'investigation':Clinic.warmFor('mail');break;
    case 'doseReport':Clinic.warmFor('report');break;
    case 'endVitra':case 'vitraCard':PixelArt.warm('assets/chapter2/nox.png');break;
    case 'resign':case 'personnel':PixelArt.warm(newClinic);break;
@@ -5182,6 +5212,12 @@ window.Chapter4=(()=>{
   const {root,go,bg,button,point,paper,hint,lines,later,save,nextVisit,departPatient}=a,s=state.step.slice(3);state.chapter4=true;state.evidence||=[];state.zeroTests||=[];
   const to=step=>go('c4-'+step),speak=(rows,next)=>lines(rows,'c4-'+next);
   const showPage=(content,...controls)=>OldAnalyzerUI.readPaper(root,content,controls);
+  function departmentMail(title,html,continueStory){
+   if(state.acknowledgedMail===s||state.line>0){continueStory();return}
+   VisitAppointment.notify(s,{title,sender:'医疗管理部门',subject:'关于'+(s==='investigation'?'永久调适治疗结果的调查':'本次诊疗周期的工作评估'),html},()=>{
+    state.acknowledgedMail=s;save();continueStory();
+   });
+  }
   function keep(key,next){collect(state,key);to(next)}
   function pageTurn(key,next,label){
    const turn=button(label,()=>keep(key,next));
@@ -5399,10 +5435,10 @@ window.Chapter4=(()=>{
    }
    case 'tomorrow':SceneCurtain.title('第二天',()=>{}).then(()=>to('arrivalThought'));break;
    case 'arrivalThought':speak([['player','（有人来复诊了……我先去工作吧……）']],'returnAppointment');break;
-   case 'returnAppointment':VisitAppointment.deliver(root,7,()=>nextVisit(7));break;
-   case 'lastAppointment':VisitAppointment.deliver(root,8,()=>nextVisit(8));break;
+   case 'returnAppointment':VisitAppointment.deliver(7,()=>nextVisit(7));break;
+   case 'lastAppointment':VisitAppointment.deliver(8,()=>nextVisit(8));break;
    case 'doseReport':ComputerScene.open('report');break;
-   case 'visitsComplete':SceneCurtain.title('全部接诊已完成',()=>{},{reveal:'fade'}).then(()=>to('endVitra'));break;
+   case 'visitsComplete':SceneCurtain.title('几天后',()=>{},{reveal:'fade'}).then(()=>to('endVitra'));break;
    case 'endVitra':{
     const end=results();if(!end){hint('尚有诊疗记录未完成，请返回存档继续接诊。');break}
     state.endings=end;save();
@@ -5414,32 +5450,29 @@ window.Chapter4=(()=>{
    }
    case 'vitraCard':case 'noxCard':{
     const end=state.endings||results(),vitra=s==='vitraCard',who=vitra?'vitra':'nox';
-    const name=vitra?'Vitra':'Nox',outcome=end[who],good=outcome==='recovered',permanent=outcome==='permanent';
+    const name=vitra?'Vitra':'Nox',outcome=end[who],good=outcome==='recovered';
     const title=vitra?(good?'完好无损':'最安全的员工'):(good?'自由穿行':'请走正门');
-    let leaving=false;
     async function proceed(){
-     if(leaving)return;leaving=true;
      await departPatient();await SceneCurtain.title(name+' · '+title,()=>{},{reveal:'fade'});
      Chapter4Endings.record(who,end);
      if(inHistoryReplay&&state.replayEnding===who)JournalReplay.exit();else to(vitra?'endNox':'career');
     }
-    if(good)proceed();
-    else{
-     const text=vitra?(permanent?'永久调适完成。能力异常风险：0。':'特殊能力严重衰退，原有能力尚未恢复。'):(permanent?'永久调适完成。穿墙能力反应：未检出。':'穿墙能力严重衰退，自主穿墙功能尚未恢复。');
-     showPage(paper('<h1>'+name+' · '+(permanent?'官方报告':'后续评估')+'</h1><p>'+text+'</p>'),button('继续',proceed));
-    }
+    proceed();
     break;
    }
    case 'endNox':{
     const end=state.endings||results(),n=new Image();n.src='assets/chapter2/nox.png';n.className='ch3-nox';n.alt='Nox';root.append(n);
     const strong=FinalTreatment.stableCount(Chapter3.allSamples(),8)>=3;
     if(end.nox==='recovered'){
-     MachineActivity.react(n,'printer',root);
+     MachineActivity.react(n,'printer');
      speak([['Nox','以前每次听到机器声，我都会担心自己突然掉进地板里。'],['Nox',strong?'现在好多了！虽然偶尔还是会有点不舒服，但我已经能控制住了。':'现在好多了！虽然有时候还是会控制不住，穿墙也没有以前那么轻松，但至少我已经能慢慢控制自己的能力了。'],['Nox','看！这次可是我自己决定的！']],'noxCard');
     }else speak([['Nox','我昨天想穿过家里的墙，突然发现自己做不到了。'],['Nox',end.nox==='permanent'?'原来不会失控，也可能是因为根本没有能力了。':'以前总是担心自己会突然穿过去，现在想穿过去，反而做不到了。']],'noxCard');break;
    }
    case 'career':to(state.endings.career==='new'?'careerMail':'inherit');break;
-   case 'careerMail':{const p=paper('<h1>医疗管理部门｜最终工作评估</h1><p>本次诊疗周期已结束。</p><p>经审核，你未采用医疗管理部门推荐的永久调适方案。</p><p>现要求你继续执行现行诊疗标准，并在下一诊疗周期重新评估患者的能力调适情况。</p>');showPage(p);speak([['player','又是一样的要求……他们还是不满意。'],['player',['明明是想帮助他们，最后却让他们失去了那么多……我真的做对了吗？','如果当时能作出不同的选择，结果应该会更圆满吧？','可是，他们明明已经比以前好多了。'][Chapter4Endings.goodCount(state.endings)]]],'resign');break}
+   case 'careerMail':
+    departmentMail('最终工作评估',
+     '<p>本次诊疗周期已结束。</p><p>经审核，你未采用医疗管理部门推荐的永久调适方案。</p><p>现要求你继续执行现行诊疗标准，并在下一诊疗周期重新评估患者的能力调适情况。</p>',
+     ()=>speak([['player','又是一样的要求……他们还是不满意。'],['player',['明明是想帮助他们，最后却让他们失去了那么多……我真的做对了吗？','如果当时能作出不同的选择，结果应该会更圆满吧？','可是，他们明明已经比以前好多了。'][Chapter4Endings.goodCount(state.endings)]]],'resign'));break;
    case 'resign':{
     showPage(compareSheets('staff','zero'));
     speak([['player','以前他们决定了我的一切，一直在操控我……'],['player','但现在，我可以自己决定要不要继续留在这里。']],'personnel');break;
@@ -5467,15 +5500,11 @@ window.Chapter4=(()=>{
     const sign=document.createElement('div');sign.className='c4-shop-sign';sign.innerHTML='<h1>怪物能力诊所</h1><p>试营业中</p>';root.append(sign);
     later(2600,()=>to('final'));break;
    }
-   case 'inherit':{
-    const rounds=state.endings.permanentRounds;
-    const bottles=[2,3,9].map(id=>'<div><img src="assets/cabinet-bottles/'+({2:'blue',3:'ease',9:'cool'}[id])+'.png" alt=""><strong>'+id+' 号 '+MedicineRegisterData.rows[id-1].name+'</strong></div>').join('');
-    const records=rounds.map(n=>'<p>第 '+n+' 轮 · '+(n===7?'Vitra':'Nox')+' · 和谐指数 100</p>').join('');
-    const replay=showPage(paper('<h1>永久调适方案</h1>'+records+'<div class="mail-formula c4-replay-bottles">'+bottles+'</div>'));
-    later(2800,()=>{replay.remove();showPage(paper('<h1>永久调适存档报告</h1>'+records+'<p>能力异常风险：0</p>'))});
-    later(5600,()=>SceneCurtain.title('几周后',()=>{},{reveal:'fade'}).then(()=>to('investigation')));break;
-   }
-   case 'investigation':{const p=paper('<h1>医疗管理部门｜关于永久调适治疗结果的调查通知</h1><p>近期复查发现，你负责的下列永久调适治疗记录出现不可逆的能力损伤及持续性身体异常。</p>'+state.endings.permanentRounds.map(n=>'<p>第 '+n+' 轮 · '+(n===7?'Vitra':'Nox')+'</p>').join('')+'<p>经调查，相关药剂由你负责配制并确认给药。</p><p>按照诊疗管理规定，药剂师应对最终给药决定及患者后续治疗结果承担相应责任。</p><p>现决定撤销你的药剂师执业资格，并终止你在本诊所的工作。</p>');showPage(p);speak([['player','等等……'],['player','这不是他们批准的方案吗？']],'revoked');break}
+   case 'inherit':SceneCurtain.title('几周后',()=>{},{reveal:'fade'}).then(()=>to('investigation'));break;
+   case 'investigation':
+    departmentMail('关于永久调适治疗结果的调查通知',
+     '<p>近期复查发现，你负责的下列永久调适治疗记录出现不可逆的能力损伤及持续性身体异常。</p><p>'+state.endings.permanentRounds.map(n=>'第 '+n+' 轮 · '+(n===7?'Vitra':'Nox')).join('　／　')+'</p><p>经调查，相关药剂由你负责配制并确认给药。</p><p>按照诊疗管理规定，药剂师应对最终给药决定及患者后续治疗结果承担相应责任。</p><p>现决定撤销你的药剂师执业资格，并终止你在本诊所的工作。</p>',
+     ()=>speak([['player','等等……'],['player','这不是他们批准的方案吗？']],'revoked'));break;
    case 'revoked':{const p=sheet('staff');p.insertAdjacentHTML('beforeend','<h2>工作状态：执业资格已撤销</h2>');showPage(p,button('继续',()=>to('final')));break}
    case 'final':{
     root.classList.add('c4-black-end');ClinicMap.hide();
@@ -5581,7 +5610,7 @@ window.Chapter3=(()=>{
   if(!checkpoint)GameSaves.chapterEntry(3);save();render();
  }
  async function lines(rows,next){const v=version,stage=state.step;busy=true;
-  for(;state.line<rows.length;state.line++){if(v!==version)return;save();const [speaker,text]=rows[state.line];if(speaker==='Vitra'){state.mood=PatientEmotion.mood(text);await Encounter.pose(state.mood)}if(speaker==='Nox'){await PatientEmotion.nox(root.querySelector('.ch3-nox'),text);if([6,8].includes(state.round)&&stage==='arrival'&&state.line===1)MachineActivity.react(root.querySelector('.ch3-nox'),'analyzer',root)}if(stage==='c4-endNox'&&((state.endings?.nox==='recovered'&&state.line===2)||(state.endings?.nox!=='recovered'&&state.line===1)))await Chapter4.crossWall(root.querySelector('.ch3-nox'),state.endings.nox==='recovered');if(speaker==='Vitra'&&text.includes('嘶嘶'))ClinicFoley.play('hiss',.35);await NarrativeDialogue.say({id:'ch3-'+state.round+'-'+stage+'-'+state.line,speaker,text});}
+  for(;state.line<rows.length;state.line++){if(v!==version)return;save();const [speaker,text]=rows[state.line];if(speaker==='Vitra'){state.mood=PatientEmotion.mood(text);await Encounter.pose(state.mood)}if(speaker==='Nox'){await PatientEmotion.nox(root.querySelector('.ch3-nox'),text);if([6,8].includes(state.round)&&stage==='arrival'&&state.line===1)MachineActivity.react(root.querySelector('.ch3-nox'),'analyzer')}if(stage==='c4-endNox'&&((state.endings?.nox==='recovered'&&state.line===2)||(state.endings?.nox!=='recovered'&&state.line===1)))await Chapter4.crossWall(root.querySelector('.ch3-nox'),state.endings.nox==='recovered');if(speaker==='Vitra'&&text.includes('嘶嘶'))ClinicFoley.play('hiss',.35);await NarrativeDialogue.say({id:'ch3-'+state.round+'-'+stage+'-'+state.line,speaker,text});}
   await NarrativeDialogue.hide();if(v!==version)return;
   if(stage==='treated'&&state.round>=7){
    const scheme=root.dataset.treatment,positive=root.dataset.stability==='steady';
@@ -5677,7 +5706,7 @@ window.Chapter3=(()=>{
  function render({deferArrival=false}={}){
   if(NarrativeDialogue.held)NarrativeDialogue.hide();
   const task=document.querySelector('#scene-task');task?.style.removeProperty('top');task?.style.removeProperty('bottom');
-  const v=++version;timers.forEach(t=>GameClock.clearTimeout(t));timers=[];const existingNox=root.querySelector('.ch3-nox');root.replaceChildren();root.classList.remove('light-reaction','c4-black-end');root.hidden=false;root.dataset.step=state.step;delete root.dataset.memoryFrame;delete root.dataset.treatment;delete root.dataset.stability;busy=false;SceneTask.hide();window.ClinicMap?.hide();bg(null);
+  VisitAppointment.clear();const v=++version;timers.forEach(t=>GameClock.clearTimeout(t));timers=[];const existingNox=root.querySelector('.ch3-nox');root.replaceChildren();root.classList.remove('light-reaction','c4-black-end');root.hidden=false;root.dataset.step=state.step;delete root.dataset.memoryFrame;delete root.dataset.treatment;delete root.dataset.stability;busy=false;SceneTask.hide();window.ClinicMap?.hide();bg(null);
   window.dispatchEvent(new Event('chapter:audio-mode'));
   if(state.step.startsWith('c4-')){Chapter4.render(state,{root,go,bg,button,point,actions,paper,hint,lines,linesInline,later,idle,save,nextVisit,departPatient,showPatient});return}
   const s=state.step,clinic=['title','arrival','observe','medical','brew','dose','treated','question','leave','reviewNew','missingBody','toLab','appointment','vitraAppointment','days','mail','mailThought'].includes(s);
@@ -5731,15 +5760,17 @@ window.Chapter3=(()=>{
      if(!state.oldRead||!state.newRead||!state.comparison){go('oldHome');return}
      state.extended=true;GameState.flags.extendedRecipes=true;restoreItems();Chapter1.collectManual();
      DialogueJournal.action('将治愈、冷却配方收录至药方。','ch3-collect-recipes');
-     ClinicAudio.unlock();go('returnClinic');ItemNotice.show('治愈与冷却已收录至药方。');
+     ClinicAudio.unlock();go('returnClinic');ItemNotice.show('治愈与冷却已收录至药方。收到一封新邮件。');
     }));
     break;
    }
-   case 'returnClinic':VisitAppointment.deliver(root,4,()=>nextVisit(4));break;
+   case 'returnClinic':VisitAppointment.deliver(4,()=>nextVisit(4));break;
    case 'days':SceneCurtain.title('几天后',()=>state.round===4?go('vitraAppointment'):go('mail'));break;
-   case 'vitraAppointment':ClinicAudio.mail();VisitAppointment.deliver(root,5,()=>nextVisit(5));break;
-   case 'appointment':ClinicAudio.mail();VisitAppointment.deliver(root,6,()=>nextVisit(6));break;
-   case 'mail':point('查看医疗管理部门的新邮件',13,55,23,29,()=>ComputerScene.open());ClinicAudio.mail();idle(2200,()=>hint('点击电脑，查看新邮件。'));break;
+   case 'vitraAppointment':VisitAppointment.deliver(5,()=>nextVisit(5));break;
+   case 'appointment':VisitAppointment.deliver(6,()=>nextVisit(6));break;
+   case 'mail':
+    VisitAppointment.notify('permanent',permanentMail(),()=>{state.mailRead=true;go('mailThought')});
+    break;
    case 'mailThought':lines([['player','重新启用？也就是说，这种治疗方法以前就已经使用过了？'],['player','之前发现的零号计划，研究目标也是消除怪物能力……这两件事会不会有什么联系？']],'archiveMap');break;
    case 'archiveMap':bg(null);map('archiveLab');hint('点击左上角地图，前往隐藏研究室查阅历史实验记录。');break;
    case 'archiveLab':ClinicMap.show({...mapOptions('lab'),travel:()=>go('archiveLab'),back:()=>go('archiveMap')});point('查看旧分析仪历史记录',54,32,15,23,()=>go('oldHome'));break;
@@ -5825,7 +5856,7 @@ window.Chapter3=(()=>{
 /* clinic-updates.js */
 // Shared appointment, dated medical history and close-up presentation.
 window.VisitRecords=(()=>{
- const dates={1:'2026年10月14日 09:20',2:'2026年10月15日 09:40',3:'2026年10月18日 10:00',4:'2026年10月19日 09:30',5:'2026年10月23日 10:00',6:'2026年10月24日 09:30',7:'2026年10月29日 10:00',8:'2026年10月29日 14:00'};
+ const dates={1:'2026年10月14日 09:20',2:'2026年10月15日 14:15',3:'2026年10月18日 11:10',4:'2026年10月19日 15:40',5:'2026年10月23日 09:35',6:'2026年10月24日 13:50',7:'2026年10月29日 10:25',8:'2026年10月29日 16:05'};
  const ordinal=n=>['第一次就诊','第二次就诊','第三次就诊','第四次就诊'][Math.floor((n-1)/2)];
  const name=n=>n%2?'Vitra':'Nox';
  const label=n=>name(n)+' '+ordinal(n);
@@ -5848,35 +5879,70 @@ window.VisitRecords=(()=>{
  }
  return {dates,ordinal,label,sampleLabel,attach,historical,samples};
 })();
+// A pending message is tied to the current story step. Only its read status is saved.
 window.VisitAppointment=(()=>{
- function notification(openLetter){
-  const note=document.createElement('div');
-  note.className='appointment-incoming';
-  note.innerHTML='<button type="button" aria-label="打开预约通知"><svg class="appointment-envelope" viewBox="0 0 24 18" shape-rendering="crispEdges" aria-hidden="true"><path fill="#503843" d="M0 0h24v18H0z"/><path fill="#d9a875" d="M2 2h20v14H2z"/><path fill="#ffe6b3" d="M2 2h20v2h-3v2h-3v2h-3v2h-2V8H8V6H5V4H2z"/><path fill="#805668" d="M2 4h3v2H2zm3 2h3v2H5zm3 2h8v2H8zm8-2h3v2h-3zm3-2h3v2h-3zM2 13h3v2H2zm3-2h3v2H5zm11 0h3v2h-3zm3 2h3v2h-3z"/><path fill="#993e4d" d="M10 8h4v1h1v4h-1v1h-4v-1H9V9h1z"/><path fill="#f1a879" d="M10 9h3v1h-3z"/></svg><span><small>能力调适诊所</small>新的复诊预约</span><b aria-hidden="true">›</b></button>';
-  note.querySelector('button').onclick=event=>{if(!GameClock.paused){event.currentTarget.disabled=true;openLetter()}};
-  return note;
+ const icon=document.createElement('button');
+ icon.id='clinic-mail';icon.type='button';
+ icon.innerHTML='<svg viewBox="0 0 32 24" shape-rendering="crispEdges" aria-hidden="true">'+
+  '<path fill="#362438" d="M1 2h30v1h1v19h-1v1H1v-1H0V3h1z"/>'+
+  '<path fill="#bf8b77" d="M2 4h28v17H2z"/><path fill="#f2dbc0" d="M2 5h28v14H2z"/>'+
+  '<path fill="#bc917e" d="M2 17h3v-2h3v-2h3v-2h10v2h3v2h3v2h3v2H2z"/>'+
+  '<path fill="#fff2d8" d="M2 19h3v-2h3v-2h3v-2h10v2h3v2h3v2h3v1H2z"/>'+
+  '<path fill="#906076" d="M2 5h28v3h-3v2h-3v2h-3v2H11v-2H8v-2H5V8H2z"/>'+
+  '<path fill="#fffaec" d="M2 4h28v2h-3v2h-3v2h-3v2H11v-2H8V8H5V6H2z"/>'+
+  '<path fill="#913b4f" d="M14 11h4v1h1v4h-1v1h-4v-1h-1v-4h1z"/><path fill="#ffba84" d="M14 12h3v1h-2v1h-1z"/></svg><b aria-hidden="true">1</b>';
+ document.querySelector('#inventory-hud').prepend(icon);
+ let pending=null,lastLetter=null;
+ const welcome=()=>GameState.stage==='email'&&!GameState.flags.guideCollected;
+ function sync(){
+  const unread=pending?GameState.flags.lastReadLetter!==pending.id:welcome()&&!GameState.flags.emailOpened;
+  icon.classList.toggle('unread',unread);
+  icon.setAttribute('aria-label',unread?'收到一封新邮件，点击查看':'查看邮件');
+  icon.title=unread?'收到一封新邮件':'邮件';
  }
- function card(round,accept){
-  const el=document.createElement('article');
-  el.className='visit-appointment';
-  el.setAttribute('aria-label','复诊预约卡');
-  el.innerHTML='<header><i class="appointment-cross" aria-hidden="true"></i>能力调适诊所</header><section><h1></h1><strong></strong><dl><div><dt>就诊日期</dt><dd></dd></div><div><dt>预约时间</dt><dd></dd></div></dl><button type="button" aria-label="准备接诊">准备接诊 <span aria-hidden="true">→</span></button></section>';
-  el.querySelector('h1').textContent=['第一次复诊','第二次复诊','第三次复诊'][Math.floor((round-3)/2)];
-  el.querySelector('strong').textContent=round%2?'Vitra':'Nox';
+ function clear(){pending=null;sync()}
+ function open(){
+  if(GameClock.paused||ComputerScene.active||StoryPrompt.active||InventoryUI.readerActive||UI.modal.open||NarrativeDialogue.active)return;
+  InventoryUI.close();
+  if(welcome()){ComputerScene.open('mail');return}
+  if(!pending){
+   // Reopening a read message must never restart a consultation or trigger a story checkpoint.
+   const id=GameState.flags.lastReadLetter;
+   const previous=lastLetter&&lastLetter.id===id?lastLetter:
+    /^visit-[3-8]$/.test(id)?appointment(Number(id.slice(6))):id==='permanent'?Chapter3.permanentMail():null;
+   if(previous)ComputerScene.openLetter({...previous,action:'返回'});
+   else if(GameState.flags.guideCollected)ComputerScene.open('mail');
+   else ItemNotice.show('暂时没有新邮件。');
+   return;
+  }
+  const message=pending;
+  ItemNotice.dismissMail();
+  const {id,title,sender,subject,html}=message;
+  lastLetter={id,title,sender,subject,html};GameState.flags.lastReadLetter=id;sync();
+  ComputerScene.openLetter({...message,accept(){
+   if(message!==pending)return;
+   clear();message.accept();
+  }});
+  window.dispatchEvent(new Event('statechange'));
+ }
+ function notify(id,letter,accept,action='继续'){
+  pending={id,...letter,accept,action};sync();PixelArt.prepare('assets/computer-lock-000.png','low');
+  if(icon.classList.contains('unread')){ClinicAudio.mail();ItemNotice.show('收到一封新邮件。')}
+ }
+ function appointment(round){
+  const {name:patient,kind}=ThirdChapterVisits[round],visit=kind.split('·').at(-1).trim();
   const [date,time]=VisitRecords.dates[round].split(' ');
-  const fields=el.querySelectorAll('dd');fields[0].textContent=date;fields[1].textContent=time;
-  el.querySelector('button').onclick=e=>{if(!GameClock.paused){e.currentTarget.disabled=true;accept()}};
-  return el;
+  return {title:'复诊预约',sender:'能力调适诊所',subject:patient+' · '+visit,
+   html:'<p>药剂师，您好！</p><p>您有一位患者预约了复诊，请提前做好接诊准备。</p>'+
+   '<dl class="mail-visit"><div><dt>患者</dt><dd>'+patient+'</dd></div><div><dt>就诊日期</dt><dd>'+date+'</dd></div><div><dt>预约时间</dt><dd>'+time+'</dd></div></dl>'
+  };
  }
- function deliver(root,round,accept){
-  const incoming=notification(()=>{
-   const letter=card(round,accept);
-   incoming.replaceWith(letter);
-   letter.querySelector('button').focus({preventScroll:true});
-  });
-  root.append(incoming);
+ function deliver(round,accept){
+  notify('visit-'+round,appointment(round),accept,'准备接诊');
  }
- return {card,notification,deliver};
+ icon.onclick=open;
+ window.addEventListener('chapter:stage',sync);window.addEventListener('computer-mail-opened',sync);sync();
+ return {deliver,notify,clear,open};
 })();
 window.PatientEmotion=(()=>{
  function mood(text){if(/不舒服|不太舒服|难受|再次伤到|模糊|不怎么动|看不清|衰退|眼睛.*差/.test(text))return 'sad';if(/小蛇|我的蛇/.test(text))return 'pointing';if(/好的，嘶嘶|好的吧|我明白/.test(text))return 'neutral';if(/太好|好啦|好多了|痊愈|舒服|好控制|好了一些|控制能力了|控制能力|愿意|控制能力了|拥有.*控制/.test(text)&&!/没有|无法|不能/.test(text))return 'happy';if(/疲劳|特别累|模糊|衰退|看不清|不佳|伤口|没有.*能力|不怎么动|眼睛.*差/.test(text))return 'sad';return 'worried'}
@@ -5966,7 +6032,7 @@ window.GameSaves=(()=>{
  const namespace=Chapter2.preview?'crock.saves.preview.v1':'crock.saves.v1';
  const currentKey=namespace+'.current',pendingKey=namespace+'.pending';
  const chapterNames={1:'第一章',2:'第二章',3:'第三章',4:'第四章'};
- const labels={intro:'药剂师报到',email:'诊所邮件',guide:'调适指南',register:'药剂登记表',prepare:'配药准备',ready:'患者来访',vitra:'Vitra 问诊',diagnosis:'症状记录',brew:'配制药剂',dose:'确认给药',treatment:'治疗反馈',report:'治疗报告',print:'打印病历',printing:'打印病历',collect_report:'收取病历',report_notice:'收取病历',archive:'病历归档',puzzle1:'档案柜',filing:'病历归档',old_guide:'旧指南',scene8_complete:'章节交接',review:'诊疗室',title:'章节开场',arrival:'Nox 来访',observe:'观察 Nox',medical:'Nox 病历',treated:'治疗反馈',missing:'诊所里的异动',crossing:'诊所里的异动',nextRoom:'前往隔壁',galleryArrival:'旧储藏室',frames:'整理画作',secret:'隐藏通道',entrance:'隐藏通道',labArrival:'研究室',darkness:'研究室',lamp:'研究室',papers:'实验记录',ink:'实验记录',discovery:'隐藏字迹',record:'拼合记录',answers:'整理实验记录',solved:'研究目标',research:'旧配方',formula:'旧配方',learned:'收录配方',appointment:'预约通知',notice:'复诊预约',done:'本章结束'};
+ const labels={intro:'药剂师报到',email:'诊所邮件',guide:'调适指南',register:'药剂登记表',prepare:'配药准备',ready:'患者来访',vitra:'Vitra 问诊',diagnosis:'症状记录',brew:'配制药剂',dose:'确认给药',treatment:'治疗反馈',report:'治疗报告',print:'打印病历',printing:'打印病历',collect_report:'收取病历',report_notice:'收取病历',archive:'病历归档',puzzle1:'档案柜',filing:'病历归档',old_guide:'旧指南',scene8_complete:'章节交接',review:'诊疗室',title:'章节开场',arrival:'Nox 来访',observe:'观察 Nox',medical:'Nox 病历',treated:'治疗反馈',missing:'诊所里的异动',crossing:'诊所里的异动',nextRoom:'前往隔壁',galleryArrival:'旧储藏室',frames:'整理画作',secret:'隐藏通道',entrance:'隐藏通道',labArrival:'研究室',darkness:'研究室',lamp:'研究室',papers:'实验记录',ink:'实验记录',discovery:'隐藏字迹',record:'拼合记录',answers:'整理实验记录',solved:'研究目标',research:'旧配方',formula:'旧配方',learned:'收录配方',appointment:'复诊预约邮件',notice:'复诊预约邮件',done:'本章结束'};
  const secondSteps=new Set(['title','arrival','observe','medical','diagnosis','brew','dose','treated','missing','crossing','nextRoom','galleryArrival','frames','secret','entrance','labArrival','darkness','lamp','paperDiscovery','papers','ink','discovery','record','answers','solved','research','formula','learned','appointment','notice','done']);
  const clone=v=>JSON.parse(JSON.stringify(v));
  const object=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -6047,7 +6113,7 @@ window.GameSaves=(()=>{
   const r=capture(chapter);if(!r)return;
   persistCurrent(r);storeOpening(r);
  }
- const thirdLabels={title:'章节开场',arrival:'复诊问询',observe:'观察病症',medical:'复诊病历',brew:'配制药剂',dose:'确认给药',treated:'治疗反馈',question:'和谐指数',leave:'复诊结束',reviewNew:'查阅新报告',missingBody:'检测疑问',toLab:'前往研究室',oldLab:'旧分析仪',oldHome:'旧分析仪主面板',vitraAppointment:'Vitra 复诊预约',oldSelect:'选择留样',oldTesting:'检测留样',oldResult:'扩展报告',difference:'对照检测结果',compare:'核对指南',comparisonThought:'治疗目标',folder:'配方档案',document:'辅助原料配方',recipes:'阅读配方',recipeThought:'新配方',collect:'收录配方',returnClinic:'返回诊疗室',days:'几天后',appointment:'复诊预约',mail:'医疗管理部门邮件',mailThought:'永久调适方案',archiveMap:'前往研究室',archiveLab:'历史研究档案',archives:'历史研究档案',transferred:'封存档案',transferRecord:'档案转移记录',permission:'调阅申请',floor:'地下入口',passageStatus:'通道状态',complete:'地下诊疗室已开放'};
+ const thirdLabels={title:'章节开场',arrival:'复诊问询',observe:'观察病症',medical:'复诊病历',brew:'配制药剂',dose:'确认给药',treated:'治疗反馈',question:'和谐指数',leave:'复诊结束',reviewNew:'查阅新报告',missingBody:'检测疑问',toLab:'前往研究室',oldLab:'旧分析仪',oldHome:'旧分析仪主面板',vitraAppointment:'Vitra 复诊预约',oldSelect:'选择留样',oldTesting:'检测留样',oldResult:'扩展报告',difference:'对照检测结果',compare:'核对指南',comparisonThought:'治疗目标',folder:'配方档案',document:'辅助原料配方',recipes:'阅读配方',recipeThought:'新配方',collect:'收录配方',returnClinic:'Nox 复诊预约',days:'几天后',appointment:'Nox 复诊预约',mail:'医疗管理部门邮件',mailThought:'永久调适方案',archiveMap:'前往研究室',archiveLab:'历史研究档案',archives:'历史研究档案',transferred:'封存档案',transferRecord:'档案转移记录',permission:'调阅申请',floor:'地下入口',passageStatus:'通道状态',complete:'地下诊疗室已开放'};
  function description(r){const a=r.payload.at;return chapterNames[r.chapter]+' · '+((a.three?'第 '+a.three.round+' 轮 · '+(thirdLabels[a.three.step]||window.Chapter4?.titleFor(a.three.step)||'诊所'):labels[a.two?.step||a.stage])||'诊所')}
  // Read the identity that belongs to this journey, including pre-bookmark saves.
  function chosenIdentity(name,flags,journal){

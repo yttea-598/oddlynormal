@@ -24,30 +24,28 @@ window.BrewFinish=(()=>{
   let successes=saved?.successes||0,s=0,good=0,t=0,restLeft=0,nextRest=.7,tracking=false,pointer=null,x=0,y=0,r=radius,complete=false;
   const board=document.createElement('section');board.className='drain-station';
   board.innerHTML='<div class="drain-readout"><span>引流 <b></b></span><span>整体准确率 <output></output></span></div>'+
-  '<svg class="drain-glass" viewBox="0 0 600 340" aria-label="沿玻璃棒跟随绿色圆圈" role="img">'+
-  '<defs><linearGradient id="brew-glass"><stop stop-color="#dfd1bd" stop-opacity=".27"/><stop offset=".5" stop-color="#c6c2aa" stop-opacity=".06"/><stop offset="1" stop-color="#ffe1ba" stop-opacity=".24"/></linearGradient></defs>'+
-  '<g stroke="#9d7958" fill="none" stroke-width="6"><path d="M499 80v224m-36 2h73M499 153h-48"/></g>'+
-  '<g fill="url(#brew-glass)" stroke="#e1c7a7" stroke-width="3" stroke-linejoin="round">'+
-  '<path d="M353 234l7 6h103l-4 62h-101z"/><path d="M301 152h159l-67 66-9 54h-8l2-60z"/>'+
-  '<path fill="#d1b58c" d="M313 157h135l-62 50z"/>'+
-  '<path d="M66 40l113 56-1 7-13-2-34 62-94-48z"/></g>'+
-  '<path fill="#c88b58" d="M50 95h104l-24 61-86-43z"/><path d="M56 82l12 5m-19 8 9 4m-14 7 11 4" stroke="#ede1c8" stroke-width="2"/>'+
-  '<path class="drain-pool" d="M359 298h98" stroke="#8ba77e" stroke-width="3"/>'+
-  '<path d="M168 97l185 103" stroke="#a69583" stroke-width="9" stroke-linecap="round"/><path d="M168 95l185 103" stroke="#e9dac6" stroke-width="3"/>'+
-  '<path class="drain-stream" d="M178 101l176 98m26 74v21" fill="none" stroke="#97c99a" stroke-width="4"/>'+
-  '<path class="drain-splash" d="M352 201l-6-6m10 8 8-3m-9 6 3 5" fill="none" stroke="#e6b38a" stroke-width="2"/><g class="drain-target"><circle fill="#a8d6a72e" stroke="#bbecae" stroke-width="4"/><circle r="2.5" fill="#edf6dd"/></g></svg>';
+  '<svg class="drain-glass" viewBox="0 0 533 640" aria-label="从杯嘴沿玻璃棒跟随绿色圆圈至漏斗内" role="img">'+
+  '<image href="filter-apparatus.png" width="533" height="640"/>'+
+  '<defs><clipPath id="flask-interior"><path d="M210 541L214 526L253 427H305L346 525L350 541L338 550H222Z"/></clipPath></defs>'+
+  '<g clip-path="url(#flask-interior)"><rect class="drain-pool" x="205" width="150" fill="#b35d03" opacity=".85"/></g>'+
+  '<path class="filter-drop" d="M281 426l-3 6v3h6v-3z"/>'+
+  '<path class="drain-stream" d="M219 180L254 274" fill="none" stroke="#c89855" stroke-width="3"/>'+
+  '<path class="drain-splash" d="M254 274l-8-6m12 7 8-3m-10 6 3 5" fill="none" stroke="#e6b38a" stroke-width="2"/>'+
+  '<g class="drain-target"><circle fill="#a8d6a72e" stroke="#bbecae" stroke-width="4"/><circle r="2.5" fill="#edf6dd"/></g></svg>';
   body.prepend(board);
   const svg=board.querySelector('svg'),target=board.querySelector('.drain-target'),ring=target.firstElementChild,score=board.querySelector('output'),meter=board.querySelector('b');
-  function circle(){const f=s/length;target.setAttribute('transform','translate('+(179+174*f)+' '+(103+97*f)+')');ring.setAttribute('r',r)}
+  // Keep the original timing units for saved runs. Draw and hit-test on the same rod.
+  const rodX=()=>219+35*s/length,rodY=()=>180+94*s/length;
+  function circle(){target.setAttribute('transform','translate('+rodX()+' '+rodY()+')');ring.setAttribute('r',r)}
   function collected(){
    meter.textContent=successes+' / '+needed;
-   const depth=3+45*successes/needed;const pool=board.querySelector('.drain-pool');
-   pool.setAttribute('d','M359 '+(300-depth/2)+'h98');pool.setAttribute('stroke-width',depth);
+   const depth=25+55*successes/needed,pool=board.querySelector('.drain-pool');
+   pool.setAttribute('y',550-depth);pool.setAttribute('height',depth);
   }
   function ready(){s=good=t=restLeft=0;nextRest=.7;r=radius;tracking=false;pointer=null;board.removeAttribute('data-flow');circle()}
   function accuracy(){return (100*good/length).toFixed(1)+'%'}
   function point(e){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());x=p.x;y=p.y}
-  function onTarget(){return Math.hypot(x-179-174*s/length,y-103-97*s/length)<=r}
+  function onTarget(){return Math.hypot(x-rodX(),y-rodY())<=r}
   function tick(dt){
    if(!tracking||complete)return;
    t+=dt;
@@ -217,14 +215,15 @@ window.BrewFinish=(()=>{
    if(finished)return;
    const options=[target];
    // 每张干扰项至少有一个不同的符号、方向或编号，辨认不依赖色差和细边框。
-   for(let i=0;i<round+2;i++){
+   const count=2+2*Math.ceil(round/2);
+   for(let i=0;i<count-1;i++){
     const v=[...target],k=[1,3,4][i%3],offset=1+Math.floor(i/3);
     v[k]=(v[k]+offset)%fields[k].length;
     if(i%2===0)v[0]=(v[0]+offset)%inks.length;
     if(i%3===1)v[2]=(v[2]+1)%fields[2].length;
     options.push(v);
    }
-   const tray=station.lastChild;tray.replaceChildren();
+   const tray=station.lastChild;tray.replaceChildren();tray.style.setProperty('--columns',count/2);
    for(const v of shuffle(options)){
     const el=ticket(v,'button');tray.append(el);el.onclick=()=>{
      if(GameClock.paused||finished)return;

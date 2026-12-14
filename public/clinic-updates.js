@@ -1,6 +1,6 @@
 // Shared appointment, dated medical history and close-up presentation.
 window.VisitRecords=(()=>{
- const dates={1:'2026年10月14日 09:20',2:'2026年10月15日 09:40',3:'2026年10月18日 10:00',4:'2026年10月19日 09:30',5:'2026年10月23日 10:00',6:'2026年10月24日 09:30',7:'2026年10月29日 10:00',8:'2026年10月29日 14:00'};
+ const dates={1:'2026年10月14日 09:20',2:'2026年10月15日 14:15',3:'2026年10月18日 11:10',4:'2026年10月19日 15:40',5:'2026年10月23日 09:35',6:'2026年10月24日 13:50',7:'2026年10月29日 10:25',8:'2026年10月29日 16:05'};
  const ordinal=n=>['第一次就诊','第二次就诊','第三次就诊','第四次就诊'][Math.floor((n-1)/2)];
  const name=n=>n%2?'Vitra':'Nox';
  const label=n=>name(n)+' '+ordinal(n);
@@ -23,35 +23,70 @@ window.VisitRecords=(()=>{
  }
  return {dates,ordinal,label,sampleLabel,attach,historical,samples};
 })();
+// A pending message is tied to the current story step. Only its read status is saved.
 window.VisitAppointment=(()=>{
- function notification(openLetter){
-  const note=document.createElement('div');
-  note.className='appointment-incoming';
-  note.innerHTML='<button type="button" aria-label="打开预约通知"><svg class="appointment-envelope" viewBox="0 0 24 18" shape-rendering="crispEdges" aria-hidden="true"><path fill="#503843" d="M0 0h24v18H0z"/><path fill="#d9a875" d="M2 2h20v14H2z"/><path fill="#ffe6b3" d="M2 2h20v2h-3v2h-3v2h-3v2h-2V8H8V6H5V4H2z"/><path fill="#805668" d="M2 4h3v2H2zm3 2h3v2H5zm3 2h8v2H8zm8-2h3v2h-3zm3-2h3v2h-3zM2 13h3v2H2zm3-2h3v2H5zm11 0h3v2h-3zm3 2h3v2h-3z"/><path fill="#993e4d" d="M10 8h4v1h1v4h-1v1h-4v-1H9V9h1z"/><path fill="#f1a879" d="M10 9h3v1h-3z"/></svg><span><small>能力调适诊所</small>新的复诊预约</span><b aria-hidden="true">›</b></button>';
-  note.querySelector('button').onclick=event=>{if(!GameClock.paused){event.currentTarget.disabled=true;openLetter()}};
-  return note;
+ const icon=document.createElement('button');
+ icon.id='clinic-mail';icon.type='button';
+ icon.innerHTML='<svg viewBox="0 0 32 24" shape-rendering="crispEdges" aria-hidden="true">'+
+  '<path fill="#362438" d="M1 2h30v1h1v19h-1v1H1v-1H0V3h1z"/>'+
+  '<path fill="#bf8b77" d="M2 4h28v17H2z"/><path fill="#f2dbc0" d="M2 5h28v14H2z"/>'+
+  '<path fill="#bc917e" d="M2 17h3v-2h3v-2h3v-2h10v2h3v2h3v2h3v2H2z"/>'+
+  '<path fill="#fff2d8" d="M2 19h3v-2h3v-2h3v-2h10v2h3v2h3v2h3v1H2z"/>'+
+  '<path fill="#906076" d="M2 5h28v3h-3v2h-3v2h-3v2H11v-2H8v-2H5V8H2z"/>'+
+  '<path fill="#fffaec" d="M2 4h28v2h-3v2h-3v2h-3v2H11v-2H8V8H5V6H2z"/>'+
+  '<path fill="#913b4f" d="M14 11h4v1h1v4h-1v1h-4v-1h-1v-4h1z"/><path fill="#ffba84" d="M14 12h3v1h-2v1h-1z"/></svg><b aria-hidden="true">1</b>';
+ document.querySelector('#inventory-hud').prepend(icon);
+ let pending=null,lastLetter=null;
+ const welcome=()=>GameState.stage==='email'&&!GameState.flags.guideCollected;
+ function sync(){
+  const unread=pending?GameState.flags.lastReadLetter!==pending.id:welcome()&&!GameState.flags.emailOpened;
+  icon.classList.toggle('unread',unread);
+  icon.setAttribute('aria-label',unread?'收到一封新邮件，点击查看':'查看邮件');
+  icon.title=unread?'收到一封新邮件':'邮件';
  }
- function card(round,accept){
-  const el=document.createElement('article');
-  el.className='visit-appointment';
-  el.setAttribute('aria-label','复诊预约卡');
-  el.innerHTML='<header><i class="appointment-cross" aria-hidden="true"></i>能力调适诊所</header><section><h1></h1><strong></strong><dl><div><dt>就诊日期</dt><dd></dd></div><div><dt>预约时间</dt><dd></dd></div></dl><button type="button" aria-label="准备接诊">准备接诊 <span aria-hidden="true">→</span></button></section>';
-  el.querySelector('h1').textContent=['第一次复诊','第二次复诊','第三次复诊'][Math.floor((round-3)/2)];
-  el.querySelector('strong').textContent=round%2?'Vitra':'Nox';
+ function clear(){pending=null;sync()}
+ function open(){
+  if(GameClock.paused||ComputerScene.active||StoryPrompt.active||InventoryUI.readerActive||UI.modal.open||NarrativeDialogue.active)return;
+  InventoryUI.close();
+  if(welcome()){ComputerScene.open('mail');return}
+  if(!pending){
+   // Reopening a read message must never restart a consultation or trigger a story checkpoint.
+   const id=GameState.flags.lastReadLetter;
+   const previous=lastLetter&&lastLetter.id===id?lastLetter:
+    /^visit-[3-8]$/.test(id)?appointment(Number(id.slice(6))):id==='permanent'?Chapter3.permanentMail():null;
+   if(previous)ComputerScene.openLetter({...previous,action:'返回'});
+   else if(GameState.flags.guideCollected)ComputerScene.open('mail');
+   else ItemNotice.show('暂时没有新邮件。');
+   return;
+  }
+  const message=pending;
+  ItemNotice.dismissMail();
+  const {id,title,sender,subject,html}=message;
+  lastLetter={id,title,sender,subject,html};GameState.flags.lastReadLetter=id;sync();
+  ComputerScene.openLetter({...message,accept(){
+   if(message!==pending)return;
+   clear();message.accept();
+  }});
+  window.dispatchEvent(new Event('statechange'));
+ }
+ function notify(id,letter,accept,action='继续'){
+  pending={id,...letter,accept,action};sync();PixelArt.prepare('assets/computer-lock-000.png','low');
+  if(icon.classList.contains('unread')){ClinicAudio.mail();ItemNotice.show('收到一封新邮件。')}
+ }
+ function appointment(round){
+  const {name:patient,kind}=ThirdChapterVisits[round],visit=kind.split('·').at(-1).trim();
   const [date,time]=VisitRecords.dates[round].split(' ');
-  const fields=el.querySelectorAll('dd');fields[0].textContent=date;fields[1].textContent=time;
-  el.querySelector('button').onclick=e=>{if(!GameClock.paused){e.currentTarget.disabled=true;accept()}};
-  return el;
+  return {title:'复诊预约',sender:'能力调适诊所',subject:patient+' · '+visit,
+   html:'<p>药剂师，您好！</p><p>您有一位患者预约了复诊，请提前做好接诊准备。</p>'+
+   '<dl class="mail-visit"><div><dt>患者</dt><dd>'+patient+'</dd></div><div><dt>就诊日期</dt><dd>'+date+'</dd></div><div><dt>预约时间</dt><dd>'+time+'</dd></div></dl>'
+  };
  }
- function deliver(root,round,accept){
-  const incoming=notification(()=>{
-   const letter=card(round,accept);
-   incoming.replaceWith(letter);
-   letter.querySelector('button').focus({preventScroll:true});
-  });
-  root.append(incoming);
+ function deliver(round,accept){
+  notify('visit-'+round,appointment(round),accept,'准备接诊');
  }
- return {card,notification,deliver};
+ icon.onclick=open;
+ window.addEventListener('chapter:stage',sync);window.addEventListener('computer-mail-opened',sync);sync();
+ return {deliver,notify,clear,open};
 })();
 window.PatientEmotion=(()=>{
  function mood(text){if(/不舒服|不太舒服|难受|再次伤到|模糊|不怎么动|看不清|衰退|眼睛.*差/.test(text))return 'sad';if(/小蛇|我的蛇/.test(text))return 'pointing';if(/好的，嘶嘶|好的吧|我明白/.test(text))return 'neutral';if(/太好|好啦|好多了|痊愈|舒服|好控制|好了一些|控制能力了|控制能力|愿意|控制能力了|拥有.*控制/.test(text)&&!/没有|无法|不能/.test(text))return 'happy';if(/疲劳|特别累|模糊|衰退|看不清|不佳|伤口|没有.*能力|不怎么动|眼睛.*差/.test(text))return 'sad';return 'worried'}

@@ -99,7 +99,8 @@
 .history-advance{position:absolute;inset:0;background:transparent!important;border:0;padding:0;cursor:pointer;color:#f0e7d2}
 .history-advance span{position:absolute;bottom:2.4%;right:2.3%;font:clamp(12px,1.05vw,20px)/1.4 IPix;padding:.38em .7em;background:#161316c9;border:1px solid #afa59466}
 
-.history-advance:focus-visible{outline:2px solid #d4bd83;outline-offset:-3px}
+.history-advance:focus,#story-prompt .smoke-card:focus,#conversation-next:focus{outline:none!important}
+.history-advance:focus-visible span{color:#fff}
 #inventory-reader[data-type=history] .history-stage{width:min(90vw,145dvh);aspect-ratio:1.92;height:auto}
 body:has(#title-screen:not([hidden])) #inventory-hud,body:has(#title-screen:not([hidden]):not(.film-screen)) #game-menu{display:none}
 body .history-frame{position:relative;width:min(100%,177.64dvh);height:auto;aspect-ratio:1279/720;container-type:inline-size}
@@ -219,8 +220,8 @@ body .history-frame{position:relative;width:min(100%,177.64dvh);height:auto;aspe
 #inventory-reader .old-guide-paper strong,.register-paper .register-note strong{color:#79412d;font-weight:bold}
 .old-guide-paper .guide-keypoint{padding-left:1.8em}
 @media(max-aspect-ratio:1/1){
- #computer-scene:is([data-view=mail],[data-view=guide]){overflow-x:clip}
- #computer-scene:is([data-view=mail],[data-view=guide]) .computer-frame{width:min(184vw,177.68dvh);height:auto;aspect-ratio:1.7768;left:50%;margin:0;transform:translate(-57.2%,-50%)}
+ #computer-scene:is([data-view=mail],[data-view=third-mail],[data-view=letter],[data-view=guide]){overflow-x:clip}
+ #computer-scene:is([data-view=mail],[data-view=third-mail],[data-view=letter],[data-view=guide]) .computer-frame{width:min(184vw,177.68dvh);height:auto;aspect-ratio:1.7768;left:50%;margin:0;transform:translate(-57.2%,-50%)}
 }
 @media(max-width:600px) and (max-aspect-ratio:1/1){
  #computer-scene[data-view=guide] .computer-frame{width:100%;height:100%;inset:0;transform:none;background:#48344e url("assets/computer-wallpaper.png") center/cover}

@@ -12,8 +12,11 @@ window.DialogueJournal = (() => {
   if(!text||!speaker||GameState.restoring)return;
   const key=id||speaker+'|'+text;
   if(seen.has(key))return;
-  const row={id:key,speaker,text,kind};row.at=JournalReplay.capture();
-  seen.add(key);entries.push(row);
+  // UI operations still trigger autosave, without storing a replay snapshot for each click.
+  // The name marker is used by the save picker to distinguish a chosen name from the default.
+  if(kind==='line'||id==='named'){
+   seen.add(key);entries.push({id:key,speaker,text,kind,at:JournalReplay.capture()});
+  }
   window.dispatchEvent(new Event('journal:record'));
  }
  function eventId(){return 'event-'+(++serial)}
@@ -88,20 +91,25 @@ window.DialogueJournal = (() => {
   ownsPause=!GameClock.paused&&!document.body.classList.contains('history-showing');
   if(ownsPause)GameClock.pause();
   list.replaceChildren();
-  if(!rows.length){const li=document.createElement('li');li.textContent='还没有历史记录。';list.append(li)}
+  // Keep original row indices for restoring earlier saves and inferring replay checkpoints.
+  const shown=new Set();
   for(const [index,row] of rows.entries()){
+   if((row.kind&&row.kind!=='line')||/^(?:ch2-hint-|event-\d+$|obtained-)/.test(row.id)||row.speaker==='诊所提示')continue;
+   const key=row.speaker+'|'+row.text.replace(/\s+/g,'');
+   if(shown.has(key))continue;
+   shown.add(key);
    const li=document.createElement('li'),label=document.createElement('b'),message=document.createElement('span');
    li.dataset.kind=row.kind||'line';
    label.textContent=row.speaker==='Vitra'?'Vitra（美杜莎）':NarrativeDialogue.speakerName(row,name);
-   message.textContent=(!row.kind||row.kind==='line')?NarrativeDialogue.format(row):row.text;
+   message.textContent=NarrativeDialogue.format(row);
    const jump=document.createElement('button');jump.type='button';jump.className='journal-jump';
    const arrow=document.createElement('small');arrow.textContent='跳转 ▸';arrow.setAttribute('aria-hidden','true');
-   const words=document.createElement('span');words.append(label,document.createTextNode(row.kind==='action'?'　':'：'),message);
+   const words=document.createElement('span');words.append(label,document.createTextNode('：'),message);
    jump.append(words,arrow);jump.title='从这条记录对应的情节开始试玩';
    jump.onclick=()=>JournalReplay.open(rows,index,name,save);
    li.append(jump);list.append(li);
   }
-  if(!save)action('查看了历史回顾。');
+  if(!shown.size){const li=document.createElement('li');li.textContent='还没有剧情记录。';list.append(li)}
   dialog.showModal();dialog.querySelector('button').focus({preventScroll:true});
   scroll.scrollTop=scroll.scrollHeight;
  }

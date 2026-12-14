@@ -11,7 +11,6 @@
 /* 原框的暖纸、铜边与酒红姓名牌；边角用固定尺寸，不再把整幅图片压扁。 */
 #dialogue{position:fixed;left:50%;right:auto;bottom:22px;transform:translateX(-50%);width:min(840px,80vw);height:auto;margin:0;padding:0;border:0;background:none;z-index:45;display:block;pointer-events:none}
 #conversation-next{position:relative;display:block;width:100%;min-height:156px;padding:32px 34px 35px;margin:0;border:3px solid #80503c;border-radius:14px;background:linear-gradient(110deg,#f9e7cb,#f3ddbb)!important;box-shadow:inset 0 0 0 4px #c18c5d,0 4px 0 #30202a85;color:#513744;font-family:IPix,monospace;text-align:left;pointer-events:auto;outline:none!important}
-#conversation-next:focus-visible{outline:none;box-shadow:inset 0 0 0 4px #c18c5d,0 4px 0 #30202a85}
 #conversation-next::after{content:'◆';position:absolute;left:17px;bottom:10px;font-size:10px;color:#ac7550}
 #conversation-speaker{position:absolute;left:28px;top:-19px;min-width:142px;max-width:72%;padding:5px 22px;border:3px solid #81513b;border-radius:8px;background:#784349;box-shadow:inset 0 0 0 2px #bb865c;text-align:center;font-size:clamp(18px,1.5vw,22px);line-height:1.25;color:#f9e1b5;font-weight:400;white-space:nowrap;z-index:1}
 .conversation-text{display:grid;align-items:start}

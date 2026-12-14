@@ -83,7 +83,7 @@ window.Chapter1 = (() => {
   if(['intro','name'].includes(from))window.GameSaves?.chapterEntry(1);
   if(from!=='arrival')await new Promise(resolve=>badge(resolve));
   await NarrativeDialogue.say({id:'clinic-arrival',speaker:'player',text:'这就是我要负责的诊所？看起来已经很久没有人来过了。'});await NarrativeDialogue.hide();
-  ClinicAudio.mail();GameState.setStage('email');await StoryPrompt.show(['你收到一封新邮件。点击电脑查看。']);document.querySelector('main').inert=false;
+  ClinicAudio.mail();GameState.setStage('email');await StoryPrompt.show(['你收到一封新邮件。点击背包上方的信封查看。']);document.querySelector('main').inert=false;
  }
  async function restore(s,{handoff=false}={}){
   Clinic.prepare();

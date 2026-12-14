@@ -109,7 +109,7 @@ dialog.c4-camera::backdrop{background:#08132030}
 #chapter-three .paper-turn:focus-visible{outline:2px solid #795237;outline-offset:-4px}
 .c4-reading:has(.c4-comparison){width:min(1050px,90vw)}
 .c4-reading:has(.c4-comparison) .c4-document{padding:8%}
-#chapter-three:is([data-step=c4-sample],[data-step=c4-discrepancy],[data-step=c4-careerMail],[data-step=c4-investigation]) .c4-reading{
+#chapter-three:is([data-step=c4-sample],[data-step=c4-discrepancy]) .c4-reading{
  top:34%;max-height:56%;
 }
 @media(max-height:620px){
@@ -157,16 +157,13 @@ body:has(#chapter-three:not([hidden]):is([data-step=c4-permission],[data-step=c4
 .c4-credits h1{font-size:clamp(30px,5vw,76px)}
 #chapter-three>.c4-reward{z-index:10;width:100vw;height:100%;display:grid;place-content:center;gap:1em;background:#17121cf2;color:#e8d5b6;border:0;font:clamp(16px,2vw,24px) IPix,monospace;cursor:pointer}
 .c4-reward strong{font-size:1.8em;color:#f1c975}
-.c4-replay-bottles>div{animation:c4-ingredient-recall .85s ease-out backwards}
-.c4-replay-bottles>div:nth-child(2){animation-delay:.8s}.c4-replay-bottles>div:nth-child(3){animation-delay:1.6s}
-@keyframes c4-ingredient-recall{from{opacity:.15;transform:translateY(-.6em)}to{opacity:1;transform:none}}
 .c4-ending-book h2{font-size:1.1em;margin:1.2em 0 .25em}
 .c4-ending-book button{display:flex;align-items:center;text-align:left;gap:1em;min-height:48px;padding:.5em .8em;margin:.4em 0}
 .c4-ending-book button img{width:60px;height:44px;object-fit:cover;image-rendering:pixelated}
 @media(max-height:620px){
  #chapter-three:is([data-step=c4-experimentPage],[data-step=c4-mailRecall],[data-step=c4-resign],[data-step=c4-memory],[data-step=c4-realization]) .c4-reading{top:4%;transform:translateX(-50%);max-height:calc(96% - 218px)}
 }
-@media(prefers-reduced-motion:reduce){.c4-flash-present,.c4-replay-bottles>div{animation:none}}
+@media(prefers-reduced-motion:reduce){.c4-flash-present{animation:none}}
 
 #chapter-three[data-step=c4-memory][data-memory-frame="1"] .c4-memory-shot::after{content:"";position:absolute;inset:0;pointer-events:none;background:#fff6d9;animation:c4-sunlight .9s ease-out both}
 @keyframes c4-sunlight{from{opacity:.62}to{opacity:0}}

@@ -14,13 +14,15 @@ ${WorkGuide.html}</article></div>
  </div></section>`;
  document.body.append(layer);
  const $=s=>layer.querySelector(s),guide=$('#work-guide');
+ let currentLetter=null;
+ const controls=document.createElement('div');controls.className='mail-controls';controls.hidden=true;$('.mail-copy').append(controls);
  const firstMail={title:$('.mail-heading h2').textContent,meta:$('.mail-meta').innerHTML,html:$('.mail-letter').innerHTML};
  function renderMail(letter,copy=$('.mail-copy')){
   copy.querySelector('.mail-heading h2').textContent=letter?.title||firstMail.title;
   const meta=copy.querySelector('.mail-meta');meta.replaceChildren();
   if(letter){for(const [label,value] of [['发件人：',letter.sender],['主题：',letter.subject]]){const row=document.createElement('div'),caption=document.createElement('span');caption.textContent=label;row.append(caption,document.createTextNode(value));meta.append(row)}}
   else meta.innerHTML=firstMail.meta;
-  const body=copy.querySelector('.mail-letter');body.innerHTML=letter?.html||firstMail.html;body.scrollTop=0;
+  const body=copy.querySelector('.mail-letter');body.classList.toggle('department-letter',letter?.sender==='医疗管理部门');body.innerHTML=letter?.html||firstMail.html;body.scrollTop=0;
  }
 
  function mailMemory(letter){
@@ -28,7 +30,7 @@ ${WorkGuide.html}</article></div>
   memory.setAttribute('aria-label','回忆中的诊所邮箱');
   const frame=document.createElement('div');frame.className='computer-frame';
   const sidebar=$('.mail-sidebar').cloneNode(true),copy=$('.mail-copy').cloneNode(true);
-  copy.hidden=false;copy.querySelector('#mail-attachment').remove();copy.querySelector('#attachment-hint').remove();
+  copy.querySelector('.mail-controls').remove();copy.hidden=false;copy.querySelector('#mail-attachment').remove();copy.querySelector('#attachment-hint').remove();
   renderMail(letter,copy);
   copy.querySelector('.mail-letter').tabIndex=0;
   frame.append($('.computer-base').cloneNode(false),sidebar,copy);memory.append(frame);
@@ -41,21 +43,29 @@ ${WorkGuide.html}</article></div>
  function applyView(next){
   if(view==='guide'&&next!=='guide')leaveGuide();
   view=next==='mail'&&window.Chapter3?.active&&Chapter3.round===6&&['mail','mailThought','archiveMap','archiveLab','archives','transferred','transferRecord','permission','floor','passageStatus','complete'].includes(Chapter3.step)?'third-mail':next;
-  DialogueJournal.action({home:'打开了电脑桌面。',mail:'查看了医疗管理部门的邮件。',guide:'打开了附件《现行调适指南》。','third-mail':'查看了永久调适方案通知。',report:window.Chapter3?.active?('查阅了 '+ThirdChapterVisits[Chapter3.round].name+' 的复诊病历。'):window.Chapter2?.active?(Chapter2.dose?'查阅了 Nox 的治疗报告。':'查看并记录了 Nox 的症状。'):GameState.sample?'查看了 Vitra 的治疗报告。':'查看并记录了 Vitra 的症状。'}[view]);
+  if(view!=='letter')DialogueJournal.action({home:'打开了电脑桌面。',mail:'查看了医疗管理部门的邮件。',guide:'打开了附件《现行调适指南》。','third-mail':'查看了永久调适方案通知。',report:window.Chapter3?.active?('查阅了 '+ThirdChapterVisits[Chapter3.round].name+' 的复诊病历。'):window.Chapter2?.active?(Chapter2.dose?'查阅了 Nox 的治疗报告。':'查看并记录了 Nox 的症状。'):GameState.sample?'查看了 Vitra 的治疗报告。':'查看并记录了 Vitra 的症状。'}[view]);
   layer.dataset.view=view;
   updateMailGuidance();
   $('#computer-home').hidden=view!=='home';
   $('#computer-mail-text').hidden=['home','report'].includes(view);
-  layer.querySelector('.mail-copy').hidden=!['mail','third-mail'].includes(view);
+  $('.mail-copy').hidden=!['mail','third-mail','letter'].includes(view);
+  controls.hidden=view!=='letter';controls.replaceChildren();
   $('#computer-document').hidden=view!=='guide';
   $('#mail-attachment').hidden=view!=='mail';
   $('#mail-close').hidden=['home','report'].includes(view);
   report.hidden=view!=='report';
   records.querySelector('small').textContent=(window.Chapter2?.active?Chapter2.dose:GameState.sample)?'新病历':'记录症状';
   records.hidden=!window.Chapter3?.active&&!window.Chapter2?.active&&!GameState.flags.reportAvailable&&!GameState.flags.vitraInterviewComplete;
-  $('#mail-close').setAttribute('aria-label',view==='guide'?'关闭附件，返回邮件':'关闭邮件，返回电脑主页');
+  $('#mail-close').setAttribute('aria-label',view==='guide'?'关闭附件，返回邮件':view==='letter'?'关闭邮件，返回房间':'关闭邮件，返回电脑主页');
   const pendingMail=window.Chapter3?.active&&Chapter3.step==='mail'&&view!=='third-mail';$('#desktop-mail').classList.toggle('unread-mail',pendingMail);$('#desktop-mail').setAttribute('aria-label',pendingMail?'邮件：新的永久调适通知':'邮件');
-  if(view==='third-mail'){renderMail(Chapter3.mail());$('#mail-close').focus({preventScroll:true})}else if(view==='report'){
+  if(view==='letter'){
+   renderMail(currentLetter);
+   const next=document.createElement('button');next.type='button';next.className='mail-accept';
+   next.textContent=currentLetter.action;
+   next.onclick=()=>{if(active&&view==='letter'&&!GameClock.paused)close(currentLetter.accept)};
+   controls.append(next);
+   $('.mail-letter').tabIndex=0;$('.mail-letter').focus({preventScroll:true});
+  }else if(view==='third-mail'){renderMail(Chapter3.mail());$('#mail-close').focus({preventScroll:true})}else if(view==='report'){
    const content=report.querySelector('.computer-report-content');
    if(window.Chapter3?.active){content.replaceChildren(Chapter3.report())}
    else if(window.Chapter2?.active){content.replaceChildren(Chapter2.report())}
@@ -80,10 +90,14 @@ ${WorkGuide.html}</article></div>
   }else if(view==='home')$('#desktop-mail').focus();
   else if(view==='mail'){renderMail();$('#mail-attachment').focus()}
  }
+ function openLetter(letter){
+  if(active||GameClock.paused)return;
+  currentLetter=letter;open('letter');
+ }
  function open(initialView){window.SceneTask?.hide();if(active||GameClock.paused)return;
   if(GameState.stage==='email')PixelArt.warm('assets/computer-guide.png','assets/register-closeup.png');previousFocus=document.activeElement;active=true;document.querySelector('main').inert=true;layer.hidden=false;const next=window.Chapter3?.active||window.Chapter2?.active||GameState.flags.reportAvailable||GameState.flags.vitraInterviewComplete?'home':'mail';const needsRecord=window.Chapter3?.active?['observe','medical','reviewNew'].includes(Chapter3.step):window.Chapter2?.active?Chapter2.step==='medical':!GameState.flags.reportReviewed;records.classList.toggle('unread-report',needsRecord);records.querySelector('small').hidden=!needsRecord;applyView(typeof initialView==='string'?initialView:next);SceneMotion.enter(layer);if((initialView||next)==='mail'){GameState.flags.emailOpened=true;window.dispatchEvent(new Event('computer-mail-opened'));if(GameState.flags.workGuideRead)ReadingHint.arm('computer',layer)}if(matchMedia('(max-width:800px)').matches)requestAnimationFrame(()=>layer.scrollLeft=(layer.scrollWidth-layer.clientWidth)/2)}
- function close(){if(!active||StoryPrompt.active||GameClock.paused)return;if(view==='guide')leaveGuide();DialogueJournal.action('离开了诊所电脑。');const wasReport=view==='report';ReadingHint.stop('computer');SceneMotion.change(layer,()=>{active=false;layer.hidden=true;document.querySelector('main').inert=false;previousFocus?.focus({preventScroll:true});window.dispatchEvent(new Event('computer-closed'));if(wasReport)window.dispatchEvent(new Event('patient-report-closed'))})}
- $('#mail-attachment').onclick=()=>setView('guide');$('#mail-close').onclick=()=>setView(view==='guide'?'mail':'home');$('#desktop-mail').onclick=()=>setView('mail');$('#computer-back').onclick=close;
+ function close(after){if(!active||StoryPrompt.active||GameClock.paused)return;if(view==='guide')leaveGuide();const wasLetter=view==='letter';if(!wasLetter)DialogueJournal.action('离开了诊所电脑。');const wasReport=view==='report';ReadingHint.stop('computer');SceneMotion.change(layer,()=>{active=false;layer.hidden=true;document.querySelector('main').inert=false;previousFocus?.focus({preventScroll:true});if(wasLetter){currentLetter=null;$('.mail-letter').removeAttribute('tabindex');if(typeof after==='function')after();return}window.dispatchEvent(new Event('computer-closed'));if(wasReport)window.dispatchEvent(new Event('patient-report-closed'))})}
+ $('#mail-attachment').onclick=()=>setView('guide');$('#mail-close').onclick=()=>view==='letter'?close():setView(view==='guide'?'mail':'home');$('#desktop-mail').onclick=()=>setView('mail');$('#computer-back').onclick=close;
  // 仅电脑外部房间背景退出；屏幕、显示器边框及底座不会误触返回。
  const frame=layer.querySelector('.computer-frame');let press=null;
  frame.addEventListener('pointerdown',e=>press=[e.clientX,e.clientY]);
@@ -100,5 +114,5 @@ ${WorkGuide.html}</article></div>
  window.addEventListener('work-guide-read',()=>{updateMailGuidance();if(active)ReadingHint.arm('computer',layer)});
  window.addEventListener('game:pause',checkRead);guide.addEventListener('scroll',checkRead,{passive:true});new ResizeObserver(checkRead).observe(guide);
  document.addEventListener('keydown',e=>{if(!active||StoryPrompt.active||GameClock.paused)return;if(e.key==='Escape'){e.preventDefault();if(view==='guide')setView('mail');else if(['mail','third-mail'].includes(view))setView('home');else close()}});
- return {open,close,setView,mailMemory,get active(){return active},get view(){return view}};
+ return {open,openLetter,close,setView,mailMemory,get active(){return active},get view(){return view}};
 })();

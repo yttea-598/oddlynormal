@@ -156,7 +156,8 @@ window.JournalReplay=(()=>{
   if(at.bench)Dispensary.revisit(at.bench);
   else if(/打开了配药柜/.test(text)||(/试管|滴入|取量|接通了|转动第|制备药剂|加热器|冷却盘/.test(text)&&['brew','prepare'].includes(at.two?.step||at.stage)))Dispensary.open();
   const view=documentView(text)||at.computer;
-  if(view)ComputerScene.open(view);
+  if(view==='letter'||at.three?.step==='mail'&&['home','third-mail'].includes(view))VisitAppointment.open();
+  else if(view)ComputerScene.open(view);
   if(at.register||text==='查看了药剂登记表。')RegisterScene.open();
   if(at.film>=0){Chapter1.replay(at.film);return}
   const title=text.match(/^(?:查看|收起)了「(.+?)」。/)?.[1]||at.reader;
