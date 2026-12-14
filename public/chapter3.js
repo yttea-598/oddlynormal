@@ -88,7 +88,16 @@ window.Chapter3=(()=>{
  }
  function intro(){const visit=current(),previous=visit.previous===1?GameState.sample:record(visit.previous),bad=previous?.medicine==='suppressant';return [[visit.name,visit.intro[0][bad?1:0]],...visit.intro.slice(1)]}
  async function departPatient(){const n=root.querySelector('.ch3-nox');if(n){await SceneMotion.exit(n,()=>n.remove())}else await Encounter.leave();state.mood=null}
- function showPatient(existing){if(current().name==='Vitra'){Encounter.pose(state.mood||((current().previous===1?GameState.sample:record(current().previous))?.medicine==='suppressant'?'sad':'worried'));return}Encounter.leave();const n=existing||new Image();if(!existing)n.src=state.round===4?'chapter2-art/nox-wound.png':'assets/chapter2/nox.png';n.className='ch3-nox';n.alt='Nox';root.append(n)}
+ const noxArt=round=>round===4?'chapter2-art/nox-wound.png':'assets/chapter2/nox.png';
+ function arrivalMood(round){
+  const previous=ThirdChapterVisits[round].previous;
+  return (previous===1?GameState.sample:record(previous))?.medicine==='suppressant'?'sad':'worried';
+ }
+ function warmVisit(round){
+  if(ThirdChapterVisits[round].name==='Vitra')Encounter.warmPose(arrivalMood(round));
+  else PixelArt.warm(noxArt(round));
+ }
+ function showPatient(existing){if(current().name==='Vitra'){Encounter.pose(state.mood||arrivalMood(state.round));return}Encounter.leave();const n=existing||new Image();if(!existing)n.src=noxArt(state.round);n.className='ch3-nox';n.alt='Nox';root.append(n)}
 
  function report(){
   const visit=current(),dose=record(state.round),prior=allSamples().filter(x=>x.patient===visit.name&&x.round<state.round),sections=[];
@@ -133,6 +142,22 @@ window.Chapter3=(()=>{
  }
  function map(next){ClinicMap.show({...mapOptions('clinic'),travel:()=>go(next)})}
  async function nextVisit(n){busy=true;await SceneCurtain.cover(()=>{state.round=n;state.mood=null;state.step='arrival';state.line=0;Dispensary.configureRound(n,current());save();render({deferArrival:true})});if(active&&state.round===n&&state.step==='arrival')lines(intro(),n===5?'medical':'observe')}
+ const labArt='chapter2-art/lab-clutter-v6.png',floorArt='chapter2-art/floor-cleared-v4.png';
+ function warmNext(step){
+  switch(step){
+   case 'title':warmVisit(state.round);break;
+   case 'missingBody':case 'toLab':case 'mailThought':case 'archiveMap':PixelArt.warm(labArt);break;
+   case 'difference':case 'compare':PixelArt.warm('art-revision/guide-page.png','assets/polish16/aged-paper.png');break;
+   case 'recipes':case 'returnClinic':warmVisit(4);break;
+   case 'days':if(state.round===4)warmVisit(5);else Clinic.warmFor('mail');break;
+   case 'vitraAppointment':warmVisit(5);break;
+   case 'appointment':warmVisit(6);break;
+   case 'transferRecord':case 'permission':case 'passageStatus':
+    PixelArt.warm(floorArt,...Object.keys(CLUTTER_BOUNDS).map(id=>'chapter2-art/'+id+'.png'));break;
+   case 'floor':PixelArt.warm(Chapter4.basementArt);break;
+   default:Clinic.warmFor(step);
+  }
+ }
  function render({deferArrival=false}={}){
   if(NarrativeDialogue.held)NarrativeDialogue.hide();
   const task=document.querySelector('#scene-task');task?.style.removeProperty('top');task?.style.removeProperty('bottom');
@@ -142,10 +167,8 @@ window.Chapter3=(()=>{
   const s=state.step,clinic=['title','arrival','observe','medical','brew','dose','treated','question','leave','reviewNew','missingBody','toLab','appointment','vitraAppointment','days','mail','mailThought'].includes(s);
   if(['observe','medical','brew','reviewNew','mail'].includes(s))ClinicMap.show(mapOptions('clinic'));
   if(clinic&&['arrival','observe','medical','brew','dose','treated','question'].includes(s))showPatient(existingNox);else Encounter.leave();
-  if(s==='archiveMap'||s==='toLab')PixelArt.warm('chapter2-art/lab-clutter-v6.png');
-  if(s==='passageStatus')PixelArt.warm('chapter2-art/floor-cleared-v4.png');
-  if(s==='floor')PixelArt.warm('chapter2-art/basement-archive-center.png?v=basement-original-1212');
-  if(!clinic&&s!=='archiveMap')bg(['floor','passageStatus'].includes(s)?'chapter2-art/floor-cleared-v4.png':'chapter2-art/lab-clutter-v6.png');
+  warmNext(s);
+  if(!clinic&&s!=='archiveMap')bg(['floor','passageStatus'].includes(s)?floorArt:labArt);
   if(['medical','brew','reviewNew','toLab','mail','appointment'].includes(s))point('检测治疗留样',20,32,20,13,()=>AnalyzerScene.open(),false);
   switch(s){
    case 'title':SceneCurtain.title('第三章',()=>{state.step='arrival';state.line=0;save();render({deferArrival:true})}).then(()=>{if(active&&state.step==='arrival')lines(intro(),state.round===5?'medical':'observe')});break;
@@ -229,7 +252,7 @@ window.Chapter3=(()=>{
    {id:'basket',name:'卷纸篮',dx:.73,dy:-.62,w:.52,z:10}
   ];
   if(state.clutterVersion!==6){state.removed=[];state.dialoguePosition=null;state.clutterVersion=6;state.floorIntroduced=false;state.floorThought=null;save()}
-  bg('chapter2-art/floor-cleared-v4.png');
+  bg(floorArt);
   let baseLayout=null,clearTimer=false,ready=false,disposed=false;
   const cleared=()=>pieces.every(p=>state.removed.includes(p.id));
   const entrance=button('',()=>{
@@ -280,5 +303,5 @@ window.Chapter3=(()=>{
  window.addEventListener('computer-closed',()=>{if(!active)return;if(state.step==='c4-doseReport')go('treated');else if(['observe','medical'].includes(state.step)&&state.intakes.includes(state.round))go('brew');else if(state.step==='reviewNew'&&state.newRead)go('missingBody');else if(state.step==='mail'&&state.mailRead)go('mailThought')});
  window.addEventListener('inventory:read',({detail})=>{if(active&&state.step==='c4-badge'&&detail.type==='staff-badge'){state.badgeChecked=true;save();later(0,()=>go('c4-recognition'))}});
  window.addEventListener('pagehide',save);window.addEventListener('narrative:line',({detail})=>{if(active&&detail.id?.startsWith('ch3-'))save()});
- return {start,save,saved,legacySave,bookmark,report,record,allSamples,give,compareGuides,mail:openMail,permanentMail,awaitDose:()=>go('dose'),remix:()=>go('brew'),clear:()=>StoryStorage.removeItem(key),get hasZeroSample(){return !!state?.sampleCollected},get step(){return state?.step},get inFourthChapter(){return active&&(!!state?.chapter4||state?.round>=7||!!state?.step?.startsWith('c4-'))},get round(){return state?.round},get active(){return active}};
+ return {start,save,saved,legacySave,bookmark,report,warmVisit,record,allSamples,give,compareGuides,mail:openMail,permanentMail,awaitDose:()=>go('dose'),remix:()=>go('brew'),clear:()=>StoryStorage.removeItem(key),get hasZeroSample(){return !!state?.sampleCollected},get step(){return state?.step},get inFourthChapter(){return active&&(!!state?.chapter4||state?.round>=7||!!state?.step?.startsWith('c4-'))},get round(){return state?.round},get active(){return active}};
 })();

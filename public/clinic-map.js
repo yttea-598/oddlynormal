@@ -17,13 +17,19 @@ window.ClinicMap=(()=>{
  }
  function show(options){if(excursion)endVisit();routes={...options,discovered:{clinic:true,...options.discovered}};sync();trigger.classList.toggle('map-needed',options.current==='clinic'&&!!options.travel)}
  function close(){modal.close();mapFocus?.focus({preventScroll:true})}
+ function roomArt(room){
+  if(room==='gallery')return Chapter2.galleryArt;
+  if(room==='lab')return [known().basement?'chapter2-art/floor-cleared-v4.png':'chapter2-art/lab-clutter-v6.png'];
+  if(room==='basement')return [Chapter4.basementArt];
+  return [document.querySelector('#background').getAttribute('src')];
+ }
  function visit(room){
   if(!routes||!known()[room]||room===current())return;
   endVisit();SceneTask.hide();
   const dialog=document.createElement('dialog');dialog.className='map-room-visit';dialog.setAttribute('aria-label',names[room]);
-  const source=room==='gallery'?'chapter2-art/storeroom.png':room==='lab'?(known().basement?'chapter2-art/floor-cleared-v4.png':'chapter2-art/lab-clutter-v6.png'):room==='basement'?'chapter2-art/basement-archive-center.png?v=basement-original-1212':document.querySelector('#background').getAttribute('src');
+  const [source,...paintings]=roomArt(room);
   const art=new Image();art.src=source;art.alt=names[room];art.className='map-visit-scenery';art.dataset.room=room;dialog.append(art);
-  if(room==='gallery'){const wall=document.createElement('div');wall.className='map-visit-paintings';for(const n of [1,2,3,4]){const frame=document.createElement('div'),img=new Image();img.src='assets/chapter2-refined/painting-'+n+'.png';img.alt='已整理的画作';frame.append(img);wall.append(frame)}dialog.append(wall)}
+  if(room==='gallery'){const wall=document.createElement('div');wall.className='map-visit-paintings';for(const painting of paintings){const frame=document.createElement('div'),img=new Image();img.src=painting;img.alt='已整理的画作';frame.append(img);wall.append(frame)}dialog.append(wall)}
   const nav=document.createElement('nav');nav.innerHTML='<button type="button" class="ch2-button" data-open-map>地图</button><span></span><button type="button" class="ch2-button" data-return>返回'+names[routes.current]+'</button>';nav.querySelector('span').textContent=names[room];dialog.append(nav);document.body.append(dialog);
   pauseOwned=!GameClock.paused;if(pauseOwned)GameClock.pause({keepMusic:true});excursion={room,dialog};dialog.showModal();
   nav.querySelector('[data-open-map]').onclick=open;nav.querySelector('[data-return]').onclick=returnVisit;dialog.oncancel=e=>{e.preventDefault();returnVisit()};
@@ -60,7 +66,10 @@ window.ClinicMap=(()=>{
   if(seen.basement)drawing+=art.connection();drawing+=art.marker(here);
   modal.innerHTML='<i class="map-corner corner-nw" aria-hidden="true"></i><i class="map-corner corner-ne" aria-hidden="true"></i><i class="map-corner corner-sw" aria-hidden="true"></i><i class="map-corner corner-se" aria-hidden="true"></i><header class="map-heading"><div><small>能力调适诊所</small><h1 id="clinic-map-title">诊所平面图</h1></div><button type="button" class="ch2-button map-close" aria-label="关闭地图">返回</button></header><div class="clinic-floorplan"><svg xmlns="http://www.w3.org/2000/svg" viewBox="'+vb+'" aria-label="已探索房间与通道">'+drawing+'</svg></div><footer><span class="map-current"><i aria-hidden="true">▲</i> 当前位置 · '+names[here]+'</span><span>点击房间前往 · 仅显示已探索区域</span></footer>';
   modal.querySelector('.map-close').onclick=close;
-  modal.querySelectorAll('[data-room]').forEach(room=>{room.onclick=()=>travel(room.dataset.room);room.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();travel(room.dataset.room)}}});
+  modal.querySelectorAll('[data-room]').forEach(room=>{
+   const id=room.dataset.room;
+   if(id!==here)PixelArt.onIntent(room,()=>modal.open&&known()[id]?roomArt(id):[]);
+   room.onclick=()=>travel(room.dataset.room);room.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();travel(room.dataset.room)}}});
   if(!modal.open)modal.showModal();modal.querySelector('.map-close').focus({preventScroll:true});
  }
  // Earlier chapters show a clinic-only plan. Story gates still govern actual exploration.

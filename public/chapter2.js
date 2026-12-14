@@ -366,6 +366,20 @@ window.Chapter2=(()=>{
   if(!state.recorded){state.recorded=true;save();PatientReport.typeSymptoms(page.querySelector('.symptoms-line'))}
   return page;
  }
+ function warmNext(step){
+  switch(step){
+   case 'title':PixelArt.warm('assets/scene345/door-closed.png',nox);break;
+   // The paintings total about 15 MB. Start during Nox's dialogue, door first.
+   case 'treated':case 'missing':case 'crossing':PixelArt.warm(sideDoor,galleryRoom,...art);break;
+   case 'nextRoom':PixelArt.warm(galleryRoom,...art);break;
+   case 'galleryArrival':case 'frames':PixelArt.warm(passage,darkRoom);break;
+   case 'secret':case 'entrance':PixelArt.warm(darkRoom);break;
+   case 'labArrival':case 'lamp':PixelArt.warm(litRoom);break;
+   case 'paperDiscovery':case 'papers':PixelArt.warm(overhead,'assets/polish16/aged-paper.png');break;
+   case 'learned':case 'appointment':case 'notice':Chapter3.warmVisit(3);break;
+   default:Clinic.warmFor(step);
+  }
+ }
  function render(message,{deferDialogue=false}={}){
   renderVersion++;GameClock.clearTimeout(hintTimer);SceneTask.hide();root.replaceChildren();root.className='';root.hidden=false;
   if(state.step==='darkness')state.step='lamp';
@@ -374,12 +388,7 @@ window.Chapter2=(()=>{
   if(root.parentNode!==host)host.append(root);
   root.classList.toggle('document-view',documentView);
   const s=state.step;root.dataset.step=s;backdrop(null);
-  if(s==='missing'||s==='crossing')PixelArt.warm(sideDoor);
-  if(s==='nextRoom')PixelArt.warm(galleryRoom,...art);
-  if(s==='frames')PixelArt.warm(passage);
-  if(s==='secret'||s==='entrance')PixelArt.warm(darkRoom);
-  if(s==='lamp')PixelArt.warm(litRoom);
-  if(s==='papers')PixelArt.warm(overhead);
+  warmNext(s);
   const gallery=['galleryArrival','frames','secret','entrance'].includes(s);
   const lab=['labArrival','darkness','lamp','paperDiscovery','papers','ink','discovery','record','answers','solved','research','formula','learned','appointment','notice'].includes(s);
   state.mapSeen={clinic:true,...state.mapSeen};
@@ -492,5 +501,6 @@ window.Chapter2=(()=>{
   const slot=state.order.indexOf(paintingNames.indexOf(name));if(slot>=0)examine(slot);
  }
  return {bookmark,reopenPainting,revisitThought,preview,saved,start,save,report,give,awaitDose:()=>transition('dose'),remix:()=>transition('brew'),
+  get galleryArt(){return [galleryRoom,...art]},
   clear:()=>{try{StoryStorage.removeItem(key)}catch{}},stop:()=>{active=false;renderVersion++;GameClock.clearTimeout(hintTimer);root.hidden=true;document.body.classList.remove('in-chapter-two')},get active(){return active},get dose(){return state?.dose},get step(){return state?.step}};
 })();

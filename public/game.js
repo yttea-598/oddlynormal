@@ -7,6 +7,28 @@ function load(c){validate(c);config=structuredClone(SCENE_DEFAULTS);for(const o 
 try{const s=localStorage.getItem(KEY);if(s)load(JSON.parse(s))}catch(e){console.warn('忽略无法读取的本机配置',e)}
 // Backdrops, inventory and hotspot masks are unnecessary while the menu is open.
 let clinicReady=false;
+function entryArt(){
+ return [config.background,...Array.from(document.querySelectorAll('img[data-clinic]'))
+  .filter(img=>!img.closest('#cabinet-scene')).map(img=>img.dataset.clinic)];
+}
+// Shared clinic transitions, including direct saves at the same step.
+const computerArt=['assets/computer-lock-000.png','assets/computer-wallpaper.png'];
+const workbench='art-revision/workbench.png';
+function warmFor(step){
+ switch(step){
+  case 'intro':PixelArt.warm('art-revision/staff-credential.png',...computerArt);break;
+  case 'email':PixelArt.warm(...computerArt,'assets/computer-guide.png');break;
+  case 'register':PixelArt.warm('assets/register-closeup.png',workbench);break;
+  case 'observe':case 'arrival':case 'leave':case 'reviewNew':case 'mail':case 'report':
+   PixelArt.warm(...computerArt);break;
+  case 'diagnosis':case 'medical':PixelArt.warm(...computerArt,workbench);break;
+  case 'brew':PixelArt.warm(workbench,'art-revision/pipette.png');break;
+  case 'print':case 'archive':PixelArt.warm('assets/cabinet-glass-front.png','art-revision/cabinet-open.png');break;
+  case 'filing':case 'old_guide':PixelArt.warm('art-revision/guide-page.png','assets/chapter2/nox.png');break;
+  case 'scene8_complete':PixelArt.warm('assets/chapter2/nox.png','assets/scene345/door-closed.png');break;
+ }
+}
+window.addEventListener('chapter:stage',e=>warmFor(e.detail));
 function prepareClinic(){
  if(clinicReady)return;
  clinicReady=true;
@@ -72,7 +94,7 @@ $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.string
 $('#import').onchange=async e=>{try{const f=e.target.files[0];if(f){load(JSON.parse(await f.text()));render();status('已导入，点击保存配置可保留到下次启动。')}}catch(err){status('导入失败：'+err.message)}finally{e.target.value=''}};
 $('#reset').onclick=()=>{load(structuredClone(SCENE_DEFAULTS));render();status('已恢复默认，点击保存配置使其持久生效。')};
 $('#story-test').onclick=()=>{const url=new URL(location.href);url.searchParams.set('mode',GameState.mode==='explore'?'story':'explore');location.href=url};
-UI.renderInventory();window.Clinic={prepare:prepareClinic,getConfig:()=>structuredClone(config),toggleDebug:toggle};
+UI.renderInventory();window.Clinic={prepare:prepareClinic,entryArt,warmFor,getConfig:()=>structuredClone(config),toggleDebug:toggle};
 window.addEventListener('statechange',syncInteraction);
 window.dispatchEvent(new Event('statechange'));
 function $$(s){return [...document.querySelectorAll(s)]}

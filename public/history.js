@@ -71,8 +71,15 @@ window.ClinicHistory = (() => {
    if(stage.dataset.scene!==String(current.sceneIndex+1)){
     frame.classList.remove('film-splice');void frame.offsetWidth;frame.classList.add('film-splice');
     ClinicFoley.play('splice',.70);art.src=scene.art;art.alt=scene.name;stage.dataset.scene=String(current.sceneIndex+1);
-    if(!replay&&current.sceneIndex===scenes.length-2)Clinic.prepare();
-    const upcoming=scenes[current.sceneIndex+1];if(upcoming)PixelArt.warm(upcoming.art);
+    // Give the large clinic layers several lines of lead time, behind the next slide.
+    const remaining=scenes.length-1-current.sceneIndex;
+    if(!replay&&!remaining){
+     Clinic.prepare();
+     PixelArt.warm('art-revision/staff-credential.png');
+    }else{
+     const clinicSoon=!replay&&remaining<=3;
+     PixelArt.warm(scenes[current.sceneIndex+1]?.art,...(clinicSoon?Clinic.entryArt():[]));
+    }
    }
    GameClock.clearTimeout(timer);cursor=0;letters=Array.from(current.text);caption.textContent='';
    stage.querySelector('.film-transcript').textContent=current.text;tick();stage.dataset.line=String(index+1);
@@ -107,5 +114,5 @@ window.ClinicHistory = (() => {
   volume();show();syncPlayback();
   return {element:stage,cleanup,focus:()=>advance.focus({preventScroll:true})};
  }
- return {create,captions,title};
+ return {create,captions,title,firstArt:scenes[0].art};
 })();

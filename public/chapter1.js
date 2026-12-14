@@ -71,7 +71,7 @@ window.Chapter1 = (() => {
  }
  async function newGame(from='intro'){
   Clinic.prepare();
-  PixelArt.warm('assets/computer-lock-000.png','assets/computer-wallpaper.png');
+  Clinic.warmFor('intro');
   flags.introComplete=true;collectHistory();
   if(from==='intro'){
   await SceneCurtain.title('第一章');

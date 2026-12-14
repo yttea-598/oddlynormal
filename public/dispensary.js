@@ -72,8 +72,8 @@ window.Dispensary = (() => {
   window.dispatchEvent(new Event('brew:stage'));
  }
  function open(savedHeat,savedStation){
-  PixelArt.prepare(compoundBottle());
   if(GameClock.paused||!shelf.hidden)return;
+  if(!preparing())PixelArt.warm(compoundBottle(),'art-revision/pipette.png','display-art/heater-16bit.png');
   DialogueJournal.action('打开了配药柜。');shelf.hidden=false;document.querySelector('main').inert=true;back.hidden=false;
   if(phase==='stock')stockView();
   else if(phase==='output')output();

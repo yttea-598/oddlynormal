@@ -28,6 +28,10 @@ window.Encounter=(()=>{
   try{await img.decode()}catch{await GameClock.wait(120);await img.decode()}
   return img;
  }
+ function warmPose(mood){
+  if(!frames.has(mood)&&!pendingFrames.has(mood)&&portraits[mood])
+   PixelArt.warm(!chair&&root+'v9/chair-fill.png',portraits[mood]);
+ }
  function prepareFrame(mood){
   if(frames.has(mood))return Promise.resolve();
   if(pendingFrames.has(mood))return pendingFrames.get(mood);
@@ -115,7 +119,7 @@ window.Encounter=(()=>{
    const entry=EncounterScript[i];
    const future=EncounterScript.slice(i+1).find(row=>row.insert||row.shot);
    if(future?.insert)PixelArt.warm(images.goggles);
-   else if(portraits[future?.shot])prepareFrame(future.shot);
+   else if(portraits[future?.shot])warmPose(future.shot);
    else if(images[future?.shot])PixelArt.warm(images[future.shot]);
    if(entry.insert){await showInsert();continue}if(entry.shot){if(entry.shot==='look-down'||(!portraits[current]&&portraits[entry.shot]))await NarrativeDialogue.hide();await shot(entry.shot)}await NarrativeDialogue.say(entry)}
   await NarrativeDialogue.hide();seated.hidden=false;
@@ -139,9 +143,8 @@ window.Encounter=(()=>{
   try{await fade.finished;if(departure===fade){portrait.hidden=true;fade.cancel();departure=null}}catch{}
  }
  window.addEventListener('chapter:stage',({detail})=>{
-  if(detail==='prepare')PixelArt.warm(images.door,images['look-down']);
-  if(detail==='print')PixelArt.warm('assets/cabinet-glass-front.png');
+  if(detail==='prepare')PixelArt.warm('art-revision/workbench.png',images.door,images['look-down']);
  });
  const previewMood=new URLSearchParams(location.search).get('portrait');if(GameState.mode==='explore'&&portraits[previewMood])pose(previewMood);
- return {start,pose,leave,get ready(){return prepareFrame(lastMood)},get mood(){return lastMood},get active(){return active},get shot(){return current},get inspecting(){return !inspect.hidden},get inspectReady(){return inspectReady}};
+ return {start,pose,warmPose,leave,get ready(){return prepareFrame(lastMood)},get mood(){return lastMood},get active(){return active},get shot(){return current},get inspecting(){return !inspect.hidden},get inspectReady(){return inspectReady}};
 })();

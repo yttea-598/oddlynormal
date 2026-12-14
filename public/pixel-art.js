@@ -28,15 +28,33 @@ window.PixelArt=(()=>{
   image.addEventListener('load',loaded);image.addEventListener('error',failed);
   if(image.complete)image.naturalWidth?loaded():failed();else waiting();
  }
- function prepare(src,priority){
-  if(!cache.has(src)){
-   const image=new Image();if(priority==='low')image.fetchPriority='low';image.src=src;
-   // 保留已解码对象；换镜头时直接使用原尺寸资源，不再逐像素计算或创建 blob。
-   cache.set(src,{image,promise:image.decode().then(()=>src).catch(()=>{
-    cache.delete(src);return src;
-   })});
+ // Bound our references to decoded images. Visible DOM images keep their own references.
+ const budget=(navigator.deviceMemory<=4?32:64)*1024*1024;
+ let bytes=0;
+ function touch(src,entry){cache.delete(src);cache.set(src,entry)}
+ function prepare(src,priority='auto'){
+  const hit=cache.get(src);
+  if(hit){
+   touch(src,hit);
+   if(!hit.bytes&&priority!=='low')hit.image.fetchPriority='high';
+   return hit.promise;
   }
-  return cache.get(src).promise;
+  const image=new Image(),entry={image,bytes:0};
+  image.fetchPriority=priority;image.decoding='async';image.src=src;
+  entry.promise=image.decode().then(()=>{
+   entry.bytes=image.naturalWidth*image.naturalHeight*4;
+   bytes+=entry.bytes;
+   for(const [key,old] of cache){
+    if(bytes<=budget)break;
+    if(old.bytes){cache.delete(key);bytes-=old.bytes}
+   }
+   return src;
+  }).catch(()=>{
+   // A speculative miss must never poison the normal on-demand path.
+   cache.delete(src);return src;
+  });
+  cache.set(src,entry);
+  return entry.promise;
  }
  function assign(img,src){
   img.dataset.artSource=src;img.style.imageRendering='pixelated';
@@ -56,7 +74,52 @@ window.PixelArt=(()=>{
   for(const change of changes)change.addedNodes.forEach(scan);
  }).observe(document.body,{subtree:true,childList:true});
  scan(document.body);
- // Only warm the immediate next scene. Never let off-screen art compete with the title.
- function warm(...assets){for(const src of assets)prepare(src,'low')}
- return {watchScene,prepare,warm,assign,source,sceneWidth,portraitWidth:Math.round(sceneWidth*.235)};
+ // One background download at a time. A new story beat supersedes queued work
+ // without aborting any image that might already be on screen.
+ let queue=[],intent=[],scheduled=false,working=false;
+ const connection=navigator.connection;
+ function available(){
+  return !document.hidden&&navigator.onLine!==false&&!connection?.saveData&&
+   !['slow-2g','2g'].includes(connection?.effectiveType);
+ }
+ function schedule(){
+  if(scheduled||working||!(intent.length||queue.length)||!available())return;
+  scheduled=true;
+  if(window.requestIdleCallback)window.requestIdleCallback(pump,{timeout:450});
+  else setTimeout(pump,60);
+ }
+ async function pump(){
+  scheduled=false;
+  if(!(intent.length||queue.length)||!available())return;
+  working=true;
+  try{await prepare(intent.shift()||queue.shift(),'low')}finally{working=false;schedule()}
+ }
+ function warm(...assets){
+  intent=[];
+  queue=[...new Set(assets.filter(Boolean))];
+  schedule();
+ }
+ // Optional destinations only get a head start on a deliberate hover or focus.
+ function onIntent(node,assets){
+  let timer,plan;
+  const cancel=()=>{
+   clearTimeout(timer);timer=null;
+   if(intent===plan)intent=[];
+  };
+  const start=()=>{
+   if(!node.isConnected||!node.getClientRects().length||!available())return;
+   plan=assets().filter(Boolean);
+   intent=plan;
+   schedule();
+  };
+  // A stationary cursor under a newly rendered title must not trigger requests.
+  node.addEventListener('pointermove',()=>{if(!timer)timer=setTimeout(start,140)});
+  node.addEventListener('pointerleave',cancel);
+  node.addEventListener('focus',start);
+  node.addEventListener('blur',cancel);
+ }
+ document.addEventListener('visibilitychange',schedule);
+ window.addEventListener('online',schedule);
+ connection?.addEventListener?.('change',schedule);
+ return {watchScene,prepare,warm,onIntent,assign,source,sceneWidth,portraitWidth:Math.round(sceneWidth*.235)};
 })();
