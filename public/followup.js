@@ -89,7 +89,7 @@ window.FollowupChapter=(()=>{
  return {start,print,collect,requestPrint,get printing(){return printing}};
 })();
 window.OldGuide={
- paperReady:PixelArt.prepare('art-revision/guide-page.png'),
+ get paperReady(){return PixelArt.prepare('art-revision/guide-page.png')},
  async open(collect=true){
   await OldGuide.paperReady;
   const book=document.createElement('div');book.className='archive-book';

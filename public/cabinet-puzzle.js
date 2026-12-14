@@ -1,7 +1,6 @@
 // 场景8：只校验玩家提交的滚轮值；查资料不会修改数字。
 window.CabinetPuzzle=(()=>{
  const layer=document.querySelector('#cabinet-scene'),plane=layer.querySelector('.cabinet-plane');let busy=false,selected=false,hintPending=false,hintTimer=null;
- const guidePaper=new Image();guidePaper.src='assets/polish16/aged-paper.png';
  const submit=document.createElement('button');submit.id='cabinet-unlock';submit.textContent='开锁';submit.hidden=true;layer.append(submit);
  const skip=document.createElement('button');skip.type='button';skip.className='game-skip';skip.id='skip-cabinet';skip.textContent='跳过小游戏';skip.hidden=true;layer.append(skip);
  const finish=document.createElement('button');finish.id='cabinet-finish-day';finish.textContent='';finish.hidden=true;finish.onclick=()=>CabinetScene.closeDoors();layer.append(finish);

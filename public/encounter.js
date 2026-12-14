@@ -11,37 +11,39 @@ window.Encounter=(()=>{
  // 接诊时用固定的同一款椅子覆盖原空椅；离开时恢复原背景。
  // 椅子与人物合成到同一个离屏帧，桌沿和完整黄铜夹子在最前。
  const portrait=document.createElement('div');portrait.id='vitra-seated';portrait.className='encounter-portrait';portrait.hidden=true;portrait.setAttribute('aria-label','Vitra 坐在病人椅上');hotspots.before(portrait);
- const foreground=document.createElement('div');foreground.id='clinic-foreground';foreground.innerHTML='<img class="desk-foreground" alt=""><img class="foreground-mug-copy" src="assets/clinic-single-handle-source.png" alt="">';foreground.querySelector('.desk-foreground').src=SCENE_DEFAULTS.background;hotspots.before(foreground);
+ const foreground=document.createElement('div');foreground.id='clinic-foreground';foreground.innerHTML='<img class="desk-foreground" alt=""><img class="foreground-mug-copy" data-clinic="assets/clinic-single-handle-source.png" alt="">';foreground.querySelector('.desk-foreground').dataset.clinic=SCENE_DEFAULTS.background;hotspots.before(foreground);
  // 黄铜夹子高出桌沿，独立前景必须包含它的完整轮廓，不能按水平桌沿截断。
- const registerClip=document.createElement('img');registerClip.id='register-clip-foreground';registerClip.alt='';registerClip.src=SCENE_DEFAULTS.background;hotspots.before(registerClip);
+ const registerClip=document.createElement('img');registerClip.id='register-clip-foreground';registerClip.alt='';registerClip.dataset.clinic=SCENE_DEFAULTS.background;hotspots.before(registerClip);
  const seated=portrait;
  let active=false,started=false,current='',inspectResolve=null,inspectReady=false;
  // Native-size, integer-positioned art: no per-expression stretching or recolouring.
  // Anchors align the bridge of the goggles despite the slightly different source crops.
  const anchors={neutral:[548,608],sad:[548,608],happy:[548,608],worried:[548,608],pointing:[548,608]};
- const decodedPortraits=new Map(),frames=new Map();
- const chairFill=new Image();chairFill.src=root+'v9/chair-fill.png';
- async function decode(img){
+ // Decode only the required expression and the shared chair. Cache the final frames,
+ // not five more decoded full-size copies of their inputs.
+ const frames=new Map(),pendingFrames=new Map();
+ let chair;
+ async function decode(src){
+  const img=new Image();img.src=src;
   try{await img.decode()}catch{await GameClock.wait(120);await img.decode()}
   return img;
  }
- const preload=[decode(chairFill),...Object.entries(portraits).map(async([mood,src])=>{
-  const img=new Image();img.src=src;await decode(img);decodedPortraits.set(mood,img);
- }),...Object.values(images).map(src=>PixelArt.prepare(src,PixelArt.sceneWidth))];
+ function prepareFrame(mood){
+  if(frames.has(mood))return Promise.resolve();
+  if(pendingFrames.has(mood))return pendingFrames.get(mood);
+  chair??=decode(root+'v9/chair-fill.png').catch(()=>{chair=null;return null});
+  const task=Promise.all([chair,decode(portraits[mood])]).then(([chairFill,img])=>{
+   const cached=canvas(),ctx=cached.getContext('2d');ctx.imageSmoothingEnabled=false;
+   if(chairFill)ctx.drawImage(chairFill,45,426);
+   const [x,y]=anchors[mood];ctx.drawImage(img,694-x,620-y);
+   frames.set(mood,cached);
+  }).catch(e=>console.warn('Portrait unavailable',mood,e)).finally(()=>pendingFrames.delete(mood));
+  pendingFrames.set(mood,task);return task;
+ }
  function canvas(){const c=document.createElement('canvas');c.width=1344;c.height=1470;c.className='vitra-body';return c}
  const surface=canvas(),previous=canvas();surface.setAttribute('role','img');previous.setAttribute('aria-hidden','true');previous.hidden=true;portrait.append(surface,previous);
  const ink=surface.getContext('2d'),oldInk=previous.getContext('2d');ink.imageSmoothingEnabled=oldInk.imageSmoothingEnabled=false;
  let poseRequest=0,poseAnimation=null,lastMood='neutral',departure=null;
- const readyFrames=Promise.allSettled(preload).then(results=>{
-  for(const [mood,img] of decodedPortraits){
-   const cached=canvas(),ctx=cached.getContext('2d');ctx.imageSmoothingEnabled=false;
-   if(chairFill.complete&&chairFill.naturalWidth)ctx.drawImage(chairFill,45,426);
-   const [x,y]=anchors[mood];ctx.drawImage(img,694-x,620-y);
-   frames.set(mood,cached);
-  }
-  const failed=results.filter(r=>r.status==='rejected');
-  if(failed.length)console.warn('Vitra preload: retaining available decoded portraits',failed.map(r=>String(r.reason)));
- });
  function makePortrait(target,mood){
   const ready=frames.get(mood);if(!ready)return false;
   ink.globalCompositeOperation='copy';ink.drawImage(ready,0,0);
@@ -67,6 +69,8 @@ window.Encounter=(()=>{
  }
  async function shot(next){
   if(current===next)return;
+  if(portraits[next])await prepareFrame(next);
+  else if(images[next])await PixelArt.prepare(images[next]);
   const initial=layer.hidden,wasPortrait=!!portraits[current],isPortrait=!!portraits[next];
   const changeBackdrop=()=>{backdrop.hidden=false;PixelArt.assign(backdrop,images[next]);backdrop.alt=next==='goggles'?'桌面上的破损护目镜':next==='look-down'?'向下看门槛与迈入的双脚，没有镜子':'诊所门口'};
   layer.hidden=false;
@@ -92,7 +96,6 @@ window.Encounter=(()=>{
  inspect.onclick=()=>{if(!inspectReady||GameClock.paused)return;inspectReady=false;DialogueJournal.action('查看了破损的护目镜。');inspectResolve?.();inspectResolve=null};
  async function start(fromId=null){
   if(started||active)return;started=true;active=true;GameState.setStage('vitra');document.querySelector('main').inert=true;
-  await readyFrames;
   const first=Math.max(0,EncounterScript.findIndex(e=>e.id===fromId));
   if(!first){await shot('door');ClinicAudio.knock();
   // 三下敲门与音效同节奏；仅门口镜头轻震，台词与 UI 保持稳定。
@@ -108,7 +111,13 @@ window.Encounter=(()=>{
    const prior=EncounterScript.slice(0,first).reverse().find(e=>e.shot);
    await shot(prior?.shot||'door');
   }
-  for(const entry of EncounterScript.slice(first)){if(entry.insert){await showInsert();continue}if(entry.shot){if(entry.shot==='look-down'||(!portraits[current]&&portraits[entry.shot]))await NarrativeDialogue.hide();await shot(entry.shot)}await NarrativeDialogue.say(entry)}
+  for(let i=first;i<EncounterScript.length;i++){
+   const entry=EncounterScript[i];
+   const future=EncounterScript.slice(i+1).find(row=>row.insert||row.shot);
+   if(future?.insert)PixelArt.warm(images.goggles);
+   else if(portraits[future?.shot])prepareFrame(future.shot);
+   else if(images[future?.shot])PixelArt.warm(images[future.shot]);
+   if(entry.insert){await showInsert();continue}if(entry.shot){if(entry.shot==='look-down'||(!portraits[current]&&portraits[entry.shot]))await NarrativeDialogue.hide();await shot(entry.shot)}await NarrativeDialogue.say(entry)}
   await NarrativeDialogue.hide();seated.hidden=false;
   layer.hidden=true;active=false;
   GameState.flags.vitraInterviewComplete=true;document.querySelector('main').inert=false;GameState.setStage('diagnosis');
@@ -117,7 +126,7 @@ window.Encounter=(()=>{
  }
  async function pose(mood=lastMood){
   if(!portraits[mood])return;
-  departure?.cancel();departure=null;portrait.style.removeProperty('opacity');const request=++poseRequest;await readyFrames;if(request!==poseRequest)return;
+  departure?.cancel();departure=null;portrait.style.removeProperty('opacity');const request=++poseRequest;await prepareFrame(mood);if(request!==poseRequest)return;
   await changePose(mood);if(request!==poseRequest)return;
   if(surface.dataset.ready){portrait.hidden=false;current=portrait.dataset.mood}
  }
@@ -129,6 +138,10 @@ window.Encounter=(()=>{
   const fade=GameClock.animate(portrait,[{opacity:Number(getComputedStyle(portrait).opacity)},{opacity:0}],{duration:550,easing:'ease-in-out',fill:'forwards'});departure=fade;
   try{await fade.finished;if(departure===fade){portrait.hidden=true;fade.cancel();departure=null}}catch{}
  }
+ window.addEventListener('chapter:stage',({detail})=>{
+  if(detail==='prepare')PixelArt.warm(images.door,images['look-down']);
+  if(detail==='print')PixelArt.warm('assets/cabinet-glass-front.png');
+ });
  const previewMood=new URLSearchParams(location.search).get('portrait');if(GameState.mode==='explore'&&portraits[previewMood])pose(previewMood);
- return {start,pose,leave,ready:readyFrames,get mood(){return lastMood},get active(){return active},get shot(){return current},get inspecting(){return !inspect.hidden},get inspectReady(){return inspectReady}};
+ return {start,pose,leave,get ready(){return prepareFrame(lastMood)},get mood(){return lastMood},get active(){return active},get shot(){return current},get inspecting(){return !inspect.hidden},get inspectReady(){return inspectReady}};
 })();

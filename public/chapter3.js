@@ -40,7 +40,7 @@ window.Chapter3=(()=>{
   if(state.oldRead)item('third-old-report','旧分析仪扩展报告',()=>InventoryUI.read('旧分析仪扩展报告',oldReport()));
  }
  async function start({origin=null,checkpoint=null}={}){
-  if(active)return;Chapter2.stop();active=true;PixelArt.prepare('assets/polish16/aged-paper.png');PixelArt.prepare('chapter2-art/basement-archive-center.png?v=basement-original-1212');PixelArt.prepare('chapter2-art/lab-stairs.png');
+  if(active)return;Chapter2.stop();active=true;Clinic.prepare();
   state={...initial(),...(checkpoint||{})};
   delete state.journal;delete state.draft;
   if(state.step==='complete'){state.step='c4-title';state.chapter4=true;state.dialogueMoved=true}
@@ -142,6 +142,9 @@ window.Chapter3=(()=>{
   const s=state.step,clinic=['title','arrival','observe','medical','brew','dose','treated','question','leave','reviewNew','missingBody','toLab','appointment','vitraAppointment','days','mail','mailThought'].includes(s);
   if(['observe','medical','brew','reviewNew','mail'].includes(s))ClinicMap.show(mapOptions('clinic'));
   if(clinic&&['arrival','observe','medical','brew','dose','treated','question'].includes(s))showPatient(existingNox);else Encounter.leave();
+  if(s==='archiveMap'||s==='toLab')PixelArt.warm('chapter2-art/lab-clutter-v6.png');
+  if(s==='passageStatus')PixelArt.warm('chapter2-art/floor-cleared-v4.png');
+  if(s==='floor')PixelArt.warm('chapter2-art/basement-archive-center.png?v=basement-original-1212');
   if(!clinic&&s!=='archiveMap')bg(['floor','passageStatus'].includes(s)?'chapter2-art/floor-cleared-v4.png':'chapter2-art/lab-clutter-v6.png');
   if(['medical','brew','reviewNew','toLab','mail','appointment'].includes(s))point('检测治疗留样',20,32,20,13,()=>AnalyzerScene.open(),false);
   switch(s){

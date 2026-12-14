@@ -5,8 +5,19 @@ function validate(c){if(c.version!==1||c.width!==1672||c.height!==941||![5,6].in
 // 导入只接受位置与轮廓；素材和文字仍以项目文件为准。
 function load(c){validate(c);config=structuredClone(SCENE_DEFAULTS);for(const o of config.objects){const saved=c.objects.find(x=>x.id===o.id);if(saved){o.rect=saved.rect;o.polygon=saved.polygon}}}
 try{const s=localStorage.getItem(KEY);if(s)load(JSON.parse(s))}catch(e){console.warn('忽略无法读取的本机配置',e)}
-$('#background').src=config.background;
-PixelArt.watchScene($('#background'),$('#stage'));
+// Backdrops, inventory and hotspot masks are unnecessary while the menu is open.
+let clinicReady=false;
+function prepareClinic(){
+ if(clinicReady)return;
+ clinicReady=true;
+ $('#background').src=config.background;
+ PixelArt.watchScene($('#background'),$('#stage'));
+ for(const img of document.querySelectorAll('img[data-clinic]')){
+  if(img.closest('#cabinet-scene'))img.loading='lazy';
+  img.src=img.dataset.clinic;delete img.dataset.clinic;
+ }
+ render();syncInteraction();
+}
 function svg(tag,attrs){const el=document.createElementNS(NS,tag);for(const [k,v]of Object.entries(attrs))el.setAttribute(k,v);return el}
 function current(){return config.objects.find(o=>o.id===selected)}
 function fields(){const el=$('#fields');el.replaceChildren();['x','y','宽度','高度'].forEach((label,i)=>{const l=document.createElement('label');l.textContent=label;const n=document.createElement('input');n.type='number';n.step=1;n.value=Math.round(current().rect[i]);n.onchange=()=>{const r=[...current().rect];r[i]=Number(n.value);if(r.every(Number.isFinite)){r[2]=Math.max(10,Math.min(r[2],1672));r[3]=Math.max(10,Math.min(r[3],941));r[0]=Math.max(0,Math.min(r[0],1672-r[2]));r[1]=Math.max(0,Math.min(r[1],941-r[3]));current().rect=r;render()}else fields()};l.append(n);el.append(l)})}
@@ -61,7 +72,7 @@ $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.string
 $('#import').onchange=async e=>{try{const f=e.target.files[0];if(f){load(JSON.parse(await f.text()));render();status('已导入，点击保存配置可保留到下次启动。')}}catch(err){status('导入失败：'+err.message)}finally{e.target.value=''}};
 $('#reset').onclick=()=>{load(structuredClone(SCENE_DEFAULTS));render();status('已恢复默认，点击保存配置使其持久生效。')};
 $('#story-test').onclick=()=>{const url=new URL(location.href);url.searchParams.set('mode',GameState.mode==='explore'?'story':'explore');location.href=url};
-UI.renderInventory();render();window.Clinic={getConfig:()=>structuredClone(config),toggleDebug:toggle};
+UI.renderInventory();window.Clinic={prepare:prepareClinic,getConfig:()=>structuredClone(config),toggleDebug:toggle};
 window.addEventListener('statechange',syncInteraction);
 window.dispatchEvent(new Event('statechange'));
 function $$(s){return [...document.querySelectorAll(s)]}

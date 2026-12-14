@@ -374,6 +374,12 @@ window.Chapter2=(()=>{
   if(root.parentNode!==host)host.append(root);
   root.classList.toggle('document-view',documentView);
   const s=state.step;root.dataset.step=s;backdrop(null);
+  if(s==='missing'||s==='crossing')PixelArt.warm(sideDoor);
+  if(s==='nextRoom')PixelArt.warm(galleryRoom,...art);
+  if(s==='frames')PixelArt.warm(passage);
+  if(s==='secret'||s==='entrance')PixelArt.warm(darkRoom);
+  if(s==='lamp')PixelArt.warm(litRoom);
+  if(s==='papers')PixelArt.warm(overhead);
   const gallery=['galleryArrival','frames','secret','entrance'].includes(s);
   const lab=['labArrival','darkness','lamp','paperDiscovery','papers','ink','discovery','record','answers','solved','research','formula','learned','appointment','notice'].includes(s);
   state.mapSeen={clinic:true,...state.mapSeen};
@@ -434,7 +440,7 @@ window.Chapter2=(()=>{
  async function start({resume=false,origin=null,checkpoint=null,quietEntry=false,entryTitleShown=false}={}){
   if(active)return;
   active=true;booting=true;
-  for(const src of [sideDoor,overhead,darkRoom,litRoom,galleryRoom,passage,...art])PixelArt.prepare(src);
+  Clinic.prepare();
   state=checkpoint?{...initial(),...checkpoint}:(resume&&saved())||initial();if(entryTitleShown&&state.step==='title')state.step='arrival';document.body.classList.add('in-chapter-two');
   document.querySelector('#title-screen').hidden=true;document.querySelector('#scene-curtain').hidden=true;
   InventoryUI.fade(1,0);

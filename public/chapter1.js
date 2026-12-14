@@ -70,6 +70,8 @@ window.Chapter1 = (() => {
   }
  }
  async function newGame(from='intro'){
+  Clinic.prepare();
+  PixelArt.warm('assets/computer-lock-000.png','assets/computer-wallpaper.png');
   flags.introComplete=true;collectHistory();
   if(from==='intro'){
   await SceneCurtain.title('第一章');
@@ -84,6 +86,7 @@ window.Chapter1 = (() => {
   ClinicAudio.mail();GameState.setStage('email');await StoryPrompt.show(['你收到一封新邮件。点击电脑查看。']);document.querySelector('main').inert=false;
  }
  async function restore(s,{handoff=false}={}){
+  Clinic.prepare();
   DialogueJournal.restore(s);
   GameState.restoring=true;
   try{
@@ -100,7 +103,7 @@ window.Chapter1 = (() => {
   if(s.stage==='old_guide')CabinetScene.open();
   if(s.stage==='scene8_complete')TitleScreen.completed();
  }
- function start(){document.documentElement.classList.remove('story-loading');if(inHistoryReplay)JournalReplay.listen();else if(!window.GameSaves?.resumePending()&&GameState.mode!=='explore')TitleScreen.open()}
+ function start(){if(GameState.mode==='explore')Clinic.prepare();document.documentElement.classList.remove('story-loading');if(inHistoryReplay)JournalReplay.listen();else if(!window.GameSaves?.resumePending()&&GameState.mode!=='explore')TitleScreen.open()}
  window.addEventListener('computer-closed',()=>{guideClosed();diagnosed()});window.addEventListener('register-closed',registerClosed);
  // Keep the journal when a cutscene is replayed from its preceding safe checkpoint.
  window.addEventListener('journal:record',()=>{

@@ -71,7 +71,8 @@ window.ClinicHistory = (() => {
    if(stage.dataset.scene!==String(current.sceneIndex+1)){
     frame.classList.remove('film-splice');void frame.offsetWidth;frame.classList.add('film-splice');
     ClinicFoley.play('splice',.70);art.src=scene.art;art.alt=scene.name;stage.dataset.scene=String(current.sceneIndex+1);
-    const upcoming=scenes[current.sceneIndex+1];if(upcoming)new Image().src=upcoming.art;
+    if(!replay&&current.sceneIndex===scenes.length-2)Clinic.prepare();
+    const upcoming=scenes[current.sceneIndex+1];if(upcoming)PixelArt.warm(upcoming.art);
    }
    GameClock.clearTimeout(timer);cursor=0;letters=Array.from(current.text);caption.textContent='';
    stage.querySelector('.film-transcript').textContent=current.text;tick();stage.dataset.line=String(index+1);

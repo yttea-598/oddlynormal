@@ -17,7 +17,7 @@ window.TitleScreen = (() => {
   }
   root.hidden=false;root.className='title-home';root.replaceChildren();
   const world=document.createElement('div');world.className='title-world';
-  world.innerHTML='<div class="title-art"><img class="title-landscape" src="chapter2-art/title-town-matte.png" alt="蓝天白云下的小镇街道与药剂诊所" draggable="false"><div class="title-identity"><h1 class="title-wordmark" aria-label="见怪不怪"><img src="art-revision/title-wordmark.svg" alt="" draggable="false"></h1></div></div><nav class="title-menu" aria-label="主菜单"></nav><div class="title-bottom"><span>药剂 · 诊疗 · 小镇旧事</span></div>';
+  world.innerHTML='<div class="title-art"><img class="title-landscape" fetchpriority="high" src="town-lossless.webp" alt="蓝天白云下的小镇街道与药剂诊所" draggable="false"><div class="title-identity"><h1 class="title-wordmark" aria-label="见怪不怪"><img src="art-revision/title-wordmark.svg" alt="" draggable="false"></h1></div></div><nav class="title-menu" aria-label="主菜单"></nav><div class="title-bottom"><span>药剂 · 诊疗 · 小镇旧事</span></div>';
   const menu=world.querySelector('.title-menu');
   function entry(label,description,symbol,handler,disabled=false){const b=PixelUI.button(label,handler,{symbol,disabled});b.classList.add('title-entry');b.setAttribute('aria-label',label);const details=document.createElement('small');details.textContent=description;b.append(details);menu.append(b);return b}
   entry('开始游戏','开启新的故事','door',()=>{if(s||s2||current){const q=shell('旅程档案','开启新的旅程？');q.insertAdjacentHTML('beforeend','<p class="title-confirm-copy">上次旅程将结束；手动存档仍会保留。</p>');action(q,'重新开始',begin);action(q,'返回',open)}else begin()});
@@ -29,7 +29,7 @@ window.TitleScreen = (() => {
   root.append(world);
   const landscape=world.querySelector('.title-landscape');
   const revealTitle=()=>world.classList.add('art-ready');
-  PixelArt.watchScene(landscape,world,revealTitle);
+  PixelArt.watchScene(landscape,world,revealTitle,'chapter2-art/title-town-matte.png');
   // Arrow navigation supplements native Tab/Enter; disabled entries are skipped.
   menu.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;const entries=[...menu.querySelectorAll('button:not(:disabled)')],i=entries.indexOf(document.activeElement);const n=e.key==='Home'?0:e.key==='End'?entries.length-1:(i+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1)+entries.length)%entries.length;e.preventDefault();entries[n]?.focus()});
  }

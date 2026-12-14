@@ -22,7 +22,7 @@ window.InventoryUI=(()=>{
   if(!items.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='物品栏为空';list.append(empty)}
   for(const item of items){
    const card=document.createElement('div');card.className='inventory-card';card.dataset.itemId=item.id;
-   const b=document.createElement('button');b.className='inventory-item';b.dataset.itemId=item.id;const img=new Image();img.src=item.icon||'assets/guide-icon.svg';img.alt='';img.draggable=false;const label=document.createElement('span');label.textContent=item.name;b.append(img,label);b.onclick=()=>inspect(item);card.append(b);
+   const b=document.createElement('button');b.className='inventory-item';b.dataset.itemId=item.id;const img=new Image();img.loading='lazy';img.src=item.icon||'assets/guide-icon.svg';img.alt='';img.draggable=false;const label=document.createElement('span');label.textContent=item.name;b.append(img,label);b.onclick=()=>inspect(item);card.append(b);
    if(item.id==='vitra_report'){
     card.draggable=true;card.addEventListener('dragstart',e=>{if(GameClock.paused){e.preventDefault();return}dragged=item.id;e.dataTransfer.setData('application/x-clinic-item',item.id);e.dataTransfer.setData('text/plain',item.id);e.dataTransfer.effectAllowed='move';e.dataTransfer.setDragImage(img,img.width/2,img.height/2);card.classList.add('dragging');window.CabinetPuzzle?.selectReport(true)});
     card.addEventListener('dragend',()=>{dragged=null;card.classList.remove('dragging');window.CabinetPuzzle?.selectReport(false)});

@@ -23,7 +23,7 @@ window.RegisterScene = (() => {
   layer.hidden = true;
   layer.setAttribute('aria-label', '药剂登记表特写');
   layer.innerHTML = `<div class="register-frame">
-    <img class="register-backdrop" src="assets/register-closeup.png" alt="桌上的原式黄铜夹板与药剂登记表" draggable="false">
+    <img class="register-backdrop" loading="lazy" src="assets/register-closeup.png" alt="桌上的原式黄铜夹板与药剂登记表" draggable="false">
     <article class="register-paper" tabindex="0" aria-label="药剂登记表，完整一页">
       <h1>${data.title}</h1><p class="register-note">${data.introduction}<strong>${data.doseNote}</strong></p>
       <table aria-label="九种药剂的序号、符号、类型与功能">
