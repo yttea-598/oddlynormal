@@ -7,7 +7,7 @@
 1. 在 GitHub Desktop 中克隆 `yttea-598/oddlynormal`，用 Codex 打开包含 `AGENTS.md` 的项目根目录。
 2. 已有副本时，先在 GitHub Desktop 点击 Fetch origin，再按需点击 Pull origin。
 3. 先看 `AGENTS.md` 和 `使用说明.txt`。运行离线版本可直接打开 `打开游戏.html`。
-4. 修改后在本机测试，再提交并推送。切换电脑前确认提交已同步。
+4. 开发中的修改推送到单独的分支，换电脑时选择同一个分支。准备上线后再合并到 `main`。
 
 ## 项目入口
 
@@ -24,7 +24,11 @@ node tools/build-startup.cjs --check
 
 ## 发布与存档
 
-推送到 GitHub 可以同步源码。正式网站单独发布，Cloudflare Worker 为 `oddlynormal`，绑定 `oddlynormal.fun`。用 Node.js 22 或更高版本在项目根目录运行以下命令，在发布前核对目标账号、域名和构建结果。
+**推送到 `main` 会触发 Cloudflare 自动构建和发布。** 在 GitHub 这次提交旁查看 `Workers Builds: oddlynormal`，成功后用 Chrome 打开 [正式网站](https://oddlynormal.fun/) 检查封面、开始游戏和读取存档。
+
+Cloudflare Worker 为 `oddlynormal`，绑定 `oddlynormal.fun`。使用 Node.js 22 或更高版本，在项目根目录运行 `node tools/build-web.cjs` 可以只在本地构建。
+
+仅在需要手动发布时使用以下命令。发布前核对账号、域名和构建结果，避免和自动部署同时运行。
 
 ```sh
 node tools/build-web.cjs
