@@ -1,8 +1,1 @@
-/* Match every copy of the clinic background, including clipped foregrounds.
-   The SVG filter masks only excess warm chroma; it does not darken any pixels. */
-#background,#room-antique-cabinet,#mug-handle-fix,#clinic-foreground img,
-#register-clip-foreground,.title-landscape,.encounter-background,
-.computer-base,.computer-lock-fix,.register-backdrop,#cabinet-view,.cabinet-door-animation,
-.history-art,.ch2-scenery{filter:url(#restrained-warm-colours)}
-/* The already approved, muted workbench is deliberately excluded. */
 .ch2-scenery{position:absolute;inset:0;background-image:var(--scene-art);background-position:center;background-size:100% 100%;image-rendering:pixelated;pointer-events:none;z-index:-1}

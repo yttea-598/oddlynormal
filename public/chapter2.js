@@ -1,10 +1,57 @@
+// 第二章初访、地图回访和第三章移物都使用研究室的 1672 × 941 画稿坐标。
+window.ResearchRoom=(()=>{
+ const floorArt='chapter2-art/floor-cleared-v4.png';
+ const hatchArt='chapter2-art/floor-hatch.png';
+ const clutterArt=p=>'seaside/clutter-'+(p.art||p.id)+'.png';
+ const hatch={x:1190,y:763,w:276,h:123};
+ // y 是摆在地面时的上缘。叠在木箱上的物品只抬高箱身的高度，保留箱盖的透视深度。
+ // 移到左侧的物件各有固定落点。只需保存已经搬过的 id 即可还原两侧的摆放。
+ const pieces=[
+  {id:'rearcrate',art:'crate',name:'后排木箱',x:1378,y:606,w:179,z:3,lift:143,rest:[188,620]},
+  {id:'crate',name:'大木箱',x:1191,y:629,w:210,z:5,lift:165,rest:[402,581]},
+  {id:'box',name:'收纳盒',x:1220,y:702,w:164,z:6,lift:99,on:'crate',rest:[292,722]},
+  {id:'book',name:'旧书',x:1242,y:754,w:116,z:7,on:'box',rest:[524,774]},
+  {id:'scroll',name:'卷纸',x:1442,y:707,w:53,z:8,on:'rearcrate',angle:93,rest:[375,831]},
+  {id:'basket',name:'卷纸篮',x:1464,y:663,w:171,z:9,rest:[79,641]}
+ ];
+ function positions(removed){
+  const top=new Map();
+  return pieces.map(p=>{
+   if(removed.includes(p.id))return {...p,x:p.rest[0],y:p.rest[1]};
+   const lift=top.get(p.on)||0;
+   top.set(p.id,lift+(p.lift||0));
+   return {...p,y:p.y-lift};
+  });
+ }
+ function assets(clear=false){
+  return [floorArt,...pieces.map(clutterArt),...(clear?[hatchArt]:[])];
+ }
+ function place(el,{x,y,w,h,z,angle}){
+  Object.assign(el.style,{left:x/1672*100+'%',top:y/941*100+'%',width:w/1672*100+'%',zIndex:z||0});
+  if(h)Object.assign(el.style,{height:h/941*100+'%',objectFit:'fill'});
+  if(angle)el.style.setProperty('rotate',angle+'deg','important');
+ }
+ function decorate(root,clear=false,removed=[]){
+  const layer=document.createElement('div');layer.className='still-props';layer.setAttribute('aria-hidden','true');
+  const props=positions(clear?pieces.map(p=>p.id):removed);
+  if(clear||pieces.every(p=>removed.includes(p.id)))props.push(hatch);
+  for(const p of props){
+   const el=new Image();el.src=p===hatch?hatchArt:clutterArt(p);el.alt='';el.draggable=false;
+   place(el,p);layer.append(el);
+  }
+  root.append(layer);
+ }
+ return {floorArt,pieces,hatch,hatchArt,clutterArt,assets,positions,place,decorate};
+})();
 window.Chapter2=(()=>{
  const preview=new URLSearchParams(location.search).get('chapter')==='2';
  const key=preview?'crock.chapter2.preview.v1':'crock.chapter2.story.v1';
- const nox='assets/chapter2/nox.png',litRoom='chapter2-art/lab-clutter-v6.png',darkRoom='chapter2-art/lab-dark-smallbulb.png';
+ const nox='assets/chapter2/nox.png',litRoom=ResearchRoom.floorArt;
  const overhead='chapter2-art/desk-two-sheets-matte.png',sideDoor='chapter2-art/side-door-clinic.png';
- const galleryRoom='chapter2-art/storeroom.png',passage='chapter2-art/passage.png';
+ const galleryRoom='chapter2-art/storeroom.png';
  const art=['assets/chapter2-refined/painting-1.png','assets/chapter2-refined/painting-2.png','assets/chapter2-refined/painting-3.png','assets/chapter2-refined/painting-4.png'];
+ // 与第三章共用同一张 1672 × 941 研究室画稿。
+ const labAnalyzer={path:SceneTrace.extras.lab.path,rect:SceneTrace.extras.lab.rect.map((n,i)=>n*100/(i%2?941:1672))};
  const paintingNames=['两界','烽火','盟约','开业'];
  const fullGoal='研究目标变更为消除怪物能力';
  const symptoms='非自主穿墙；外部机械振动引起身体不稳。';
@@ -41,7 +88,19 @@ window.Chapter2=(()=>{
   catch{ItemNotice.show('第二章暂时只保存在本页。')}
  }
  function action(text,id){DialogueJournal.action(text,id)}
- async function roomTravel(step){if(root.dataset.travelling)return;root.dataset.travelling='true';await SceneCurtain.cover(()=>{state.step=step;state.line=0;state.pageId=null;save();render(null,{deferDialogue:true})});delete root.dataset.travelling;if(active&&state.step===step)playLines(step,sequences[step]);}
+ async function roomTravel(step){
+  if(root.dataset.travelling)return;
+  root.dataset.travelling='true';
+  const artSet=step==='galleryArrival'?[galleryRoom,...art]:ResearchRoom.assets();
+  const ready=Promise.all(artSet.map(src=>PixelArt.prepare(src)));
+  try{
+   await SceneCurtain.cover(async()=>{
+    await ready;if(!active)return;
+    state.step=step;state.line=0;state.pageId=null;save();render(null,{deferDialogue:true});
+   });
+  }finally{delete root.dataset.travelling}
+  if(active&&state.step===step)playLines(step,sequences[step]);
+ }
  function transition(step){state.step=step;state.line=0;state.pageId=null;save();render()}
  const btn=(text,cls,click)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;if(['放回桌上','再看字迹','回到诊疗室','返回主菜单'].includes(text)){b.dataset.sceneBack='';b.dataset.sceneBackLabel=text}b.onclick=click;return b};
  function tool(text,click){return btn(text,'ch2-button',click)}
@@ -49,34 +108,11 @@ window.Chapter2=(()=>{
  function readCompleteRecord(){InventoryUI.read('完整实验记录',recordPaper('full'),{type:'lab-archive'})}
  function recordItem(){item('zero_record','完整实验记录',readCompleteRecord)}
  function recipeItem(){Chapter1.collectManual()}
- function point(name,x,y,w,h,click,glow=true,outline=null){
+ function point(name,id,click,glow=true){
   const b=btn('','ch2-point'+(glow?' marked':''),()=>{if(!GameClock.paused)click()});
-  if(glow)b.aura=markTarget(name,x,y,w,h,outline);
-  else if(name==='查看电脑病历'||name==='检测治疗留样'){
-   const aura=markTarget(name,x,y,w,h,outline);aura.setAttribute('visibility','hidden');
-   const show=()=>aura.setAttribute('visibility','visible'),hide=()=>aura.setAttribute('visibility','hidden');
-   b.onpointerenter=b.onfocus=show;b.onpointerleave=b.onblur=hide;
-  }
-  b.setAttribute('aria-label',name);Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});root.append(b);return b;
- }
- function markTarget(name,x,y,w,h,outline){
-  const ns='http://www.w3.org/2000/svg';
-  const svg=document.createElementNS(ns,'svg');svg.classList.add('ch2-aura');
-  svg.setAttribute('viewBox','0 0 1672 941');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');
-  const id={'打开电脑':'computer','查看电脑病历':'computer','检测治疗留样':'medicine_analyzer','打开配药柜':'dispensary'}[name];
-  const original=id&&document.querySelector('[data-aura-for="'+id+'"]');
-  const g=original?original.cloneNode(true):document.createElementNS(ns,'g');
-  g.removeAttribute('data-aura-for');g.setAttribute('class','object-aura next-object');
-  if(!original){
-   const shape=document.createElementNS(ns,outline?.paths?'path':'polygon');
-   if(outline?.paths)shape.setAttribute('d',outline.paths);
-   else {
-    const corners=outline||[[5,5],[95,5],[95,95],[5,95]];
-    shape.setAttribute('points',corners.map(([u,v])=>[(x+w*u/100)*16.72,(y+h*v/100)*9.41].join(',')).join(' '));
-   }
-   shape.setAttribute('fill','white');shape.setAttribute('filter','url(#pixel-aura)');g.append(shape);
-  }
-  svg.append(g);root.append(svg);return svg;
+  b.setAttribute('aria-label',name);root.append(b);
+  SceneTrace.light(root,b,id,glow);
+  return b;
  }
  function cue(text){
   if(suppressCue||Dispensary.active||StoryPrompt.active)return;
@@ -91,12 +127,19 @@ window.Chapter2=(()=>{
   let scenery=root.querySelector('.ch2-scenery');
   if(!image){scenery?.remove();return}
   if(!scenery){scenery=document.createElement('div');scenery.className='ch2-scenery';scenery.setAttribute('aria-hidden','true');root.prepend(scenery)}
-  scenery.style.setProperty('--scene-art','url("'+image+'")');scenery.classList.toggle('clutter-dark-room',image===darkRoom&&!state.lit);
+  scenery.dataset.room=image===litRoom?'lab':image===overhead?'desk':'';
+  scenery.style.setProperty('--scene-art','url("'+image+'")');scenery.classList.toggle('clutter-dark-room',image===litRoom&&!state.lit);
+  scenery.classList.toggle('research-lamp-on',image===litRoom&&state.lit);
+  if(image===litRoom&&!scenery.querySelector('.still-props'))ResearchRoom.decorate(scenery);
  }
  function ghost(pose='seated'){
   let img=root.querySelector('.ch2-ghost');
-  if(!img){img=new Image();img.src=nox;img.alt='Nox，戴着星纹兜帽的幽灵';root.append(img)}
-  img.style.removeProperty('opacity');img.className='ch2-ghost '+pose;return img;
+  if(!img){img=new Image();img.alt='Nox，系红领结的幽灵';root.append(img)}
+  if(!img.classList.contains(pose)){
+   img.src=pose==='at-door'?'seaside/nox-right.png':pose==='through-wall'?'seaside/nox-left.png':nox;
+   img.style.removeProperty('opacity');img.className='ch2-ghost '+pose;
+  }
+  return img;
  }
  async function drift(frames,duration){
   const img=root.querySelector('.ch2-ghost');if(!img)return;
@@ -104,20 +147,11 @@ window.Chapter2=(()=>{
   const flight=GameClock.animate(img,frames,{duration,easing:'ease-in-out',fill:'forwards'});
   await flight.finished;img.style.opacity=frames.at(-1).opacity;flight.cancel();
  }
- // Keep the whole sprite above the dialogue even on short landscape screens.
- function fitGhost(){
-  const img=root.querySelector('.ch2-ghost'),dialogue=document.querySelector('#dialogue');
-  if(!img||dialogue.hidden)return;
-  const bounds=root.getBoundingClientRect(),top=dialogue.getBoundingClientRect().top;
-  const reserve=Math.max(0,bounds.bottom-top+8);
-  img.style.setProperty('--dialogue-clearance',reserve+'px');
- }
- const ghostLayout=new ResizeObserver(fitGhost);
- ghostLayout.observe(root);ghostLayout.observe(document.querySelector('#dialogue'));
- window.addEventListener('narrative:line',fitGhost);
  function pictureWall(){
   backdrop(galleryRoom);const rail=document.createElement('div');rail.className='painting-rail';
-  state.order.forEach((picture,i)=>{
+  // 直接预览已开门的场景也要保持解谜后的顺序，不改存档中的排序。
+  const solved=['secret','entrance'].includes(state.step);
+  (solved?[0,1,2,3]:state.order).forEach((picture,i)=>{
    const b=btn('','gallery-frame',()=>{if(suppressClick||state.step!=='frames')return;examine(i)});
    b.draggable=state.step==='frames';b.setAttribute('aria-label','查看画框「'+paintingNames[picture]+'」');b.dataset.slot=i;
    const img=new Image();img.src=art[picture];img.alt=paintingNames[picture];img.draggable=false;b.append(img);
@@ -129,20 +163,31 @@ window.Chapter2=(()=>{
    if(selected!==null){b.classList.toggle('picked',selected===i);b.onclick=()=>swap(selected,i)}
    rail.append(b);
   });root.append(rail);
-  if(['secret','entrance'].includes(state.step)){
-   const recess=document.createElement('div');recess.className='secret-recess';
-   const frames=[...rail.children];
-   for(const column of [0,1]){
-    const panel=document.createElement('div');
-    panel.className='secret-panel '+(column===0?'hinge-left':'hinge-right');
-    for(const index of [column*2,column*2+1]){
+  if(solved)rail.before(slidingWall([...rail.children],state.step==='entrance'));
+ }
+ function slidingWall(frames,opened){
+  const recess=document.createElement('div');recess.className='secret-recess';
+  if(opened)recess.classList.add('opened');
+  for(const column of [0,1]){
+   const panel=document.createElement('div');
+   panel.className='secret-panel '+(column===0?'hinge-left':'hinge-right');
+   for(const i of [column*2,column*2+1]){
+    const frame=frames[i];
+    if(frame.parentNode){
      const spacer=document.createElement('i');spacer.className='frame-spacer';
-     frames[index].replaceWith(spacer);panel.append(frames[index]);frames[index].disabled=true;
+     frame.replaceWith(spacer);frame.disabled=true;
     }
-    recess.append(panel);
+    panel.append(frame);
    }
-   rail.before(recess);if(state.step==='entrance')recess.classList.add('opened');
+   recess.append(panel);
   }
+  return recess;
+ }
+ function galleryRevisit(){
+  return slidingWall(art.map((src,i)=>{
+   const frame=document.createElement('div'),img=new Image();frame.className='gallery-frame';
+   img.src=src;img.alt=paintingNames[i];frame.append(img);return frame;
+  }),true);
  }
  function swap(from,to){
   if(state.step!=='frames'||GameClock.paused||NarrativeDialogue.active)return;selected=null;if(from===to){render();return}
@@ -152,7 +197,7 @@ window.Chapter2=(()=>{
   if(state.order.every((v,i)=>v===i))openPassage();
   else render('没有反应。')
  }
- function openPassage(){selected=dragFrom=null;ClinicAudio.unlock();transition('secret')}
+ function openPassage(){selected=dragFrom=null;ItemNotice.dismiss('没有反应。');ClinicAudio.unlock();transition('secret')}
  function skipPuzzle(){
   if(GameClock.paused||StoryPrompt.active||NarrativeDialogue.active)return;
   if(state.step==='frames'){
@@ -256,10 +301,6 @@ window.Chapter2=(()=>{
   if(NarrativeDialogue.active)return;
   thought('old-analyzer','这台旧药剂分析仪积了好多灰……现在还不知道该怎么用。');
  }
- function addDust(){
-  const dust=document.createElement('div');dust.className='research-dust';dust.setAttribute('aria-hidden','true');
-  for(let i=0;i<24;i++){const mote=document.createElement('i');mote.style.cssText='left:'+((i*37+13)%100)+'%;top:'+((i*23+7)%100)+'%;animation-delay:-'+(i*.77)+'s;';dust.append(mote)}root.append(dust);
- }
  function deskView(){
   root.classList.add('research-desk');
   const formula=['formula','learned'].includes(state.step);
@@ -269,15 +310,15 @@ window.Chapter2=(()=>{
   const interactive=['papers','record','research','formula'].includes(state.step);
   if(!interactive)return;
   if(!state.recordDone)observeInk();
-  const lamp=point(state.lit?'关闭台灯':'打开台灯',4,2,22,38,()=>{
+  const lamp=point(state.lit?'关闭台灯':'打开台灯','overheadLamp',()=>{
    if(state.recordDone){light();render();return}
    lampInPaper();
   },false);lamp.classList.add('desk-lamp');lamp.title=state.lit?'关闭台灯':'打开台灯';
-  point('旧药剂分析仪',73,1,25,37,inspectOldAnalyzer,false);
+  point('旧药剂分析仪','overheadAnalyzer',inspectOldAnalyzer,false);
   const nav=document.createElement('nav');nav.className='desk-actions';root.append(nav);
   if(!state.recordDone&&state.seenLit&&state.seenDark)nav.append(tool('整理记录',()=>{action('开始整理实验记录。');transition('answers')}));
   if(state.recordDone&&!formula)nav.append(tool('查看辅助原料配方',()=>{if(!state.lit)light();action('翻看了桌上的辅助原料药方。');transition('formula')}));
-  if(formula)nav.append(tool('收录药方',()=>{
+  if(formula&&state.lit)nav.append(tool('收录药方',()=>{
    if(!state.recordDone||!state.lit)return;
    GameState.flags.labRecipes=state.recipes=true;recipeItem();action('获得了「活力」和「感官增强」药方。','ch2-formula');
    ItemNotice.show('活力与感官增强已收录至药方');ClinicAudio.unlock();transition('learned');
@@ -298,21 +339,20 @@ window.Chapter2=(()=>{
   if(stage==='nextRoom'){backdrop(sideDoor);return}
   if(stage==='arrival'&&!state.line){backdrop('assets/scene345/door-closed.png');ghost('at-door')}
   else if(stage==='crossing'){const n=ghost('through-wall');if(!state.line)n.style.opacity='0'}
-  else if(!['title','nextRoom','done'].includes(stage))ghost();
+  else if(!['title','nextRoom','done'].includes(stage)){
+   const n=ghost();
+   // 读档恰好落在玩家发言或记录病历时，也接上 Nox 上一句的表情。
+   if(!n.dataset.mood&&stage!=='missing'&&(stage!=='arrival'||state.line>1))PatientEmotion.nox(n,sequences.arrival.at(-1)[1]);
+  }
   if(['observe','medical','brew','dose','treated','crossing','nextRoom'].includes(stage)&&state.recorded&&stage!=='medical'&&stage!=='crossing'&&stage!=='treated')
-   point('查看电脑病历',13,55,23,29,()=>ComputerScene.open(),false);
+   point('查看电脑病历','computer',()=>ComputerScene.open(),false);
  }
  function treatmentLines(){
   return state.dose.medicine==='stabilizer'?[['player','我会帮助你学会控制穿墙，减少环境对你的影响。'],['Nox','好像感觉又拥有对我身体的控制能力了……'],['Nox','太好了，这样我就能慢慢学会控制它了。']]:
    [['player','这瓶药会降低你穿墙的能力，减少意外。'],['Nox','身体没有刚才那么飘了，不过想穿过去的感觉也变弱了。'],['Nox','希望至少能让我安心工作吧。']];
  }
  async function machineReaction(){
-  const img=root.querySelector('.ch2-ghost');if(!img)return;
-  img.classList.add('reacting');ClinicAudio.printer();
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const frames=reduced?[{opacity:1},{opacity:.55},{opacity:1}]:Array.from({length:9},(_,i)=>({opacity:i%2?.12:1,transform:i%2?'translateY(-6px)':'translateY(0)',offset:i/8}));
-  await GameClock.animate(img,frames,{duration:reduced?500:1600,easing:'linear'}).finished;
-  img.classList.remove('reacting');img.style.opacity='1';
+  await MachineActivity.react(root.querySelector('.ch2-ghost'),'printer');
  }
  async function playLines(stage,lines){
   if(stage==='secret'){
@@ -321,29 +361,38 @@ window.Chapter2=(()=>{
    ClinicFoley.play('wood-door',.82);
    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
     const panels=[...door.children];
-    await Promise.all(panels.map((panel,i)=>GameClock.animate(panel,[
-     {transform:'rotateY(0deg)'},{transform:'rotateY('+(i?-3:3)+'deg)',offset:.13},
-     {transform:'rotateY('+(i?-78:78)+'deg)'}
-    ],{duration,easing:'cubic-bezier(.32,.05,.26,1)',fill:'forwards'}).finished));
+    // 两块墙板连画在同一条水平轨道上滑动。终点与读档、回看共用。
+    await Promise.all(panels.map(panel=>GameClock.animate(panel,[
+     {transform:'translateX(0)'},{transform:'translateX(var(--gallery-travel))'}
+    ],{duration,easing:'cubic-bezier(.42,.07,.23,1)',fill:'forwards'}).finished));
    }else await GameClock.wait(duration);
    door.classList.add('opened');
    await GameClock.wait(850);
   }
   if(['ink','discovery','solved','galleryArrival','learned'].includes(stage))await GameClock.wait(1850);
   for(;state.line<lines.length;state.line++){
-   const [speaker,text,effect]=lines[state.line];save();if(stage==='galleryArrival'&&state.line===1){await NarrativeDialogue.hide();await GameClock.wait(3000)}if(speaker==='Nox')window.PatientEmotion?.nox(root.querySelector('.ch2-ghost'),text);
+   const [speaker,text,effect]=lines[state.line];save();if(stage==='galleryArrival'&&state.line===1){await NarrativeDialogue.hide();await GameClock.wait(3000)}
    if(effect==='sit'){
-    if(root.querySelector('.ch2-ghost.at-door'))await drift([{opacity:1},{opacity:0,transform:'translate(-8%,2%)'}],360);
-    backdrop(null);ghost();await drift([{opacity:0,transform:'translate(5%,1%)'},{opacity:1,transform:'none'}],480);
+    const entering=root.querySelector('.ch2-ghost.at-door');
+    if(entering)await drift([{opacity:1},{opacity:0,transform:'translate(-8%,2%)'}],360);
+    const seated=ghost();if(entering)seated.style.opacity='0';
+    await PatientEmotion.nox(seated,text);if(!seated.isConnected)return;
+    backdrop(null);
+    if(entering)await drift([{opacity:0,transform:'translate(5%,1%)'},{opacity:1,transform:'none'}],480);
    }
+   if(speaker==='Nox'&&effect!=='sit')await PatientEmotion.nox(root.querySelector('.ch2-ghost'),text);
    if(effect==='vanish'){
-    await NarrativeDialogue.hide();ghost();await machineReaction();
+    const profile=ghost(),ready=PixelArt.prepare('seaside/nox-side.png');
+    await NarrativeDialogue.hide();await machineReaction();
+    const url=await ready;if(!profile.isConnected)return;
+    profile.src=url;
     const distance=root.clientWidth*.25;
     await drift([{opacity:1},{opacity:.7,transform:'translate('+distance*.65+'px,-4%)',offset:.7},{opacity:0,transform:'translate('+distance+'px,-4%)'}],1100);
     await GameClock.wait(1000);
    }
    if(effect==='return'){
-    await NarrativeDialogue.hide();await GameClock.wait(650);
+    await NarrativeDialogue.hide();
+    await Promise.all([GameClock.wait(650),PixelArt.prepare('seaside/nox-left.png')]);
     ghost('through-wall');
     await drift([{opacity:0,transform:'translate(8%,-2%)'},{opacity:1,transform:'none'}],700);
     ClinicFoley.play('sneeze');
@@ -368,69 +417,89 @@ window.Chapter2=(()=>{
  }
  function warmNext(step){
   switch(step){
-   case 'title':PixelArt.warm('assets/scene345/door-closed.png',nox);break;
+   case 'title':PixelArt.warm('assets/scene345/door-closed.png','seaside/nox-right.png',nox);break;
+   case 'arrival':PixelArt.warm('seaside/nox-worried.png','chapter2-art/nox-smiling-full.png');break;
+   case 'treated':case 'missing':PixelArt.warm('seaside/nox-side.png','seaside/nox-left.png',sideDoor,galleryRoom,...art);break;
    // The paintings total about 15 MB. Start during Nox's dialogue, door first.
-   case 'treated':case 'missing':case 'crossing':PixelArt.warm(sideDoor,galleryRoom,...art);break;
+   case 'crossing':PixelArt.warm(sideDoor,galleryRoom,...art);break;
    case 'nextRoom':PixelArt.warm(galleryRoom,...art);break;
-   case 'galleryArrival':case 'frames':PixelArt.warm(passage,darkRoom);break;
-   case 'secret':case 'entrance':PixelArt.warm(darkRoom);break;
-   case 'labArrival':case 'lamp':PixelArt.warm(litRoom);break;
+   case 'galleryArrival':case 'frames':
+   case 'secret':case 'entrance':PixelArt.warm(...ResearchRoom.assets());break;
+   case 'labArrival':case 'lamp':PixelArt.warm(overhead);break;
    case 'paperDiscovery':case 'papers':PixelArt.warm(overhead,'assets/polish16/aged-paper.png');break;
    case 'learned':case 'appointment':case 'notice':Chapter3.warmVisit(3);break;
    default:Clinic.warmFor(step);
   }
  }
+ function roomFor(step){
+  if(['research','ink','discovery','record','answers','solved','formula','learned'].includes(step))return 'desk';
+  if(['labArrival','darkness','lamp','paperDiscovery','papers','appointment','notice'].includes(step))return 'lab';
+  return '';
+ }
  function render(message,{deferDialogue=false}={}){
-  VisitAppointment.clear();renderVersion++;GameClock.clearTimeout(hintTimer);SceneTask.hide();root.replaceChildren();root.className='';root.hidden=false;
+  const seated=['diagnosis','observe','medical','brew','dose','treated','missing'].includes(state.step)&&root.querySelector('.ch2-ghost.seated');
+  VisitAppointment.clear();renderVersion++;GameClock.clearTimeout(hintTimer);SceneTask.hide();
+  // 对话时保留幽灵节点。开关灯时保留已解码的同一张画和静物，不先闪出空场景。
+  const lab=roomFor(state.step),keep=seated||(lab&&root.querySelector('.ch2-scenery[data-room="'+lab+'"]'));
+  if(keep){for(const child of Array.from(root.children))if(child!==keep)child.remove()}
+  else root.replaceChildren();
+  root.className='';root.hidden=false;
   if(state.step==='darkness')state.step='lamp';
   const documentView=false;
   const host=documentView?document.body:document.querySelector('#scene');
   if(root.parentNode!==host)host.append(root);
   root.classList.toggle('document-view',documentView);
-  const s=state.step;root.dataset.step=s;backdrop(null);
+  const s=state.step;root.dataset.step=s;root.style.backgroundImage='none';
   warmNext(s);
   const gallery=['galleryArrival','frames','secret','entrance'].includes(s);
-  const lab=['labArrival','darkness','lamp','paperDiscovery','papers','ink','discovery','record','answers','solved','research','formula','learned','appointment','notice'].includes(s);
   state.mapSeen={clinic:true,...state.mapSeen};
   if(gallery||lab||s==='done')state.mapSeen.gallery=true;
   if(lab||s==='done')state.mapSeen.lab=true;
   if(!['observe','medical','brew','nextRoom','entrance','lamp','papers','appointment'].includes(s))window.ClinicMap?.hide();
   else window.ClinicMap?.show({current:gallery?'gallery':lab?'lab':'clinic',discovered:state.mapSeen});
   if(gallery)pictureWall();
-  else if(['research','ink','discovery','record','answers','solved','formula','learned'].includes(s)){
+  else if(lab==='desk'){
    backdrop(overhead);root.classList.toggle('unlit-desk',!state.lit);
-  }else if(lab)backdrop(state.lit?litRoom:darkRoom);else clinicNode(s);
-  if(['ink','record','discovery','solved','research','formula','learned'].includes(s))deskView();
-  if(lab)addDust();
+  }else if(lab)backdrop(litRoom);else clinicNode(s);
+  if(lab==='desk'&&s!=='answers')deskView();
   if(s==='frames'||(!state.recordDone&&['lamp','papers','record','answers'].includes(s))){
    const skip=tool('跳过小游戏',skipPuzzle);skip.classList.add('game-skip','chapter-puzzle-skip');root.append(skip);
   }
-  if(['labArrival','lamp','appointment'].includes(s))point('旧药剂分析仪',54,32,15,23,inspectOldAnalyzer,false);
-  if(['observe','medical','brew'].includes(s))point('检测治疗留样',20,32,20,13,()=>AnalyzerScene.open(),false);
+  if(['labArrival','lamp','appointment'].includes(s))point('旧药剂分析仪','lab',inspectOldAnalyzer,false);
+  if(['observe','medical','brew'].includes(s))point('检测治疗留样','medicine_analyzer',()=>AnalyzerScene.open(),false);
   if(sequences[s]||s==='treated'){if(!deferDialogue)playLines(s,sequences[s]||treatmentLines());return}
   switch(s){
-   case 'title':SceneCurtain.title('第二章',()=>{},{delayBefore:2400,reveal:'fade'}).then(()=>transition('arrival'));break;
+   case 'title':SceneCurtain.title('第二章',async()=>{
+    await Promise.all(['assets/scene345/door-closed.png','seaside/nox-right.png'].map(src=>PixelArt.prepare(src)));
+    if(!active||state.step!=='title')return;
+    state.step='arrival';state.line=0;state.pageId=null;save();render(null,{deferDialogue:true});
+   },{delayBefore:2400,reveal:'fade'}).then(()=>{if(active&&state.step==='arrival')playLines('arrival',sequences.arrival)});break;
    case 'observe':transition('medical');break;
    case 'medical':
-    idle(2000,()=>cue('点击电脑打开病历，记录本次症状。'));point('打开电脑',13,55,23,29,()=>ComputerScene.open());break;
+    idle(2000,()=>cue('点击电脑打开病历，记录本次症状。'));point('打开电脑','computer',()=>ComputerScene.open());break;
    case 'brew':
-    idle(2000,()=>cue('根据本次症状，在配药柜中配制药剂。'));point('打开配药柜',4,11,15,40,()=>Dispensary.open());break;
+    idle(2000,()=>cue('根据本次症状，在配药柜中配制药剂。'));point('打开配药柜','dispensary',()=>Dispensary.open());break;
    case 'dose':break;
    case 'nextRoom':
-    point('前往隔壁房间',35,4,30,87,()=>{action('前往隔壁房间。');roomTravel('galleryArrival')},false);
+    point('前往隔壁房间','door',()=>{action('前往隔壁房间。');roomTravel('galleryArrival')},false);
     idle(8000,()=>cue('前往隔壁房间。'));break;
    case 'frames':
     if(message)ItemNotice.show(message);
     if(selected!==null)idle(6000,()=>cue('选择想与它交换位置的画作。'));
     else startHints([[8,'这些画的顺序……好像和诊所历史记录里不太一样。',true],[19,'拖动两幅画可以交换位置。']]);break;
    case 'entrance':
-    point('进入隐藏研究室',31,18,38,70,()=>{action('穿过画后的暗道，走进了隐藏研究室。');roomTravel('labArrival')},false);
+    point('进入隐藏研究室','entrance',()=>{action('穿过画后的暗道，走进了隐藏研究室。');roomTravel('labArrival')},false);
     idle(9000,()=>cue('画后露出了一条通道。'));break;
    case 'lamp':
-    point('台灯',31,32,11,22,()=>{if(!state.lit)light();transition('paperDiscovery')},false);
+    point('台灯','lamp',()=>{if(!state.lit)light();transition('paperDiscovery')},false);
     darkReminder();break;
    case 'papers':
-    point('查看桌上的两张纸',36,50,17,7,()=>{state.seenIntro=true;observeInk();action('查看了桌上的实验记录。');transition('ink')},true,{paths:'M 633 506 L 672 479 L 762 483 L 725 512 Z M 759 507 L 793 481 L 881 484 L 853 515 Z'});idle(5000,()=>cue('点击桌上的纸张，看看上面写了什么。'));break;
+    point('查看桌上的两张纸','papers',async()=>{
+     const v=renderVersion;
+     await PixelArt.prepare(overhead,'high');
+     if(v!==renderVersion||!active||GameClock.paused)return;
+     state.seenIntro=true;observeInk();action('查看了桌上的实验记录。');transition('ink');
+    },true);idle(5000,()=>cue('点击桌上的纸张，看看上面写了什么。'));break;
    case 'research':
     idle(2000,()=>thought('research-2','记录旁边还压着一份辅助原料配方。'));
     break;
@@ -493,7 +562,6 @@ window.Chapter2=(()=>{
   await NarrativeDialogue.say({id:row.id,speaker:'player',text:row.text});
   await NarrativeDialogue.hide();
   if(state.step==='research'){
-   root.querySelector('.ch2-aura')?.setAttribute('visibility','visible');
    idle(10000,()=>cue('也许该翻看另一张纸了。'));
   }else if(state.step==='lamp')darkReminder();
   else if(state.step==='record')render();
@@ -501,7 +569,8 @@ window.Chapter2=(()=>{
  function reopenPainting(name){
   const slot=state.order.indexOf(paintingNames.indexOf(name));if(slot>=0)examine(slot);
  }
- return {bookmark,reopenPainting,revisitThought,preview,saved,start,save,report,give,awaitDose:()=>transition('dose'),remix:()=>transition('brew'),
+ return {labAnalyzer,bookmark,reopenPainting,revisitThought,preview,saved,start,save,report,give,awaitDose:()=>transition('dose'),remix:()=>transition('brew'),
+  galleryRevisit,
   get galleryArt(){return [galleryRoom,...art]},
   clear:()=>{try{StoryStorage.removeItem(key)}catch{}},stop:()=>{active=false;renderVersion++;GameClock.clearTimeout(hintTimer);root.hidden=true;document.body.classList.remove('in-chapter-two')},get active(){return active},get dose(){return state?.dose},get step(){return state?.step}};
 })();

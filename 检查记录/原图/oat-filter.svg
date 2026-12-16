@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="533" height="640" viewBox="0 0 533 640">
+<defs>
+<linearGradient id="glass">
+ <stop stop-color="#e6c4ab" stop-opacity=".66"/><stop offset=".16" stop-color="#efd6ba" stop-opacity=".47"/>
+ <stop offset=".5" stop-color="#e3d1b9" stop-opacity=".31"/><stop offset=".87" stop-color="#c6b9aa" stop-opacity=".37"/>
+ <stop offset="1" stop-color="#dfc7b0" stop-opacity=".61"/>
+</linearGradient>
+<linearGradient id="rim" x2="0" y2="1">
+ <stop stop-color="#f3dcbd"/><stop offset=".44" stop-color="#dcc1a6"/><stop offset="1" stop-color="#b9987e"/>
+</linearGradient>
+<linearGradient id="brass">
+ <stop stop-color="#865738"/><stop offset=".18" stop-color="#bf8c56"/>
+ <stop offset=".45" stop-color="#cf9e64"/><stop offset=".85" stop-color="#a97247"/><stop offset="1" stop-color="#805037"/>
+</linearGradient>
+<linearGradient id="flat" x2="0" y2="1">
+ <stop stop-color="#cc9d68"/><stop offset=".19" stop-color="#c28a56"/>
+ <stop offset=".88" stop-color="#a76d43"/><stop offset="1" stop-color="#855238"/>
+</linearGradient>
+<linearGradient id="enamel" x2="0" y2="1">
+ <stop stop-color="#e6cfae"/><stop offset=".1" stop-color="#dcc09f"/><stop offset=".85" stop-color="#c8a27c"/><stop offset=".95" stop-color="#b38560"/><stop offset="1" stop-color="#8d5c43"/>
+</linearGradient>
+<linearGradient id="liquid" x1="0" y1="0" x2=".25" y2="1">
+ <stop stop-color="#e7b273"/><stop offset=".55" stop-color="#ce8c50"/><stop offset="1" stop-color="#b77041"/>
+</linearGradient>
+<!-- Grain clipped to the artwork, leaving the background transparent. -->
+<filter id="grain" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency=".31 .48" numOctaves="3" seed="13"/>
+ <feColorMatrix values=".88 .16 .08 0 -.04 .86 .15 .08 0 -.06 .83 .15 .08 0 -.08 0 0 0 0 .115"/>
+ <feComposite in2="SourceAlpha" operator="in"/>
+ <feBlend in2="SourceGraphic" mode="overlay"/>
+</filter>
+
+</defs>
+<g filter="url(#grain)" stroke-linejoin="round" stroke-linecap="round">
+<!-- Common weighted base, two posts and screw collars. -->
+<ellipse cx="261" cy="601" rx="245" ry="20" fill="#3f251f" opacity=".29"/>
+<path d="M43 555H480Q496 555 498 567L503 593Q503 608 485 608H36Q17 608 18 595L24 568Q25 555 43 555" fill="#87573d"/>
+<path d="M42 555H478Q496 555 498 568L501 588Q503 599 488 599H33Q18 599 21 588L24 568Q26 555 42 555" fill="url(#enamel)"/>
+<path d="M46 556H475Q495 556 495 565L497 574Q498 580 484 580H35Q22 580 26 573L29 562Q31 556 46 556" fill="#ddbc98"/>
+<path d="M61 594H445" stroke="#a87554" stroke-width="3" opacity=".65"/>
+<g fill="url(#brass)">
+ <rect x="49" y="108" width="15" height="460" rx="5"/>
+ <rect x="432" y="143" width="16" height="425" rx="5"/>
+ <path d="M32 566L37 538Q38 532 44 532H69Q76 532 77 539L81 566Q70 578 32 566"/>
+ <path d="M415 566L420 538Q421 532 427 532H452Q459 532 460 539L464 566Q453 578 415 566"/>
+</g>
+<g fill="#d9ab79"><ellipse cx="57" cy="108" rx="7.5" ry="3"/><ellipse cx="440" cy="143" rx="8" ry="3"/></g>
+<!-- Retort clamp attached to left post; spout touches rod start. -->
+<g transform="translate(0 56)">
+<rect x="53" y="75" width="95" height="13" rx="4" fill="url(#flat)"/>
+<path d="M56 74L148 120" fill="none" stroke="#885637" stroke-width="17"/>
+<g transform="translate(211 68) rotate(24) translate(-122 0)">
+ <path d="M2 2H122L110 15V102Q110 115 53 115Q-1 115 -1 102V12Z" fill="url(#glass)" stroke="#dabe9e" stroke-width="4"/>
+ <path d="M5 67L104 23V100Q104 110 55 110Q5 110 5 99Z" fill="url(#liquid)"/>
+ <ellipse cx="54.5" cy="45" rx="54" ry="6" transform="rotate(-24 54.5 45)" fill="#e7b477"/>
+ <path d="M-4 2C-7 -8 89 -9 111 -3L122 0Q95 12 2 8Q-7 8 -4 2Z" fill="#ad896c" stroke="url(#rim)" stroke-width="5"/>
+ <path d="M6 4Q68 -5 106 1Q64 6 6 4" fill="#956c55"/>
+ <path d="M76 32H98M86 42H98M76 52H98M86 62H98M76 72H98M86 82H98M76 92H98" fill="none" stroke="#ead7b9" stroke-width="3" opacity=".8"/>
+ <path d="M10 17Q6 34 10 50M10 74L11 96" fill="none" stroke="#ebd7bc" opacity=".46" stroke-width="5"/>
+ <path d="M-9 65Q12 72 49 72V91Q10 91 -9 83Z" fill="url(#flat)"/>
+ <path d="M35 72Q54 68 60 74L59 89Q56 94 37 91Z" fill="#896348"/>
+</g>
+<rect x="40" y="65" width="33" height="35" rx="6" fill="url(#brass)"/>
+<circle cx="56" cy="82" r="8" fill="#785039"/><path d="M53 85l6-6" stroke="#bd9169" stroke-width="3"/>
+</g>
+<!-- Lower vessel matches the original animated liquid mask in brew-finish.js. -->
+<ellipse cx="272" cy="571" rx="109" ry="11" fill="#543728" opacity=".35"/>
+<path d="M247 350Q247 344 271 344T296 350V408C296 425 372 535 370 549Q370 579 271 579T171 549C169 534 247 426 247 408Z" stroke="#caa987" stroke-width="6" fill="url(#glass)"/>
+<path d="M253 361V408Q253 414 245 427L184 539M359 542L297 428" fill="none" stroke="#e4cbb0" stroke-opacity=".63" stroke-width="5"/>
+<path d="M239 347C239 335 304 335 304 347V356C304 366 239 366 239 356Z" fill="url(#rim)"/>
+<ellipse cx="271.5" cy="347" rx="26" ry="5" fill="#785442"/>
+<path d="M258 315V388Q272 397 285 388V315Z" stroke="#d7b79a" fill="url(#glass)" stroke-width="4"/>
+<path d="M242 353Q271 362 301 353" stroke="#e3c6a5" fill="none" stroke-width="6"/>
+<!-- Glass cone above the receiving flask. The paper never projects beyond the glass rim. -->
+<path d="M153 172Q264 183 391 172L285 320Q275 325 258 320Z" fill="url(#glass)" stroke="#e0c4a4" stroke-width="6"/>
+<ellipse cx="272" cy="172" rx="118" ry="17" fill="#926e5a" stroke="#dabea3" stroke-width="7"/>
+<path d="M184 196Q273 211 360 196L278 308Q272 312 265 308Z" fill="#dcc4a3"/>
+<path d="M201 204L269 303L222 205M253 205L271 307L274 206M317 205L275 303L345 201" fill="#c6a481"/>
+<path d="M184 196Q261 171 360 196Q269 219 184 196" fill="#e3caac"/>
+<path d="M197 197Q277 181 349 197Q282 212 197 197" fill="#ad835e"/>
+<path d="M211 124L246 218" fill="none" stroke="#d5bd9e" stroke-width="16"/>
+<path d="M211 124L246 218" fill="none" stroke="#f0dec1" stroke-width="7" stroke-opacity=".69"/>
+<path d="M163 177Q272 202 382 177" fill="none" stroke="#e1c4a4" stroke-width="6"/>
+<path d="M222 212L260 260L282 295L322 214Q270 227 222 212" fill="#eed9bd" opacity=".39"/>
+<path d="M334 274H442" fill="none" stroke="#916044" stroke-width="14"/>
+<path d="M334 270H442" fill="none" stroke="#c48e58" stroke-width="5"/>
+<rect x="423" y="251" width="34" height="44" rx="6" fill="url(#brass)"/>
+<path d="M454 271H469" stroke="#895334" stroke-width="11"/>
+<rect x="463" y="258" width="12" height="28" rx="5" fill="url(#brass)"/>
+<path d="M216 263Q272 285 334 263L334 279Q269 298 216 279Z" fill="url(#flat)"/>
+<path d="M217 263Q272 282 333 263" stroke="#d5aa79" fill="none" stroke-width="4"/>
+</g>
+</svg>
+

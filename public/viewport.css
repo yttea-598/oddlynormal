@@ -1,0 +1,109 @@
+/* 画面延至整窗，文字和 HUD 只用视口内的安全字级。素材、人物、光晕、热区
+   以下面同一个 1672 × 941 画幅等比变换，不能各自使用 object-fit:cover。 */
+:root{
+ --unitW:1vw;--unitH:1dvh;--frameX:0px;--frameY:0px;
+ --unitMin:min(var(--unitW),var(--unitH));--unitMax:max(var(--unitW),var(--unitH));
+ --viewW:100vw;
+ background:#241b21;
+}
+@media(aspect-ratio > 6/5){
+ :root{
+  --unitW:min(1vw,calc(1672dvh / 941));
+  --unitH:min(1dvh,calc(941vw / 1672));
+  /* 16:10 屏幕使用全高。局部裁去边缘装饰，预留右侧密码锁、底部纸张。 */
+  --viewW:min(113vw,calc(106dvh * 1672 / 941),max(100vw,calc(100dvh * 1672 / 941)));
+ }
+ body{position:fixed;inset:0;margin:0;width:100%;height:100dvh;contain:layout paint}
+ #chapter-two.research-desk{width:100%;height:100%}
+ #stage #scene,#cabinet-scene .cabinet-frame{
+  width:var(--viewW);height:auto;aspect-ratio:1672/941
+ }
+ /* 几种章节共用的顶层界面仍然占据整窗，避免偏向左上。 */
+ #inventory-reader:not([data-type=comparison]),#history-player,#pause-screen,#craft-tutorial,
+ .wound-closeup:modal,#chapter-three>.c4-reward{
+  width:100vw;height:100dvh
+ }
+ #inventory-reader[data-type=comparison]{margin:auto}
+ #register-scene .register-frame{width:min(182vw,188dvh)}
+ #computer-scene .computer-frame{width:min(205vw,224dvh)!important}
+ /* 工作台按钮需要靠边。以实际台面定位，字级和器具保留原先的约束。 */
+ #dispensary .bench-layout{
+  width:min(100vw,200dvh);height:min(100dvh,65vw)
+ }
+ /* 台灯和旧分析仪的文字避开画幅裁剪。 */
+ #chapter-two .desk-actions{bottom:max(1.5%,calc(50% - 48dvh))}
+ #chapter-three>.ch3-actions:not(.below-document){bottom:max(3%,calc(50% - 47dvh))}
+ /* 研究室最靠右的藤篮占到了原图宽度的 97.6%。镜头向右轻移，与地图一致。 */
+ #scene:has(>#chapter-three.research-lamp-on:not([hidden]),>#chapter-two:not([hidden])>.ch2-scenery:is(.clutter-dark-room,.research-lamp-on)),
+ .map-room-visit .map-visit-frame.map-lab{left:calc(50% - max(0px,(var(--viewW) - 100vw) * .34))}
+}
+/* 在竖屏维持完整的物品视野，保留拖动、阅读与交付的有效高度。 */
+@media(max-aspect-ratio:6/5){
+ #stage #scene{width:100%;height:auto;aspect-ratio:1672/941;overflow:visible}
+ #chapter-three.has-scenery[data-step^="c4-"]{--clue-pan:0px}
+ #dispensary .bench-layout{
+  contain:layout;
+  --unitH:min(1dvh,max(.7vw,5.9px));
+  height:calc(100 * var(--unitH));
+ }
+}
+#stage,.map-room-visit{width:100vw;height:100dvh}
+.map-room-visit .map-visit-frame,
+#encounter-scene .encounter-background{
+ inset:50% auto auto 50%;width:var(--viewW);height:auto;aspect-ratio:1672/941;
+ transform:translate(-50%,-50%);margin:0;max-width:none;max-height:none
+}
+/* 画幅过窄或过宽时，仅在剩余空间延续当前场景的柔和底色，不放大到丢失互动区。 */
+@media(aspect-ratio < 1.58),(aspect-ratio > 1.88){
+ #stage:has(#background[src])::before,
+ .map-room-visit::before,
+ #encounter-scene .encounter-visual:has(.encounter-background[src]:not([hidden]))::before,
+ #cabinet-scene:not([hidden])::before,
+ #computer-scene:not([hidden])::before,
+ #register-scene:not([hidden])::before,
+ #dispensary:not([hidden])::before{
+  content:"";position:absolute;inset:-6%;pointer-events:none;
+  background:var(--bleed-art,url('seaside/clinic2.png')) center/cover no-repeat;
+  filter:blur(clamp(18px,4vmin,52px)) brightness(.7) saturate(.8)
+ }
+ #chapter-three[data-step=floor],
+ #chapter-two.research-desk,
+ #chapter-two:is([data-step=labArrival],[data-step=lamp],[data-step=paperDiscovery],[data-step=papers]),
+ #chapter-three:is([data-step=oldLab],[data-step=archiveLab]){box-shadow:none}
+ #stage:has(#chapter-two:not([hidden])>.ch2-scenery[style*="side-door.png"]){--bleed-art:url('seaside/side-door.png')}
+ #stage:has(#chapter-two:not([hidden])>.ch2-scenery[style*="/door.png"]){--bleed-art:url('seaside/door.png')}
+ #stage:has(#chapter-two:not([hidden])>.ch2-scenery[style*="gallery-wall.png"]),
+ .map-room-visit:has(.map-gallery){--bleed-art:url('seaside/gallery-wall.png')}
+ #stage:has(#chapter-two:not([hidden])>.ch2-scenery[style*="lab.png"],#chapter-three.research-lamp-on:not([hidden])),
+ .map-room-visit:has(.map-lab){--bleed-art:url('seaside/lab.png')}
+ #stage:has(#chapter-two:not([hidden])>.ch2-scenery[style*="desk-"]){--bleed-art:url('seaside/desk-docs.png')}
+ #stage:has(#chapter-three:not([hidden])[style*="archive2.png"]),
+ .map-room-visit:has(.map-basement){--bleed-art:url('seaside/archive2.png')}
+ #encounter-scene .encounter-visual{--bleed-art:url('seaside/door.png')}
+ #encounter-scene .encounter-visual:has([src*="shoes.png"]){--bleed-art:url('seaside/shoes.png')}
+ #encounter-scene .encounter-visual:has([src*="goggles.png"]){--bleed-art:url('seaside/goggles.png')}
+ #cabinet-scene{--bleed-art:url('seaside/cabinet-closed.png')}
+ #computer-scene{--bleed-art:url('seaside/monitor.png')}
+ #register-scene{--bleed-art:url('seaside/ledger.png')}
+ #dispensary{--bleed-art:url('seaside/A.png')}
+}
+/* 第四章保留胶片取景框及对白间距，框外延续当前画格，避免露出诊室。 */
+#chapter-three[data-step=c4-memory]::before{
+ content:"";position:absolute;pointer-events:none;inset:calc(50% - 58dvh) calc(50% - 58vw);
+ background:var(--third-art) center/cover no-repeat;
+ filter:blur(clamp(18px,4vmin,52px)) brightness(.72) saturate(.7)
+}
+#stage #scene:has(>#chapter-three[data-step=c4-memory]:not([hidden])){overflow:visible}
+
+/* 对白使用独立的屏幕坐标。放映画格按剩余高度缩放，换片时只移动画片。 */
+#chapter-three[data-step=c4-memory]{
+ --film-inset:max(4px,calc(50% - 50dvh + 4px));
+ --film-caption:calc(clamp(111px,11.3 * var(--unitW),158px) + 8px);
+ --film-max:78%;
+}
+@media(max-aspect-ratio:6/5){#chapter-three[data-step=c4-memory]{--film-max:calc(100% - 8px)}}
+#chapter-three[data-step=c4-memory] :is(.c4-memory-shot,.c4-memory-frame){
+ inset:var(--film-inset) auto auto 50%;transform:translateX(-50%);
+ height:min(var(--film-max),calc(50% + 47.4dvh - var(--film-caption) - var(--film-inset)));
+ width:auto;aspect-ratio:1672/941;box-sizing:border-box;
+}

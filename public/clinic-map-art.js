@@ -1,35 +1,60 @@
-// Hand-drawn SVG furniture keeps the map sharp at every display size.
+// A fold-out clinic plan. The viewBox and artwork always stop at explored rooms.
 window.ClinicMapArt=(()=>{
- const use=(id,x,y,s=1)=>`<use href="#cm-${id}" transform="translate(${x} ${y}) scale(${s})"/>`;
  const defs=`<defs>
- <pattern id="cm-tiles" width="36" height="36" patternUnits="userSpaceOnUse"><rect width="36" height="36" fill="#e9dfcc"/><path d="M36 0H0V36" fill="none" stroke="#d5c8b5" stroke-width=".7"/></pattern>
- <g id="cm-chair" stroke="#71616a" stroke-width="2.4" stroke-linejoin="round"><path d="M10 10V5L15 0H43L48 5V10" fill="#a69987"/><path d="M8 12L13 7H45L50 12V48L45 55H13L8 48Z" fill="#c8bca6"/><path d="M14 17H44V43H14Z" fill="#d5cab5"/><path d="M8 24H2V43H9M50 24H56V43H49M15 55V60H43V55" fill="#ab9c87"/></g>
- <g id="cm-cabinet" stroke="#74646a" stroke-width="2.5"><path d="M0 0H58V108H0Z" fill="#ad9d87"/><path d="M4 6H54V17H4Z" fill="#c5b79d"/><path d="M6 21H52V93H6Z" fill="#776e65"/><path d="M8 54H50M8 83H50" stroke="#c0af8f" stroke-width="5"/><g fill="#d3c6a5"><path d="M14 28H21V34L24 37V49H11V37L14 34Z"/><path d="M34 28H41V34L44 37V49H31V37L34 34Z"/><path d="M16 63H23V69L26 72V79H13V72L16 69Z"/><path d="M35 62H42V67L45 70V79H32V70L35 67Z"/></g><path d="M6 98H52" stroke="#d4c5ab"/></g>
- <g id="cm-drawers" stroke="#78666a" stroke-width="2.4"><rect width="56" height="133" fill="#a79783"/><path d="M4 5H52V38H4ZM4 45H52V79H4ZM4 86H52V125H4Z" fill="#c4b39a"/><path d="M22 17H35V23H22ZM22 58H35V64H22ZM22 100H35V106H22Z" fill="#e5d8bd"/><path d="M7 10H49M7 50H49M7 91H49" stroke="#d7c7ac"/></g>
- <g id="cm-monitor" stroke="#71636a" stroke-width="2.2"><path d="M0 0H56L60 4V37H0Z" fill="#b3a893"/><path d="M6 6H53V28H6Z" fill="#858b8b"/><path d="M9 9H49M8 24H52" stroke="#a7aca4" stroke-width="1.2"/><path d="M23 37V43H40V37M17 44H46V48H17Z" fill="#92877a"/></g>
- <g id="cm-desk" stroke="#76646a" stroke-width="2.6"><path d="M3 18H137V103H3Z" fill="#ac987b"/><path d="M0 4L5 0H135L140 4V85L135 91H5L0 85Z" fill="#c8b69b"/><path d="M6 7H134V80H6Z" fill="#d4c5aa"/><path d="M11 86V99M129 86V99M43 94H99" stroke="#796963"/><path d="M11 75H130M114 13H128" stroke="#b6a285" stroke-width="1.3"/><rect x="10" y="-4" width="33" height="53" fill="#eee7d3"/><path d="M15 6H37M15 13H37M15 20H37M15 27H34M15 34H37" stroke="#b4a58b" stroke-width="1.2"/>${use('monitor',64,19,.85)}</g>
- <g id="cm-book" stroke="#8b796c" stroke-width="1.5"><path d="M0 2Q14-3 28 4Q42-3 56 2V37Q42 32 28 39Q14 32 0 37Z" fill="#f1e7ce"/><path d="M28 5V35"/><path d="M5 8L23 10M5 14L23 16M5 20L23 22M5 26L23 28M33 10L51 8M33 16L51 14M33 22L51 20M33 28L51 26" stroke="#bbac92" stroke-width="1"/></g>
- <g id="cm-reading-table" stroke="#76656a" stroke-width="2.5"><path d="M0 8H141V88H0Z" fill="#a8947d"/><path d="M-6 2L0-4H141L147 2V75L141 81H0L-6 75Z" fill="#c5b397"/><path d="M1 3H140V73H1Z" fill="#d4c4a8"/>${use('book',43,18)}<path d="M6 82V93M135 82V93"/></g>
- <g id="cm-analyzer" stroke="#75676d" stroke-width="2.3"><path d="M0 0H65V85L60 94H5L0 85Z" fill="#b3a68f"/><path d="M6 7H59V55H6Z" fill="#777c78"/><path d="M11 34H19L23 22L28 44L34 29L39 35H53" fill="none" stroke="#c9c7a4" stroke-width="2"/><path d="M8 62H27V78H8Z" fill="#e1d2b2"/><circle cx="42" cy="66" r="4" fill="#a8ad8d"/><circle cx="54" cy="66" r="4" fill="#c9b58e"/><path d="M36 78H59M8 87H56" stroke-width="2"/></g>
- <g id="cm-old-analyzer" stroke="#74666c" stroke-width="2.5"><path d="M0 0H111V70H0Z" fill="#b3a48e"/><path d="M6 7H47V35H6Z" fill="#8b9183"/><path d="M12 25H19L25 16L31 29L39 20" fill="none" stroke="#c7c8aa"/><path d="M57 8H104V35H57Z" fill="#a49483"/><path d="M65 11V30M77 11V30M90 11V30M100 11V30" stroke="#c6b9a1" stroke-width="5"/><path d="M6 42H38V49H6Z" fill="#d1b98f"/><circle cx="16" cy="59" r="5" fill="#ad9285"/><circle cx="35" cy="59" r="5" fill="#a3a48c"/><circle cx="61" cy="53" r="9" fill="#cfbfa4"/><circle cx="92" cy="53" r="9" fill="#cfbfa4"/><path d="M61 46V53M92 46V53"/></g>
- <g id="cm-lamp" stroke="#71636c" stroke-width="2.5" stroke-linejoin="round"><path d="M8 70H52L57 75H3Z" fill="#b8a58c"/><path d="M27 69L17 38L40 11" fill="none" stroke-width="5"/><circle cx="17" cy="38" r="4" fill="#d7c4a2"/><path d="M38 6L48 8L63 27L40 41L31 18Z" fill="#c4b193"/><path d="M43 39L63 29L80 72L45 72Z" fill="#e0c789" opacity=".6" stroke="none"/><path d="M34 16L48 10" stroke="#e1d2b3"/></g>
- <g id="cm-painting" stroke="#786971" stroke-width="2.3"><rect width="42" height="44" fill="#b4a287"/><rect x="5" y="5" width="32" height="34" fill="#ece1c7"/><path d="M11 31L20 18L27 27L31 20L34 34H10Z" fill="#a1a18b" stroke="none"/><circle cx="14" cy="14" r="4" fill="#cfb989" stroke="none"/></g>
- <g id="cm-bookcase" stroke="#77666b" stroke-width="2.4"><rect width="58" height="164" fill="#a5957f"/><path d="M5 7H53V156H5Z" fill="#766b61"/><path d="M6 48H52M6 98H52M6 148H52" stroke="#c1ad8e" stroke-width="4"/><g stroke-width="1.7" fill="#c6b79c"><path d="M11 14H18V44H11ZM21 14H28V44H21ZM31 18H39V44H31ZM40 12H47V44H40ZM11 59H18V94H11ZM20 63H27V94H20ZM30 56H37V94H30ZM40 59H47V94H40ZM11 109H18V144H11ZM21 108H28V144H21ZM31 115H39V144H31ZM40 106H47V144H40Z"/></g></g>
- <g id="cm-plant" stroke="#777264" stroke-width="2"><path d="M13 34L16 59H38L42 34Z" fill="#baa790"/><path d="M11 34H43V40H11Z" fill="#d0bda0"/><path d="M27 36V8" fill="none"/><path d="M26 30C2 33 0 14 9 14C21 15 26 30 26 30ZM29 24C49 23 54 6 44 9C35 10 29 24 29 24ZM27 21C8 15 13-2 21 1C27 7 27 21 27 21ZM27 15C26-5 40-3 38 7Z" fill="#9a9e7c"/></g>
- <g id="cm-crates" stroke="#79696b" stroke-width="2"><path d="M0 23H44V61H0ZM48 23H92V61H48ZM23-17H69V21H23Z" fill="#b6a388"/><path d="M3 25H41V34H3ZM51 25H89V34H51ZM26-14H66V-5H26Z" fill="#c9b89a"/><path d="M16 40H29V47H16ZM64 40H77V47H64ZM39 1H52V8H39Z" fill="#e3d5b6"/></g>
+ <pattern id="cm-boards" width="84" height="44" patternUnits="userSpaceOnUse">
+  <path fill="#e9c397" d="M0 0H84V44H0Z"/><path d="M0 0H84M0 22H84M18 0V22M61 22V44" fill="none" stroke="#bb8059" opacity=".46" stroke-width="1.8"/>
+  <path d="M5 29h28m-18 7h32M47 7h26" fill="none" stroke="#fff0c9" opacity=".54" stroke-width="2"/>
+ </pattern>
+ <g id="cm-cupboard" stroke="#805335" stroke-width="3">
+  <rect width="46" height="126" rx="5" fill="#a56341"/><rect x="3" y="-4" width="40" height="121" rx="3" fill="#bb7f4b"/>
+  ${[3,40,77].map(y=>'<g transform="translate(7 '+y+')"><rect width="32" height="32" rx="2" fill="#da9e63"/><path d="M27 11V21" stroke="#ffde97" stroke-width="4"/></g>').join('')}
+ </g>
+ <g id="cm-chair"><rect y="6" width="58" height="47" rx="13" fill="#743f31" opacity=".35"/><rect width="58" height="46" rx="13" fill="#b65c44" stroke="#804833" stroke-width="3"/><rect x="8" y="10" width="42" height="30" rx="9" fill="#f3af83"/><path d="M4 23V11Q4 5 11 5H47Q54 5 54 11V23" fill="none" stroke="#d47955" stroke-width="6" stroke-linecap="round"/></g>
+ <g id="cm-table">
+  <rect y="6" width="150" height="73" rx="5" fill="#8e5736"/>
+  <rect width="150" height="71" rx="5" fill="#ca8556" stroke="#814d35" stroke-width="3"/>
+  <path d="M4 5H145" stroke="#f5bd81" stroke-width="3"/>
+  <path fill="#ffeac0" stroke="#a6794d" stroke-width="2" d="M71 18l27 -4 6 37-27 4Z"/>
+  <path d="M78 26l16 -2m-15 8l16 -2m-15 8l12 -2" stroke="#b97553" stroke-width="2"/>
+  <circle cx="125" cy="25" r="10" fill="#f5dfa9" stroke="#7a4634" stroke-width="2"/>
+  <circle cx="125" cy="25" r="6" fill="#7d4c33"/>
+ </g>
+ <g id="cm-monitor" stroke="#704632" stroke-width="2.5"><rect width="46" height="33" rx="6" fill="#ffe3b0"/><rect x="6" y="4" width="34" height="22" rx="3" fill="#486273"/><path d="M8 39H38L42 48H4Z" fill="#ffdead"/></g>
+ <g id="cm-carpet"><rect width="198" height="234" rx="10" fill="#709594"/><rect x="7" y="7" width="184" height="220" rx="7" stroke="#f4e4b7" fill="none" stroke-width="4"/><rect x="14" y="14" width="170" height="206" rx="3" stroke="#aac0a6" fill="none" stroke-width="2"/></g>
+ <g id="cm-frame"><rect width="45" height="44" rx="3" fill="#af724c" stroke="#794931" stroke-width="3"/><rect x="5" y="5" width="35" height="34" fill="#ffe3b8"/><circle cx="15" cy="14" r="5" fill="#d88950"/><path d="M7 34L20 21L24 25L32 16L38 23V34Z" fill="#598080"/></g>
+ <g id="cm-flask" stroke="#f5e4bf" stroke-width="3"><path d="M7 0H25V13Q25 17 31 21V42Q31 45 28 45H4Q1 45 1 42V21Q7 17 7 13Z" fill="#c0c8b5"/><path d="M3 25H29V42H3Z" stroke="none" fill="#497680"/><path d="M6 0H26" stroke="#754731" stroke-width="7"/></g>
  </defs>`;
- function plaque(x,y,w,label){return `<g class="map-plaque"><path d="M${x-w/2+9} ${y-23}H${x+w/2-9}L${x+w/2} ${y-14}V${y+14}L${x+w/2-9} ${y+23}H${x-w/2+9}L${x-w/2} ${y+14}V${y-14}Z" fill="#66545c" stroke="#b8a58e" stroke-width="2"/><text x="${x}" y="${y+8}" text-anchor="middle">${label}</text></g>`}
- function shell(x,y,w,h){return `<rect class="map-room-floor" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#cm-tiles)"/><rect class="room-outline" x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#5e4d58" stroke-width="17"/><path d="M${x+12} ${y+h-13}H${x+w-12}" stroke="#cfc0aa" stroke-width="3"/>`}
+ const use=(id,x,y,s=1)=>`<use href="#cm-${id}" transform="translate(${x} ${y}) scale(${s})"/>`;
+ function room(x,y,w,h,name,furniture){
+  const cw=Math.min(w-20,Math.max(150,name.length*33+32));
+  return `<g transform="translate(${x} ${y})">
+   <rect width="${w}" y="8" height="${h}" rx="9" fill="#a7795f"/>
+   <rect class="map-room-floor" width="${w}" height="${h}" rx="9" fill="url(#cm-boards)"/>
+   <rect class="room-outline" width="${w}" height="${h}" rx="9" stroke="#704530" stroke-width="9" fill="none"/>
+   <path d="M7 10H${w-7}V${h-8}" stroke="#a6714a" fill="none" stroke-width="5"/>
+   ${furniture}
+   <g class="map-plaque" transform="translate(${w/2} ${h-38})">
+    <path d="M${-cw/2} -22H${cw/2}V22H${-cw/2}Z" stroke="#f5d299" stroke-width="3" fill="#3c5b63" stroke-linejoin="round"/>
+    <text text-anchor="middle" y="10">${name}</text>
+   </g></g>`;
+ }
  const rooms={
- clinic:shell(70,65,315,440)+use('cabinet',96,122,.86)+use('analyzer',96,290,.83)+use('chair',215,111,.8)+use('desk',170,168)+use('chair',211,299)+use('drawers',312,258,.91)+plaque(228,437,156,'诊疗室'),
- gallery:shell(575,65,355,440)+[620,674,728,782].map(x=>use('painting',x,107,.93)).join('')+use('bookcase',846,176)+use('chair',713,222,.8)+use('reading-table',671,282)+use('chair',710,376,.8)+use('chair',633,306,.67)+use('chair',823,306,.67)+use('plant',853,417,.82)+plaque(751,452,171,'隔壁房间'),
- lab:shell(385,65,190,440)+use('lamp',438,122)+use('old-analyzer',423,206)+plaque(480,327,155,'隐藏房间1'),
- basement:shell(350,640,580,166)+use('drawers',372,660,.87)+use('drawers',427,660,.87)+use('desk',607,720,.69)+use('crates',813,733,.93)+plaque(655,675,183,'隐藏房间2')
+  clinic:room(38,40,336,348,'诊疗室',use('carpet',69,34)+use('cupboard',16,44)+use('cupboard',278,92)+
+   use('chair',139,54)+use('table',93,128)+use('monitor',105,140)+use('chair',143,217,.85)+use('flask',24,211)),
+  gallery:room(654,40,336,348,'隔壁房间',[46,111,180,245].map(x=>use('frame',x,30)).join('')+
+   use('cupboard',20,115)+use('cupboard',270,115)+use('table',93,111)+use('flask',111,125)+
+   use('chair',96,218,.86)+use('chair',190,218,.86)),
+  lab:room(410,40,208,348,'隐藏研究室',use('table',29,50)+use('monitor',42,59)+use('flask',43,165)+use('flask',91,165)+use('flask',139,165)),
+  basement:room(188,516,652,192,'地下室',use('cupboard',22,38)+use('cupboard',82,38)+use('table',251,30)+use('monitor',265,42)+
+   use('cupboard',520,38)+use('cupboard',580,38))
  };
- function stairs(){return `<g class="map-stairs" aria-label="已发现楼梯"><path d="M437 388H523V478H437Z" fill="#6d6367" stroke="#b3a38c" stroke-width="3"/><path d="M443 393H476V406H443ZM443 409H476V422H443ZM443 425H476V438H443ZM443 441H476V454H443ZM443 457H476V472H443Z" fill="#c9bba0" stroke="#8c7c72" stroke-width="1.5"/><path d="M496 407V443M485 434L496 445L507 434" stroke="#eee1c0" stroke-width="6" fill="none"/></g>`}
- function door(x){return `<path d="M${x-26} 498H${x+26}V516H${x-26}Z" fill="#e6dac5"/><path d="M${x-29} 493V516M${x+29} 493V516" stroke="#5e4d58" stroke-width="6"/>`}
- function corridor(seen){return seen.gallery?`<path d="M222 504V556H751V504" fill="none" stroke="#5e4d58" stroke-width="62"/><path d="M222 504V556H751V504" fill="none" stroke="#e2d5bf" stroke-width="43"/>`:''}
- function connection(){return `<path d="M480 480V599H654V628" stroke="#eee4ce" stroke-width="12" fill="none"/><path d="M480 480V599H654V628" stroke="#826d64" stroke-width="4" stroke-dasharray="9 6" fill="none"/><path d="M643 619L654 634L665 619" fill="none" stroke="#826d64" stroke-width="4"/>`}
- function marker(room){const [x,y]={clinic:[222,524],gallery:[751,524],lab:[480,521],basement:[330,724]}[room]||[222,524];return `<g class="map-position" transform="translate(${x} ${y})" aria-label="当前位置"><path d="M0-16L18 15L0 9L-18 15Z" fill="#e9c77f" stroke="#fbf2da" stroke-width="9" stroke-linejoin="round"/><path d="M0-16L18 15L0 9L-18 15Z" fill="#e9c77f" stroke="#725a50" stroke-width="3" stroke-linejoin="round"/></g>`}
+ function stairs(){return '<g aria-label="已发现的入口"><rect x="482" y="274" width="64" height="40" rx="3" fill="#75533d" stroke="#513927" stroke-width="4"/><path d="M495 282h38m-38 10h38m-38 10h38" stroke="#e2b178" stroke-width="4"/></g>'}
+ const door=x=>`<path d="M${x-30} 389h60" stroke="#eac798" stroke-width="19"/><path d="M${x-31} 380v20m62-20v20" stroke="#73452e" stroke-width="6"/>`;
+ const corridor=seen=>seen.gallery?'<path d="M206 396V452H822V396" fill="none" stroke="#805737" stroke-width="29" stroke-linejoin="round"/><path d="M206 396V452H822V396" fill="none" stroke="#e8bd86" stroke-width="21" stroke-linejoin="round"/>':'';
+ const connection=()=>'<path d="M514 393V510" stroke="#f6e7c9" stroke-width="16"/><path d="M514 399V508" stroke="#973e34" stroke-width="6" stroke-dasharray="8 7"/><path d="M499 492l15 16 15-16" stroke="#973e34" stroke-width="6" fill="none"/>';
+ function marker(room){
+  const [x,y]={clinic:[206,414],gallery:[822,414],lab:[514,414],basement:[154,623]}[room];
+  return `<g class="map-position" transform="translate(${x} ${y})" pointer-events="none"><path d="M0 20 Q-23 -2 -23 -14a23 23 0 1 1 46 0 Q23 -2 0 20" fill="#ac4339" stroke="#fff1c9" stroke-width="5"/><path d="M-12 -14H12M0 -26V-2" stroke="#fff0cf" stroke-width="6"/></g>`;
+ }
  return {defs,rooms,stairs,door,corridor,connection,marker};
 })();

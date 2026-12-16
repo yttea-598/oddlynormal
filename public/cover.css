@@ -1,0 +1,127 @@
+/* The same original title and entry controls appear on all three covers. */
+@layer seafront {
+ .title-home{background:#2d3446!important}
+ .title-world{--axis:24%;--menu-width:29%;--title-width:34%;--ink:#fff0cb;--dim:#dfc39c;--edge:#d5a86f;--plate:#273047ed;--rest:#303549ec;--lift:#673d45;--bottom:#20293ee8;--rim:1px solid var(--edge);width:100%!important;height:100%!important}
+ .title-world .title-art{inset:0!important;transform:none!important;width:100%!important;height:100%!important}
+ .title-art .title-landscape{object-fit:cover!important}
+ .title-art .title-identity{top:10.3%!important;left:var(--axis)!important;transform:translateX(-50%)!important;width:var(--title-width)!important;isolation:isolate;pointer-events:none}
+ .title-identity:after{content:'';position:absolute;top:110%;left:5%;width:90%;height:1.4vw;background:center / 100% auto no-repeat url("data:image/svg+xml,%3Csvg viewBox='0 0 390 16' xmlns='http://www.w3.org/2000/svg' fill='%23ecc38a'%3E%3Cpath d='M0 8l155-1v2zM390 8L235 7v2zM195 0l8 8-8 8-8-8zM174 5l3 3-3 3-3-3zM216 5l3 3-3 3-3-3z'/%3E%3C/svg%3E")}
+ .title-world .title-menu:not(.journal-menu){top:42%!important;left:calc(var(--axis) - var(--menu-width) / 2)!important;right:auto!important;bottom:auto!important;width:var(--menu-width)!important;display:grid!important;grid-template-columns:1fr!important;gap:1.2dvh!important}
+ .title-world .title-menu .title-entry,.title-bottom .pixel-button{
+  outline:none!important;box-sizing:border-box!important;align-items:center!important;text-shadow:none!important;
+  background:var(--plate)!important;color:var(--ink)!important;clip-path:none!important;border-image:none!important;
+  border:var(--rim)!important;border-radius:.48vw!important;min-height:0!important;
+  box-shadow:inset 0 0 0 .23vw var(--plate),inset 0 0 0 calc(.23vw + 1px) #e6c79152,0 .24vw #211b29a6!important;
+  transition:background-color .13s,translate .13s!important;letter-spacing:.08em!important;opacity:1!important
+ }
+ .title-world .title-menu .title-entry{display:grid!important;grid-template-columns:2.35vw max-content 1fr!important;grid-template-rows:1fr!important;text-align:left!important;align-content:center!important;gap:1.04vw!important;width:100%!important;height:10.5dvh!important;padding:0 1.86vw!important}
+ .title-menu .title-entry>span{color:inherit!important;font-size:1.84vw!important;letter-spacing:.085em!important;line-height:1.2!important}
+ .title-menu .title-entry small{font-size:1.01vw!important;text-align:right!important;white-space:nowrap!important;line-height:1.4!important;letter-spacing:.025em!important;color:var(--dim)!important}
+ .title-menu .title-entry .pixel-icon{width:2.15vw!important;height:2.15vw!important;display:block!important;grid-row:1!important;color:var(--dim)!important}
+ .title-world .title-menu .title-entry:disabled{--plate:var(--rest);--ink:#c0b4a6;--dim:#bdaf9f;--edge:#967e6b;cursor:default!important}
+ .title-world .title-menu .title-entry:before,.title-world .title-menu .title-entry:after,.title-bottom button:before,.title-bottom button:after{content:none!important}
+ .title-world .title-bottom{width:calc(var(--menu-width) + 6vw)!important;left:var(--axis)!important;transform:translateX(-50%)!important;justify-content:center!important;bottom:8.4%!important;gap:.8vw!important}
+ .title-bottom .pixel-button{--plate:var(--bottom);color:var(--ink)!important;border:1px solid #dfc09490!important;font-size:1.15vw!important;background:var(--plate)!important;box-shadow:0 .15vw #271a253d!important;line-height:1.4!important;padding:.5em 1.2em!important;border-radius:1.7em!important}
+ .title-world :is(.title-menu .title-entry,.title-bottom .pixel-button):is(:hover,:focus-visible):enabled{--plate:var(--lift);--ink:#fff1cd;--dim:#ffdb9a;--edge:#ffda9d;translate:0 -2px!important}
+ .title-world :is(.title-entry,.pixel-button):focus-visible{outline:2px solid #ffdf9c!important;outline-offset:3px!important}
+ .title-world :is(.title-entry,.pixel-button):active:enabled{translate:0 1px!important}
+ /* Daytime shopfront with hanging wooden lettering and paper tickets */
+ [data-cover=a] .title-world{--axis:24.5%;--title-width:30.5%;--menu-width:27%;--ink:#562f2d;--dim:#8c4b39;--plate:#fae5bf;--edge:#713831;--rest:#dfc8ac;--lift:#894549;--bottom:#f8e5c5}
+ [data-cover=a] .title-identity{top:16.1%!important}
+ [data-cover=a] .title-identity:before{content:'';position:absolute;inset:-8.99vw auto auto 50%;transform:translateX(-50%);z-index:-1;width:39vw;height:23.725vw;background:url(seaside/sign.svg) center/100% 100% no-repeat}
+ [data-cover=a] .title-identity:after{display:none}
+ [data-cover=a] .title-world .title-menu{top:45%!important}
+ [data-cover=a] .title-world .title-menu .title-entry{height:10.1dvh!important;box-shadow:inset 0 0 0 .25vw var(--plate),inset 0 0 0 calc(.25vw + 1px) #af724a88,0 .24vw #5233319e!important}
+ [data-cover=a] .title-world .title-menu .title-entry:disabled{--ink:#7e6355;--dim:#795f53}
+ [data-cover=a] .title-bottom .pixel-button{border-color:#764c37!important}
+ /* Embossed index on the bound register */
+ [data-cover=c] .title-world{--axis:30%;--menu-width:32%;--title-width:33.5%;--ink:#ffeccb;--dim:#efc686;--edge:#d5a86f9c;--plate:transparent;--rest:transparent;--lift:#51233399;--bottom:transparent}
+ [data-cover=c] .title-identity{top:12%!important}
+ [data-cover=c] .title-world .title-menu{gap:0!important;top:41.4%!important}
+ [data-cover=c] .title-world .title-menu .title-entry{border:none!important;border-bottom:var(--rim)!important;border-radius:0!important;box-shadow:none!important;height:10.85dvh!important}
+ [data-cover=c] .title-world .title-menu .title-entry:disabled{--ink:#d1aa98;--dim:#d1aa98}
+ [data-cover=c] .title-world .title-bottom{bottom:14.7%!important}
+ [data-cover=c] .title-bottom .pixel-button{box-shadow:none!important;border:none!important}
+ @media(max-aspect-ratio: 6/5){
+  .title-world{--menu-width:min(86vw,420px)!important;--axis:50%!important;--title-width:min(72vw,42dvh)!important}
+  .title-world .title-art .title-landscape{object-position:60% center!important}
+  [data-cover=c] .title-world .title-art .title-landscape{object-position:19% center!important}
+  [data-cover=a] .title-identity:before{width:min(92vw,54dvh);height:min(56vw,32.85dvh);top:max(-21vw,-12.3dvh)}
+  [data-cover=a] .title-identity{top:min(21vw,12.3dvh)!important}
+  [data-cover=c] .title-world .title-menu{background:#612b32ee;border-radius:6px}
+  .title-world .title-menu .title-entry{grid-template-columns:28px max-content 1fr!important;gap:12px!important;padding-inline:6%!important;height:min(10dvh,76px)!important;border-radius:6px!important}
+  .title-menu .title-entry>span{font-size:20px!important}.title-menu .title-entry small{font-size:13px!important}
+  .title-menu .title-entry .pixel-icon{width:24px!important;height:24px!important}
+  .title-world .title-bottom{bottom:8%!important;gap:5px!important}
+  .title-bottom .pixel-button{font-size:14px!important;padding:.55em .75em!important}
+  [data-cover=c] .title-bottom .pixel-button{--plate:#622b32}
+ }
+}
+@layer seafront {
+ .title-menu .title-entry .pixel-icon{width:max(25px,2.54vw)!important;height:max(25px,2.54vw)!important}
+ .title-menu .title-entry:disabled .pixel-icon{opacity:.68!important;filter:saturate(.6)}
+ [data-cover=a] .title-identity:before{top:-9.15vw}
+ [data-cover=c] .title-world .title-menu .title-entry .pixel-icon{filter:sepia(.38)}
+ @media(max-aspect-ratio:6/5){
+  [data-cover=a] .title-identity:before{top:max(-21.1vw,-12.5dvh)}
+  [data-cover=b] .title-world .title-art .title-landscape{object-position:15% center!important}
+ }
+}
+
+/* 诊所手记。整本书、题字、目录使用同一张画稿的坐标。 */
+.journal-world{container-type:size;overflow:hidden;background:#97583c}
+.journal-desk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:blur(.6px)}
+.journal-spread{
+ position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+ width:min(100cqw,182cqh);aspect-ratio:1672/941;container-type:size;
+ user-select:none;isolation:isolate;color:#594136
+}
+.journal-spread .title-landscape{mask-image:linear-gradient(transparent,black 1.55%,black 97.6%,transparent)}
+.journal-world:not(.art-ready) .journal-spread{visibility:hidden}
+.journal-identity,.journal-seal,#title-screen .journal-menu{position:absolute;mix-blend-mode:multiply}
+.journal-identity{width:25%;left:58.45%;top:14.9%;color:#833a31;pointer-events:none}
+.journal-identity h1{margin:0;position:relative}
+.journal-identity img{display:block;width:100%;aspect-ratio:700/238;filter:url(#journal-ink)}
+#title-screen .journal-latin{
+ display:flex;align-items:center;justify-content:center;gap:1.04cqw;
+ margin-top:1.2cqh;font:600 .94cqw/1.1 Georgia,"Times New Roman",serif!important;
+ letter-spacing:.33em;text-transform:none;text-indent:.37em
+}
+.journal-latin i{width:2.65cqw;height:1px;background:currentColor;position:relative}
+.journal-latin i::before{content:'';position:absolute;width:.38cqw;aspect-ratio:1;left:0;top:50%;transform:translateY(-50%) rotate(45deg);background:currentColor}
+.journal-latin i:last-child{transform:rotate(180deg)}
+#title-screen .journal-spread .journal-menu{display:block;inset:40% auto auto 58.9%;width:24.1%}
+.journal-menu .journal-item{
+ position:relative;display:flex;align-items:center;justify-content:center;gap:.58em;
+ font-size:1.94cqw;line-height:1.05;letter-spacing:.12em;white-space:nowrap;
+ appearance:none;background:transparent;border:0;padding:0;color:inherit;
+ height:7.05cqh;width:100%;border-radius:.25em;transition:color .14s,transform .14s
+}
+.journal-item span{text-indent:.12em;position:relative}
+.journal-item[aria-label=设置] span{letter-spacing:.6em}
+.journal-item i{flex:1;height:.42em;border-bottom:.115cqw dotted currentColor;opacity:.53}
+#title-screen .journal-item em{display:block;font:italic 1.72cqw/1.1 Georgia,serif!important;letter-spacing:.03em;position:relative}
+.journal-item.chosen{color:#a1322b}
+.journal-item.chosen span{-webkit-text-stroke:.028em currentColor}
+.journal-item.chosen em::after{content:'';position:absolute;inset:-.1em -.45em -.09em;border:.095cqw solid currentColor;border-radius:54% 51% 62% 50%;transform:rotate(-16deg)}
+.journal-item.chosen span::before{
+ content:'';position:absolute;right:113%;top:50%;width:1.1cqw;aspect-ratio:1.15;transform:translateY(-54%);
+ background:#a1322b;clip-path:polygon(0 42%,65% 47%,50% 0,100% 50%,48% 100%,65% 57%,0 58%)
+}
+.journal-item:enabled:active{transform:translateY(.14cqw)}
+#title-screen .journal-item:focus-visible{outline:1px dashed currentColor!important;outline-offset:.7cqw}
+.journal-item:disabled{opacity:.71;cursor:default}
+.journal-seal{color:#ae4d3f;opacity:.84;width:3.42cqw;height:3.42cqw;bottom:13.2%;left:69.19%;transform:rotate(-9deg)}
+/* 已有进度时附加第六项历史回顾。 */
+#title-screen .journal-spread .journal-menu:has(:nth-child(6)){top:37%}
+.journal-menu:has(:nth-child(6)) .journal-item{height:6.65cqh}
+@media(max-width:900px){
+ #title-screen .journal-spread .journal-menu{top:37.5%;width:26.5%;left:57.7%}
+ .journal-menu .journal-item{font-size:2.22cqw;height:8cqh}
+ #title-screen .journal-item em{font-size:1.95cqw!important}
+}
+/* 竖屏聚焦目录所在的右页。 */
+@media(max-aspect-ratio:1/1),(max-width:680px) and (max-aspect-ratio:6/5){
+ .journal-spread{width:min(229cqw,180cqh);transform:translate(-71%,-50%)}
+}
+@media(prefers-reduced-motion:reduce){.journal-menu .journal-item{transition:none}}

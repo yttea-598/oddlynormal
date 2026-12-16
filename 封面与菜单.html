@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>见怪不怪 · 封面与菜单</title>
+<link rel="icon" href="public/seaside/hud-journal.svg">
+<style>
+@font-face{font-family:Qiu;src:url("public/seaside/qiu.ttf")}
+*{box-sizing:border-box}body{margin:0;background:#f5eddf;color:#483a32;font:17px/1.55 Qiu,"PingFang SC",sans-serif}
+main{max-width:1740px;margin:auto;padding:clamp(16px,3vw,56px)}
+header,footer,.row,.caption{display:flex;align-items:center;justify-content:space-between;gap:1em}
+header{border-bottom:1px solid #b4966c88;padding-bottom:1em;flex-wrap:wrap}
+h1,h2,p{font:inherit;margin:0}h1{font-size:clamp(22px,2.1vw,36px);color:#743f3a;display:flex;align-items:center;gap:.55em}
+h1 img{width:1.2em;height:1.2em}header a{color:#7c4438}
+#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,1.6vw,38px);margin:2em 0}
+img{display:block;width:100%}button,a{cursor:pointer;font:inherit;text-decoration:none;color:inherit}button{background:none;padding:0;border:0}
+button:focus-visible,a:focus-visible{outline:3px solid #ad7342;outline-offset:4px}
+.big{display:block;width:100%;box-shadow:0 4px 10px #422f282b;border-radius:4px;overflow:hidden}
+.big:hover{outline:2px solid #b58a55;outline-offset:3px}
+.caption{margin:1.15em 0 .4em;gap:10px}h2{font-size:clamp(19px,1.6vw,27px);letter-spacing:.04em}
+small{color:#906f55}h2 small{margin-right:.48em;font:italic 1.05em Georgia,serif}
+.play{font-size:clamp(14px,1.15vw,18px);padding:.52em 1em;border-radius:6px;white-space:nowrap;background:#713b3b;color:#ffefd0}
+article:nth-child(3) a.play{background:#37455a}a:hover{text-decoration:underline;text-underline-offset:4px}a.play:hover{text-decoration:none;background:#544336}
+p,footer{font-size:clamp(14px,1.16vw,18px);color:#765d4c}
+footer{border-top:1px solid #b4966c88;padding-top:1.25em;flex-wrap:wrap}
+dialog{width:min(1480px,96vw);margin:auto;border:0;background:#28212a;border-radius:6px;padding:8px;color:#ffe9bf}
+dialog::backdrop{background:#171320e8}dialog img{width:100%;height:min(52vw,78dvh);object-fit:contain}
+dialog .row{padding:.6em .9em .4em;flex-wrap:wrap}dialog .play{background:#ffe9c5;color:#512f29}dialog a.play:hover{background:#ffda9a}
+@media(max-width:995px){main{max-width:745px}#list{grid-template-columns:1fr;gap:2em}.caption{margin-top:.85em}dialog .row{padding:.4em;gap:.6em;font-size:14px}}
+</style></head>
+<body><main><header><h1><img src="public/seaside/hud-journal.svg" alt="">见怪不怪　·　封面与菜单</h1><a href="画面与素材.html">查看实机与素材　›</a></header>
+<section id="list"></section>
+<footer><span>点图放大，按 ← → 切换。四个入口共用同一游戏和存档。</span><span>默认封面　诊所手记</span></footer>
+</main>
+<dialog id="zoom" aria-labelledby="chosen"><img id="hero" alt=""><div class="row">
+<button id="before" aria-label="上一张">←</button><span id="chosen"></span><button id="after" aria-label="下一张">→</button>
+<a class="play" id="go">进入游戏</a><button id="close">关闭　×</button></div></dialog>
+<script>
+const rows=[['Journal','诊所手记','制药台的药瓶和 Nox 纸贴。当前默认封面。'],['A','海风巷口','蓝天、招牌与药局门前的石阶。'],['B','打烊以后','傍晚的橱窗里，还藏着一位小访客。'],['C','未寄的病历（旧版）','翻开酒红色的病历簿，开始今天的问诊。']];
+const $=s=>document.getElementById(s),zoom=$('zoom');
+let pos=0;
+function show(n){pos=(n+rows.length)%rows.length;const [id,name]=rows[pos];$('hero').src='预览/cover-'+id.toLowerCase()+'.jpg';$('hero').alt=name;$('chosen').textContent=id+' · '+name;$('go').href='public/index.html?cover='+id.toLowerCase();if(!zoom.open)zoom.showModal()}
+rows.forEach(([id,name,desc],i)=>{
+ const key=id.toLowerCase(),el=document.createElement('article');
+ el.innerHTML='<button class="big" aria-label="放大'+name+'"><img src="预览/cover-'+key+'.jpg" alt="'+name+'"></button><div class="caption"><h2><small>'+id+'</small>'+name+'</h2><a class="play" href="public/index.html?cover='+key+'">进入游戏　›</a></div><p>'+desc+'</p>';
+ el.querySelector('button').onclick=()=>show(i);$('list').append(el)
+});
+$('before').onclick=()=>show(pos-1);$('after').onclick=()=>show(pos+1);$('close').onclick=()=>zoom.close();
+zoom.onclick=e=>{if(e.target===zoom)zoom.close()};document.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();show(pos+(e.key==='ArrowRight'?1:-1))}})
+</script></body></html>

@@ -1,8 +1,6 @@
-/town-lossless.webp
-  Cache-Control: public, max-age=604800
-/ipix.woff2
-  Cache-Control: public, max-age=604800
 /oddly-start.js
   Cache-Control: public, max-age=86400
 /oddly-start.css
   Cache-Control: public, max-age=86400
+/seaside/qiu.woff2
+  Cache-Control: public, max-age=604800

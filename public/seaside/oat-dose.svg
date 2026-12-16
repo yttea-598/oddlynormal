@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="174" height="310" viewBox="0 0 174 310">
+<defs>
+<linearGradient id="glass">
+ <stop stop-color="#e6c4ab" stop-opacity=".66"/><stop offset=".16" stop-color="#efd6ba" stop-opacity=".47"/>
+ <stop offset=".5" stop-color="#e3d1b9" stop-opacity=".31"/><stop offset=".87" stop-color="#c6b9aa" stop-opacity=".37"/>
+ <stop offset="1" stop-color="#dfc7b0" stop-opacity=".61"/>
+</linearGradient>
+<linearGradient id="rim" x2="0" y2="1">
+ <stop stop-color="#f3dcbd"/><stop offset=".44" stop-color="#dcc1a6"/><stop offset="1" stop-color="#b9987e"/>
+</linearGradient>
+<linearGradient id="brass">
+ <stop stop-color="#865738"/><stop offset=".18" stop-color="#bf8c56"/>
+ <stop offset=".45" stop-color="#cf9e64"/><stop offset=".85" stop-color="#a97247"/><stop offset="1" stop-color="#805037"/>
+</linearGradient>
+<linearGradient id="flat" x2="0" y2="1">
+ <stop stop-color="#cc9d68"/><stop offset=".19" stop-color="#c28a56"/>
+ <stop offset=".88" stop-color="#a76d43"/><stop offset="1" stop-color="#855238"/>
+</linearGradient>
+<linearGradient id="enamel" x2="0" y2="1">
+ <stop stop-color="#e6cfae"/><stop offset=".1" stop-color="#dcc09f"/><stop offset=".85" stop-color="#c8a27c"/><stop offset=".95" stop-color="#b38560"/><stop offset="1" stop-color="#8d5c43"/>
+</linearGradient>
+<linearGradient id="liquid" x1="0" y1="0" x2=".25" y2="1">
+ <stop stop-color="#e7b273"/><stop offset=".55" stop-color="#ce8c50"/><stop offset="1" stop-color="#b77041"/>
+</linearGradient>
+<!-- Grain clipped to the artwork, leaving the background transparent. -->
+<filter id="grain" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency=".31 .48" numOctaves="3" seed="13"/>
+ <feColorMatrix values=".88 .16 .08 0 -.04 .86 .15 .08 0 -.06 .83 .15 .08 0 -.08 0 0 0 0 .115"/>
+ <feComposite in2="SourceAlpha" operator="in"/>
+ <feBlend in2="SourceGraphic" mode="overlay"/>
+</filter>
+
+</defs>
+<g filter="url(#grain)" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="86" cy="298" rx="79" ry="9" fill="#573728" opacity=".42"/>
+<path d="M9 281Q9 276 21 276H153Q163 276 165 284V295Q165 300 151 300H21Q9 300 9 294Z" fill="url(#enamel)"/>
+<rect x="20" y="45" width="8" height="238" rx="3" fill="url(#brass)"/>
+<rect x="13" y="266" width="22" height="21" rx="4" fill="url(#brass)"/>
+<rect x="26" y="62" width="61" height="8" rx="3" fill="url(#flat)"/>
+<rect x="16" y="55" width="16" height="20" rx="3" fill="url(#brass)"/>
+<rect x="7" y="61" width="12" height="7" rx="3" fill="#ae7547"/>
+<ellipse cx="87" cy="282" rx="45" ry="4" fill="#916746" opacity=".59"/>
+<path d="M49 177L37 167Q93 160 125 166V275Q125 282 87 282T49 275Z" fill="url(#glass)" stroke="#e3c9a7" stroke-width="3.5"/>
+<path d="M37 167Q65 174 125 167" stroke="#e7c9a4" stroke-width="4" fill="none"/>
+<path d="M58 185V256M117 185V267" fill="none" stroke="#efddc0" stroke-width="3" opacity=".43"/>
+</g>
+</svg>
+

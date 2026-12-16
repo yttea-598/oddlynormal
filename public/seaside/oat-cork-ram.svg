@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="286" height="292" viewBox="0 0 286 292">
+<defs>
+<linearGradient id="brass">
+ <stop stop-color="#865738"/><stop offset=".18" stop-color="#bf8c56"/>
+ <stop offset=".45" stop-color="#cf9e64"/><stop offset=".85" stop-color="#a97247"/><stop offset="1" stop-color="#805037"/>
+</linearGradient>
+<linearGradient id="flat" x2="0" y2="1">
+ <stop stop-color="#cc9d68"/><stop offset=".19" stop-color="#c28a56"/>
+ <stop offset=".88" stop-color="#a76d43"/><stop offset="1" stop-color="#855238"/>
+</linearGradient>
+<!-- Grain clipped to the artwork, leaving the background transparent. -->
+<filter id="grain" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency=".31 .48" numOctaves="3" seed="13"/>
+ <feColorMatrix values=".88 .16 .08 0 -.04 .86 .15 .08 0 -.06 .83 .15 .08 0 -.08 0 0 0 0 .115"/>
+ <feComposite in2="SourceAlpha" operator="in"/>
+ <feBlend in2="SourceGraphic" mode="overlay"/>
+</filter>
+
+</defs>
+<g filter="url(#grain)" stroke-linejoin="round" stroke-linecap="round">
+<rect x="129" y="45" width="28" height="19" rx="6" fill="#614f47"/>
+<rect x="104" y="56" width="78" height="13" rx="5" fill="#7f583e"/>
+<rect x="104" y="54" width="78" height="11" rx="4" fill="url(#flat)"/>
+<path d="M115 68H171L166 103Q143 107 120 103Z" fill="#ac6944"/>
+<path d="M116 68H166L162 100H121Z" fill="#cc8852"/>
+<path d="M123 74l4 1m21 3h2m-17 4h1m24 7h-3m-3 9h-1m-16-5h3m19-22h2" stroke="#985e37" stroke-width="2.5"/>
+<path d="M45 55H242V66H45Z" fill="url(#flat)"/>
+<rect x="32" y="45" width="35" height="32" rx="6" fill="url(#brass)"/>
+<rect x="218" y="45" width="35" height="32" rx="6" fill="url(#brass)"/>
+<g fill="#744636"><circle cx="50" cy="61" r="6"/><circle cx="236" cy="61" r="6"/></g>
+</g>
+</svg>
+

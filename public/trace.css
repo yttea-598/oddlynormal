@@ -1,0 +1,76 @@
+/* 交互层沿透明物件的轮廓发光，不照亮整块按钮背景。 */
+#chapter-three[data-step=floor] :is(.floor-hatch,.floor-clutter){
+ overflow:visible!important;
+}
+#chapter-three[data-step=floor] :is(.floor-hatch,.floor-clutter):is(:hover,:focus-visible,:active){
+ outline:none;
+ filter:drop-shadow(0 0 .14cqw #fffdf4) drop-shadow(0 0 .4cqw #fffdf4be)!important
+}
+#chapter-three[data-step=floor] .floor-hatch{filter:drop-shadow(0 0 .34cqw #fffdf4ba)!important}
+#cabinet-scene #cabinet-old-guide:not(:disabled)::before{
+ inset:4% 29% 0% 29%;transform:rotate(23deg);border-radius:3px;
+ filter:none;background:transparent;opacity:1;box-shadow:0 0 .3vw .15vw #fffdf6,0 0 .7vw .18vw #fff8e9c9;
+}
+#cabinet-scene #cabinet-file-target:is(:hover,:focus-visible,.receiving){
+ opacity:1;filter:drop-shadow(0 0 .3vw #fffdf7) drop-shadow(0 0 .35vw #fffdf7c2)
+}
+/* 伤口跟着 Nox 的身体一起浮动，位移为角色高度的 2%。 */
+@keyframes wound-drift{50%{transform:translateY(-.56%)}}
+@media(prefers-reduced-motion:no-preference){
+ #chapter-three [data-contour=wound]{animation:wound-drift 3.6s ease-in-out infinite}
+}
+#chapter-two[data-step=frames] .gallery-frame:is(:hover,:focus-visible,.picked){
+ outline:none;filter:drop-shadow(0 0 .12cqw #fffdf7) drop-shadow(0 0 .36cqw #fffdf7c7)
+}
+/* 出纸和柜门的热区比物件大，光落在纸边、锁体及实际旋转的门框上。 */
+#printer-output:has(>#printed-report:enabled:not([hidden])){
+ filter:drop-shadow(0 0 .12cqw #fffdf4) drop-shadow(0 0 .34cqw #fffdf4ce)
+}
+#printer-output #printed-report:enabled:not([hidden]){animation:none;filter:none}
+#cabinet-scene .pixel-lock.glowing .lock-art{
+ filter:drop-shadow(0 0 .14vw #fffdf4) drop-shadow(0 0 .4vw #fffdf4df)
+}
+#cabinet-scene .cabinet-door-hit::before{display:none}
+#cabinet-scene .interior:has(.cabinet-door-hit[data-side=left]:is(:hover,:focus-visible)) .cabinet-leaf.left,
+#cabinet-scene .interior:has(.cabinet-door-hit[data-side=right]:is(:hover,:focus-visible)) .cabinet-leaf.right{
+ box-shadow:inset 0 0 0 .11cqw #91684c96,0 0 .18cqw .08cqw #fffdf4,0 0 .48cqw .16cqw #fffdf4ca
+}
+/* 出纸槽为空。可收取的单页从 (1195,827) 延伸至 (1221,903)。 */
+#scene #printer-output{
+ left:71.47%;top:87.89%;width:8.61%;height:8.08%;transform:skewX(19deg)
+}
+#printer-output #printed-report{
+ left:0;width:100%;clip-path:polygon(0 0,93% 0,100% 100%,0 100%)
+}
+/* 不裁掉透明原画的柔光。只裁接收点击的伪元素，让前景卷纸的透明角露出后面的书。 */
+#chapter-three[data-step=floor] :is(.floor-hatch,.floor-clutter){pointer-events:none}
+#chapter-three[data-step=floor] :is(.floor-hatch,.floor-clutter)::before{
+ content:"";position:absolute;inset:0;pointer-events:auto;clip-path:var(--piece-shape)
+}
+.floor-hatch{--piece-shape:polygon(21% 0,80% 0,100% 91%,100% 100%,0 100%,0 91%)}
+.floor-clutter:is([data-clutter=crate],[data-clutter=rearcrate]){
+ --piece-shape:polygon(0 26%,26% 0,100% 4%,100% 73%,83% 100%,0 100%)
+}
+.floor-clutter[data-clutter=book]{
+ --piece-shape:polygon(0 70%,12% 9%,18% 0,93% 0,100% 54%,98% 73%,100% 91%,34% 91%,33% 100%,26% 95%,19% 100%,20% 91%,4% 89%,0 80%)
+}
+.floor-clutter[data-clutter=box]{
+ --piece-shape:polygon(0 25%,23% 0,100% 2%,100% 73%,84% 100%,4% 100%,3% 47%,0 46%)
+}
+.floor-clutter[data-clutter=scroll]{
+ --piece-shape:polygon(6% 8%,24% 2%,64% 0,84% 3%,100% 11%,90% 35%,95% 47%,90% 68%,100% 91%,74% 100%,19% 99%,0 93%,10% 68%)
+}
+.floor-clutter[data-clutter=basket]{
+ --piece-shape:polygon(0 45%,5% 35%,14% 31%,10% 19%,17% 15%,29% 13%,28% 6%,36% 1%,54% 0,54% 16%,59% 16%,60% 2%,76% 0,87% 6%,83% 22%,96% 25%,100% 32%,92% 77%,73% 100%,9% 94%)
+}
+/* 全屏留边时，地板和拖动物件以场景为基准。挂号单保持在其真实可拖动范围内。 */
+#chapter-three[data-step=floor]{bottom:50%;transform:translateY(50%)}
+/* 位置偏移只随这一句台词生效。淡出过程中不跳回原位，也不影响下一句。 */
+body #dialogue[data-entry="ch3-floor-note-0"]{
+ min-width:var(--floor-min,0);translate:var(--floor-shift,none)
+}
+#chapter-three[data-step=floor] .floor-clutter[data-landed]{
+ opacity:1;cursor:default;
+}
+#chapter-three[data-step=floor] .floor-clutter[data-landed]::before{content:none}
+#chapter-three[data-step=floor] .floor-hatch img{height:100%;object-fit:fill}

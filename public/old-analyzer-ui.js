@@ -36,6 +36,13 @@ window.OldAnalyzerUI=(()=>{
  return {create,module,readPaper};
 })();
 window.MachineActivity=(()=>{
- async function react(img,kind){if(!img)return;if(kind==='printer')ClinicAudio.printer();else ClinicAudio.analyzer();if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const a=GameClock.animate(img,[{opacity:1},{opacity:.5},{opacity:1},{opacity:.35},{opacity:1}],{duration:1100,easing:'linear'});try{await a.finished}finally{a.cancel()}}
+ async function react(img,kind){
+  if(!img)return;
+  if(kind==='printer')ClinicAudio.printer();else ClinicAudio.analyzer();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  // 机械声让身体短暂摇摆。独立的 rotate 不抢占悬浮、穿墙或淡出的属性。
+  const reaction=GameClock.animate(img,[{rotate:'0deg'},{rotate:'-2deg'},{rotate:'1.6deg'},{rotate:'-.8deg'},{rotate:'0deg'}],{duration:950,easing:'ease-in-out'});
+  try{await reaction.finished}catch{}finally{reaction.cancel()}
+ }
  return {react};
 })();

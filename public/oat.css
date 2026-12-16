@@ -1,0 +1,67 @@
+/* 燕麦色诊室。柜门、卷宗和打印纸都沿用游戏原来的交互层。 */
+#scene::after{content:none}
+#scene #room-unified-lock{left:85.8%!important;top:36.4%!important;width:4.9%!important}
+#cabinet-scene .cabinet-mounted-lock,#cabinet-scene #lock-wheels.pixel-lock{left:43.35%;top:40%;width:10.4%}
+#cabinet-scene .cabinet-plane{transform-origin:48.55% 45%}
+#cabinet-scene .cabinet-plane.interior>.cabinet-mounted-lock.pixel-lock{left:24.75%;top:40.7%}
+#cabinet-scene #cabinet-old-guide{left:49.05%;top:30.8%;width:4.2%;height:13%}
+#cabinet-scene :is(#cabinet-file-target,#cabinet-filed-report),#cabinet-scene .cabinet-previous .filed-copy{left:49.65%;top:47.8%;height:14.55%;width:2.63%}
+#cabinet-scene .archive-folder-art{background-position:57.06% 55.97%;background-size:3800% 687%}
+body #printer-output{top:87.7%;left:71.2%;width:9.42%;height:8.2%}
+#scene #vitra-seated,#chapter-two .ch2-ghost,#chapter-three .ch3-nox{filter:saturate(.83)}
+#scene #register-clip-foreground{clip-path:polygon(48.7% 81.9%,48.8% 80%,49.15% 79.4%,50.55% 79.4%,50.95% 79%,51% 78.2%,51.32% 77.65%,51.7% 77.32%,52.18% 77.30%,52.62% 77.57%,53% 78.2%,53.12% 79.15%,53.45% 79.4%,55% 79.4%,55.33% 80%,55.33% 81.9%)!important}
+/* 配药操作中保持同一只实木柜。左边器具的支撑、瓶塞和混合管在所有工序同位。 */
+#dispensary .bench-panel>header h1{color:#68423c}
+#dispensary .bench-status,#dispensary .mixing>p,#dispensary .stock-body .final-direction{color:#fff4df;text-shadow:0 1px 2px #542815}
+#dispensary .bench-panel .bench-body .reagent-rack{top:17.5%;height:56.1%}
+#dispensary .reagent-rack button[data-act=pick] img.stock-bottle{filter:saturate(.69) contrast(.96) drop-shadow(1px 3px 1.6px #311d1666)}
+#dispensary .reagent-rack button[data-act=pick].unknown img.stock-bottle{filter:saturate(.44) drop-shadow(1px 3px 2px #341f1866)}
+#dispensary .reagent-rack button[data-act=pick]:not(.unknown):is(:hover,:focus-visible,.chosen) img.stock-bottle{
+ filter:saturate(.9) drop-shadow(0 0 .28em #fff1d4ac) drop-shadow(0 .36em .22em #44281b88)
+}
+#dispensary .reagent-rack button[data-act=pick] .drawer-meta{color:#f4daba}
+#dispensary .stock-body .mixing:not(.has-apparatus)::before{filter:saturate(.78);transform:rotate(68deg)}
+#dispensary .bench-panel .bench-body .reagent-rack button[data-act=pick]{grid-template-rows:repeat(2,minmax(0,1fr))!important}
+/* 旧式拼接管。未通液的管腔为深色，液体仍由八轮连通性实时控制。 */
+#dispensary .bench-body.process-body>.pipe-grid{
+ background:#ebd6b9 url('seaside/ledger.png') 50% 68%/220% 197% no-repeat!important;
+ border:clamp(2px,.27vw,6px) solid #714737!important;outline:.17vw solid #c89765;
+ padding:.47vw!important;border-radius:2.35%;
+ box-shadow:inset 0 0 0 .1vw #94664f,0 .35vw .08vw #553629,0 .7vw .7vw #3a211a69!important
+}
+#dispensary .bench-panel .pipe-grid .pipe-cell{background:#d4bfac59!important;outline:1px solid #987b644f}
+#dispensary .bench-panel .pipe-grid .pipe-cell.device{background:#d9b78c91!important}
+#dispensary .bench-panel .pipe-grid .pipe-cell.outlet{background:#b3c0bf87!important}
+#dispensary .bench-panel .pipe-grid .pipe-cell.goal.inlet{background:#ffdf9f!important;box-shadow:inset 0 0 0 .23vw #a96e28,inset 0 0 0 .35vw #ffd479!important}
+#dispensary .bench-panel .pipe-grid .device-icon img{filter:saturate(.77) drop-shadow(0 1px 1px #59362444)}
+#dispensary .bench-panel .pipe-grid .device:not(.inlet,.outlet) .device-icon img{opacity:.86}
+#dispensary .bench-panel .pipe-grid .pipe-art{filter:drop-shadow(0 .088vw .04vw #4b291e50)}
+#dispensary .bench-panel .pipe-grid .pipe-cell.flowing{background:#ffefd47a!important}
+#dispensary .bench-panel .pipe-grid .pipe-cell:is(:hover,:focus-visible):not(.device){background:#fff6d9de!important;outline:1px solid #87654f;z-index:2}
+#dispensary .bench-panel .pipe-grid .device.inlet .port-arrow{background:#a9650e}
+#dispensary .bench-panel .pipe-grid .port-arrow{background:#793f30}
+#dispensary .bench-panel .pipe-grid .device-tip{z-index:8}
+#dispensary .bench-panel .pipe-grid .device:is(:hover,:focus-visible){z-index:5}
+#dispensary .bench-panel .pipe-grid .device-icon{inset:6%!important}
+#dispensary .bench-panel .pipe-grid .device:has(.port-N) .device-icon{inset:17% 9% 3%!important}
+#dispensary .bench-panel .pipe-grid .device:has(.port-S) .device-icon{inset:3% 9% 17%!important}
+#dispensary .bench-panel .pipe-grid .device:has(.port-E) .device-icon{inset:6% 18% 6% 2%!important}
+#dispensary .bench-panel .pipe-grid .device:has(.port-W) .device-icon{inset:6% 2% 6% 18%!important}
+#dispensary .bench-panel .pipe-grid .device .device-icon:has(img[src$="oat-filter.svg"],img[src$="oat-heater.svg"]){background:#78533e!important;border-radius:24%;padding:3%}
+#dispensary .bench-panel .pipe-grid .device .device-icon img:is([src$="oat-filter.svg"],[src$="oat-heater.svg"]){filter:saturate(.78);opacity:1}
+#craft-tutorial .tutorial-demo svg{shape-rendering:geometricPrecision}
+@media(max-aspect-ratio:6/5){
+ html[data-art] body #dispensary .bench-body button.craft-help{left:auto!important;right:calc(2 * var(--hud-size) + 5vw)!important;width:clamp(26px,4vw,36px)!important;height:clamp(26px,4vw,36px)!important;font-size:15px!important}
+ #dispensary .bench-panel>header{left:42%}
+ #dispensary .bench-panel>header h1{font-size:clamp(13px,1.9vw,19px)}
+ #dispensary .bench-panel .bench-body.stock-body>nav{left:auto;width:auto;right:calc(2 * var(--hud-size) + 5.8vw + clamp(26px,4vw,36px));gap:.65vw}
+ #dispensary .bench-panel .stock-body .stock-count{margin:0 .4em 0 0;font-size:clamp(10px,1.35vw,15px)}
+ html[data-art] body #dispensary .bench-body.stock-body>nav button:not(.craft-help,.pipe-cell,.specimen-tag,[data-act=pick]){padding:.5em .56em!important}
+}
+/* 招牌留在天空，避开新诊所外墙向左伸出的药瓶吊牌。 */
+.title-world .title-art .title-identity{left:8.4%;width:30%;top:max(17%,calc(50% - 31dvh))}
+.title-world .title-wordmark img{image-rendering:auto}
+@media(max-aspect-ratio:3/2){
+ .title-world .title-art{left:18%;transform:translate(-18%,-50%)}
+ .title-world .title-art .title-identity{left:clamp(9%,calc(19% - 7vw),18%);width:min(30%,67vw)}
+}

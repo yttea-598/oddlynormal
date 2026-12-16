@@ -1,0 +1,27 @@
+/* 水粉画墙原稿 1672 × 941。仅滑动两只边柜间的护墙板，横梁和地面不动。
+   轨道范围 x=234..1438，y=143..798，左右各向外移 178，对齐 entrance 热区。 */
+:is(#chapter-two,.map-gallery) .secret-recess{
+ left:13.995215%;width:72.009569%;top:15.196599%;height:69.606801%;
+ overflow:hidden;perspective:none;pointer-events:none;
+ background:radial-gradient(ellipse 18% 37% at 50% 106%,#352421,transparent 100%),linear-gradient(#080609,#101015 68%,#1d1718 100%)!important
+}
+:is(#chapter-two,.map-gallery) .secret-panel{
+ transform-style:flat;backface-visibility:visible;image-rendering:auto;
+ background-size:277.740864% 143.664122%;background-position-y:50%
+}
+:is(#chapter-two,.map-gallery) .secret-panel.hinge-left{background-position-x:21.869159%;--gallery-travel:-29.568106%}
+:is(#chapter-two,.map-gallery) .secret-panel.hinge-right{background-position-x:78.130841%;--gallery-travel:29.568106%}
+:is(#chapter-two,.map-gallery) .secret-recess.opened .secret-panel{transform:translateX(var(--gallery-travel))}
+:is(#chapter-two,.map-gallery) .secret-panel::after{
+ width:.49cqw;background:linear-gradient(90deg,#bb8056a8,#5a3626 24%,#382219);
+ box-shadow:-.08cqw 0 .18cqw #321c1240
+}
+:is(#chapter-two,.map-gallery) .secret-panel.hinge-right::after{transform:scaleX(-1)}
+/* 沿用摆画时的 4 列宽度、间距和高度，开门前后画不会跳位或侧翻。 */
+:is(#chapter-two,.map-gallery) .secret-panel .gallery-frame:nth-child(n){
+ top:25.577099%;width:31.593023%;left:30.564784%;transform:none
+}
+:is(#chapter-two,.map-gallery) .secret-panel.hinge-left .gallery-frame:nth-child(2){left:66.323920%}
+:is(#chapter-two,.map-gallery) .secret-panel.hinge-right .gallery-frame:nth-child(1){left:2.083056%}
+:is(#chapter-two,.map-gallery) .secret-panel.hinge-right .gallery-frame:nth-child(2){left:37.842193%}
+#chapter-two .painting-rail:has(.frame-spacer){pointer-events:none}

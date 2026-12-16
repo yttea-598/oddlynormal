@@ -1,7 +1,7 @@
 // Map contents come from the active checkpoint, never from a later save or global unlock.
 window.ClinicMap=(()=>{
- const names={clinic:'诊疗室',gallery:'隔壁房间',lab:'隐藏房间1',basement:'隐藏房间2'};
- const trigger=document.createElement('button');trigger.id='clinic-map-button';trigger.className='ch2-button';trigger.textContent='地图';trigger.hidden=true;trigger.setAttribute('aria-label','打开诊所地图');document.body.append(trigger);
+ const names={clinic:'诊疗室',gallery:'隔壁房间',lab:'隐藏研究室',basement:'地下室'};
+ const trigger=document.createElement('button');trigger.id='clinic-map-button';trigger.className='ch2-button';trigger.textContent='地图';trigger.title='地图';trigger.hidden=true;trigger.setAttribute('aria-label','打开诊所地图');document.body.append(trigger);
  const modal=document.createElement('dialog');modal.id='clinic-map';modal.setAttribute('aria-labelledby','clinic-map-title');document.body.append(modal);
  let routes=null,excursion=null,pauseOwned=false,mapFocus=null,travelling=false;
  function current(){return excursion?.room||routes?.current||'clinic'}
@@ -19,7 +19,7 @@ window.ClinicMap=(()=>{
  function close(){modal.close();mapFocus?.focus({preventScroll:true})}
  function roomArt(room){
   if(room==='gallery')return Chapter2.galleryArt;
-  if(room==='lab')return [known().basement?'chapter2-art/floor-cleared-v4.png':'chapter2-art/lab-clutter-v6.png'];
+  if(room==='lab')return ResearchRoom.assets(known().basement);
   if(room==='basement')return [Chapter4.basementArt];
   return [document.querySelector('#background').getAttribute('src')];
  }
@@ -27,44 +27,59 @@ window.ClinicMap=(()=>{
   if(!routes||!known()[room]||room===current())return;
   endVisit();SceneTask.hide();
   const dialog=document.createElement('dialog');dialog.className='map-room-visit';dialog.setAttribute('aria-label',names[room]);
-  const [source,...paintings]=roomArt(room);
-  const art=new Image();art.src=source;art.alt=names[room];art.className='map-visit-scenery';art.dataset.room=room;dialog.append(art);
-  if(room==='gallery'){const wall=document.createElement('div');wall.className='map-visit-paintings';for(const painting of paintings){const frame=document.createElement('div'),img=new Image();img.src=painting;img.alt='已整理的画作';frame.append(img);wall.append(frame)}dialog.append(wall)}
-  const nav=document.createElement('nav');nav.innerHTML='<button type="button" class="ch2-button" data-open-map>地图</button><span></span><button type="button" class="ch2-button" data-return>返回'+names[routes.current]+'</button>';nav.querySelector('span').textContent=names[room];dialog.append(nav);document.body.append(dialog);
-  pauseOwned=!GameClock.paused;if(pauseOwned)GameClock.pause({keepMusic:true});excursion={room,dialog};dialog.showModal();
+  const plane=document.createElement('div');plane.className='map-visit-frame map-'+room;dialog.append(plane);
+  const art=new Image();art.src=roomArt(room)[0];art.alt=names[room];art.className='map-visit-scenery';art.dataset.room=room;plane.append(art);
+  if(room==='gallery')plane.append(Chapter2.galleryRevisit());
+  if(room==='lab')ResearchRoom.decorate(plane,known().basement);
+  if(room==='clinic'){
+   // 静态诊室原画含占位数字。回访取当前滚轮，不沿用占位锁。
+   const lock=document.querySelector('#room-unified-lock').cloneNode(true);
+   lock.removeAttribute('id');lock.classList.add('map-cabinet-lock');plane.append(lock);
+  }
+  const nav=document.createElement('nav');nav.innerHTML='<button type="button" class="ch2-button" data-open-map aria-label="打开诊所地图">地图</button><span></span><button type="button" class="ch2-button" data-return>返回'+names[routes.current]+'</button>';nav.querySelector('span').textContent=names[room];dialog.append(nav);document.body.append(dialog);
+  excursion={room,dialog};dialog.showModal();
   nav.querySelector('[data-open-map]').onclick=open;nav.querySelector('[data-return]').onclick=returnVisit;dialog.oncancel=e=>{e.preventDefault();returnVisit()};
  }
- async function roomFade(change){
-  if(travelling)return;travelling=true;
-  // A top-layer visit dialog must not cover the transition; fade its own layer first.
-  if(excursion){if(pauseOwned){pauseOwned=false;GameClock.resume()}await SceneMotion.exit(excursion.dialog,()=>endVisit())}
-  try{await SceneCurtain.cover(change)}finally{travelling=false;sync()}
+ // 地图回访位于顶层。旧房间和遮幕同步淡出，遮幕不透明后再切换，
+ // 否则切换两个回访地点时会在中间露出剧情所在的第三个房间。
+ async function roomFade(change,room){
+  if(travelling)return;
+  travelling=true;sync();
+  const ready=Promise.all((room?roomArt(room):[]).filter(Boolean).map(src=>PixelArt.prepare(src)));
+  if(pauseOwned){pauseOwned=false;GameClock.resume()}
+  const old=excursion?.dialog;
+  const outgoing=old&&SceneMotion.exit(old,()=>old.style.opacity='0');
+  try{
+   await SceneCurtain.cover(async()=>{
+    await Promise.all([ready,outgoing]);endVisit();
+    if(change)await change();
+    else if(room){visit(room);if(excursion)SceneMotion.enter(excursion.dialog)}
+   });
+   if(excursion&&!GameClock.paused){pauseOwned=true;GameClock.pause({keepMusic:true})}
+  }finally{travelling=false;sync()}
  }
- function returnVisit(){roomFade(()=>{}).then(()=>trigger.focus({preventScroll:true}))}
+ function returnVisit(){if(!travelling)roomFade().then(()=>trigger.focus({preventScroll:true}))}
  function travel(room){
   if(travelling||!known()[room])return;
   const here=current();if(room===here){close();return}
   const callback=room==='clinic'?routes.back:room==='lab'?routes.travel:room==='gallery'?routes.gallery:routes.underground;
   close();
   if(room===routes.current){returnVisit();return}
-  if(typeof callback==='function'){roomFade(callback);return}
-  // Passive revisits fade their own top-layer scene before pausing simulation.
-  roomFade(()=>{}).then(()=>{visit(room);if(excursion){if(pauseOwned){pauseOwned=false;GameClock.resume()}SceneMotion.enter(excursion.dialog);GameClock.setTimeout(()=>{if(excursion&&!GameClock.paused){pauseOwned=true;GameClock.pause({keepMusic:true})}},SceneMotion.duration)}});
+  roomFade(typeof callback==='function'?callback:null,room);
  }
-
  function open(){
   if(!routes||travelling||(!excursion&&(blocked()||GameClock.paused||NarrativeDialogue.active||window.StoryPrompt?.active)))return;
   SceneTask.hide();mapFocus=document.activeElement;
   const seen=known(),here=current(),art=ClinicMapArt;
   const level=seen.basement?5:routes.stairs?4:seen.lab?3:seen.gallery?2:1;
   modal.dataset.level=level;
-  const vb=seen.basement?'20 30 960 805':seen.gallery?'20 30 960 580':'25 30 405 550';
+  const vb=seen.basement?'0 0 1028 742':seen.gallery?'0 0 1028 486':'3 0 406 451';
   const rooms=['clinic','gallery','lab','basement'].filter(id=>seen[id]);
   let drawing=art.defs+art.corridor(seen);
   for(const room of rooms){drawing+=`<g class="map-room${room===here?' current-room':''}" role="button" tabindex="0" data-room="${room}" aria-label="${names[room]}${room===here?'，当前位置':'，已探索'}" aria-current="${room===here?'location':'false'}">${art.rooms[room]}${room==='lab'&&routes.stairs?art.stairs():''}</g>`}
-  drawing+=art.door(222)+(seen.gallery?art.door(751):'')+(seen.lab?art.door(480):'');
+  drawing+=art.door(206)+(seen.gallery?art.door(822):'')+(seen.lab?art.door(514):'');
   if(seen.basement)drawing+=art.connection();drawing+=art.marker(here);
-  modal.innerHTML='<i class="map-corner corner-nw" aria-hidden="true"></i><i class="map-corner corner-ne" aria-hidden="true"></i><i class="map-corner corner-sw" aria-hidden="true"></i><i class="map-corner corner-se" aria-hidden="true"></i><header class="map-heading"><div><small>能力调适诊所</small><h1 id="clinic-map-title">诊所平面图</h1></div><button type="button" class="ch2-button map-close" aria-label="关闭地图">返回</button></header><div class="clinic-floorplan"><svg xmlns="http://www.w3.org/2000/svg" viewBox="'+vb+'" aria-label="已探索房间与通道">'+drawing+'</svg></div><footer><span class="map-current"><i aria-hidden="true">▲</i> 当前位置 · '+names[here]+'</span><span>点击房间前往 · 仅显示已探索区域</span></footer>';
+  modal.innerHTML='<i class="map-corner corner-nw" aria-hidden="true"></i><i class="map-corner corner-ne" aria-hidden="true"></i><i class="map-corner corner-sw" aria-hidden="true"></i><i class="map-corner corner-se" aria-hidden="true"></i><header class="map-heading"><div><small>能力调适诊所</small><h1 id="clinic-map-title">诊所平面图</h1></div><button type="button" class="ch2-button map-close" aria-label="关闭地图">返回</button></header><div class="clinic-floorplan"><svg xmlns="http://www.w3.org/2000/svg" viewBox="'+vb+'" aria-label="已探索房间与通道">'+drawing+'</svg></div><footer><span class="map-current"><i aria-hidden="true">◆</i> 当前位置 · '+names[here]+'</span><span>点击房间前往 · 仅显示已探索区域</span></footer>';
   modal.querySelector('.map-close').onclick=close;
   modal.querySelectorAll('[data-room]').forEach(room=>{
    const id=room.dataset.room;

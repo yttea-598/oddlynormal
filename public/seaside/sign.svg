@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 365">
+ <defs>
+ <g id="chain" fill="none" stroke-linecap="round">
+ <path d="M0-4v114" stroke="#5a392d" stroke-width="9"/>
+ <path d="M0-4v114" stroke="#c69055" stroke-width="5" stroke-dasharray="7 4"/>
+ <path d="M0-4v114" stroke="#f6d187" stroke-width="1.6" stroke-dasharray="7 4"/>
+ <circle cy="111" r="12" stroke="#603c28" stroke-width="7"/><circle cy="111" r="12" stroke="#cf985a" stroke-width="3"/>
+ </g>
+ <path id="plank" d="M47 103H203Q225 100 246 79Q300 40 354 79Q375 100 397 103H553Q554 136 587 137L586 304Q553 304 551 338H50Q50 305 14 304V137Q46 135 47 103Z"/>
+ </defs>
+ <use href="#chain" x="99"/><use href="#chain" x="501"/>
+ <use href="#plank" fill="#563330" stroke="#51312b" stroke-width="9" transform="translate(0,6)"/>
+ <use href="#plank" fill="#874347" stroke="#c58e55" stroke-width="7"/>
+ <use href="#plank" fill="none" stroke="#ebc184" stroke-width="2" transform="translate(16,12) scale(.947,.93)"/>
+ <g fill="#ffdb9d"><path d="M290 83h20v7h-2v8a18 18 0 1 1-16 0v-8h-2Zm6 21v6h-6v6h6v6h8v-6h6v-6h-6v-6Z" fill-rule="evenodd"/>
+ <path d="m259 105 5 7-5 7-5-7zm82 0 5 7-5 7-5-7zM153 111h86v2h-86zm208 0h86v2h-86zM298 303l6 6-6 6-6-6z"/></g>
+ <g fill="#d79d62" stroke="#5b3029" stroke-width="2"><circle cx="99" cy="115" r="6"/><circle cx="501" cy="115" r="6"/><circle cx="99" cy="311" r="6"/><circle cx="501" cy="311" r="6"/></g>
+</svg>

@@ -2,7 +2,7 @@
 window.RegisterScene = (() => {
   const data = MedicineRegisterData;
   const main = document.querySelector('main');
-  let active = false, previousFocus = null;
+  let active = false, closing = false, previousFocus = null;
   // 使用像素图形避免字体缺字；圆、四角星、太阳与滚轮锁共用形状。
   const icons = {
     triangle: '<path d="M10 2h2v4h2v4h2v4h2v4H2v-4h2v-4h2V6h2V2h2" fill="none" stroke="currentColor" stroke-width="2"/>',
@@ -43,8 +43,8 @@ window.RegisterScene = (() => {
     const frame=frameNode,paper=paperNode;
     const fw=frame.clientWidth,fh=frame.clientHeight;
     if(!fw||!fh)return;
-    const topWidth=Math.min(fw*.365,innerWidth*.84),bottomWidth=Math.min(fw*.435,innerWidth*.94);
-    const center=fw/2,y0=fh*.24,y1=fh*.79,W=topWidth,H=y1-y0;
+    const topWidth=Math.min(fw*.485,innerWidth*.9),bottomWidth=topWidth;
+    const center=fw/2,y0=fh*.192,y1=fh*.875,W=topWidth,H=y1-y0;
     const points=[[center-topWidth/2,y0],[center+topWidth/2,y0],[center+bottomWidth/2,y1],[center-bottomWidth/2,y1]];
     const [[x0,t0],[x1,t1],[x2,t2],[x3,t3]]=points;
     const dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=t1-t2,dy2=t3-t2,dy3=t0-t1+t2-t3;
@@ -70,12 +70,14 @@ window.RegisterScene = (() => {
     alignPaper();
     GameState.flags.registerOpened = true;
     GameState.flags.registerRead = true;
-    SceneMotion.enter(layer);
+    SceneMotion.reveal(layer, frame.querySelector('.register-backdrop'));
     paper.focus({ preventScroll: true });ReadingHint.arm('register',layer);
   }
   function close() {
-    if (!active || StoryPrompt.active || GameClock.paused) return;ReadingHint.stop('register');DialogueJournal.action('收起了药剂登记表。');
-    SceneMotion.change(layer, () => {
+    if (!active || closing || StoryPrompt.active || GameClock.paused) return;ReadingHint.stop('register');DialogueJournal.action('收起了药剂登记表。');
+    closing = true;
+    SceneMotion.exit(layer, () => {
+      closing = false;
       active = false;
       layer.hidden = true;
       main.inert = false;

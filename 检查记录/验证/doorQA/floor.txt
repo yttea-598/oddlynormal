@@ -1,0 +1,7 @@
+floor OK 1440 810
+floor OK 1366 768
+floor OK 1024 768
+floor OK 1600 650
+floor OK 770 820
+floor OK 390 844
+floor OK 1920 1080

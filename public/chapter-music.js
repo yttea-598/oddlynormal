@@ -171,7 +171,8 @@ window.ChapterMusic = (() => {
  let nextBar=0,nextTime=0,current='clinic',wanted='clinic',duckUntil=0,scheduled=0;
  const history=[],tracks=new Map(),crossfadeSeconds=.65;
  let transition=null;
- try{muted=localStorage.getItem('crock.music.muted')==='true'}catch{}
+ const mutedKey=clinicStoragePrefix+'crock.music.muted';
+ try{muted=localStorage.getItem(mutedKey)==='true'}catch{}
  function musicLevel(){return muted||document.body.classList.contains('history-showing')?0:CrockScore.level*ChapterAudio.level('music')}
  function syncVolume(){if(volumeGain&&!ended){const now=context.currentTime;volumeGain.gain.cancelScheduledValues(now);volumeGain.gain.setTargetAtTime(musicLevel(),now,.035)}}
  window.addEventListener('history:sound',syncVolume);window.addEventListener('chapter:audio-mode',syncVolume);
@@ -254,7 +255,7 @@ window.ChapterMusic = (() => {
   if(volumeGain){const now=context.currentTime;hold(volumeGain.gain,now);volumeGain.gain.linearRampToValueAtTime(0,now+1.9)}
  }
  function setMuted(value){
-  muted=!!value;try{localStorage.setItem('crock.music.muted',String(muted))}catch{}
+  muted=!!value;try{localStorage.setItem(mutedKey,String(muted))}catch{}
   if(volumeGain&&!ended){const now=context.currentTime;hold(volumeGain.gain,now);volumeGain.gain.linearRampToValueAtTime(musicLevel(),now+.25)}
   window.dispatchEvent(new CustomEvent('music:change',{detail:{muted}}));return muted;
  }

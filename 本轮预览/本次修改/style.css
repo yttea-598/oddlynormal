@@ -1,0 +1,27 @@
+
+@font-face{font-family:qiu;src:url(../../public/seaside/qiu.woff2)}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1700px;padding:clamp(14px,3.5vw,60px);font:16px/1.65 system-ui,'PingFang SC',sans-serif;background:#faf4e8;color:#4f392d}
+a{color:#79413e;text-underline-offset:4px}button,summary{cursor:pointer}button{font:inherit;color:inherit;background:transparent;border:0}
+.bar,nav,.toggle{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.bar{border-bottom:1px solid #c4a485;padding-bottom:15px;font:17px/1.5 qiu,sans-serif}
+.bar a{text-decoration:none}
+h1{font:normal clamp(26px,3vw,42px)/1.2 qiu,sans-serif;margin:.9em 0 .35em;color:#804341}
+p{margin:.5em 0 1.3em;color:#6c5444}
+.images,.sheets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem;margin:1.2em 0}
+figure{margin:0}img{width:100%;display:block;height:auto}
+figure a{display:block;cursor:zoom-in}
+figure img{box-shadow:0 2px 4px #60401c22;aspect-ratio:16/9;object-fit:contain;background:#eddfc8;border-radius:3px}
+figcaption{font:18px/1.5 qiu,sans-serif;color:#533931;padding:.4em 0}
+figcaption small{display:block;color:#786453;font:14px/1.5 system-ui,'PingFang SC',sans-serif}
+summary{font:22px/1.4 qiu,sans-serif;color:#355766;padding:.8em 0}
+details{border-top:1px solid #c9b499}summary small{color:#8b5242;font-size:14px}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:.7em} .strip button{padding:0;font-family:qiu;font-size:16px}
+.strip img{border-radius:3px;margin-bottom:7px} .strip button[aria-pressed=true] img{outline:3px solid #9c5148;outline-offset:2px}
+.strip button[aria-pressed=true]{color:#923931}.strip button:hover img{outline:2px solid #b47360;outline-offset:2px}
+.toggle{margin-top:18px;justify-content:flex-start;gap:.75em}
+.toggle button{padding:.25em 1.2em;border:1px solid #395863;border-radius:3px;color:#324e58}
+.toggle button[aria-pressed=true]{background:#395863;color:#fff4dc}
+footer{margin-top:1.8em;padding-top:1em;border-top:1px solid #dacca9;color:#745948;font-size:14px}
+@media(max-width:760px){.images{grid-template-columns:1fr}.strip{grid-template-columns:repeat(4,1fr)}.sheets{gap:.6em}.bar{font-size:14px;gap:.6em}.sheets figcaption,.strip button{font-size:14px}.toggle{gap:.5em}.toggle button{font-size:14px}}
+@media(max-width:550px){.sheets{grid-template-columns:1fr}.sheets img{max-height:29svh}.toggle{margin-top:8px}.sheets{margin:.75em 0}h1{font-size:24px}}

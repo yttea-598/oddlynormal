@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1672 941" preserveAspectRatio="none">
+ <defs>
+  <!-- The red lip hides the top of the bulb. The outline is shared by lab and lab-full. -->
+  <clipPath id="lip"><path d="M549 409C546 403 568 387 593 378C617 369 641 363 649 370C655 378 614 400 586 408Q550 419 549 409Z"/></clipPath>
+  <radialGradient id="bulb" cx=".49" cy=".65" r=".63">
+   <stop stop-color="#fff3c5"/><stop offset=".72" stop-color="#ffe1a3"/><stop offset="1" stop-color="#efbe7d" stop-opacity=".7"/>
+  </radialGradient>
+  <radialGradient id="lining">
+   <stop stop-color="#ffcb77" stop-opacity=".75"/><stop offset=".78" stop-color="#fdad56" stop-opacity=".4"/><stop offset="1" stop-color="#ffb572" stop-opacity=".05"/>
+  </radialGradient>
+  <radialGradient id="pool">
+   <stop stop-color="#ffd087" stop-opacity=".36"/><stop offset=".56" stop-color="#ffbc78" stop-opacity=".18"/><stop offset="1" stop-color="#ffbd71" stop-opacity="0"/>
+  </radialGradient>
+ </defs>
+ <ellipse cx="689" cy="507" rx="199" ry="52" fill="url(#pool)"/>
+ <g clip-path="url(#lip)">
+  <ellipse rx="60" ry="19" transform="translate(599 389) rotate(-21)" fill="url(#lining)"/>
+  <circle cx="596" cy="377" r="16.7" fill="url(#bulb)"/>
+ </g>
+</svg>

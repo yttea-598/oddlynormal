@@ -1,0 +1,76 @@
+/* 框架固定。切换邮件时同帧替换屏幕内容，不给底图做复制和位移。 */
+#computer-scene{overflow:clip!important}
+#computer-scene .computer-base{display:block!important}
+#computer-scene .mail-visit dt{font-size:2.2cqw}
+#computer-scene .mail-visit dd{font-size:2.65cqw}
+/* 手机竖屏也在同一块显示器、同一屏幕范围内读附件。 */
+@media(max-width:600px) and (max-aspect-ratio:1/1){
+ #computer-scene[data-view=guide] .computer-frame{background:none}
+ #computer-scene[data-view=guide] #computer-mail-text{display:block!important}
+ #computer-scene[data-view=guide] #mail-close{display:grid!important}
+ #computer-scene[data-view=guide] #mail-close::after{content:none}
+ #computer-scene[data-view=guide] #computer-document{transform:none;box-shadow:none;border:none;background:#ffedcf}
+ #computer-scene[data-view=guide] .document-bar{position:absolute;padding:0 .6cqw;gap:.6cqw}
+ #computer-scene[data-view=guide] .document-bar img{width:3.5cqw;height:4.3cqw}
+ #computer-scene[data-view=guide] #work-guide{position:absolute;margin:0}
+}
+
+
+/* 1672 × 941 水粉柜。打开的内柜只取搁板部分，墙壁与下柜固定在正面原稿。
+   门框按两扇门各自的原稿坐标裁取，玻璃镂空，始终看得到原位的档案。 */
+#cabinet-scene .cabinet-plane{container-type:inline-size}
+.cabinet-shelves{
+ position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+ clip-path:inset(10.12% 38.21% 35.4% 35.22%);
+ transform-origin:48.5% 37%;transform:scaleX(1.029);
+}
+#cabinet-scene .report-on-shelf #cabinet-filed-report[hidden]{display:block!important}
+.cabinet-leaf{
+ position:absolute;top:9.777%;height:55.05%;pointer-events:none;
+ transform:perspective(110cqw) rotateY(0deg);transform-style:preserve-3d;
+ background:#849aac28;box-shadow:inset 0 0 0 .11cqw #91684c96,0 .12cqw .25cqw #3d241a3b;
+ border-radius:6% / 3%;
+}
+.cabinet-leaf.left{
+ z-index:4;left:33.373%;width:15.132%;transform-origin:0 50%;
+ --glass-left:10.3%;--glass-right:88.5%;--art-position:39.323%;--art-width:660.87%;
+ --handle-left:var(--glass-left);--handle-right:85.25%;
+ --hinge-angle:-111deg;--edge-x:100%;--edge-direction:90deg
+}
+.cabinet-leaf.right{
+ z-index:3;left:48.505%;width:14.713%;transform-origin:100% 50%;
+ --glass-left:11.8%;--glass-right:90.3%;--art-position:56.872%;--art-width:679.675%;
+ --handle-left:15%;--handle-right:var(--glass-right);
+ --hinge-angle:111deg;--edge-x:0%;--edge-direction:90deg
+}
+.cabinet-leaf::before{
+ content:'';position:absolute;inset:0;border-radius:inherit;
+ background:url('seaside/cabinet-closed.png') var(--art-position) 21.75% / var(--art-width) 181.66% no-repeat;
+ --l:var(--glass-left);--r:var(--glass-right);
+ clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,
+   var(--l) 10.7%,calc(var(--l) + 1%) 8.3%,calc(var(--l) + 4.5%) 6.25%,calc(var(--l) + 11%) 5.4%,
+   calc(var(--r) - 11%) 5.4%,calc(var(--r) - 4.5%) 6.25%,calc(var(--r) - 1%) 8.3%,var(--r) 10.7%,
+   var(--r) 39%,var(--handle-right) 40%,var(--handle-right) 54%,var(--r) 55.5%,
+   var(--r) 89%,calc(var(--r) - 1%) 91.5%,calc(var(--r) - 4.5%) 93.5%,calc(var(--r) - 11%) 94%,
+   calc(var(--l) + 11%) 94%,calc(var(--l) + 4.5%) 93.5%,calc(var(--l) + 1%) 91.5%,var(--l) 89%,
+   var(--l) 55.5%,var(--handle-left) 54%,var(--handle-left) 40%,var(--l) 39%,var(--l) 10.7%,0 0);
+}
+.cabinet-leaf::after{
+ content:'';position:absolute;left:var(--edge-x);top:1%;height:98%;width:6%;
+ transform-origin:0 50%;transform:rotateY(var(--edge-direction));
+ background:linear-gradient(90deg,#ecc8a2,#c69e77);border-radius:.28cqw;
+}
+.cabinet-plane.interior .cabinet-leaf{transform:perspective(110cqw) rotateY(var(--hinge-angle))}
+#cabinet-scene .cabinet-leaf :is(.cabinet-mounted-lock.pixel-lock,.cabinet-lock-back){
+ left:65.94%;top:54.9%;width:68.73%;z-index:1;backface-visibility:hidden;
+}
+#cabinet-scene #cabinet-lock-hotspot,#cabinet-scene #lock-wheels{z-index:6}
+#cabinet-scene .cabinet-door-hit{top:5%;height:64%;width:7.6%}
+#cabinet-scene .cabinet-door-hit[data-side=left]{left:26.5%}
+#cabinet-scene .cabinet-door-hit[data-side=right]{right:29.6%}
+@media(prefers-reduced-motion:no-preference){
+ .cabinet-leaf{transition:transform 490ms cubic-bezier(.38,.08,.26,1)}
+ .cabinet-leaf.left{transition-delay:36ms}
+ .cabinet-plane.interior .cabinet-leaf.left{transition-delay:0ms}
+ .cabinet-plane.interior .cabinet-leaf.right{transition-delay:36ms}
+}

@@ -9,14 +9,14 @@ window.Chapter4=(()=>{
  }).join('、');
  function analysisReport(label,score,heading,note){
   return '<div class="c4-score"><span>'+label+'</span><strong>'+score+' <small>/ 100</small></strong><meter min="0" max="100" value="'+score+'" aria-label="'+label+'"></meter></div>'+
-   '<div class="c4-report-row"><h2>核心成分</h2><p>2 号抑制、3 号舒缓、9 号冷却。</p></div>'+
+   '<div class="c4-report-row"><h2>核心成分</h2><p>' + treatment239 + '。</p></div>'+
    '<div class="c4-report-row"><h2>'+heading+'</h2><p>'+note+'</p></div>';
  }
  const docs={
-  zero:['Patient #000','<p>编号：000　｜　儿童　｜　种族：吸血鬼</p><h2>治疗目标</h2><p>改善身体状况、适应外部环境，保留原有能力。</p><h2>治疗记录</h2><p>早期：多次稳定治疗。</p><p>后期：多次抑制治疗。</p><p>最终治疗：'+treatment239+'（239）。</p><h2>最终记录</h2><p>原能力反应未检出。零号随后接受额外实验，原有记忆被消除并完成身份重建。</p><p>239 本身消除特殊能力；记忆清除与外貌改变属于此后的额外实验。</p>'],
-  later:['Patient #000','<h2>治疗目标变更</h2><p><del>帮助患者控制能力，改善身体状况。</del></p><p>降低能力反应，继而永久消除怪物能力。</p><h2>后续实验</h2><p>'+treatment239+'（239）：抑制怪物能力 → 消除怪物能力。原能力反应未检出。</p><p>额外外貌转换治疗。</p><p>额外记忆消除治疗。</p><p>最新记录：000 号经后续额外治疗，最终以人类身份重新登记。</p>'],
-  experiment:['Project Zero · 实验报告','<p>零号实验完成后，治疗程序暂封存。</p><h2>研究目标</h2><p><del>帮助怪物安全控制自身能力。</del></p><p>永久消除怪物能力，实施后续人类化改造。</p><h2>实验结论</h2><p>239 核心方案可令原能力反应消失。身体疼痛及机能变化仍需跟踪。外貌转换与原始记忆清除须另行实施。</p>'],
-  identity:['身份转换记录','<p>病人 000 已符合现行人类社会适应标准。</p><p>原能力反应未检出。</p><p>接受 239 后，另行完成记忆消除及身份转换实验。</p><p>原有记忆已消除。</p><p>原身份封存，重新建立工作人员个人档案。</p><h2>工作人员编号</h2><strong class="zero-number">STIN20213303</strong>'],
+  zero:['Patient #000','<p>编号：000　｜　儿童　｜　种族：吸血鬼</p><h2>治疗目标</h2><p>改善身体状况、适应外部环境，保留原有能力。</p><h2>治疗记录</h2><p>早期：多次稳定治疗。</p><p>后期：多次抑制治疗。</p><p>最终治疗：'+treatment239+'。</p><h2>最终记录</h2><p>原能力反应未检出。零号随后接受额外实验，原有记忆被消除并完成身份重建。</p><p>消除特殊能力后，另行开展记忆清除与外貌改变实验。</p>'],
+  later:['Patient #000','<h2>治疗目标变更</h2><p><del>帮助患者控制能力，改善身体状况。</del></p><p>降低能力反应，继而永久消除怪物能力。</p><h2>后续实验</h2><p>'+treatment239+'：抑制怪物能力 → 消除怪物能力。原能力反应未检出。</p><p>额外外貌转换治疗。</p><p>额外记忆消除治疗。</p><p>最新记录：000 号经后续额外治疗，最终以人类身份重新登记。</p>'],
+  experiment:['Project Zero · 实验报告','<p>零号实验完成后，治疗程序暂封存。</p><h2>研究目标</h2><p><del>帮助怪物安全控制自身能力。</del></p><p>永久消除怪物能力，实施后续人类化改造。</p><h2>实验结论</h2><p>该核心方案可令原能力反应消失。身体疼痛及机能变化仍需跟踪。外貌转换与原始记忆清除须另行实施。</p>'],
+  identity:['身份转换记录','<p>病人 000 已符合现行人类社会适应标准。</p><p>原能力反应未检出。</p><p>接受最终治疗后，另行完成记忆消除及身份转换实验。</p><p>原有记忆已消除。</p><p>原身份封存，重新建立工作人员个人档案。</p><h2>工作人员编号</h2><strong class="zero-number">STIN20213303</strong>'],
   old:['旧药剂分析仪',analysisReport('和谐指数',55,'身体反应','身体疼痛、特殊能力大幅减弱。未见自主控制改善。')],
   modern:['新药剂分析仪',analysisReport('官方和谐指数',100,'评价','特殊能力反应已达到现行调适标准。')],
   staff:['工作人员档案','<p>工作人员编号：STIN20213303</p><p>原身份：Patient #000</p><p>原种族：吸血鬼</p><p>身份重建：已完成</p><p>记忆处理：已完成</p>']
@@ -56,9 +56,12 @@ window.Chapter4=(()=>{
  }
  function collect(state,key){state.evidence||=[];if(!state.evidence.includes(key))state.evidence.push(key);restoreItems(state)}
  const bottleArt='chapter2-art/zero-sample.png?v=desk-vial-1212';
+ function labelSymbols(){return [2,3,9].map(n=>RegisterScene.symbolMarkup(MedicineRegisterData.rows[n-1])).join('')}
  function sampleCard(){
   const card=document.createElement('figure');card.className='c4-sample';
-  const bottle=new Image();bottle.src=bottleArt;bottle.alt='零号历史留样，竖立的琥珀色短玻璃瓶，瓶口塞着软木塞，瓶身裹着微微落灰的旧纸签';card.append(bottle);
+  const bottle=new Image();bottle.src=bottleArt;bottle.alt='零号历史留样，竖立的琥珀色短玻璃瓶，瓶口塞着软木塞，瓶身裹着微微落灰的旧纸签';const label=document.createElement('span');label.className='case-marks';
+  label.innerHTML=labelSymbols();
+  card.append(bottle,label);
   return card;
  }
  function analysisPanel(key){
@@ -66,7 +69,7 @@ window.Chapter4=(()=>{
   panel.setAttribute('role','status');
   panel.innerHTML=`<h1>${VisitRecords.sampleLabel(null,'000号')}</h1>
    <div class="analysis-display" aria-hidden="true">
-    <div class="analysis-cell"><img src="${bottleArt}" alt=""><i></i></div>
+    <div class="analysis-cell"><img src="${bottleArt}" alt=""><span class="analysis-marks">${labelSymbols()}</span><i></i></div>
     <svg viewBox="0 0 180 72" preserveAspectRatio="none"><path pathLength="1" d="M0 60H15l4-3 3 3h6l5-13 4 13h6l7-41 7 41h10l5-6 3 6h9l7-26 5 26h11l4-8 4 8h10l8-49 6 49h7l4-13 4 13h20"/></svg>
    </div><p>正在读取中</p>`;
   return panel;
@@ -79,18 +82,6 @@ window.Chapter4=(()=>{
     const page=sheet(key);page.tabIndex=0;InventoryUI.read(name,page,{type:'zero-document'});
    }});
   }
- }
- // Trace the two objects in the native 1672 × 941 desk illustration.
- const deskClues={
-  book:{rect:[59.85,53.8,10.5,9.2],outline:'M1022 507H1142L1161 536L1174 581L1175 590H1001V578Z'},
-  bottle:{rect:[72.65,56.65,6.15,5.15],outline:'M1219 547L1223 542H1236L1241 537H1249L1251 535H1297L1308 541L1312 550V568L1306 577H1250L1241 574L1238 570H1222L1219 566Z'}
- };
- function lightClue(root,clue){
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.setAttribute('viewBox','0 0 1672 941');svg.setAttribute('preserveAspectRatio','none');
-  svg.setAttribute('aria-hidden','true');svg.classList.add('ch2-aura','c4-clue-light');
-  svg.innerHTML='<g class="object-aura next-object"><path d="'+clue.outline+'" fill="white" filter="url(#pixel-aura)"/></g>';
-  root.append(svg);
  }
  function results(){return FinalTreatment.endings(Chapter3.allSamples())}
  function terminalView(root,distance,powered=false){
@@ -130,7 +121,7 @@ window.Chapter4=(()=>{
   ['memory-000-street.png','我曾经也住在歪歪镇。那时候，我每天和街上的怪物们一起玩。'],
   ['memory-000-sunlight.png','那天的阳光太强了。我抬手去挡，手已经烧伤了，只能去诊所求助。'],
   ['memory-000-medicine.png','医生一次又一次递给我药剂。可每次照镜子，脸上的烧伤都还在。'],
-  ['memory-000-dose-239.png','那只药瓶上有三个符号……2、3、9。我喝了下去。'],
+  ['memory-000-dose-239.png','那只药瓶上有三个符号……我喝了下去。'],
   ['memory-000-project.png','医生又检查了一遍。他们发现我的能力消失了，互相看了一眼，笑了。他们收起我的病历，拿出了另一份计划。'],
   ['memory-000-mirror.png','他们把我带进地下实验室，反复检查我的能力有没有恢复。后来我在镜子里，已经看不到原来那对尖牙了。'],
   ['memory-000-terminal.png','能力永久抑制成功。人类化改造完成。开始清除原始记忆。']
@@ -140,7 +131,7 @@ window.Chapter4=(()=>{
  const adultPhoto=()=>GameState.flags.pharmacistGender==='female'?'ui-assets/pharmacist-female.png':'ui-assets/pharmacist-male.png';
  function warmNext(s){
   switch(s){
-   case 'title':case 'enter':case 'case':PixelArt.warm('assets/polish16/aged-paper.png');break;
+   case 'title':case 'enter':case 'case':PixelArt.warm('seaside/folio.png');break;
    case 'earlyPage':case 'sample':case 'samplePickup':PixelArt.warm(bottleArt);break;
    case 'identityForm':case 'badge':PixelArt.warm('art-revision/staff-credential.png',adultPhoto());break;
    case 'welcome':case 'desktop':PixelArt.warm(childPhoto(),adultPhoto(),'art-revision/guide-page.png');break;
@@ -178,8 +169,7 @@ window.Chapter4=(()=>{
    case 'case':case 'experiment':{
     const report=s==='experiment';
     point(report?'翻开 000 号病历本中的实验报告':'查看 000 号早期病历',
-     ...deskClues.book.rect,()=>to(report?'experimentPage':'earlyPage'),false);
-    lightClue(root,deskClues.book);
+     'record',()=>to(report?'experimentPage':'earlyPage'));
     a.idle(5000,()=>hint(report?'翻开桌上的「000」病历本，查看实验报告。':'点击桌上标注“000”的旧病历。'));
     break;
    }
@@ -200,11 +190,10 @@ window.Chapter4=(()=>{
      turn.title=toFirst?'下一页':'上一页';
      turn.setAttribute('aria-label',turn.title);
     };
-    speak([['player','（这些符号……看上去很眼熟。）'],['player','（这不就是档案柜的密码……239。）'],['player','（2 号抑制、3 号舒缓、9 号冷却……239 居然是 000 号变成人类的药。）'],['player','（这还有一支药剂，是不是就是他最后用的？我去检测一下。不过新的药剂分析仪和旧的药剂分析仪好像不一样，我得都检测一下。）']],'samplePickup');break;
+    speak([['player','（这些符号……看上去很眼熟。）'],['player','（档案柜的密码……）'],['player','（抑制、舒缓、冷却……这就是零号当时喝下的药？）'],['player','（这还有一支药剂，是不是就是他最后用的？我去检测一下。不过新的药剂分析仪和旧的药剂分析仪好像不一样，我得都检测一下。）']],'samplePickup');break;
    }
    case 'samplePickup':
-    point('查看桌上的历史留样',...deskClues.bottle.rect,()=>to('sampleDetail'),false);
-    lightClue(root,deskClues.bottle);
+    point('查看桌上的历史留样','sample',()=>to('sampleDetail'));
     a.idle(5000,()=>hint('查看病历旁横放的旧药瓶。'));break;
    case 'sampleDetail':showPage(sampleCard(),button('收起',()=>{state.sampleCollected=true;to('tests')}));break;
    case 'tests':{
@@ -298,7 +287,7 @@ window.Chapter4=(()=>{
     terminalView(root,'near',true);
     const field=document.createElement('div');field.className='c4-pressure';field.setAttribute('aria-hidden','true');root.append(field);
     const box=document.createElement('dialog');box.className='c4-camera';box.setAttribute('aria-labelledby','camera-title');
-    box.innerHTML='<header><span class="camera-window-icon" aria-hidden="true"></span>Oddly Normal</header><div class="camera-request"><span class="camera-device" aria-hidden="true"></span><div><h1 id="camera-title">Oddly Normal 正在申请访问你的摄像头</h1><p>用于终端身份识别。</p></div></div><nav></nav>';
+    box.innerHTML='<header><span class="camera-window-icon" aria-hidden="true"></span>oddlynormal·见怪不怪</header><div class="camera-request"><span class="camera-device" aria-hidden="true"></span><div><h1 id="camera-title">oddlynormal·见怪不怪 正在申请访问你的摄像头</h1><p>用于终端身份识别。</p></div></div><nav></nav>';
     let accepted=false;
     const yes=button('同意',()=>{
      if(accepted)return;accepted=true;
@@ -332,16 +321,19 @@ window.Chapter4=(()=>{
     folder.innerHTML='<img src="assets/records-folder.svg" alt="">000 档案';
     box.append(folder);lens.append(box);break;
    }
-   case 'faces':{collect(state,'staff');save();const wrap=document.createElement('div');wrap.className='c4-faces';wrap.innerHTML='<figure><img alt="零号童年档案照"><figcaption>Patient #000 · 童年</figcaption></figure><figure class="current"><img alt="当前工作人员照片"><figcaption>STIN20213303 · 当前身份</figcaption></figure>';
+   case 'faces':{collect(state,'staff');save();const wrap=document.createElement('div');wrap.className='c4-faces';wrap.innerHTML='<figure><img alt="零号童年档案照"><figcaption><span>Patient #000</span> · 童年</figcaption></figure><figure class="current"><img alt="当前工作人员照片"><figcaption><span>STIN20213303</span> · 当前身份</figcaption></figure>';
     const [child,adult]=wrap.querySelectorAll('img');
     child.src=childPhoto();
     adult.src=adultPhoto();
-    root.append(wrap);Promise.all([...wrap.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))).then(()=>{if(state.step==='c4-faces')speak([['player','（！！！）'],['player','（怎么可能……这个人是我……吗？？）']],'evidenceFlash')});break}
+    const lens=terminalView(root,'desktop',true);
+    lens.removeAttribute('aria-hidden');
+    const desktop=document.createElement('div');desktop.className='c4-terminal-desktop';
+    desktop.append(wrap);lens.append(desktop);Promise.all([...wrap.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))).then(()=>{if(state.step==='c4-faces')speak([['player','（！！！）'],['player','（怎么可能……这个人是我……吗？？）']],'evidenceFlash')});break}
    case 'evidenceFlash':{
     const shot=memoryShot(root),flash=document.createElement('div');flash.className='c4-flashback';shot.append(flash);
     const cut=content=>{flash.replaceChildren(content);memoryCut(shot)};
     const photo=(src,alt)=>{const img=new Image();img.src=src;img.alt=alt;return img};
-    const marks=paper('<h1>239</h1>'+treatment239);
+    const marks=paper('<h1>最终治疗</h1>'+treatment239);
     const pair=document.createElement('div');pair.className='c4-comparison';pair.append(sheet('modern'),sheet('old'));
     const child=photo(childPhoto(),'零号童年档案照');
     const stamp=document.createElement('b');stamp.textContent='变成人类';
@@ -351,28 +343,30 @@ window.Chapter4=(()=>{
     later(2320,()=>cut(sheet('zero')));
     later(3100,()=>cut(child));
     later(3600,()=>flash.append(stamp));
-    later(4470,()=>{const adult=photo(adultPhoto(),'当前工作人员照片');adult.className='c4-flash-present';flash.append(adult)});
-    later(5500,()=>to('memory'));break;
+    later(4470,()=>{const adult=photo(adultPhoto(),'当前工作人员照片');adult.className='c4-flash-present';cut(adult)});
+    later(5500,async()=>{
+     await PixelArt.prepare(frames[0][0]);
+     if(shot.isConnected&&state.step==='c4-evidenceFlash')to('memory');
+    });break;
    }
    case 'memory':{
     const i=state.memoryIndex||0;
     if(i>=frames.length){state.memoryIndex=0;to('realization');break}
     const [src,text]=frames[i];bg(src);root.dataset.memoryFrame=i;
-    const shot=memoryShot(root);memoryCut(shot);
-    // Warm just the upcoming still while the current line is on screen.
-    PixelArt.warm(frames[i+1]?.[0]||art);
-    if(i===3){
-     const slip=document.createElement('aside');slip.className='c4-memory-formula';
-     slip.innerHTML='<strong>最终治疗（239）</strong>'+treatment239;shot.append(slip);
-    }else if(i===4){
-     const plan=document.createElement('aside');plan.className='c4-memory-formula c4-memory-plan';
-     plan.innerHTML='<strong>Project Zero</strong><del>帮助怪物控制能力</del><span>永久消除怪物能力，实现人类化改造。</span>';shot.append(plan);
-    }
+    const shot=memoryShot(root),ready=PixelArt.prepare(src);
+    const nextReady=PixelArt.prepare(frames[i+1]?.[0]||art,'low');
     const entry={id:'ch3-'+state.round+'-c4-memory-'+i,speaker:i===6?'电脑记录':'回忆',text};
     (async()=>{
-     await NarrativeDialogue.say(entry);if(state.step!=='c4-memory')return;
-     await NarrativeDialogue.hide();
-     await SceneCurtain.cover(()=>{state.memoryIndex=i+1;to('memory')});
+     const current=()=>shot.isConnected&&state.step==='c4-memory';
+     await ready;if(!current())return;
+     memoryCut(shot);
+     await NarrativeDialogue.say(entry);if(!current())return;
+     await NarrativeDialogue.hide();if(!current())return;
+     // 慢网和快速点按时，等下张画面解码后再揭幕。
+     await SceneCurtain.cover(async()=>{
+      await nextReady;if(!current())return;
+      state.memoryIndex=i+1;to('memory');
+     });
     })();break;
    }
    case 'realization':{
@@ -433,7 +427,7 @@ window.Chapter4=(()=>{
    }
    case 'newClinic':{
     bg(newClinic);
-    const p=paper('<h1>怪物能力诊所</h1><p>帮助每一位患者了解并控制自己的能力，根据他们的实际需要选择治疗方式。</p>');
+    const p=paper('<h1>怪物能力诊所</h1><p>帮助每一位患者了解并控制自己的能力，<br>根据他们的实际需要选择治疗方式。</p>');
     p.classList.add('c4-new-guide');root.append(p);
     const rows=[['？？？','请问，这里可以看诊吗？'],['player','当然，请进。']];
     const special=!state.legacyCareer&&Chapter4Endings.goodCount(state.endings)===0;
@@ -471,7 +465,17 @@ window.Chapter4=(()=>{
   }
  }
  const openEndings=()=>Chapter4Endings.open();
- async function crossWall(img,good){if(!img)return;img.style.animation='none';const x=Math.min(innerWidth*.32,470),frames=good?[{transform:'translateX(0)',opacity:1},{transform:'translateX('+x+'px)',opacity:1,offset:.4},{transform:'translateX('+(x+50)+'px)',opacity:0,offset:.52},{transform:'translateX(-240px)',opacity:0,offset:.64},{transform:'translateX(-170px)',opacity:1,offset:.78},{transform:'translateX(0)',opacity:1}]:[{transform:'translateX(0)'},{transform:'translateX('+x+'px)',offset:.55},{transform:'translateX('+(x-15)+'px)',offset:.66},{transform:'translateX('+(x-10)+'px)'}];const animation=GameClock.animate(img,frames,{duration:good?2200:1500,easing:'ease-in-out',fill:'forwards'});try{await animation.finished}catch{}animation.cancel();img.style.animation='';}
+ async function crossWall(img,good){
+  if(!img?.isConnected||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  // 以诊室实际宽度为准。失败分支先碰壁，再回到椅子上方，不能在取消动画时瞬移。
+  const span=img.parentElement.clientWidth*.252;
+  const frame=(ratio,offset,opacity=1)=>({transform:'translateX('+span*ratio+'px)',opacity,offset});
+  const frames=good
+   ?[frame(0,0),frame(.84,.4),frame(1,.52,0),frame(-1,.64,0),frame(-.84,.78),frame(0,1)]
+   :[frame(0,0),frame(1,.48),frame(.91,.56),frame(.92,.64),frame(0,1)];
+  const flight=GameClock.animate(img,frames,{duration:good?2200:1500,easing:'ease-in-out',fill:'forwards'});
+  try{await flight.finished}catch{}finally{flight.cancel()}
+ }
  return {render,basementArt:art,restoreItems,titleFor,results,openEndings,docs,crossWall,sampleCard};
 })();
 

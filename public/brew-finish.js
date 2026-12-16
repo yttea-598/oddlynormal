@@ -17,8 +17,8 @@ window.BrewFinish=(()=>{
   return {listener,stop(){stopped=true;cancelAnimationFrame(id);events.abort()}};
  }
  function filter({body,round,say,done,saved}){
-  const [needed,threshold,radius,base,variation,rest]=[
-   [2,.80,24,68,0,0],[3,.85,20,83,.38,0],[3,.90,17,92,.45,.20],[4,.95,15,105,.52,.28]
+  const [needed,threshold,radius,shrink,base,variation,rest]=[
+   [2,.80,34,6,68,0,0],[3,.85,27,5,83,.38,0],[3,.90,21,4,92,.45,.20],[4,.95,16,4,105,.52,.28]
   ][round-5];
   const length=Math.hypot(174,97);
   let successes=saved?.successes||0,s=0,good=0,t=0,restLeft=0,nextRest=.7,tracking=false,pointer=null,x=0,y=0,r=radius,complete=false;
@@ -26,35 +26,42 @@ window.BrewFinish=(()=>{
   board.innerHTML='<div class="drain-readout"><span>引流 <b></b></span><span>整体准确率 <output></output></span></div>'+
   '<svg class="drain-glass" viewBox="0 0 533 640" aria-label="从杯嘴沿玻璃棒跟随绿色圆圈至漏斗内" role="img">'+
   '<image href="filter-apparatus.png" width="533" height="640"/>'+
-  '<defs><clipPath id="flask-interior"><path d="M210 541L214 526L253 427H305L346 525L350 541L338 550H222Z"/></clipPath></defs>'+
-  '<g clip-path="url(#flask-interior)"><rect class="drain-pool" x="205" width="150" fill="#b35d03" opacity=".85"/></g>'+
-  '<path class="filter-drop" d="M281 426l-3 6v3h6v-3z"/>'+
-  '<path class="drain-stream" d="M219 180L254 274" fill="none" stroke="#c89855" stroke-width="3"/>'+
-  '<path class="drain-splash" d="M254 274l-8-6m12 7 8-3m-10 6 3 5" fill="none" stroke="#e6b38a" stroke-width="2"/>'+
+  '<defs><clipPath id="flask-interior"><path d="M181 547L232 448H310L361 547Q361 571 274 571Q181 571 181 547Z"/></clipPath></defs>'+
+  '<g clip-path="url(#flask-interior)"><rect class="drain-pool" x="175" width="190" fill="#b35d03" opacity=".85"/></g>'+
+  '<path class="filter-drop" d="M274 396l-3 6v3h6v-3z"/>'+
+  '<path class="drain-stream" d="M211 124L246 218" fill="none" stroke="#c89855" stroke-width="3"/>'+
+  '<path class="drain-splash" d="M246 218l-8-6m12 7 8-3m-10 6 3 5" fill="none" stroke="#e6b38a" stroke-width="2"/>'+
   '<g class="drain-target"><circle fill="#a8d6a72e" stroke="#bbecae" stroke-width="4"/><circle r="2.5" fill="#edf6dd"/></g></svg>';
   body.prepend(board);
   const svg=board.querySelector('svg'),target=board.querySelector('.drain-target'),ring=target.firstElementChild,score=board.querySelector('output'),meter=board.querySelector('b');
   // Keep the original timing units for saved runs. Draw and hit-test on the same rod.
-  const rodX=()=>219+35*s/length,rodY=()=>180+94*s/length;
-  function circle(){target.setAttribute('transform','translate('+rodX()+' '+rodY()+')');ring.setAttribute('r',r)}
+  const rodX=()=>211+35*s/length,rodY=()=>124+94*s/length;
+  // The displayed radius is also the hit radius. On retry only the current pass restarts.
+  const touchScale=matchMedia('(pointer: coarse)').matches?1.2:1;
+  function circle(){
+   r=(radius-shrink*(successes+s/length)/needed)*touchScale;
+   target.setAttribute('transform','translate('+rodX()+' '+rodY()+')');ring.setAttribute('r',r);
+  }
   function collected(){
    meter.textContent=successes+' / '+needed;
-   const depth=25+55*successes/needed,pool=board.querySelector('.drain-pool');
-   pool.setAttribute('y',550-depth);pool.setAttribute('height',depth);
+   const depth=85*successes/needed,pool=board.querySelector('.drain-pool');
+   pool.setAttribute('y',570-depth);pool.setAttribute('height',depth);
+   board.style.setProperty('--drip-travel',(165-depth)+'px');
   }
-  function ready(){s=good=t=restLeft=0;nextRest=.7;r=radius;tracking=false;pointer=null;board.removeAttribute('data-flow');circle()}
+  function ready(){s=good=t=restLeft=0;nextRest=.7;tracking=false;pointer=null;board.removeAttribute('data-flow');circle()}
   function accuracy(){return (100*good/length).toFixed(1)+'%'}
   function point(e){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());x=p.x;y=p.y}
   function onTarget(){return Math.hypot(x-rodX(),y-rodY())<=r}
   function tick(dt){
    if(!tracking||complete)return;
-   t+=dt;
+   // Never charge more than one 24 fps frame for a stale pointer after a slow repaint.
+   dt=Math.min(dt,1/24);t+=dt;
    if(rest&&t>=nextRest){restLeft=rest;nextRest=t+.75+Math.random()*.45}
    const hold=Math.min(restLeft,dt);restLeft-=hold;
    const ds=Math.min(length-s,base*(1+variation*Math.sin(5.4*t))*(dt-hold));s+=ds;
-   r=round===8?radius*(1+.26*Math.sin(4.7*t)):radius;
+   circle();
    const hit=pointer!==null&&onTarget();if(hit)good+=ds;
-   circle();board.dataset.flow=hit?'good':'warn';score.textContent=s?(100*good/s).toFixed(1)+'%':'—';
+   board.dataset.flow=hit?'good':'warn';score.textContent=s?(100*good/s).toFixed(1)+'%':'—';
    if(s<length)return;
    const passed=good/length>=threshold;
    if(passed){successes++;collected();ClinicAudio.crystal()}
@@ -71,7 +78,7 @@ window.BrewFinish=(()=>{
   svg.onpointerup=svg.onpointercancel=svg.onlostpointercapture=e=>{if(e.pointerId===pointer)pointer=null};
   function reset(){if(complete)return;successes=0;ready();collected();score.textContent='—';say('按住绿色圆圈，沿玻璃棒跟随。整次达到 '+threshold*100+'% 即可。')}
   const clock=runClock(tick,()=>{pointer=null});ready();
-  if(saved?.tracking){({s,good,t,restLeft,nextRest,r,tracking}=saved);circle()}
+  if(saved?.tracking||saved?.s>0){({s,good,t,restLeft,nextRest}=saved);circle()}
   collected();score.textContent=s?(100*good/s).toFixed(1)+'%':'—';say('按住绿色圆圈，沿玻璃棒跟随。整次达到 '+threshold*100+'% 即可。');
   return {stop:clock.stop,reset,skip(){if(!complete){complete=true;done()}},retry(){
    if(complete)return;ready();score.textContent='—';say('本次引流已复位。按住杯嘴旁的绿色圆圈重新开始。');
@@ -110,16 +117,29 @@ window.BrewFinish=(()=>{
    }
    track.append(mark);note.mark=mark;
   }
+  const counter=station.querySelector('output');
+  let lastIndex=-1;
   function paint(){
-   station.querySelector('output').textContent=finished?'封装成功':'瓶塞 '+index+' / '+notes.length;
-   station.style.setProperty('--pressed',(index/notes.length)*18+'px');
+   if(index!==lastIndex){
+    lastIndex=index;counter.textContent=finished?'封装成功':'瓶塞 '+index+' / '+notes.length;
+    station.style.setProperty('--pressed',(index/notes.length)*18+'px');
+   }
    notes.forEach((note,i)=>{
     const x=24+(note.at-time)*35;
-    note.mark.hidden=i<index;note.mark.style.left=x+'%';
-    if(note.tail){note.tail.hidden=i<index;note.tail.style.left=x+'%'}
-    if(note.second){note.second.hidden=i<index;note.second.style.left=(x+.72*35)+'%'}
+    if(note.mark.hidden!==(i<index)){
+     note.mark.hidden=i<index;
+     if(note.tail)note.tail.hidden=i<index;
+     if(note.second)note.second.hidden=i<index;
+    }
+    if(i<index)return;
+    note.mark.style.left=x+'%';
+    if(note.tail)note.tail.style.left=x+'%';
+    if(note.second)note.second.style.left=(x+.72*35)+'%';
    });
-   for(const el of keyRow.children)el.setAttribute('aria-pressed',String(held.has(el.dataset.key)));
+   for(const el of keyRow.children){
+    const pressed=String(held.has(el.dataset.key));
+    if(el.getAttribute('aria-pressed')!==pressed)el.setAttribute('aria-pressed',pressed);
+   }
   }
   function reset(message='跟随指令，在绿色区域内按下对应键。'){
    if(finished)return;index=0;time=0;pressedAt=null;held.clear();say(message);paint()
@@ -190,50 +210,114 @@ window.BrewFinish=(()=>{
   return {stop:clock.stop,reset,skip(){if(!finished)seatCork()},
    snapshot:()=>finished?{holdRemaining}:{pairs:notes.map(n=>n.pair),index,time}};
  }
- const fields=[['赭红','苔绿','灰蓝','藤紫','琥珀'],['☾','◇','○','✦','❄','△'],['solid','double','dashed'],['↑','↓','←','→'],['01','02','03','04','05','06','07','08']];
+ const fields=[['赭红','苔绿','灰蓝','藤紫','琥珀'],['☾','◇','○','✦','❄','△','□','♥︎'],['solid','double','dashed'],['↑','↓','←','→'],['01','02','03','04','05','06','07','08']];
  const inks=['#9d5746','#637448','#486c82','#7d5a78','#90652e'];
  function shuffle(list){for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}return list}
- function labels({body,round,patient,formula,scheme,say,done,bottle}){
+ function targetFor(round,formula,scheme){
   const seed=formula.reduce((acc,t)=>acc*3+t.id*5+t.ml,round)+(scheme==='permanent'?31:scheme==='suppressant'?17:0);
-  const target=fields.map((f,i)=>i===4?round-1:Math.floor(seed/(i+1))%f.length);
-  const station=document.createElement('section');station.className='label-station';station.innerHTML='<div class="label-reference"><small>目标标签</small></div><div class="label-tray"></div>';body.prepend(station);
-  function ticket(v,tag){
+  return fields.map((f,i)=>i===4?round-1:Math.floor(seed/(i+1))%f.length);
+ }
+ function ticket(v,tag,patient){
    const el=document.createElement(tag);if(tag==='button')el.type='button';el.className='specimen-tag';el.style.setProperty('--tint',inks[v[0]]);el.style.setProperty('--border',fields[2][v[2]]);
    el.setAttribute('aria-label',[patient,fields[0][v[0]],fields[1][v[1]],['单线','双线','虚线'][v[2]],fields[3][v[3]],fields[4][v[4]]].join(' '));
    el.innerHTML='<strong>'+fields[1][v[1]]+'</strong><span>'+patient+'<small>№ '+fields[4][v[4]]+'</small></span><b>'+fields[3][v[3]]+'</b>';return el;
   }
-  const ref=ticket(target,'div');station.firstChild.append(ref);
-  let finished=false;
+ // The blank paper is already painted on the bottle. Overlay just the player's chosen print.
+ function bottleView(bottle){
+  const packed=document.createElement('div');packed.className='label-bottle';
+  const img=new Image();img.className='dose-bottle';img.src=bottle;img.alt='已封装的药剂';
+  packed.append(img);return packed;
+ }
+ function printLabel(packed,label){
+  packed.classList.add('label-packed');packed.append(label);
+ }
+ function packaged({round,formula,scheme,patient,bottle}){
+  const packed=bottleView(bottle);
+  printLabel(packed,ticket(targetFor(round,formula,scheme),'div',patient));return packed;
+ }
+ function compoundBottle(round){return round%2?'assets/chapter2/compound-bottle.png':'assets/chapter2-refined/compound-teal.png'}
+ function doseIcon(dose,alt='',bottle=compoundBottle(dose?.round||1)){
+  const complete=dose?.formula?.length&&dose.round>=1&&dose.round<=8;
+  const icon=complete?packaged({...dose,patient:dose.patient||(dose.round%2?'Vitra':'Nox'),
+   scheme:FinalTreatment.direction(dose.formula.map(t=>t.id)),bottle}):bottleView(bottle);
+  icon.classList.add('dose-icon');icon.querySelector('img').alt=alt;
+  if(!alt)icon.setAttribute('aria-hidden','true');
+  return icon;
+ }
+ function labels(config){
+  const {body,round,patient,formula,scheme,say,done,saved}=config;
+  const target=targetFor(round,formula,scheme);
+  const station=document.createElement('section');station.className='label-station';
+  station.innerHTML='<div class="label-reference"><small>目标标签</small></div><div class="label-tray"></div>'+
+    '<div class="label-pages" hidden><button type="button" aria-label="上一页标签">‹</button><output></output><button type="button" aria-label="下一页标签">›</button></div>';
+  const reference=station.firstChild,tray=station.children[1],pages=station.lastChild;
+  const ref=ticket(target,'div',patient),bottle=bottleView(config.bottle);
+  reference.append(ref);station.append(bottle);body.prepend(station);
+  const count=round<=2?8:round<=6?16:32;
+  let finished=false,order,first=0,capacity=0;
+  // Each set contains the same eight symbols. The second set changes the
+  // direction, the third the number, the fourth both. Colour is never the only clue.
+  function candidate(i){
+   const v=target.slice(),set=Math.floor(i/8);
+   v[1]=(v[1]+i)%fields[1].length;
+   v[3]=(v[3]+(set%2))%fields[3].length;
+   v[4]=(v[4]+Math.floor(set/2))%fields[4].length;
+   if(i%3===1)v[0]=(v[0]+i)%inks.length;
+   if(i%3===2)v[2]=(v[2]+1)%fields[2].length;
+   return v;
+  }
+  function page(index){
+   first=Math.floor(Math.max(0,Math.min(index,count-1))/capacity)*capacity;
+   pages.hidden=capacity>=count;
+   pages.firstChild.disabled=first===0;pages.lastChild.disabled=first+capacity>=count;
+   pages.querySelector('output').textContent=(1+first/capacity)+' / '+Math.ceil(count/capacity);
+   Array.from(tray.children).forEach((el,i)=>el.hidden=i<first||i>=first+capacity);
+  }
+  function layout(){
+   if(finished)return;
+   const {width,height}=station.getBoundingClientRect();
+   const columns=width>=580?4:2;
+   const max=columns===4&&height>=360?32:columns===4&&height>=205?16:8;
+   capacity=Math.min(count,max);
+   tray.style.setProperty('--rows',capacity/columns);
+   tray.style.setProperty('--side-cols',columns/2);
+   page(first);
+  }
+  pages.firstChild.onclick=()=>page(first-capacity);
+  pages.lastChild.onclick=()=>page(first+capacity);
+  const observer=new ResizeObserver(layout);observer.observe(station);
   function affix(){
    if(finished)return;
-   finished=true;ref.classList.add('affixed');
-   const packed=document.createElement('div');packed.className='label-packed';
-   const img=new Image();img.src=bottle;img.alt='已封装的药剂';packed.append(img,ref.cloneNode(true));
-   station.replaceChildren(packed);ClinicAudio.crystal();done();
-  }
-  function reset(){
-   if(finished)return;
-   const options=[target];
-   // 每张干扰项至少有一个不同的符号、方向或编号，辨认不依赖色差和细边框。
-   const count=2+2*Math.ceil(round/2);
-   for(let i=0;i<count-1;i++){
-    const v=[...target],k=[1,3,4][i%3],offset=1+Math.floor(i/3);
-    v[k]=(v[k]+offset)%fields[k].length;
-    if(i%2===0)v[0]=(v[0]+offset)%inks.length;
-    if(i%3===1)v[2]=(v[2]+1)%fields[2].length;
-    options.push(v);
+   finished=true;observer.disconnect();
+   // Keep the bottle in its original slot during the animation, on output and after a save.
+   const start=bottle.getBoundingClientRect();
+   printLabel(bottle,ref);ref.classList.add('affixed');
+   reference.remove();tray.remove();pages.remove();
+   const end=bottle.getBoundingClientRect();
+   if(start.width!==end.width&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const dx=start.x+start.width/2-end.x-end.width/2,dy=start.y+start.height/2-end.y-end.height/2;
+    GameClock.animate(bottle,[{transform:'translate('+dx+'px,'+dy+'px) scale('+start.width/end.width+')'},{transform:'none'}],{duration:320,easing:'ease-out'});
    }
-   const tray=station.lastChild;tray.replaceChildren();tray.style.setProperty('--columns',count/2);
-   for(const v of shuffle(options)){
-    const el=ticket(v,'button');tray.append(el);el.onclick=()=>{
+   ClinicAudio.crystal();done();
+  }
+  function reset(restore){
+   if(finished)return;
+   const keep=Array.isArray(restore?.order)&&restore.order.length===count&&
+    new Set(restore.order).size===count&&restore.order.every(i=>Number.isInteger(i)&&i>=0&&i<count);
+   order=keep?restore.order.slice():shuffle(Array.from({length:count},(_,i)=>i));
+   first=keep&&Number.isInteger(restore.first)?restore.first:0;
+   tray.replaceChildren();
+   for(const i of order){
+    const el=ticket(candidate(i),'button',patient);tray.append(el);el.onclick=()=>{
      if(GameClock.paused||finished)return;
-     if(v!==target){say('标签不匹配。再核对颜色、符号、边框、方向和编号。');return}
+     if(i!==0){say('标签不匹配。再核对颜色、符号、边框、方向和编号。');return}
      affix();
     };
    }
-   say('从候选标签中选出与目标完全相同的一张。');
+   layout();say('从候选标签中选出与目标完全相同的一张。');
   }
-  reset();return {stop(){finished=true},reset,skip:affix};
+  reset(saved);
+  return {stop(){finished=true;observer.disconnect()},reset,skip:affix,snapshot:()=>({order,first})};
  }
- return {filter,cork,labels};
+ return {filter,cork,labels,packaged,doseIcon,compoundBottle};
 })();

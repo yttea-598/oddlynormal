@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="286" height="292" viewBox="0 0 286 292">
+<defs>
+<linearGradient id="glass">
+ <stop stop-color="#e6c4ab" stop-opacity=".66"/><stop offset=".16" stop-color="#efd6ba" stop-opacity=".47"/>
+ <stop offset=".5" stop-color="#e3d1b9" stop-opacity=".31"/><stop offset=".87" stop-color="#c6b9aa" stop-opacity=".37"/>
+ <stop offset="1" stop-color="#dfc7b0" stop-opacity=".61"/>
+</linearGradient>
+<linearGradient id="rim" x2="0" y2="1">
+ <stop stop-color="#f3dcbd"/><stop offset=".44" stop-color="#dcc1a6"/><stop offset="1" stop-color="#b9987e"/>
+</linearGradient>
+<!-- Grain clipped to the artwork, leaving the background transparent. -->
+<filter id="grain" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency=".31 .48" numOctaves="3" seed="13"/>
+ <feColorMatrix values=".88 .16 .08 0 -.04 .86 .15 .08 0 -.06 .83 .15 .08 0 -.08 0 0 0 0 .115"/>
+ <feComposite in2="SourceAlpha" operator="in"/>
+ <feBlend in2="SourceGraphic" mode="overlay"/>
+</filter>
+
+</defs>
+<g filter="url(#grain)" stroke-linejoin="round" stroke-linecap="round">
+<path d="M118 100H168V117Q216 129 216 156V220Q216 242 190 242H96Q70 242 70 220V156Q70 129 118 117Z" stroke="#e1c3a2" stroke-width="5" fill="url(#glass)"/>
+<path d="M106 100Q143 108 180 100V110Q143 119 106 110Z" fill="url(#rim)"/>
+<path d="M107 99Q143 105 179 99" stroke="#eed7ba" stroke-width="5" fill="none"/>
+<path d="M81 179V155Q81 139 119 126M205 192V222" stroke="#ead4b3" stroke-width="5" fill="none" opacity=".56"/>
+<path d="M80 230Q90 235 116 233H183" stroke="#efd2ab" stroke-width="3" opacity=".48" fill="none"/>
+</g>
+</svg>
+

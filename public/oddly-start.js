@@ -1,332 +1,133 @@
 /* scene-colour.js */
-// The clinic's original warm-colour mask remains separate from the four
-// chapters' shared rendering pass. ?art=original bypasses only the latter.
-(()=>{
- const defs=document.createElementNS('http://www.w3.org/2000/svg','svg');
- defs.setAttribute('aria-hidden','true');defs.style.cssText='position:absolute;width:0;height:0;pointer-events:none';
- defs.innerHTML=`<defs><filter id="restrained-warm-colours" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-  <feColorMatrix in="SourceGraphic" type="saturate" values="0.82" result="balanced"/>
-  <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4 -6.8 0 0 -0.15" result="excessWarmth"/>
-  <feComposite in="balanced" in2="excessWarmth" operator="in" result="correction"/>
-  <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="correction"/></feMerge>
- </filter></defs>`;
- // Work in the displayed pixel grid. A zero-sum four-neighbour correction
- // reinforces existing outlines without resizing artwork or moving its anchors.
- // A partial snap rather than hard posterisation keeps small changes in faces
- // and lettering. Apply the same curve to luminance only, never to RGB ramps.
- const contour=.12, levels=36, snap=.68;
- const side=-contour/4;
- const curve=Array.from({length:256},(_,i)=>{
-  const y=i/255;
-  return (y+snap*(Math.round(y*levels)/levels-y)).toFixed(5);
- }).join(' ');
- const luma='.30 .59 .11 0 0';
- const ramp=['R','G','B'].map(c=>`<feFunc${c} type="table" tableValues="${curve}"/>`).join('');
- // Keep the source alpha exactly once, including translucent cutout edges.
- defs.querySelector('defs').insertAdjacentHTML('beforeend',`
-  <filter id="pixel-finish" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-   <feComponentTransfer in="SourceGraphic" result="paint">
-    <feFuncA type="linear" slope="0" intercept="1"/>
-   </feComponentTransfer>
-   <feColorMatrix in="paint" type="matrix" values="${luma} ${luma} ${luma} 0 0 0 0 1"/>
-   <feConvolveMatrix order="3" edgeMode="duplicate" divisor="1" preserveAlpha="true"
-    kernelMatrix="0 ${side} 0  ${side} ${1+contour} ${side}  0 ${side} 0"/>
-   <feComponentTransfer result="tones">${ramp}</feComponentTransfer>
-   <feBlend mode="luminosity" in="tones" in2="paint"/>
-   <feComposite in2="SourceGraphic" operator="in"/>
-  </filter>`);
- document.body.append(defs);
- if(new URLSearchParams(location.search).get('art')!=='original'){
-  document.documentElement.dataset.art='pixel';
- }
-})();
+document.documentElement.dataset.art='gouache';
 ;
 /* scene-config.js */
+// Each outline is traced in the coordinate system of the painting. The SVG
+// hotspots, later chapters' button clips and visible halo use the same curve.
+window.SceneTrace=(()=>{
+ const ns='http://www.w3.org/2000/svg',width=1672,height=941;
+ function el(tag,attrs){
+  const node=document.createElementNS(ns,tag);
+  for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value);
+  return node;
+ }
+ function region(rect,path,hit=path){return {rect,path,hit}}
+ // The analysis instrument ends at the base of its glass chamber. The adjacent
+ // rack is separate glassware; neither it nor the counter is part of the hit.
+ // Only the two cabinet faces are tilted. The top mouldings rise
+ // slightly at the outer edge, while the lamp, cabinet feet and handles stay put.
+ const angle=document.documentElement.dataset.framing!=='original';
+ const clinic={
+  dispensary:region(angle?[0,53,335,463]:[0,58,335,458],
+   (angle?'M0 60 L30 53':'M0 65 L36 58')+' L317 115 Q322 116 322 122 L321 145 L313 148 L312 450 L333 451 L335 468 L154 504 C143 477 94 471 50 513 L0 513 Z'),
+  computer:region([221,542,425,360],
+   'M242 565 Q242 548 259 548 H545 Q563 548 563 566 V765 Q563 781 547 781 H462 V795 Q488 794 490 814 L534 814 Q542 814 544 823 L552 887 Q552 901 544 902 L229 901 Q218 900 223 882 L250 820 Q252 814 265 814 L318 814 Q318 795 345 795 V781 H258 Q242 781 242 765 Z '+
+   'M516 781 C527 818 576 787 594 831 L600 830 C581 785 533 810 522 781 Z '+
+   'M575 842 C575 831 602 827 618 828 Q629 829 635 845 Q648 865 644 877 Q638 890 605 886 C588 885 569 857 575 842 Z'),
+  printer:region([1108,657,305,215],
+   'M1110 726 Q1110 703 1119 702 L1166 701 Q1168 658 1180 658 L1310 657 Q1327 658 1329 701 L1362 701 Q1367 701 1371 707 L1410 751 Q1413 755 1413 761 L1413 850 Q1412 858 1404 858 L1398 858 L1398 868 Q1397 872 1392 872 L1373 872 Q1368 872 1368 858 L1169 858 L1169 867 Q1169 872 1165 872 L1142 872 Q1137 872 1137 858 L1133 856 L1110 823 Q1108 820 1108 812 Z'),
+  medicine_analyzer:region([324,266,224,165],
+   'M325 422 L325 331 C325 290 353 266 396 266 C427 266 447 281 456 300 C466 278 529 273 542 307 Q544 313 538 315 L538 403 L542 405 L542 414 L548 416 L548 427 Q511 435 456 428 Q451 431 421 430 L349 430 Q325 430 325 422 Z'),
+  medicine_register:region([719,727,293,185],
+   'M720 899 L768 761 Q770 755 778 755 L818 755 L820 749 Q823 746 831 746 L851 746 C855 720 883 720 886 746 L908 746 Q917 746 918 755 L953 755 Q963 755 965 766 L1011 899 Q1015 912 1000 912 L730 912 Q717 912 720 899 Z'),
+  filing_cabinet:region(angle?[1331,56,341,681]:[1331,61,341,676],
+   (angle?'M1331 122 L1478 93 L1646 56 L1672 63':'M1331 122 L1644 61 L1672 69')+' L1672 720 L1646 728 L1639 728 L1638 737 L1619 734 L1615 722 L1509 697 L1513 683 Q1501 677 1497 686 L1495 694 L1455 685 L1449 674 Q1443 668 1439 676 L1438 682 L1359 664 L1357 672 L1344 669 L1342 662 Q1336 659 1336 647 L1337 144 L1331 143 Z')
+ };
+ const extras={
+  lab:region([938,296,252,223],
+   'M938 471 L943 468 L943 382 C943 317 1017 292 1057 340 L1057 332 C1069 286 1168 283 1181 333 L1181 340 L1177 341 L1178 458 L1181 460 L1181 467 L1190 473 L1190 506 Q1188 515 1160 518 L966 518 Q938 516 938 497 Z'),
+  lamp:region([463,307,185,201],
+   'M548 331 C544 310 563 302 575 311 Q585 311 594 333 Q629 333 646 369 C652 382 558 420 552 408 Q544 379 560 347 L551 341 C493 361 474 410 506 466 L515 467 L517 473 C567 469 572 508 522 506 Q467 508 463 495 L463 485 Q465 474 488 472 L493 466 C457 398 485 351 548 331 Z'),
+  papers:region([631,475,298,59],
+   'M631 531 L663 476 L777 476 L771 533 Z M789 534 L785 477 L898 475 L929 531 Z',
+   'M631 531 L663 476 L898 475 L929 531 L789 534 Z'),
+  overheadLamp:region([14,12,371,381],
+   'M66 212 C46 108 115 4 214 38 C267 -13 383 12 384 110 C386 238 187 253 184 118 Q183 86 199 59 C130 39 72 121 90 207 Q190 202 199 302 C201 422 14 424 14 302 Q14 241 66 212 Z',
+   'M66 212 C46 108 115 4 214 38 C267 -13 383 12 384 110 C385 189 310 214 221 215 L182 265 Q247 406 100 395 C0 397 -21 257 66 212 Z'),
+  overheadAnalyzer:region([1385,0,287,267],
+   'M1441 0 H1672 V266 L1628 259 L1625 233 L1496 211 L1493 237 L1448 228 L1454 207 Q1372 197 1393 114 Z'),
+  door:region([654,128,368,749],
+   'M697 160 L1008 131 L1016 133 V196 H1021 V249 H1016 V725 H1021 V780 H1016 V874 L1008 876 L697 844 Z',
+   'M654 128 H1022 V877 H654 Z'),
+  entrance:region([658,143,356,655],
+   'M658 143 H1014 V798 H658 Z'),
+  wound:region([881,484,85,65],
+   'M936 528 L930 522 L933 519 L929 515 L926 517 L925 515 L927 512 L924 509 L920 511 L912 503 L909 506 L916 514 L913 518 L916 521 L921 520 L920 524 L923 527 L926 525 L933 531 Z',
+   'M881 484 H966 V549 H881 Z'),
+  record:region([945,412,263,151],
+   'M945 513 L969 504 L955 483 Q957 478 978 476 L969 467 L977 463 L969 454 L990 448 L983 442 L1004 440 L999 433 L1005 430 L1004 424 L1034 423 L1034 418 L1082 412 L1086 417 L1093 417 L1094 414 L1120 413 L1124 420 L1130 420 L1134 427 L1147 426 L1155 447 L1176 449 L1174 475 L1207 505 L1197 511 L1207 525 L1195 527 L1201 542 L1183 543 L1191 551 L1171 551 L1165 562 L1110 558 L1020 563 L1010 553 L992 553 L982 529 Z'),
+  sample:region([1209,510,101,49],
+   'M1210 536 Q1209 528 1218 527 L1230 524 Q1231 519 1237 517 L1293 510 Q1307 509 1309 533 Q1309 544 1302 548 L1248 558 Q1237 560 1232 552 L1218 554 Q1210 552 1210 536 Z')
+ };
+ function register(defs,id,shape){
+  const [x,y,w,h]=shape.rect;
+  const clip=el('clipPath',{id:'trace-'+id,clipPathUnits:'objectBoundingBox'});
+  // #hotspots itself is hidden after chapter one. Its referenced clips must
+  // stay visible, otherwise Chrome silently empties the later hit targets.
+  clip.append(el('path',{visibility:'visible',d:shape.hit,transform:'scale('+(1/w)+' '+(1/h)+') translate('+(-x)+' '+(-y)+')'}));
+  defs.append(clip);
+ }
+ function build(defs){
+  // Blur the silhouette outwards, subtract the entire original object and
+  // then soften the rim. The interior never washes out, even on small props.
+  // Large objects such as the filing cabinet need only a narrow margin
+  // around their contour. Reserve a wider filter region for tiny marks.
+  const effects=
+   '<feGaussianBlur in="SourceAlpha" stdDeviation="7" result="outside"/>'+
+   '<feComposite in="outside" in2="SourceAlpha" operator="out"/>'+
+   '<feComponentTransfer result="halo"><feFuncA type="linear" slope="1.95"/></feComponentTransfer>'+
+   '<feFlood flood-color="#fffdf8"/><feComposite in2="halo" operator="in"/>'+
+   '<feGaussianBlur stdDeviation="1.6"/>';
+  for(const [id,gutter] of [['pixel-aura',16],['detail-aura',82]]){
+   const start=-gutter+'%',size=(100+gutter*2)+'%';
+   const filter=el('filter',{id,x:start,y:start,width:size,height:size,'color-interpolation-filters':'sRGB'});
+   filter.innerHTML=effects;defs.append(filter);
+  }
+  for(const [id,shape] of Object.entries({...clinic,...extras}))register(defs,id,shape);
+ }
+ function bind(button,id){
+  const data=clinic[id]||extras[id];if(!data)return;
+  const [x,y,w,h]=data.rect;
+  Object.assign(button.style,{left:x/width*100+'%',top:y/height*100+'%',width:w/width*100+'%',height:h/height*100+'%',clipPath:'url(#trace-'+id+')'});
+  button.dataset.trace=id;
+ }
+ function light(root,button,id,glow,extraClass=''){
+  const data=clinic[id]||extras[id];if(!data)return;
+  bind(button,id);
+  if(id==='entrance')return; // The open passage behind the paintings stays black.
+  const svg=el('svg',{class:'ch2-aura '+extraClass,'data-contour':id,viewBox:'0 0 1672 941',preserveAspectRatio:'none','aria-hidden':'true'});
+  const group=el('g',{class:'object-aura next-object'});
+  const halo=Math.min(data.rect[2],data.rect[3])<150?'detail-aura':'pixel-aura';
+  group.append(el('path',{d:data.path,fill:'white',filter:'url(#'+halo+')'}));
+  svg.append(group);root.append(svg);
+  if(id==='wound')PatientEmotion.bindWound(root.querySelector('.nox-wound-pose'),button,svg);
+  if(!glow){
+   svg.setAttribute('hidden','');
+   button.onpointerenter=button.onfocus=()=>svg.removeAttribute('hidden');
+   button.onpointerleave=button.onblur=()=>svg.setAttribute('hidden','');
+  }
+  return svg;
+ }
+ return {clinic,extras,build,light};
+})();
 window.SCENE_DEFAULTS = {
-  "version": 1,
-  "background": "assets/clinic-glass-cabinet.png",
-  "width": 1672,
-  "height": 941,
-  "objects": [
-    {"id":"dispensary","name":"配药柜","rect":[82,111,248,380],"polygon":[[0,0],[248,32],[248,334],[0,380]]},
-    {
-      "id": "computer",
-      "name": "电脑",
-      "rect": [
-        222,
-        539,
-        432,
-        357
-      ],
-      "polygon": [
-        [
-          25,
-          22
-        ],
-        [
-          355,
-          0
-        ],
-        [
-          374,
-          226
-        ],
-        [
-          334,
-          244
-        ],
-        [
-          336,
-          274
-        ],
-        [
-          383,
-          279
-        ],
-        [
-          410,
-          301
-        ],
-        [
-          432,
-          330
-        ],
-        [
-          387,
-          337
-        ],
-        [
-          342,
-          320
-        ],
-        [
-          334,
-          357
-        ],
-        [
-          0,
-          357
-        ],
-        [
-          2,
-          325
-        ],
-        [
-          34,
-          277
-        ]
-      ],
-      "asset": "assets/01_电脑.png"
-    },
-    {
-      "id": "printer",
-      "name": "打印机",
-      "rect": [
-        1134,
-        667,
-        297,
-        230
-      ],
-      "polygon": [
-        [
-          61,
-          0
-        ],
-        [
-          211,
-          0
-        ],
-        [
-          225,
-          37
-        ],
-        [
-          274,
-          38
-        ],
-        [
-          297,
-          87
-        ],
-        [
-          297,
-          198
-        ],
-        [
-          247,
-          208
-        ],
-        [
-          245,
-          230
-        ],
-        [
-          88,
-          230
-        ],
-        [
-          75,
-          198
-        ],
-        [
-          8,
-          188
-        ],
-        [
-          0,
-          47
-        ],
-        [
-          43,
-          37
-        ]
-      ],
-      "asset": "assets/03_打印机.png"
-    },
-    {
-      "id": "medicine_analyzer",
-      "name": "药剂分析仪",
-      "rect": [
-        338,
-        298,
-        337,
-        133
-      ],
-      "polygon": [
-        [
-          17,
-          8
-        ],
-        [
-          168,
-          8
-        ],
-        [
-          179,
-          29
-        ],
-        [
-          181,
-          20
-        ],
-        [
-          204,
-          0
-        ],
-        [
-          225,
-          0
-        ],
-        [
-          253,
-          16
-        ],
-        [
-          251,
-          67
-        ],
-        [
-          328,
-          58
-        ],
-        [
-          337,
-          128
-        ],
-        [
-          0,
-          133
-        ],
-        [
-          0,
-          79
-        ]
-      ],
-      "asset": "assets/02_药剂分析仪.png"
-    },
-    {
-      "id": "medicine_register",
-      "name": "药剂登记表",
-      "rect": [
-        761,
-        719,
-        253,
-        188
-      ],
-      "polygon": [
-        [
-          79,
-          27
-        ],
-        [
-          79,
-          10
-        ],
-        [
-          120,
-          0
-        ],
-        [
-          136,
-          28
-        ],
-        [
-          209,
-          31
-        ],
-        [
-          253,
-          181
-        ],
-        [
-          244,
-          188
-        ],
-        [
-          0,
-          188
-        ],
-        [
-          20,
-          32
-        ]
-      ],
-      "asset": "assets/04_药剂登记表.png"
-    },
-    {
-      "id": "filing_cabinet",
-      "name": "病历柜",
-      "rect": [
-        1382,
-        137,
-        239,
-        542
-      ],
-      "polygon": [
-        [
-          0,
-          38
-        ],
-        [
-          221,
-          0
-        ],
-        [
-          239,
-          524
-        ],
-        [
-          213,
-          542
-        ],
-        [
-          9,
-          470
-        ]
-      ],
-      "asset": "assets/05_档案柜.png"
-    }
-  ]
+ version:1,background:'seaside/clinic2.png',width:1672,height:941,
+ objects:[
+  ['dispensary','配药柜'],
+  ['computer','电脑','seaside/pc.png'],
+  ['printer','打印机','seaside/printer.png'],
+  ['medicine_analyzer','药剂分析仪','seaside/analyzer.png'],
+  ['medicine_register','药剂登记表','seaside/clipboard.png'],
+  ['filing_cabinet','病历柜','seaside/cabinet.png']
+ ].map(([id,name,asset])=>{
+  const {rect,path}=SceneTrace.clinic[id];
+  // Keep vertex data available to the original position editor and its JSON files.
+  const polygon=path.split('Z')[0].trim().split(/(?=[MLCQ])/).map(cmd=>{
+   const pair=cmd.slice(1).trim().split(/ +/).slice(-2).map(Number);
+   return [pair[0]-rect[0],pair[1]-rect[1]];
+  });
+  return {id,name,...(asset?{asset}:{}),rect,polygon,path};
+ })
 };
 ;
 /* game-clock.js */
@@ -492,7 +293,7 @@ window.PixelArt=(()=>{
 window.inHistoryReplay = window.parent!==window && new URLSearchParams(location.search).has('sceneReplay');
 // A replay uses its own chapter saves, even if it reaches the next chapter or restarts.
 window.StoryStorage=(()=>{
- const temporary=new Map();
+ const temporary=new Map(),isolated=inHistoryReplay||new URLSearchParams(location.search).has('demo');
  // Journal entries capture the same flags, patient records and pipe layout many
  // times. Store identical JSON subtrees once across a whole bank of slots.
  const prefix='ODDLY/1\n';
@@ -516,9 +317,9 @@ window.StoryStorage=(()=>{
   for(const node of pool)for(const key of Object.keys(node))node[key]=resolve(node[key]);
   return JSON.stringify(resolve(root));
  }
- return {pack,unpack,getItem:k=>inHistoryReplay?(temporary.get(k)??null):unpack(localStorage.getItem(k)),
-  setItem:(k,v)=>inHistoryReplay?temporary.set(k,v):localStorage.setItem(k,pack(v)),
-  removeItem:k=>inHistoryReplay?temporary.delete(k):localStorage.removeItem(k)};
+ return {pack,unpack,getItem:k=>isolated?(temporary.get(k)??null):unpack(localStorage.getItem(clinicStoragePrefix+k)),
+  setItem:(k,v)=>isolated?temporary.set(k,v):localStorage.setItem(clinicStoragePrefix+k,pack(v)),
+  removeItem:k=>isolated?temporary.delete(k):localStorage.removeItem(clinicStoragePrefix+k)};
 })();
 window.GameState = {
  mode: new URLSearchParams(location.search).get('mode') === 'explore' ? 'explore' : 'story',
@@ -555,8 +356,8 @@ window.FollowupScript = {
   suppressant:[
    {speaker:'player',text:'这瓶药会降低石化能力，从根源上减少石化发生的可能性，同时缓解紧张。'},
    {speaker:'Vitra',mood:'worried',text:'希望这次能通过公司的评估。'},
-   {speaker:'Vitra',mood:'neutral',text:'听起来不错。'},
-   {speaker:'Vitra',mood:'happy',text:'希望它能有用……'},
+   {speaker:'Vitra',mood:'happy',text:'听起来不错。'},
+   {speaker:'Vitra',mood:'neutral',text:'希望它能有用……'},
    {speaker:'player',text:'不要忘记下次的复诊时间。'}
   ]
  },
@@ -601,21 +402,21 @@ window.PatientReport=(()=>{
   }
   return page;
  }
- function intake(){return visit({name:'Vitra',species:'美杜莎',portrait:'assets/pixel-unified-v1/vitra-neutral.png',symptoms:'非自主石化；事故后精神紧张。',sections:[
+ function intake(){return visit({name:'Vitra',species:'美杜莎',portrait:'seaside/vitra-spec-neutral.png',symptoms:'非自主石化；事故后精神紧张。',sections:[
   {title:'发作经过',text:'上周产品展示时护目镜开裂，与同事对视后使对方石化。同事现已恢复。'},
   {title:'患者自述',text:'“我一想到会石化别人就好紧张”',quote:true}
  ]})}
  function create(){
   const medicine=GameState.selectedMedicine;
   if(!medicine||!FollowupScript.plans[medicine.id])throw Error('病历需要本次接诊的药剂选择');
-  const page=visit({name:'Vitra',species:'美杜莎',portrait:'assets/pixel-unified-v1/vitra-neutral.png',symptoms:'非自主石化；事故后精神紧张。',sections:[
+  const page=visit({name:'Vitra',species:'美杜莎',portrait:'seaside/vitra-spec-neutral.png',symptoms:'非自主石化；事故后精神紧张。',sections:[
    {title:'主诉',text:'工作中难以控制石化能力，曾意外石化同事。'},
    {title:'处方',text:GameState.sample.formula.map(x=>MedicineRegisterData.rows[x.id-1].name+' '+x.ml+' mL').join(' ＋ ')},
    {title:'治疗方案',text:FollowupScript.plans[medicine.id]},
    {title:'官方和谐指数',text:String(GameState.sample.harmony)+' / 100'}
   ]});page.classList.add('treatment-note');return page;
  }
- function item(){return {id,name:'Vitra 的诊疗记录',icon:'assets/report-icon.svg',inspect:()=>InventoryUI.readReport()}}
+ function item(){return {id,name:'Vitra 的诊疗记录',icon:'seaside/report.png',inspect:()=>InventoryUI.readReport()}}
  return {id,visit,intake,create,item,typeSymptoms};
 })();
 ;
@@ -628,77 +429,94 @@ window.UI={
  dialogue(lines){this.queue=[...lines];this.next()},
  next(){const row=this.queue.shift();document.querySelector('#dialogue').hidden=!row;if(row){document.querySelector('#speaker').textContent=row.speaker||'内心';document.querySelector('#line').textContent=row.text}},
  openInventory(){const box=document.createElement('div');box.id='inventory';this.open('帆布包 · 随身物品',box);this.renderInventory()},
- renderInventory(){const el=document.querySelector('#inventory');if(!el)return;el.replaceChildren();if(!GameState.inventory.length){const s=document.createElement('span');s.className='muted';s.textContent='物品栏为空';el.append(s)}for(const item of GameState.inventory){const b=document.createElement('button');b.className='inventory-item';const icon=document.createElement('img');icon.src=item.icon||'assets/guide-icon.svg';icon.alt='';const label=document.createElement('span');label.textContent=item.name;b.append(icon,label);b.onclick=()=>{if(item.inspect){item.inspect();return}const box=document.createElement('div');const p=document.createElement('p');p.textContent=item.description||'暂无说明';box.append(p);if(item.image){const img=new Image();img.src=item.image;img.alt=item.name;box.append(img)}if(item.use){const use=document.createElement('button');use.textContent='使用';use.onclick=()=>item.use(GameState,UI);box.append(use)}this.open(item.name,box)};el.append(b)}}
+ renderInventory(){const el=document.querySelector('#inventory');if(!el)return;el.replaceChildren();if(!GameState.inventory.length){const s=document.createElement('span');s.className='muted';s.textContent='物品栏为空';el.append(s)}for(const item of GameState.inventory){const b=document.createElement('button');b.className='inventory-item';const icon=document.createElement('img');icon.src=item.icon||'seaside/guide.png';icon.alt='';const label=document.createElement('span');label.textContent=item.name;b.append(icon,label);b.onclick=()=>{if(item.inspect){item.inspect();return}const box=document.createElement('div');const p=document.createElement('p');p.textContent=item.description||'暂无说明';box.append(p);if(item.image){const img=new Image();img.src=item.image;img.alt=item.name;box.append(img)}if(item.use){const use=document.createElement('button');use.textContent='使用';use.onclick=()=>item.use(GameState,UI);box.append(use)}this.open(item.name,box)};el.append(b)}}
 };
 document.querySelector('#close-modal').onclick=()=>UI.close();UI.modal.addEventListener('close',()=>!document.querySelector('main').inert&&UI.returnFocus?.focus());document.querySelector('#dialogue-next').onclick=()=>UI.next();
 
 document.querySelector('#inventory-bag').onclick=()=>{if(!StoryPrompt.active&&!window.NameEntry?.active&&!window.Encounter?.active&&(GameState.mode==='explore'||GameState.inventory.length))UI.openInventory()};
 ;
 /* motion.js */
-// 快照共享一次解析的样式，在 Shadow DOM 内保留选择器及阅读位置。
-// 无须逐元素复制数百个 computedStyle，也不会产生重复 ID 或参与交互。
+// 保留实际场景节点，避免为每次切换重建样式表和整屏副本。
 window.SceneMotion=(()=>{
- const duration=600,snapshots=new WeakMap(),entrances=new WeakMap(),exits=new WeakMap();let styles=null;
- const uiDuration=element=>element.matches('#modal,#inventory-reader,#inventory-panel,#scene-task,#item-notice,.bench-body')?170:duration;
- function snapshotStyles(){
-  if(styles)return styles;
-  styles=new CSSStyleSheet();
-  const rules=[...document.styleSheets].flatMap(sheet=>{try{return [...sheet.cssRules].map(rule=>rule.cssText)}catch{return []}});
-  styles.replaceSync(rules.join('\n')+'\n*{animation:none!important;transition:none!important;caret-color:transparent!important}');
-  return styles;
+ const duration=600,animations=new WeakMap(),pending=new WeakMap();
+ const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const uiDuration=element=>element.matches('#modal,#inventory-reader,#inventory-panel,#scene-task,#item-notice,.bench-body,#computer-scene,#register-scene,#cabinet-scene')?170:duration;
+ function cancel(element){
+  const current=animations.get(element);
+  if(current){animations.delete(element);current.animation.cancel()}
+  pending.get(element)?.clear();
  }
- function change(element,update,{zIndex=60}={}){
-  snapshots.get(element)?.remove();
-  if(element.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches){update();return}
-  const rect=element.getBoundingClientRect(),copy=element.cloneNode(true);
-  let opacity=1;
-  // 特写尚在进入时点击附件，也按当前可见程度保留旧画面，不能突然亮到 100%。
-  for(let node=element;node&&node!==document.documentElement;node=node.parentElement)opacity*=Number(getComputedStyle(node).opacity);
-  const sources=[element,...element.querySelectorAll('*')],targets=[copy,...copy.querySelectorAll('*')];
-  // cloneNode 不复制 canvas 像素，必须在快照入场前同步绘制已完成的人物帧。
-  sources.forEach((node,i)=>{if(node instanceof HTMLCanvasElement)targets[i].getContext('2d').drawImage(node,0,0)});
-  const scrolls=sources.map((node,i)=>({node:targets[i],top:node.scrollTop,left:node.scrollLeft})).filter(s=>s.top||s.left);
-  copy.querySelectorAll('[data-no-snapshot]').forEach(node=>node.remove());
-  const host=document.createElement('div');host.className='scene-snapshot';host.inert=true;host.setAttribute('aria-hidden','true');
-  Object.assign(host.style,{position:'fixed',inset:'0',zIndex:String(zIndex),pointerEvents:'none',contain:'layout style paint',willChange:'opacity'});
-  const shadow=host.attachShadow({mode:'open'});shadow.adoptedStyleSheets=[snapshotStyles()];
-  // 父层空壳只保留 data-view、容器选择器与继承字体，不改变布局。
-  let branch=copy;
-  for(let parent=element.parentElement;parent&&parent!==document.documentElement;parent=parent.parentElement){
-   const shell=parent.cloneNode(false);shell.removeAttribute('hidden');shell.style.display='contents';shell.append(branch);branch=shell;
-  }
-  Object.assign(copy.style,{position:'fixed',left:rect.left+'px',top:rect.top+'px',right:'auto',bottom:'auto',width:rect.width+'px',height:rect.height+'px',maxWidth:'none',maxHeight:'none',transform:'none',translate:'none',scale:'none',margin:'0',opacity,pointerEvents:'none'});
-  shadow.append(branch);document.body.append(host);scrolls.forEach(s=>{s.node.scrollTop=s.top;s.node.scrollLeft=s.left});
-  snapshots.set(element,host);update();
-  GameClock.animate(host,[{opacity:1},{opacity:0}],{duration:uiDuration(element),easing:'ease-in-out'}).finished.then(()=>host.remove(),()=>host.remove());
+ function fade(element,from,to,done){
+  cancel(element);
+  if(element.hidden||reduced()||from===to){done?.();return Promise.resolve()}
+  const animation=GameClock.animate(element,[{opacity:from},{opacity:to}],{duration:uiDuration(element),easing:'ease-in-out',fill:'both'});
+  animations.set(element,{animation,entering:to===1});
+  return animation.finished.then(()=>{
+   if(animations.get(element)?.animation!==animation)return;
+   animations.delete(element);animation.cancel();done?.();
+  },()=>{ /* 被新的切换取代，旧回调不得隐藏刚打开的场景。 */ });
  }
  function enter(element){
-  exits.get(element)?.cancel();exits.delete(element);
-  entrances.get(element)?.cancel();
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-   const previous=element.style.willChange;element.style.willChange='opacity';
-   const animation=GameClock.animate(element,[{opacity:0},{opacity:1}],{duration:uiDuration(element),easing:'ease-in-out'});entrances.set(element,animation);
-   const release=()=>{if(entrances.get(element)===animation)element.style.willChange=previous};animation.finished.then(release,release);
+  const from=animations.has(element)?Number(getComputedStyle(element).opacity):0;
+  return fade(element,from,1);
+ }
+ function exit(element,hide){
+  if(pending.has(element)){cancel(element);hide();return Promise.resolve()}
+  return fade(element,Number(getComputedStyle(element).opacity),0,hide);
+ }
+ // 特写的纸张、正文和底图同时出现。关掉后即使迟到的图片完成解码也不会重播入场。
+ async function reveal(element,...images){
+  cancel(element);
+  const wait=document.createElement('button');
+  wait.type='button';wait.className='scene-load-status detail-wait';
+  wait.textContent='画面载入中…';wait.disabled=true;
+  const host=element.matches('dialog')?element:document.body;
+  const timer=setTimeout(()=>host.append(wait),650);
+  const key={clear(){
+   if(pending.get(element)!==key)return;
+   clearTimeout(timer);wait.remove();pending.delete(element);
+   element.removeAttribute('data-loading-art');
+  }};
+  pending.set(element,key);element.setAttribute('data-loading-art','');
+  try{
+   await Promise.all(images.map(image=>{image.loading='eager';return image.decode()}));
+  }catch{
+   if(pending.get(element)!==key)return;
+   clearTimeout(timer);wait.disabled=false;
+   wait.textContent='画面未载入 · 点击重试';host.append(wait);
+   wait.onclick=()=>{
+    if(GameClock.paused||pending.get(element)!==key)return;
+    for(const img of images){
+     if(img.naturalWidth)continue;
+     const u=new URL(img.src,location.href);u.searchParams.set('retry',Date.now());img.src=u.href;
+    }
+    reveal(element,...images);
+   };
+   return;
   }
+  if(pending.get(element)!==key)return;
+  key.clear();
+  if(!element.hidden)return enter(element);
  }
- async function exit(element,hide){
-  const opacity=Number(getComputedStyle(element).opacity);
-  entrances.get(element)?.cancel();exits.get(element)?.cancel();
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){hide();return}
-  const animation=GameClock.animate(element,[{opacity},{opacity:0}],{duration:uiDuration(element),easing:'ease-in-out',fill:'forwards'});
-  exits.set(element,animation);
-  try{await animation.finished;if(exits.get(element)===animation){hide();exits.delete(element);animation.cancel()}}catch{}
+ function change(element,update){
+  if(element.hidden||reduced()||element.matches('dialog')){update();return}
+  if(element.matches('.encounter-visual')){
+   // 过场只淡出一张已解码的背景，仍使用同一取景框及其布局。
+   const previous=element.querySelector('.encounter-background').cloneNode(false);
+   previous.setAttribute('aria-hidden','true');element.append(previous);update();
+   exit(previous,()=>previous.remove());return;
+  }
+  exit(element,update);
  }
-
- // Tutorials pause simulation only after their underlying scene is fully visible.
- function finishEnter(element){const animation=entrances.get(element);if(animation&&animation.playState!=='finished'&&animation.playState!=='idle')animation.finish()}
- return {duration,change,enter,exit,finishEnter};
+ function finishEnter(element){const current=animations.get(element);if(current?.entering)current.animation.finish()}
+ return {duration,change,enter,exit,reveal,finishEnter,cancel};
 })();
 ;
 /* audio-settings.js */
 window.ChapterAudio=(()=>{
- const values={music:1,sfx:1};for(const key of Object.keys(values)){try{const raw=localStorage.getItem('crock.volume.'+key);if(raw!==null&&Number.isFinite(Number(raw)))values[key]=Math.max(0,Math.min(1,Number(raw)))}catch{}}
- function set(key,value){values[key]=value;try{localStorage.setItem('crock.volume.'+key,value)}catch{}window.dispatchEvent(new Event('volume:'+key));if(key==='music'&&window.ChapterMusic)ChapterMusic.setMuted(value===0)}
+ const volumePrefix=clinicStoragePrefix+'crock.volume.';
+ const values={music:1,sfx:1};for(const key of Object.keys(values)){try{const raw=localStorage.getItem(volumePrefix+key);if(raw!==null&&Number.isFinite(Number(raw)))values[key]=Math.max(0,Math.min(1,Number(raw)))}catch{}}
+ function set(key,value){values[key]=value;try{localStorage.setItem(volumePrefix+key,value)}catch{}window.dispatchEvent(new Event('volume:'+key));if(key==='music'&&window.ChapterMusic)ChapterMusic.setMuted(value===0)}
  return {set,level:key=>values[key]};
 })();
 ;
@@ -718,7 +536,7 @@ window.HintText = (() => {
   }
   element.replaceChildren(fragment);
  }
- function savedPrompt(text){return text.replace(/点击(?:左侧|右侧)(?:的)?配药柜/g,'点击配药柜').replace('查看台灯旁的实验记录','查看实验记录').replace('查看档案柜中的实验报告。','翻开桌上的「000」病历本，查看实验报告。')}
+ function savedPrompt(text){return text.replace('点击背包上方的信封查看','点击桌上的电脑查看').replace(/点击(?:左侧|右侧)(?:的)?配药柜/g,'点击配药柜').replace('查看台灯旁的实验记录','查看实验记录').replace('查看档案柜中的实验报告。','翻开桌上的「000」病历本，查看实验报告。')}
  return {render,savedPrompt};
 })();
 ;
@@ -778,27 +596,17 @@ window.ClinicSoundDesign=(()=>{
 })();
 ;
 /* story-ui.js */
-// 连续提示使用原烟雾轮廓，只切换正文；常驻 HUD 独立于提示定位。
+// 黑板首帧直接显示。连续提示只切换正文，保持物品入包顺序。
 window.StoryPrompt = (() => {
  const dialog=document.createElement('dialog');dialog.id='story-prompt';
- dialog.innerHTML='<button class="smoke-card" type="button" aria-label="继续"><span class="smoke-copy" aria-live="polite"></span><small>点击继续 ▸</small></button>';
+ dialog.innerHTML='<button class="smoke-card" type="button" aria-label="继续"><span class="smoke-copy" aria-live="polite"></span><small>轻点任意处继续 <span aria-hidden="true">▸</span></small></button>';
  document.body.append(dialog);
  const card=dialog.querySelector('button'),copy=dialog.querySelector('.smoke-copy');
- let pages=[],index=0,busy=false,done=null,previousFocus=null,anchor=null;
+ let pages=[],index=0,busy=false,done=null,previousFocus=null;
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
- function size(){
-  const css=getComputedStyle(card),small=card.querySelector('small');
-  const contentHeight=copy.scrollHeight+small.offsetHeight+parseFloat(css.rowGap);
-  const byPatient=dialog.dataset.placement==='patient';
-  const padding=innerHeight<600?28:38;
-  card.style.paddingBlock=padding+'px';
-  card.style.height=Math.ceil(contentHeight+padding*2+parseFloat(css.borderTopWidth)+parseFloat(css.borderBottomWidth))+'px';
-  if(anchor){const target=document.querySelector(anchor);if(target){const r=target.getBoundingClientRect();dialog.style.top=Math.max(4,r.top-card.offsetHeight-(byPatient?5:18))+'px'}}
- }
  async function display(first=false){
-  busy=true;card.disabled=true;const page=pages[index];HintText.render(copy,page.text,page.emphasis);dialog.dataset.page=String(index);dialog.dataset.kind=/已解锁|已收入|已放入|获得|已收好/.test(page.text)?'reward':/失败|错误|不符|不能/.test(page.text)?'error':'instruction';size();
+  busy=true;card.disabled=true;const page=pages[index];HintText.render(copy,page.text,page.emphasis);dialog.dataset.page=String(index);dialog.dataset.kind=/已解锁|已收录|已收入|已放入|获得|已收好/.test(page.text)?'reward':/失败|错误|不符|不能/.test(page.text)?'error':'instruction';card.scrollTop=0;
   window.dispatchEvent(new CustomEvent('story:prompt',{detail:{text:page.text,index}}));page.onEnter?.();
-  if(first&&!reduced())await GameClock.animate(card,[{opacity:0},{opacity:1}],{duration:140,easing:'ease-in-out'}).finished;
   // 连续正文切换不动画，但仍确保获得提示已绘制后再发放物品。
   await GameClock.wait(first?10:80);page.onShown?.();busy=false;card.disabled=false;
   if(!GameClock.paused)card.focus({preventScroll:true});
@@ -807,7 +615,7 @@ window.StoryPrompt = (() => {
   if(dialog.open)throw Error('系统提示不可重叠');
   pages=entries.map(p=>typeof p==='string'?{text:p}:p);index=0;previousFocus=document.activeElement;
   const patient=document.querySelector('#vitra-seated');
-  anchor=null;
+
   const visiblePatient=[patient,document.querySelector('.ch2-ghost')].some(el=>el&&!el.hidden&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
   dialog.dataset.placement=options.placement==='top'?'top':visiblePatient&&!options.center?'patient':'center';dialog.style.removeProperty('top');
   dialog.showModal();window.GameMenu?.sync();window.dispatchEvent(new Event('statechange'));display(true);
@@ -824,7 +632,6 @@ window.StoryPrompt = (() => {
   if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});window.dispatchEvent(new Event('statechange'));resolve?.();
  }
  card.onclick=next;dialog.addEventListener('cancel',e=>e.preventDefault());
- new ResizeObserver(size).observe(copy);window.addEventListener('resize',size);
  return {show,next,get active(){return dialog.open},get busy(){return busy},get text(){return copy.textContent}};
 })();
 
@@ -1037,7 +844,8 @@ window.ChapterMusic = (() => {
  let nextBar=0,nextTime=0,current='clinic',wanted='clinic',duckUntil=0,scheduled=0;
  const history=[],tracks=new Map(),crossfadeSeconds=.65;
  let transition=null;
- try{muted=localStorage.getItem('crock.music.muted')==='true'}catch{}
+ const mutedKey=clinicStoragePrefix+'crock.music.muted';
+ try{muted=localStorage.getItem(mutedKey)==='true'}catch{}
  function musicLevel(){return muted||document.body.classList.contains('history-showing')?0:CrockScore.level*ChapterAudio.level('music')}
  function syncVolume(){if(volumeGain&&!ended){const now=context.currentTime;volumeGain.gain.cancelScheduledValues(now);volumeGain.gain.setTargetAtTime(musicLevel(),now,.035)}}
  window.addEventListener('history:sound',syncVolume);window.addEventListener('chapter:audio-mode',syncVolume);
@@ -1120,7 +928,7 @@ window.ChapterMusic = (() => {
   if(volumeGain){const now=context.currentTime;hold(volumeGain.gain,now);volumeGain.gain.linearRampToValueAtTime(0,now+1.9)}
  }
  function setMuted(value){
-  muted=!!value;try{localStorage.setItem('crock.music.muted',String(muted))}catch{}
+  muted=!!value;try{localStorage.setItem(mutedKey,String(muted))}catch{}
   if(volumeGain&&!ended){const now=context.currentTime;hold(volumeGain.gain,now);volumeGain.gain.linearRampToValueAtTime(musicLevel(),now+.25)}
   window.dispatchEvent(new CustomEvent('music:change',{detail:{muted}}));return muted;
  }
@@ -1187,11 +995,11 @@ window.PixelUI = (() => {
 // Teaching is a paused, read-only layer. Demonstrations never touch a live board.
 window.CraftTutorial = (() => {
  const lessons={
-  stock:{title:'选择原料',demo:'stock',targets:['.reagent-rack'],text:['根据症状选择药底和辅助原料。点选药瓶后，可以按压滴管，也可以在问号里跳过当前原料的取量。','跳过选药会按你的治疗方向配齐本轮所需原料。稳定或抑制仍由你决定。']},
+  stock:{title:'选择原料',demo:'stock',targets:['.reagent-rack'],text:['根据症状选择一种药底和所需的辅助原料。点选药瓶，按压滴管逐一取量。','按药方核对剂量，逐一确认取量后，点击“开始制备”。']},
   measure:{title:'原料取量',demo:'measure',targets:['.dose-apparatus','.vial-ticks','.dose-reading'],text:['点击胶头滴管，每次加入 1 mL 原料。根据配方手册取得规定剂量，再确认当前原料。取量过多时，需要重新取量。']},
   pipe:{title:'管道连接',demo:'pipe',targets:['.pipe-cell.device.goal','.pipe-cell.device:has(.source-bottle)'],text:['点击管道，使其顺时针旋转 90°。药瓶下方的小箭头是出口。用三通把所有原料汇成一条管道，再从金色箭头指示的唯一入口接入融合瓶。','金框标出本段目标，箭头表示流向。每完成一段，按新箭头连接下一台设备。']},
   heat:{title:'药液加热',demo:'heat',targets:['.safe-band','.heat-needle','#dispensary progress'],text:['长按鼠标左键升温，松开左键自然降温。通过反复长按和松开，让白色指针尽量保持在移动的绿色区域内。','指针位于绿色区域内时，加热进度增加；偏离区域时，进度下降。进度条填满即可完成加热。'],note:'在加热区内按住左键。你可以随时点击“重置本关”重新尝试。'},
-  filterFlow:{round:5,title:'连续引流',demo:'drain',text:['按住杯嘴旁的绿色圆圈，随它沿玻璃棒向下移动。偏离或松手时，圆圈会继续前进。','到达滤纸时按整条路径计算准确率。未达标可重试本次引流，已收集的药液会保留。']},
+  filterFlow:{round:5,title:'连续引流',demo:'drain',text:['按住杯嘴旁的绿色圆圈，随它沿玻璃棒向下移动。偏离或松手时，圆圈会继续前进。','每次引流成功，圆圈会缩小。到达滤纸时按整条路径计算准确率。未达标可重试本次引流，已收集的药液会保留。']},
   cork:{title:'塞瓶塞',demo:'keys',text:['按键会从右侧移入绿色判定区。对准刻线时按对应的键，也可以点击屏幕按键。完成整串指令即可压紧瓶塞。']},
   corkHold:{round:3,title:'塞瓶塞 · 长按',demo:'keys',text:['遇到有拖尾的指令，在刻线处按下并保持到拖尾结束。提前松开需重新塞瓶塞。']},
   corkPair:{round:5,title:'塞瓶塞 · 双键',demo:'keys',text:['两个键以加号相连时，在绿色区域内同时按下这两个键。先按的键保持到第二键按下。']},
@@ -1199,24 +1007,24 @@ window.CraftTutorial = (() => {
   labels:{title:'贴标签',demo:'tags',text:['对照一直显示的目标标签，核对颜色、中心符号、边框、方向和编号。点击完全相同的一张贴到药瓶上。'] }
  };
  const dialog=document.createElement('dialog');dialog.id='craft-tutorial';dialog.setAttribute('aria-labelledby','craft-tutorial-title');dialog.tabIndex=-1;document.body.append(dialog);
- let active=null,ownedPause=false,focusBefore=null,armed=false,closedAt=0;
- function svg(content){return '<svg viewBox="0 0 240 112" aria-hidden="true" shape-rendering="crispEdges">'+content+'</svg>'}
+ let active=null,ownedPause=false,focusBefore=null,armed=false,closedAt=-Infinity; // 首次打开教程前没有需要拦截的连续点击。
+ function svg(content){return '<svg viewBox="0 0 240 112" aria-hidden="true" shape-rendering="geometricPrecision">'+content+'</svg>'}
  const mouse='<g class="demo-mouse"><path d="M0 0v20h4v-8h8z" fill="#faf0d4" stroke="#332b35" stroke-width="2"/></g>';
  function demonstration(kind){
-  if(kind==='stock')return svg(['green','blue','ease'].map((name,i)=>'<image href="assets/cabinet-bottles/'+name+'.png" x="'+(23+68*i)+'" y="12" width="58" height="82"/>').join('')+'<path d="M12 96h216v5H12z" fill="#9f7156"/>');
+  if(kind==='stock')return svg(['green','blue','ease'].map((name,i)=>'<image href="seaside/'+name+'.png" x="'+(23+68*i)+'" y="12" width="58" height="82"/>').join('')+'<path d="M12 96h216v5H12z" fill="#9f7156"/>');
   if(kind==='measure')return svg('<path d="M60 16h24v14H60z" fill="#754c54"/><path d="M68 30h8v31h-8z" fill="#c8d7cb"/><rect class="demo-drop" x="69" y="60" width="6" height="7" fill="#75a090"/><path d="M54 70v32h38V70" fill="none" stroke="#55756b" stroke-width="3"/><path class="demo-dose" d="M57 94h32v6H57z" fill="#75a090"/><g stroke="#74624f" stroke-width="2"><path d="M87 78h8m-8 10h8m-8 10h8"/></g><text x="122" y="65">+ 1 mL</text>'+mouse);
   if(kind==='pipe'){
    const path='M36 30V76H187M108 30V76';
    const tube=(color,width)=>'<path d="'+path+'" stroke="'+color+'" stroke-width="'+width+'" fill="none"/>';
-   return svg('<image href="assets/cabinet-bottles/green.png" x="15" width="42" height="36"/><image href="assets/cabinet-bottles/ease.png" x="87" width="42" height="36"/>'+
+   return svg('<image href="seaside/green.png" x="15" width="42" height="36"/><image href="seaside/ease.png" x="87" width="42" height="36"/>'+
     tube('#583f3f',16)+tube('#bd885e',12)+tube('#efd3a2',8)+
     '<path class="demo-flow" d="'+path+'" fill="none" stroke="#769784" stroke-width="5"/>'+
     '<path d="M30 41h12l-6 9zM102 41h12l-6 9zM150 70v12l9-6z" fill="#523a37"/>'+
-    '<rect x="188" y="53" width="46" height="46" fill="#5d4244" stroke="#d6a25e" stroke-width="3"/>'+
-    '<image href="assets/ui-refinement/device-mix.png" x="190" y="55" width="42" height="42"/>');
+    '<rect x="188" y="53" width="46" height="46" rx="4" fill="#ffebbd" stroke="#d6a25e" stroke-width="3"/>'+
+    '<image href="seaside/oat-pipe-mixer.svg" x="190" y="55" width="42" height="42"/>');
   }
   if(kind==='heat')return svg('<defs><linearGradient id="demo-temperature" x2="0" y2="1"><stop stop-color="#b37d65"/><stop offset="1" stop-color="#739b9e"/></linearGradient></defs><rect x="76" y="8" width="42" height="96" fill="url(#demo-temperature)"/><rect class="demo-band" x="70" y="36" width="54" height="28" fill="#87b88d"/><rect class="demo-needle" x="65" y="77" width="64" height="4" fill="#fff5d9"/><text class="demo-hold" x="145" y="45">按住 ↑</text><text class="demo-release" x="145" y="80">松开 ↓</text>'+mouse);
-  if(kind==='drain')return svg('<g transform="translate(58 -6) scale(.23)"><image href="filter-apparatus.png" width="533" height="640"/><circle class="demo-drain" cx="219" cy="180" r="23" stroke="#bbecae" stroke-width="8" fill="#a8d6a72e"/></g>');
+  if(kind==='drain')return svg('<g transform="translate(74 0) scale(.174)"><image href="seaside/oat-filter.svg" width="533" height="640"/><circle class="demo-drain" cx="211" cy="124" r="23" stroke="#bbecae" stroke-width="8" fill="#a8d6a72e"/></g>');
   if(kind==='keys')return svg('<path d="M10 49h220" stroke="#9d8062" stroke-width="12"/><path d="M62 25h37v49H62z" fill="#83a282"/><text x="72" y="56">F</text><text x="147" y="56">J</text>');
   if(kind==='tags')return svg('<g fill="#dfbe89" stroke="#9b7653" stroke-width="3"><rect x="25" y="30" width="76" height="50"/><rect x="139" y="30" width="76" height="50"/></g><text x="47" y="62">◇ ↑</text><text x="159" y="62">◇ ↓</text>');
   return '';
@@ -1229,6 +1037,7 @@ window.CraftTutorial = (() => {
   }}
  }
  function show(key,{automatic=false,round=1,targets,onSkip}={}){
+  if(key==='stock'||key==='measure')onSkip=null;
   const lesson=lessons[key];if(!lesson||active||GameClock.paused)return false;
   const seen=GameState.flags.craftTutorialSeen||{};
   if(automatic&&(inHistoryReplay||seen[key]||round!==(lesson.round||1)))return false;
@@ -1285,7 +1094,7 @@ window.CraftTutorial = (() => {
 window.GameMenu = (() => {
  const svg=name=>PixelUI.icon(name==='restart'?'door':name);
  const toolbar=document.createElement('div');toolbar.id='game-menu';toolbar.popover='manual';toolbar.dataset.noSnapshot='';
- toolbar.innerHTML=`<div class="menu-heading"><button id="journal-open" type="button" aria-haspopup="dialog">历史回顾</button><button id="menu-toggle" aria-label="菜单" aria-expanded="false" aria-controls="menu-actions">${svg('menu')}</button></div><div id="menu-actions" hidden><button id="menu-saves" type="button" aria-haspopup="dialog">存档 / 读档</button><button id="menu-pause" aria-label="暂停" title="暂停">${svg('pause')}</button><button id="menu-music" aria-label="背景音乐" aria-pressed="true" title="关闭背景音乐">${svg('music')}</button><button id="menu-settings" aria-label="设置" title="设置">${svg('settings')}</button><button id="menu-restart" aria-label="返回主菜单" title="返回主菜单">${svg('restart')}</button></div>`;
+ toolbar.innerHTML=`<div class="menu-heading"><button id="journal-open" aria-label="历史回顾" title="历史回顾" type="button" aria-haspopup="dialog">历史回顾</button><button id="menu-toggle" aria-label="菜单" aria-expanded="false" aria-controls="menu-actions">${svg('menu')}</button></div><div id="menu-actions" hidden><button id="menu-saves" type="button" aria-haspopup="dialog">存档 / 读档</button><button id="menu-pause" aria-label="暂停" title="暂停">${svg('pause')}</button><button id="menu-music" aria-label="背景音乐" aria-pressed="true" title="关闭背景音乐">${svg('music')}</button><button id="menu-settings" aria-label="设置" title="设置">${svg('settings')}</button><button id="menu-restart" aria-label="返回主菜单" title="返回主菜单">${svg('restart')}</button></div>`;
  const overlay=document.createElement('dialog');overlay.id='pause-screen';overlay.innerHTML=`<div class="pause-message"><small>见怪不怪</small><p>歇一会儿</p><button id="resume-game" aria-label="继续游戏" title="继续游戏">${svg('play')}<span>继续游戏</span></button></div>`;
  document.body.append(toolbar,overlay);
  const toggle=toolbar.querySelector('#menu-toggle'),actions=toolbar.querySelector('#menu-actions'),pauseButton=toolbar.querySelector('#menu-pause');let previousFocus=null,focusBeforeMenu=null;
@@ -1313,6 +1122,23 @@ window.GameMenu = (() => {
  overlay.addEventListener('cancel',e=>{e.preventDefault();resume()});
  document.addEventListener('pointerdown',e=>{if(!toolbar.contains(e.target))panel(false)},true);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!window.GameSaves?.active&&(!actions.hidden||GameClock.paused)){e.preventDefault();e.stopImmediatePropagation();if(GameClock.paused)resume();else panel(false)}},true);
+ // WebKit 进入全屏时可能把根元素放到原有弹窗和工具栏之上，导致看得见却点不到。
+ document.addEventListener('fullscreenchange',()=>{
+  if(document.fullscreenElement!==document.documentElement)return;
+  const settings=document.querySelector('#pixel-settings[open]');
+  if(settings){
+   const stack=document.elementsFromPoint(innerWidth/2,innerHeight/2);
+   if(settings.contains(stack[0]))return;
+   // 从下至上重新置顶，保留原节点和设置值，仅忽略本次重排触发的关闭事件。
+   const focus=document.activeElement;
+   for(const dialog of stack.reverse().filter(el=>el.matches('dialog[open]'))){
+    dialog.addEventListener('close',e=>e.stopImmediatePropagation(),{capture:true,once:true});
+    dialog.close();dialog.showModal();
+   }
+   focus?.focus({preventScroll:true});return;
+  }
+  if(toolbar.matches(':popover-open')){toolbar.hidePopover();sync()}
+ });
  new MutationObserver(sync).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
  sync();
  return {pause,resume,restart,sync,get paused(){return GameClock.paused}};
@@ -1351,8 +1177,8 @@ window.ReadingHint = (() => {
 /* cabinet.js */
 // 统一锁组件：所有镜头共用同一 PNG、符号、数字状态。
 window.CabinetScene=(()=>{
- const digits=[0,0,0],widgets=[],busy=[false,false,false];let active=false,closeup=false,interior=false,closingDoors=false,awaitingReturn=false,angle=0,previousFocus=null;
- const asset='assets/lock-pixel-unified.png',front='assets/cabinet-glass-front.png',openedArt='art-revision/cabinet-open.png';
+ const digits=[0,0,0],widgets=[],busy=[false,false,false];let active=false,closeup=false,interior=false,closingDoors=false,leaving=false,awaitingReturn=false,angle=0,previousFocus=null;
+ const asset='seaside/lock.png',front='seaside/cabinet-closed.png',openedArt='seaside/cabinet-open.png';
  // 连续手势按距离逐格拨动；只缓存下一格，停手后不会积压很多步。
  const wheelGesture={lastEvent:-Infinity,travel:0,roller:-1},pending=[0,0,0];
  function clearWheel(){pending.fill(0);wheelGesture.travel=0;wheelGesture.roller=-1;wheelGesture.lastEvent=-Infinity}
@@ -1361,7 +1187,7 @@ window.CabinetScene=(()=>{
  function makeLock(interactive=false){const el=document.createElement('div');el.className='pixel-lock';el.innerHTML='<img class="lock-art" data-clinic="'+asset+'" alt="三位黄铜滚轮锁"><div class="lock-symbols" aria-label="从左到右：月牙、圆圈、雪花">'+symbolPaths.map(p=>'<svg viewBox="0 0 20 20" aria-hidden="true" shape-rendering="crispEdges">'+p+'</svg>').join('')+'</div><div class="unified-wheels"></div>';const strips=[];
  for(let i=0;i<3;i++){const roller=document.createElement('div');roller.className='unified-roller';const strip=document.createElement('div');strip.className='number-strip';roller.append(strip);strips.push(strip);if(interactive){attachWheel(roller,i);for(let row=0;row<3;row++){const b=document.createElement('button');b.className='wheel-hit row-'+row;b.setAttribute('aria-label','第'+(i+1)+'位'+(row===0?'减一':'加一'));b.onclick=()=>step(i,row===0?-1:1);b.onkeydown=e=>{if(/^\d$/.test(e.key)){e.preventDefault();e.stopPropagation();setDigit(i,Number(e.key));return}if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();e.stopPropagation();step(i,e.key==='ArrowUp'?-1:1)}};roller.append(b)}}el.querySelector('.unified-wheels').append(roller)}widgets.push({el,strips});return el}
  function refresh(only){for(const w of widgets)w.strips.forEach((strip,i)=>{if(only!==undefined&&only!==i)return;strip.replaceChildren();for(let j=-2;j<=2;j++){const n=document.createElement('span');n.textContent=(digits[i]+j+10)%10;strip.append(n)}strip.style.transform='translateY(-20%)';w.el.dataset.code=digits.join('')})}
- function canTurn(){return active&&closeup&&!GameClock.paused&&!StoryPrompt.active&&!NarrativeDialogue.active&&!UI.modal.open&&!window.InventoryUI?.readerActive&&!window.CabinetPuzzle?.busy}
+ function canTurn(){return active&&!leaving&&closeup&&!GameClock.paused&&!StoryPrompt.active&&!NarrativeDialogue.active&&!UI.modal.open&&!window.InventoryUI?.readerActive&&!window.CabinetPuzzle?.busy}
  function attachWheel(roller,i){
   roller.addEventListener('wheel',event=>{
    if(event.ctrlKey||!canTurn())return;
@@ -1393,13 +1219,21 @@ window.CabinetScene=(()=>{
   }
  }
  // 仅显示生成图中的柜体区域，原门诊其余像素继续使用原背景。
- const roomCabinet=document.createElement('img');roomCabinet.id='room-antique-cabinet';roomCabinet.dataset.clinic='assets/clinic-glass-cabinet.png';roomCabinet.alt='';roomCabinet.setAttribute('aria-hidden','true');roomCabinet.draggable=false;document.querySelector('#background').after(roomCabinet);
+ const roomCabinet=document.createElement('img');roomCabinet.id='room-antique-cabinet';roomCabinet.dataset.clinic='seaside/clinic2.png';roomCabinet.alt='';roomCabinet.setAttribute('aria-hidden','true');roomCabinet.draggable=false;document.querySelector('#background').after(roomCabinet);
  const roomLock=makeLock();roomLock.id='room-unified-lock';roomLock.setAttribute('aria-hidden','true');document.querySelector('#scene').append(roomLock);
  // 主场景柜门右侧更接近镜头；锁和数字整体投影，景深随场景尺寸等比变化。
  new ResizeObserver(()=>roomLock.style.setProperty('--lock-depth',roomLock.offsetWidth*3+'px')).observe(roomLock);
  const layer=document.createElement('section');layer.id='cabinet-scene';layer.hidden=true;layer.setAttribute('aria-label','玻璃病历柜');layer.innerHTML='<div class="cabinet-frame"><div class="cabinet-plane"><img id="cabinet-view" loading="lazy" src="'+front+'" alt="玻璃病历柜正面" draggable="false"></div></div><button class="scene-back" aria-label="返回门诊">↩</button>';
  document.body.append(layer);const frame=layer.querySelector('.cabinet-frame'),plane=layer.querySelector('.cabinet-plane'),back=layer.querySelector('.scene-back');
- const cabinetLock=makeLock();cabinetLock.classList.add('cabinet-mounted-lock');plane.append(cabinetLock);
+ const facade=plane.querySelector('#cabinet-view'),shelves=new Image();
+ shelves.className='cabinet-shelves';shelves.alt='';shelves.draggable=false;shelves.loading='lazy';shelves.src=openedArt;plane.append(shelves);
+ // 仅门框、玻璃和锁跟随各自的铰链，卷宗、画框、地面始终留在同一位置。
+ const doors=['left','right'].map(side=>{
+  const door=document.createElement('div');door.className='cabinet-leaf '+side;
+  door.setAttribute('aria-hidden','true');plane.append(door);return door;
+ });
+ const cabinetLock=makeLock();cabinetLock.classList.add('cabinet-mounted-lock');doors[0].append(cabinetLock);
+ const lockBack=document.createElement('div');lockBack.className='cabinet-lock-back';doors[0].append(lockBack);
  const hotspot=document.createElement('button');hotspot.id='cabinet-lock-hotspot';hotspot.className='cabinet-mounted-lock';hotspot.setAttribute('aria-label','查看密码锁');hotspot.onclick=near;plane.append(hotspot);
  const detailLock=makeLock(true);detailLock.id='lock-wheels';detailLock.hidden=true;plane.append(detailLock); // 特写沿用柜门坐标与镜头，不再把锁单独放大覆盖。
  hotspot.onpointerenter=()=>cabinetLock.classList.add('glowing');hotspot.onpointerleave=()=>cabinetLock.classList.remove('glowing');hotspot.onfocus=()=>cabinetLock.classList.add('glowing');hotspot.onblur=()=>cabinetLock.classList.remove('glowing');
@@ -1408,40 +1242,28 @@ window.CabinetScene=(()=>{
   if(!active||!interior||closingDoors||GameClock.paused||StoryPrompt.active||NarrativeDialogue.active||InventoryUI.readerActive||window.CabinetPuzzle?.busy)return;
   closingDoors=true;back.disabled=true;doorHits.forEach(b=>b.disabled=true);SceneTask.hide();
   DialogueJournal.action('点击柜门，合上了档案柜。');ClinicAudio.wheel();
-  // Both pictures share one camera and decoded dimensions while the doors close.
-  interior=false;closeup=false;angle=0;
-  layer.classList.add('doors-closing');render();
-  if(!reduced())await GameClock.wait(420);
-  closingDoors=false;awaitingReturn=true;layer.classList.remove('doors-closing');apply();SceneTask.show('柜门已经关好，可以点击左上角返回诊室。');
+  interior=false;closeup=false;angle=0;render();
+  if(!reduced()){
+   // 按实际转动完成时间解锁返回键，暂停或切换低动态模式时也能结算。
+   await Promise.allSettled(doors.flatMap(door=>door.getAnimations().map(a=>a.finished)));
+  }
+  closingDoors=false;awaitingReturn=true;apply();SceneTask.show('柜门已经关好，可以点击左上角返回诊室。');
  }
 
- function apply(){layer.dataset.view=interior?'interior':closeup?'lock':angle<0?'left':angle>0?'right':'front';plane.classList.toggle('closeup',closeup&&!interior);plane.classList.toggle('interior',interior);plane.style.setProperty('--camera-x',angle*2+'%');const src=interior?openedArt:front;if(PixelArt.source(layer.querySelector('#cabinet-view'))!==src)PixelArt.assign(layer.querySelector('#cabinet-view'),src);cabinetLock.hidden=closeup||interior||GameState.flags.cabinetUnlocked;hotspot.hidden=closeup||interior||awaitingReturn;hotspot.disabled=closingDoors||awaitingReturn;if(awaitingReturn)cabinetLock.classList.remove('glowing');hotspot.setAttribute('aria-label',GameState.flags.cabinetUnlocked?'打开档案柜':'查看密码锁');doorHits.forEach(b=>{b.hidden=!interior;b.disabled=closingDoors});back.disabled=closingDoors||!!window.CabinetPuzzle?.busy;detailLock.hidden=!closeup||interior;back.setAttribute('aria-label',interior?'先关好柜门':'返回诊疗室');back.textContent=interior?'关好柜门':'返回诊疗室';window.dispatchEvent(new Event('cabinet:viewchange'))}
- function render(){
-  clearWheel();const view=layer.querySelector('#cabinet-view');
-  const next=interior?openedArt:front;
-  if(PixelArt.source(view)!==next){
-   const old=view.cloneNode();old.removeAttribute('id');old.className='cabinet-image-fade';old.setAttribute('aria-hidden','true');old.style.pointerEvents='none';
-   // 合门时让已归档的病历和开门画面一起淡出，避免书脊先消失。
-   const previous=document.createElement('div');previous.className='cabinet-previous';
-   previous.setAttribute('aria-hidden','true');previous.append(old);
-   const report=plane.querySelector('#cabinet-filed-report:not([hidden])');
-   if(report){const copy=report.cloneNode(true);copy.removeAttribute('id');copy.className='filed-copy';previous.append(copy)}
-   plane.insertBefore(previous,view.nextSibling);apply();
-   PixelArt.assign(view,next).then(()=>SceneMotion.exit(previous,()=>previous.remove()));
-  }else apply();
- }
+ function apply(){layer.dataset.view=interior?'interior':closeup?'lock':angle<0?'left':angle>0?'right':'front';plane.classList.toggle('closeup',closeup&&!interior);plane.classList.toggle('interior',interior);plane.style.setProperty('--camera-x',angle*2+'%');plane.classList.toggle('report-on-shelf',!!GameState.flags.reportFiled);cabinetLock.hidden=closeup;hotspot.hidden=closeup||interior||awaitingReturn||closingDoors;hotspot.disabled=closingDoors||awaitingReturn;if(awaitingReturn)cabinetLock.classList.remove('glowing');hotspot.setAttribute('aria-label',GameState.flags.cabinetUnlocked?'打开档案柜':'查看密码锁');doorHits.forEach(b=>{b.hidden=!interior;b.disabled=closingDoors});back.disabled=closingDoors||!!window.CabinetPuzzle?.busy;detailLock.hidden=!closeup||interior;back.setAttribute('aria-label',interior?'先关好柜门':'返回诊疗室');back.textContent=interior?'关好柜门':'返回诊疗室';window.dispatchEvent(new Event('cabinet:viewchange'))}
+ function render(){clearWheel();apply()}
 
- function open(){if(active||GameClock.paused)return;PixelArt.warm(openedArt,'assets/polish16/aged-paper.png');DialogueJournal.action('打开了档案柜视图。');previousFocus=document.activeElement;active=true;awaitingReturn=false;closeup=false;interior=!!GameState.flags.cabinetUnlocked;angle=0;document.querySelector('main').inert=true;layer.hidden=false;apply();SceneMotion.enter(layer);back.focus({preventScroll:true});window.dispatchEvent(new Event('cabinet-opened'))}
- async function close(){if(!active||interior||closingDoors||GameClock.paused||StoryPrompt.active||NarrativeDialogue.active||InventoryUI.readerActive||window.CabinetPuzzle?.busy)return;clearWheel();await SceneMotion.exit(layer,()=>{active=false;layer.hidden=true;document.querySelector('main').inert=false;previousFocus?.focus({preventScroll:true});DialogueJournal.action('关闭了档案柜，返回诊疗室。');window.dispatchEvent(new Event('cabinet-closed'))})}
+ function open(){if(active||GameClock.paused)return;PixelArt.warm(openedArt,'seaside/paper.png');DialogueJournal.action('打开了档案柜视图。');previousFocus=document.activeElement;active=true;awaitingReturn=false;closeup=false;interior=!!GameState.flags.cabinetUnlocked;angle=0;document.querySelector('main').inert=true;layer.hidden=false;apply();SceneMotion.reveal(layer,facade,shelves);back.focus({preventScroll:true});window.dispatchEvent(new Event('cabinet-opened'))}
+ async function close(){if(!active||leaving||interior||closingDoors||GameClock.paused||StoryPrompt.active||NarrativeDialogue.active||InventoryUI.readerActive||window.CabinetPuzzle?.busy)return;leaving=true;clearWheel();await SceneMotion.exit(layer,()=>{leaving=false;active=false;layer.hidden=true;document.querySelector('main').inert=false;previousFocus?.focus({preventScroll:true});DialogueJournal.action('关闭了档案柜，返回诊疗室。');window.dispatchEvent(new Event('cabinet-closed'))})}
 
- function near(){if(!active||closeup||interior||closingDoors||awaitingReturn||GameClock.paused||StoryPrompt.active)return;if(GameState.flags.cabinetUnlocked){showInterior();return}DialogueJournal.action('查看了柜门上的密码锁。');closeup=true;cabinetLock.classList.remove('glowing');render();detailLock.querySelector('button').focus()}
+ function near(){if(!active||leaving||closeup||interior||closingDoors||awaitingReturn||GameClock.paused||StoryPrompt.active)return;if(GameState.flags.cabinetUnlocked){showInterior();return}DialogueJournal.action('查看了柜门上的密码锁。');closeup=true;cabinetLock.classList.remove('glowing');render();detailLock.querySelector('button').focus({preventScroll:true})}
  function move(){ /* Cabinet angles are intentionally fixed to the usable front view. */ }
  back.onclick=()=>{if(StoryPrompt.active||NarrativeDialogue.active||window.CabinetPuzzle?.busy)return;if(interior)closeDoors();else close()};
  document.addEventListener('keydown',e=>{if(!active||UI.modal.open||window.InventoryUI?.readerActive||StoryPrompt.active||NarrativeDialogue.active||GameClock.paused)return;if(e.key==='Escape'){e.preventDefault();back.click()}});
  window.addEventListener('game:pause',event=>{if(event.detail.paused)clearWheel()});
  refresh();
  function setDigit(i,value){if(!canTurn()||busy.some(Boolean)||!Number.isInteger(i)||i<0||i>2||!Number.isInteger(value)||value<0||value>9)return;if(digits[i]===value)return;ClinicAudio.wheel();digits[i]=value;refresh(i);window.dispatchEvent(new CustomEvent('cabinet:codechange',{detail:{digits:[...digits]}}))}
- async function showInterior(){if(!active||closingDoors||awaitingReturn)return;await PixelArt.prepare(openedArt);if(!active||closingDoors||awaitingReturn)return;interior=true;closeup=false;angle=0;render()}
+ async function showInterior(){if(!active||leaving||closingDoors||awaitingReturn)return;await PixelArt.prepare(openedArt);if(!active||leaving||closingDoors||awaitingReturn)return;interior=true;closeup=false;angle=0;render()}
  return {open,close,closeDoors,near,move,step,setDigit,showInterior,get closing(){return closingDoors},get spinning(){return busy.some(Boolean)},get active(){return active},get view(){return layer.dataset.view},get digits(){return [...digits]}};
 })();
 ;
@@ -1471,14 +1293,14 @@ window.WorkGuide = {
 /* computer.js */
 // 电脑场景只切换屏幕内容；外部房间与显示器始终使用同一张邮件底图。
 window.ComputerScene=(()=>{
- let active=false,view='mail',previousFocus=null,scrollPosition=0;
+ let active=false,closing=false,view='mail',previousFocus=null,scrollPosition=0;
  const layer=document.createElement('section');layer.id='computer-scene';layer.hidden=true;layer.setAttribute('aria-label','诊所电脑');
- layer.innerHTML=`<div class="computer-frame"><img loading="lazy" class="computer-base" src="assets/computer-lock-000.png" alt="诊所电脑邮件界面" draggable="false"><img loading="lazy" class="computer-lock-fix" src="assets/computer-lock-000.png" alt="" aria-hidden="true" draggable="false">
+ layer.innerHTML=`<div class="computer-frame"><img loading="lazy" class="computer-base" src="seaside/monitor.png" alt="诊所电脑邮件界面" draggable="false">
  <div id="computer-mail-text">
  <div class="mail-sidebar"><h2>能力调适诊所</h2><span class="side-inbox">收件箱（1）</span><span class="side-important">重要</span><span class="side-sent">已发送</span><span class="side-draft">草稿</span><span class="side-trash">回收站</span></div>
  <div class="mail-copy"><header class="mail-heading"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M2 2h28v20H2zM2 3l14 11L30 3M2 22l9-9m19 9-9-9"/></svg><h2>工作流程与现行调适标准的通知</h2></header><div class="mail-meta"><div><span>发件人：</span>医疗管理部门</div><div><span>主题：</span>关于工作流程与现行调适标准</div></div><div class="mail-letter"><p>欢迎加入能力调适诊所。</p><p>请在<strong class="hint-emphasis">首次接诊前</strong>阅读随信附上的工作说明。</p><p>每次配药都会<strong>自动留样</strong>，留样储存在<strong>药剂分析仪</strong>中。</p></div><button id="mail-attachment" class="computer-hotspot" aria-label="阅读附件：工作说明" aria-describedby="attachment-hint"><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M4 1h10l6 6v20H4zM14 1v7h6M8 13h8M8 18h8M8 22h5"/></svg><span class="attachment-label">现行调适指南.pdf（3.2 MB）</span><span class="attachment-open" aria-hidden="true">↗</span></button><span id="attachment-hint"><strong class="hint-emphasis">点击附件</strong>，阅读工作说明</span></div>
- </div><div id="computer-home" hidden><h1>能力调适诊所</h1><div class="desktop-apps"><button id="desktop-mail"><img loading="lazy" class="desktop-folder-icon" src="assets/mail-folder.svg" alt="">邮件</button></div></div>
- <div id="computer-document" hidden><img loading="lazy" src="assets/computer-guide.png" alt="" draggable="false"><header class="document-bar"><img loading="lazy" src="assets/guide-icon.svg" alt=""><h1>工作说明</h1></header><article class="guide-copy" id="work-guide" tabindex="0" aria-label="工作说明，可上下滚动阅读">
+ </div><div id="computer-home" hidden><h1>能力调适诊所</h1><div class="desktop-apps"><button id="desktop-mail"><img loading="lazy" class="desktop-folder-icon" src="seaside/letter.png" alt="">邮件</button></div></div>
+ <div id="computer-document" hidden><header class="document-bar"><img loading="lazy" src="seaside/guide.png" alt=""><h1>工作说明</h1></header><article class="guide-copy" id="work-guide" tabindex="0" aria-label="工作说明，可上下滚动阅读">
 ${WorkGuide.html}</article></div>
  <button id="mail-close" class="computer-hotspot" aria-label="关闭邮件，返回电脑主页"></button>
  <button id="computer-back" data-scene-back aria-label="离开电脑，返回诊疗室">‹ 返回</button>
@@ -1504,13 +1326,14 @@ ${WorkGuide.html}</article></div>
   copy.querySelector('.mail-controls').remove();copy.hidden=false;copy.querySelector('#mail-attachment').remove();copy.querySelector('#attachment-hint').remove();
   renderMail(letter,copy);
   copy.querySelector('.mail-letter').tabIndex=0;
-  frame.append($('.computer-base').cloneNode(false),sidebar,copy);memory.append(frame);
+  const screen=document.createElement('div');screen.className='memory-mail';screen.append(sidebar,copy);
+  frame.append($('.computer-base').cloneNode(false),screen);memory.append(frame);
   return memory;
  }
  const report=document.createElement('section');report.id='computer-report';report.hidden=true;report.innerHTML='<div class="computer-report-content"></div>';layer.querySelector('.computer-frame').append(report);
- const records=document.createElement('button');records.id='desktop-records';records.hidden=true;records.innerHTML='<img loading="lazy" class="desktop-folder-icon" src="assets/records-folder.svg" alt=""><span>病历</span><small>新病历</small>';$('#computer-home .desktop-apps').append(records);records.onclick=()=>setView('report');
+ const records=document.createElement('button');records.id='desktop-records';records.hidden=true;records.innerHTML='<img loading="lazy" class="desktop-folder-icon" src="seaside/blue-folder.png" alt=""><span>病历</span><small>新病历</small>';$('#computer-home .desktop-apps').append(records);records.onclick=()=>setView('report');
  function updateMailGuidance(){const needed=view==='mail'&&!GameState.flags.workGuideRead;$('#mail-attachment').classList.toggle('needs-reading',needed);$('#attachment-hint').hidden=!needed}
- function setView(next){if(StoryPrompt.active||GameClock.paused)return;SceneMotion.change(layer.querySelector('.computer-frame'),()=>applyView(next))}
+ function setView(next){if(!active||closing||StoryPrompt.active||GameClock.paused)return;applyView(next)}
  function applyView(next){
   if(view==='guide'&&next!=='guide')leaveGuide();
   view=next==='mail'&&window.Chapter3?.active&&Chapter3.round===6&&['mail','mailThought','archiveMap','archiveLab','archives','transferred','transferRecord','permission','floor','passageStatus','complete'].includes(Chapter3.step)?'third-mail':next;
@@ -1558,21 +1381,43 @@ ${WorkGuide.html}</article></div>
    guide.scrollTop=scrollPosition;
    GameState.flags.workGuideOpened=true;
    requestAnimationFrame(checkRead);
-  }else if(view==='home')$('#desktop-mail').focus();
-  else if(view==='mail'){renderMail();$('#mail-attachment').focus()}
+  }else if(view==='home')$('#desktop-mail').focus({preventScroll:true});
+  else if(view==='mail'){renderMail();$('#mail-attachment').focus({preventScroll:true})}
  }
  function openLetter(letter){
   if(active||GameClock.paused)return;
   currentLetter=letter;open('letter');
  }
  function open(initialView){window.SceneTask?.hide();if(active||GameClock.paused)return;
-  if(GameState.stage==='email')PixelArt.warm('assets/computer-guide.png','assets/register-closeup.png');previousFocus=document.activeElement;active=true;document.querySelector('main').inert=true;layer.hidden=false;const next=window.Chapter3?.active||window.Chapter2?.active||GameState.flags.reportAvailable||GameState.flags.vitraInterviewComplete?'home':'mail';const needsRecord=window.Chapter3?.active?['observe','medical','reviewNew'].includes(Chapter3.step):window.Chapter2?.active?Chapter2.step==='medical':!GameState.flags.reportReviewed;records.classList.toggle('unread-report',needsRecord);records.querySelector('small').hidden=!needsRecord;applyView(typeof initialView==='string'?initialView:next);SceneMotion.enter(layer);if((initialView||next)==='mail'){GameState.flags.emailOpened=true;window.dispatchEvent(new Event('computer-mail-opened'));if(GameState.flags.workGuideRead)ReadingHint.arm('computer',layer)}if(matchMedia('(max-width:800px)').matches)requestAnimationFrame(()=>layer.scrollLeft=(layer.scrollWidth-layer.clientWidth)/2)}
- function close(after){if(!active||StoryPrompt.active||GameClock.paused)return;if(view==='guide')leaveGuide();const wasLetter=view==='letter';if(!wasLetter)DialogueJournal.action('离开了诊所电脑。');const wasReport=view==='report';ReadingHint.stop('computer');SceneMotion.change(layer,()=>{active=false;layer.hidden=true;document.querySelector('main').inert=false;previousFocus?.focus({preventScroll:true});if(wasLetter){currentLetter=null;$('.mail-letter').removeAttribute('tabindex');if(typeof after==='function')after();return}window.dispatchEvent(new Event('computer-closed'));if(wasReport)window.dispatchEvent(new Event('patient-report-closed'))})}
+  if(GameState.stage==='email')PixelArt.warm('seaside/ledger.png');previousFocus=document.activeElement;active=true;document.querySelector('main').inert=true;layer.hidden=false;const next=window.Chapter3?.active||window.Chapter2?.active||GameState.flags.reportAvailable||GameState.flags.vitraInterviewComplete?'home':'mail';const needsRecord=window.Chapter3?.active?['observe','medical','reviewNew'].includes(Chapter3.step):window.Chapter2?.active?Chapter2.step==='medical':!GameState.flags.reportReviewed;records.classList.toggle('unread-report',needsRecord);records.querySelector('small').hidden=!needsRecord;applyView(typeof initialView==='string'?initialView:next);SceneMotion.reveal(layer,$('.computer-base'),...layer.querySelectorAll('#computer-home:not([hidden]) button:not([hidden]) img,#computer-document:not([hidden]) img'));if((initialView||next)==='mail'){GameState.flags.emailOpened=true;window.dispatchEvent(new Event('computer-mail-opened'));if(GameState.flags.workGuideRead)ReadingHint.arm('computer',layer)}}
+ function close(after){
+  if(!active||closing||StoryPrompt.active||GameClock.paused)return;
+  closing=true;layer.inert=true;
+  if(view==='guide')leaveGuide();
+  const wasLetter=view==='letter',wasReport=view==='report';
+  if(!wasLetter)DialogueJournal.action('离开了诊所电脑。');
+  ReadingHint.stop('computer');
+  const leave=()=>{
+   active=false;closing=false;layer.hidden=true;layer.inert=false;
+   document.querySelector('main').inert=false;previousFocus?.focus({preventScroll:true});
+   if(wasLetter){currentLetter=null;$('.mail-letter').removeAttribute('tabindex');return}
+   window.dispatchEvent(new Event('computer-closed'));
+   if(wasReport)window.dispatchEvent(new Event('patient-report-closed'));
+  };
+  if(wasLetter&&typeof after==='function'){
+   // 预约确认后让黑幕直接盖住邮件，避免先露出上一间房。
+   after();
+   const curtain=document.querySelector('#scene-curtain:not([hidden]),.story-transition');
+   const fade=curtain?.getAnimations().find(a=>a.playState==='running');
+   if(fade){fade.finished.then(leave,leave);return}
+  }
+  SceneMotion.exit(layer,leave);
+ }
  $('#mail-attachment').onclick=()=>setView('guide');$('#mail-close').onclick=()=>view==='letter'?close():setView(view==='guide'?'mail':'home');$('#desktop-mail').onclick=()=>setView('mail');$('#computer-back').onclick=close;
  // 仅电脑外部房间背景退出；屏幕、显示器边框及底座不会误触返回。
  const frame=layer.querySelector('.computer-frame');let press=null;
  frame.addEventListener('pointerdown',e=>press=[e.clientX,e.clientY]);
- frame.addEventListener('click',e=>{if(e.target.closest('button,article,#computer-home'))return;if(press&&Math.hypot(e.clientX-press[0],e.clientY-press[1])>8)return;const r=frame.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;if(x<.16||x>.845||y<.125||y>.94||(y>.865&&(x<.34||x>.66)))close()});
+ frame.addEventListener('click',e=>{if(e.target.closest('button,article,#computer-home'))return;if(press&&Math.hypot(e.clientX-press[0],e.clientY-press[1])>8)return;const r=frame.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;if(x<.095||x>.89||y<.008)close()});
  function checkRead(){
   if(!active||view!=='guide'||GameClock.paused||!guide.clientHeight)return;
   const atEnd=guide.scrollHeight-guide.scrollTop-guide.clientHeight<=2;
@@ -1609,7 +1454,7 @@ window.MedicineRegisterData = {
 window.RegisterScene = (() => {
   const data = MedicineRegisterData;
   const main = document.querySelector('main');
-  let active = false, previousFocus = null;
+  let active = false, closing = false, previousFocus = null;
   // 使用像素图形避免字体缺字；圆、四角星、太阳与滚轮锁共用形状。
   const icons = {
     triangle: '<path d="M10 2h2v4h2v4h2v4h2v4H2v-4h2v-4h2V6h2V2h2" fill="none" stroke="currentColor" stroke-width="2"/>',
@@ -1630,7 +1475,7 @@ window.RegisterScene = (() => {
   layer.hidden = true;
   layer.setAttribute('aria-label', '药剂登记表特写');
   layer.innerHTML = `<div class="register-frame">
-    <img class="register-backdrop" loading="lazy" src="assets/register-closeup.png" alt="桌上的原式黄铜夹板与药剂登记表" draggable="false">
+    <img class="register-backdrop" loading="lazy" src="seaside/ledger.png" alt="桌上的原式黄铜夹板与药剂登记表" draggable="false">
     <article class="register-paper" tabindex="0" aria-label="药剂登记表，完整一页">
       <h1>${data.title}</h1><p class="register-note">${data.introduction}<strong>${data.doseNote}</strong></p>
       <table aria-label="九种药剂的序号、符号、类型与功能">
@@ -1650,8 +1495,8 @@ window.RegisterScene = (() => {
     const frame=frameNode,paper=paperNode;
     const fw=frame.clientWidth,fh=frame.clientHeight;
     if(!fw||!fh)return;
-    const topWidth=Math.min(fw*.365,innerWidth*.84),bottomWidth=Math.min(fw*.435,innerWidth*.94);
-    const center=fw/2,y0=fh*.24,y1=fh*.79,W=topWidth,H=y1-y0;
+    const topWidth=Math.min(fw*.485,innerWidth*.9),bottomWidth=topWidth;
+    const center=fw/2,y0=fh*.192,y1=fh*.875,W=topWidth,H=y1-y0;
     const points=[[center-topWidth/2,y0],[center+topWidth/2,y0],[center+bottomWidth/2,y1],[center-bottomWidth/2,y1]];
     const [[x0,t0],[x1,t1],[x2,t2],[x3,t3]]=points;
     const dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=t1-t2,dy2=t3-t2,dy3=t0-t1+t2-t3;
@@ -1677,12 +1522,14 @@ window.RegisterScene = (() => {
     alignPaper();
     GameState.flags.registerOpened = true;
     GameState.flags.registerRead = true;
-    SceneMotion.enter(layer);
+    SceneMotion.reveal(layer, frame.querySelector('.register-backdrop'));
     paper.focus({ preventScroll: true });ReadingHint.arm('register',layer);
   }
   function close() {
-    if (!active || StoryPrompt.active || GameClock.paused) return;ReadingHint.stop('register');DialogueJournal.action('收起了药剂登记表。');
-    SceneMotion.change(layer, () => {
+    if (!active || closing || StoryPrompt.active || GameClock.paused) return;ReadingHint.stop('register');DialogueJournal.action('收起了药剂登记表。');
+    closing = true;
+    SceneMotion.exit(layer, () => {
+      closing = false;
       active = false;
       layer.hidden = true;
       main.inert = false;
@@ -1719,51 +1566,85 @@ window.EncounterScript = [
  {id:'invite',speaker:'player',text:'有的，请进。'},
  {id:'surprise',shot:'look-down',speaker:'player',text:'……什么？'},
  {id:'snake-glasses',speaker:'？？？',text:'一会就好！我要给我的头发戴个眼镜。'},
- {id:'introduce',shot:'worried',speaker:'Vitra',text:'您好！我是 Vitra，一只美杜莎。'},
+ {id:'introduce',shot:'happy',speaker:'Vitra',text:'您好！我是 Vitra，一只美杜莎。'},
  {id:'greeting',speaker:'player',text:'您好……'},
  {id:'safe',shot:'neutral',speaker:'Vitra',text:'别担心，只要我戴着眼镜，您暂时还是安全的。'},
  {id:'sit',speaker:'player',text:'好的，Vitra，请坐。有什么我可以帮您的吗？'},
  {id:'goggles',insert:'goggles'},
  {id:'medicine-question',shot:'worried',speaker:'Vitra',text:'有什么药可以不再让我把别人变成石头吗？'},
- {id:'accident',speaker:'Vitra',text:'上周产品展示会上，我头发的防护眼镜突然裂了。我的同事过来帮忙，刚好和它对上了眼……'},
+ {id:'accident',shot:'worried',speaker:'Vitra',text:'上周产品展示会上，我头发的防护眼镜突然裂了。我的同事过来帮忙，刚好和它对上了眼……'},
  {id:'petrified',speaker:'player',text:'他被石化了？'},
  {id:'recovered',shot:'happy',speaker:'Vitra',text:'是的，不过他已经恢复了！'},
  {id:'assessment',shot:'sad',speaker:'Vitra',text:'公司要求我重新接受能力安全评估，在拿到新的证明之前，我不能继续负责现场项目。'},
- {id:'anxiety',speaker:'Vitra',text:'我一想到会石化别人就好紧张'},
+ {id:'anxiety',shot:'worried',speaker:'Vitra',text:'我一想到会石化别人就好紧张'},
  {id:'control',speaker:'player',text:'所以您希望用药物控制能力？'},
  {id:'cost',shot:'pointing',speaker:'Vitra',text:'我不想再伤害别人，而且我没那么多钱去买那么多副眼镜！我头上的每一条蛇都需要佩戴眼镜！'},
  {id:'treatment',shot:'neutral',speaker:'player',text:'我明白了。我们看看有哪些治疗方案。'},
  {id:'confirm-symptoms',speaker:'player',text:'我先确认一下你的情况。'}
 ];
 window.MedicineChoices = [
- {id:'stabilizer',name:'稳定药',image:'assets/scene345/potion-green.png',effect:'预计改善能力控制，保留能力。',harmony:57},
- {id:'suppressant',name:'抑制药',image:'assets/scene345/potion-blue.png',effect:'预计降低能力强度。',harmony:92}
+ {id:'stabilizer',name:'稳定药',image:'seaside/green.png',effect:'预计改善能力控制，保留能力。',harmony:57},
+ {id:'suppressant',name:'抑制药',image:'seaside/blue.png',effect:'预计降低能力强度。',harmony:92}
 ];
 ;
 /* name-entry.js */
 // 名字只保存在本轮游戏中。重玩从命名重新开始，不写入浏览器持久存储。
 window.NameEntry=(()=>{
  const dialog=document.createElement('dialog');dialog.id='name-dialog';dialog.setAttribute('aria-labelledby','name-title');
- dialog.innerHTML='<form id="name-form" class="name-card"><h2 id="name-title">药剂师</h2><fieldset class="pharmacist-choice"><legend>选择性别</legend><label><input type="radio" name="appearance" value="male" checked><span>男</span></label><label><input type="radio" name="appearance" value="female"><span>女</span></label></fieldset><div class="name-fields"><input id="pharmacist-name" name="pharmacist" aria-label="药剂师姓名" autocomplete="off" maxlength="48" required aria-describedby="name-help" placeholder="输入你的名字"><button type="submit">领取工作证</button></div><p id="name-help" role="status">1—12 个字，后续对话会使用这个名字。</p></form>';
- document.body.append(dialog);const form=dialog.querySelector('form'),input=dialog.querySelector('#pharmacist-name'),help=dialog.querySelector('#name-help');let done=null,submitting=false;
- function open(){if(dialog.open)return;submitting=false;input.value='';help.textContent='1—12 个字，后续对话会使用这个名字。';dialog.showModal();GameMenu.sync();SceneMotion.enter(dialog);input.focus({preventScroll:true});return new Promise(resolve=>done=resolve)}
+ const portrait=(value,caption)=>'<label class="portrait-choice"><input type="radio" name="appearance" value="'+value+'"'+(value==='male'?' checked':'')+'><img alt="" width="160" height="160" data-photo="seaside/pharmacist-'+value+'.png" draggable="false"><span>'+caption+'</span></label>';
+ dialog.innerHTML=[
+  '<form id="name-form" class="name-card" novalidate>',
+   '<div class="intake-heading">',
+    '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="30" stroke="currentColor" stroke-width="1.6"/><circle cx="32" cy="32" r="26.5" stroke="currentColor" stroke-dasharray="2 3"/>',
+    '<path fill="currentColor" fill-rule="evenodd" d="M25 13h14v5H25zM27 20h10v4a14.7 14.7 0 1 1-10 0zM30 29h4v6h6v4h-6v6h-4v-6h-6v-4h6z"/></svg>',
+    '<div><span>能力调适诊所</span><h2 id="name-title">药剂师登记</h2></div>',
+    '<span class="intake-id">工作编号<br><b>STIN20213303</b></span>',
+   '</div>',
+   '<fieldset class="pharmacist-choice"><legend>选择性别</legend>',portrait('male','男'),portrait('female','女'),'</fieldset>',
+   '<div class="name-fields">',
+    '<label for="pharmacist-name">姓名</label><input id="pharmacist-name" name="pharmacist" aria-label="药剂师姓名" autocomplete="off" maxlength="48" required aria-describedby="name-help" placeholder="输入你的名字">',
+    '<p id="name-help" role="status"></p>',
+    '<button type="submit">领取工作证 <svg viewBox="0 0 22 16" width="22" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h17m-6-6 6 6-6 6"/></svg></button>',
+   '</div>',
+  '</form>'
+ ].join('');
+ document.body.append(dialog);
+ const form=dialog.querySelector('form'),input=dialog.querySelector('#pharmacist-name'),help=dialog.querySelector('#name-help');
+ const tip='1—12 个字，后续对话会使用这个名字。';
+ let done=null,submitting=false;
+ // 封面不请求证件照。最后一幅底片出现时才准备登记材料。
+ function prepare(){
+  for(const img of form.querySelectorAll('[data-photo]')){
+   if(!img.hasAttribute('src')||img.complete&&!img.naturalWidth)img.src=img.dataset.photo;
+  }
+ }
+ function open(){
+  if(dialog.open)return;
+  prepare();submitting=false;form.inert=false;input.value='';input.removeAttribute('aria-invalid');help.textContent=tip;
+  dialog.showModal();GameMenu.sync();SceneMotion.enter(dialog);
+  if(!matchMedia('(pointer:coarse)').matches)input.focus({preventScroll:true});
+  return new Promise(resolve=>done=resolve);
+ }
+ input.addEventListener('input',()=>{
+  if(input.hasAttribute('aria-invalid')){input.removeAttribute('aria-invalid');help.textContent=tip}
+ });
  form.addEventListener('submit',async e=>{
   e.preventDefault();if(GameClock.paused||submitting)return;
   const name=input.value.trim().replace(/[\u0000-\u001f\u007f]/g,'');
   if(!name||Array.from(name).length>12){help.textContent='请输入 1—12 个字的名字。';input.setAttribute('aria-invalid','true');input.focus();return}
-  submitting=true;GameState.pharmacistName=name;GameState.flags.registeredName=name;GameState.flags.pharmacistGender=form.elements.appearance.value;input.removeAttribute('aria-invalid');
+  submitting=true;form.inert=true;GameState.pharmacistName=name;GameState.flags.registeredName=name;GameState.flags.pharmacistGender=form.elements.appearance.value;input.removeAttribute('aria-invalid');
   let exit;
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){exit=GameClock.animate(dialog,[{opacity:1},{opacity:0}],{duration:450,easing:'ease-in-out',fill:'forwards'});await exit.finished}
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){exit=GameClock.animate(dialog,[{opacity:1},{opacity:0}],{duration:190,easing:'ease-in-out',fill:'forwards'});await exit.finished}
   dialog.close();exit?.cancel();GameMenu.sync();done?.(name);done=null;
  });
  dialog.addEventListener('cancel',e=>e.preventDefault());
- return {open,get active(){return dialog.open}};
+ return {open,prepare,get active(){return dialog.open}};
 })();
 ;
 /* narrative-dialogue.js */
 // 玩家点击可先展开整句，再次点击继续。连续台词不反复淡入/淡出框体。
 window.NarrativeDialogue=(()=>{
- const box=document.querySelector('#dialogue');document.body.append(box);box.innerHTML='<button id="conversation-next" type="button"><span id="conversation-speaker"></span><span class="conversation-text"><span id="conversation-measure" aria-hidden="true"></span><span id="conversation-line" aria-hidden="true"></span></span><small id="conversation-continue">点击继续 ▸</small></button>';
+ const box=document.querySelector('#dialogue');document.body.append(box);box.innerHTML='<button id="conversation-next" type="button"><span id="conversation-speaker"></span><span class="conversation-text"><span id="conversation-measure" aria-hidden="true"></span><span id="conversation-line" aria-hidden="true"></span></span><small id="conversation-continue">轻点任意处继续 ▸</small></button>';
  const button=box.querySelector('button'),speaker=box.querySelector('#conversation-speaker'),line=box.querySelector('#conversation-line'),more=box.querySelector('small');
  let text='',characters=[],cursor=0,timer=null,resolveLine=null,opening=false,typing=false,visibilityAnimation=null,visibilityVersion=0;
  let endOnReveal=false;
@@ -1776,7 +1657,7 @@ window.NarrativeDialogue=(()=>{
  function reveal(){
   GameClock.clearTimeout(timer);timer=null;cursor=characters.length;line.textContent=text;typing=false;
   if(endOnReveal){more.hidden=true;finishPage();return}
-  more.textContent='点击继续 ▸';more.hidden=false;
+  more.textContent='轻点任意处继续 ▸';more.hidden=false;
  }
  function tick(){if(cursor>=characters.length){reveal();return}line.textContent+=characters[cursor++];if(endOnReveal&&cursor===characters.length){reveal();return}timer=GameClock.setTimeout(tick,26)}
  async function showPage(entry,{host=document.body,advanceOnReveal=false}={}){
@@ -1791,7 +1672,7 @@ window.NarrativeDialogue=(()=>{
   box.dataset.kind=entry.speaker==='player'&&entry.text.startsWith('（')?'thought':'speech';
   endOnReveal=advanceOnReveal;
   const wasHidden=box.hidden;opening=wasHidden;button.disabled=false;text=entry.text;characters=Array.from(text);cursor=1;typing=true;line.textContent=characters[0];box.querySelector('#conversation-measure').textContent=text;
-  speaker.textContent=speakerName(entry);
+  box.dataset.voice=entry.speaker;speaker.textContent=speakerName(entry);
   speaker.style.fontSize=Array.from(speaker.textContent).length>8?'clamp(17px,1.7vw,23px)':'';
   button.setAttribute('aria-label',speaker.textContent+'：'+text+(endOnReveal?'':'。点击继续'));more.textContent='';more.hidden=true;
   const completed=new Promise(resolve=>resolveLine=resolve);
@@ -1845,7 +1726,7 @@ window.NarrativeDialogue=(()=>{
   GameClock.clearTimeout(timer);timer=null;opening=false;typing=false;
   text=format(entry);characters=Array.from(text);cursor=characters.length;
   box.dataset.entry=entry.id||'';box.dataset.kind='thought';box.dataset.passive='true';
-  speaker.textContent=speakerName(entry);
+  box.dataset.voice=entry.speaker;speaker.textContent=speakerName(entry);
   line.textContent=text;box.querySelector('#conversation-measure').textContent=text;
   more.hidden=true;button.disabled=true;button.setAttribute('aria-label',speaker.textContent+'：'+text);
   if(box.parentNode!==document.body)document.body.append(box);box.hidden=false;
@@ -1882,28 +1763,22 @@ window.NarrativeDialogue=(()=>{
 // 场景3：独立镜头、情绪立绘与原门诊共存。所有等待和动作都服从 GameClock。
 window.Encounter=(()=>{
  const root='assets/scene345/';
- const portraits={neutral:'assets/pixel-unified-v1/vitra-neutral.png',happy:'assets/pixel-unified-v1/vitra-happy.png',worried:'assets/pixel-unified-v1/vitra-worried.png',sad:'assets/pixel-unified-v1/vitra-sad.png',pointing:'assets/pixel-unified-v1/vitra-pointing.png'};
- const images={door:'assets/scene345/door-closed.png','look-down':'assets/polish17/door-look-down.png',goggles:'assets/pixel-unified-v1/broken-goggles.png'};
+ const portraits={neutral:'seaside/vitra-spec-neutral.png',happy:'seaside/vitra-spec-happy.png',worried:'seaside/vitra-spec-worried.png',sad:'seaside/vitra-spec-sad.png',pointing:'seaside/vitra-spec-pointing.png'};
+ const images={door:'seaside/door.png','look-down':'seaside/shoes.png',goggles:'seaside/goggles.png'};
  const layer=document.createElement('section');layer.id='encounter-scene';layer.hidden=true;layer.setAttribute('aria-label','首次接诊');
- layer.innerHTML='<div class="encounter-visual"><img class="encounter-background" alt=""></div><button id="inspect-goggles" hidden aria-label="查看破损护目镜，点击继续"><span>点击继续 ▸</span></button>';
+ layer.innerHTML='<div class="encounter-visual"><img class="encounter-background" alt=""></div><button id="inspect-goggles" hidden aria-label="查看破损护目镜，点击继续"><span>轻点任意处继续 ▸</span></button>';
  document.body.append(layer);
  const visual=layer.querySelector('.encounter-visual'),backdrop=layer.querySelector('.encounter-background'),inspect=layer.querySelector('#inspect-goggles');
  const scene=document.querySelector('#scene'),hotspots=document.querySelector('#hotspots');
- // 接诊时用固定的同一款椅子覆盖原空椅；离开时恢复原背景。
- // 椅子与人物合成到同一个离屏帧，桌沿和完整黄铜夹子在最前。
+ // 诊室和空椅共用一张底图。人物位于桌沿后。
  const portrait=document.createElement('div');portrait.id='vitra-seated';portrait.className='encounter-portrait';portrait.hidden=true;portrait.setAttribute('aria-label','Vitra 坐在病人椅上');hotspots.before(portrait);
- const foreground=document.createElement('div');foreground.id='clinic-foreground';foreground.innerHTML='<img class="desk-foreground" alt=""><img class="foreground-mug-copy" data-clinic="assets/clinic-single-handle-source.png" alt="">';foreground.querySelector('.desk-foreground').dataset.clinic=SCENE_DEFAULTS.background;hotspots.before(foreground);
+ const foreground=document.createElement('div');foreground.id='clinic-foreground';foreground.innerHTML='<img class="desk-foreground" alt=""><img class="foreground-mug-copy" data-clinic="seaside/clinic2.png" alt="">';foreground.querySelector('.desk-foreground').dataset.clinic=SCENE_DEFAULTS.background;hotspots.before(foreground);
  // 黄铜夹子高出桌沿，独立前景必须包含它的完整轮廓，不能按水平桌沿截断。
  const registerClip=document.createElement('img');registerClip.id='register-clip-foreground';registerClip.alt='';registerClip.dataset.clinic=SCENE_DEFAULTS.background;hotspots.before(registerClip);
  const seated=portrait;
  let active=false,started=false,current='',inspectResolve=null,inspectReady=false;
- // Native-size, integer-positioned art: no per-expression stretching or recolouring.
- // Anchors align the bridge of the goggles despite the slightly different source crops.
- const anchors={neutral:[548,608],sad:[548,608],happy:[548,608],worried:[548,608],pointing:[548,608]};
- // Decode only the required expression and the shared chair. Cache the final frames,
- // not five more decoded full-size copies of their inputs.
  const frames=new Map(),pendingFrames=new Map();
- let chair;
+
  async function decode(src){
   const img=new Image();img.src=src;
   try{await img.decode()}catch{await GameClock.wait(120);await img.decode()}
@@ -1911,46 +1786,45 @@ window.Encounter=(()=>{
  }
  function warmPose(mood){
   if(!frames.has(mood)&&!pendingFrames.has(mood)&&portraits[mood])
-   PixelArt.warm(!chair&&root+'v9/chair-fill.png',portraits[mood]);
+   PixelArt.warm(portraits[mood]);
  }
  function prepareFrame(mood){
   if(frames.has(mood))return Promise.resolve();
   if(pendingFrames.has(mood))return pendingFrames.get(mood);
-  chair??=decode(root+'v9/chair-fill.png').catch(()=>{chair=null;return null});
-  const task=Promise.all([chair,decode(portraits[mood])]).then(([chairFill,img])=>{
-   const cached=canvas(),ctx=cached.getContext('2d');ctx.imageSmoothingEnabled=false;
-   if(chairFill)ctx.drawImage(chairFill,45,426);
-   const [x,y]=anchors[mood];ctx.drawImage(img,694-x,620-y);
+  const task=decode(portraits[mood]).then(img=>{
+   const cached=canvas(),ctx=cached.getContext('2d'),w=img.naturalWidth*cached.height/img.naturalHeight;
+   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+   // 各立绘裁边不同。按衬衫纽扣中心定位，抬手时身体也留在椅子正中。
+   const anchor={neutral:.535,happy:.546,worried:.564,sad:.546,pointing:.517}[mood]??.5;
+   ctx.drawImage(img,cached.width*.53-w*anchor,0,w,cached.height);
    frames.set(mood,cached);
   }).catch(e=>console.warn('Portrait unavailable',mood,e)).finally(()=>pendingFrames.delete(mood));
   pendingFrames.set(mood,task);return task;
  }
  function canvas(){const c=document.createElement('canvas');c.width=1344;c.height=1470;c.className='vitra-body';return c}
- const surface=canvas(),previous=canvas();surface.setAttribute('role','img');previous.setAttribute('aria-hidden','true');previous.hidden=true;portrait.append(surface,previous);
- const ink=surface.getContext('2d'),oldInk=previous.getContext('2d');ink.imageSmoothingEnabled=oldInk.imageSmoothingEnabled=false;
- let poseRequest=0,poseAnimation=null,lastMood='neutral',departure=null;
+ const surface=canvas();surface.setAttribute('role','img');portrait.append(surface);
+ const ink=surface.getContext('2d');ink.imageSmoothingEnabled=true;
+ let poseRequest=0,lastMood='neutral',departure=null;
  function makePortrait(target,mood){
   const ready=frames.get(mood);if(!ready)return false;
-  ink.globalCompositeOperation='copy';ink.drawImage(ready,0,0);
+  // 近景不变。落座时袖口以下向纽扣中心收拢，膝盖留在两侧扶手之间。
+  // 同一轮绘制完成再显示，不在两张立绘之间插入空帧。
+  const w=surface.width,h=surface.height,lap=target.hasAttribute('data-arriving')?h:Math.round(h*.77);
+  ink.clearRect(0,0,w,h);
+  ink.drawImage(ready,0,0,w,lap,0,0,w,lap);
+  for(let y=lap;y<h;y++){
+   const t=Math.min(1,(y-lap)/(h*.16)),inset=w*.24*t*t*(3-2*t);
+   ink.drawImage(ready,0,y,w,1,inset*.53,y,w-inset,1);
+  }
   target.dataset.mood=mood;surface.dataset.artSource=portraits[mood];surface.dataset.ready='true';
   surface.setAttribute('aria-label','Vitra：'+({neutral:'平静',happy:'和小蛇一起开心地微笑',worried:'担忧',sad:'低落',pointing:'指着头发上的小蛇'}[mood])+'，所有小蛇佩戴双镜片护目镜');
   lastMood=mood;GameState.flags.vitraMood=mood;
   window.dispatchEvent(new CustomEvent('encounter:pose',{detail:{mood}}));
   return true;
  }
- function cancelPose(){poseAnimation?.cancel();poseAnimation=null;previous.hidden=true}
- async function changePose(next){
-  if(portrait.dataset.mood===next&&surface.dataset.ready)return;
-  if(!frames.has(next))return; // A failed optional image must never erase the visible frame.
-  cancelPose();
-  const blend=!portrait.hidden&&surface.dataset.ready&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(blend){oldInk.globalCompositeOperation='copy';oldInk.drawImage(surface,0,0);previous.hidden=false}
-  makePortrait(portrait,next);
-  if(blend){
-   const animation=GameClock.animate(previous,[{opacity:1},{opacity:0}],{duration:140,easing:'ease-out',fill:'forwards'});poseAnimation=animation;
-   try{await animation.finished}catch{} // Superseded requests and leaving cancel safely.
-   if(poseAnimation===animation){previous.hidden=true;animation.cancel();poseAnimation=null}
-  }
+ // 两个姿势的手臂与蛇头轮廓不同，整帧替换，避免叠化时一瞬间多出手和蛇头。
+ function changePose(next){
+  if(portrait.dataset.mood!==next||!surface.dataset.ready)makePortrait(portrait,next);
  }
  async function shot(next){
   if(current===next)return;
@@ -1982,6 +1856,8 @@ window.Encounter=(()=>{
  async function start(fromId=null){
   if(started||active)return;started=true;active=true;GameState.setStage('vitra');document.querySelector('main').inert=true;
   const first=Math.max(0,EncounterScript.findIndex(e=>e.id===fromId));
+  // 邀请入座前只显示近景。以护目镜镜头为切点，之后才出现坐姿。
+  portrait.toggleAttribute('data-arriving',first<EncounterScript.findIndex(e=>e.insert==='goggles'));
   if(!first){await shot('door');ClinicAudio.knock();
   // 三下敲门与音效同节奏；仅门口镜头轻震，台词与 UI 保持稳定。
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -2002,7 +1878,7 @@ window.Encounter=(()=>{
    if(future?.insert)PixelArt.warm(images.goggles);
    else if(portraits[future?.shot])warmPose(future.shot);
    else if(images[future?.shot])PixelArt.warm(images[future.shot]);
-   if(entry.insert){await showInsert();continue}if(entry.shot){if(entry.shot==='look-down'||(!portraits[current]&&portraits[entry.shot]))await NarrativeDialogue.hide();await shot(entry.shot)}await NarrativeDialogue.say(entry)}
+   if(entry.insert){await showInsert();portrait.removeAttribute('data-arriving');continue}if(entry.shot){if(entry.shot==='look-down'||(!portraits[current]&&portraits[entry.shot]))await NarrativeDialogue.hide();await shot(entry.shot)}await NarrativeDialogue.say(entry)}
   await NarrativeDialogue.hide();seated.hidden=false;
   layer.hidden=true;active=false;
   GameState.flags.vitraInterviewComplete=true;document.querySelector('main').inert=false;GameState.setStage('diagnosis');
@@ -2011,12 +1887,13 @@ window.Encounter=(()=>{
  }
  async function pose(mood=lastMood){
   if(!portraits[mood])return;
+  portrait.removeAttribute('data-arriving');
   departure?.cancel();departure=null;portrait.style.removeProperty('opacity');const request=++poseRequest;await prepareFrame(mood);if(request!==poseRequest)return;
   await changePose(mood);if(request!==poseRequest)return;
   if(surface.dataset.ready){portrait.hidden=false;current=portrait.dataset.mood}
  }
  async function leave(){
-  ++poseRequest;cancelPose();layer.hidden=true;active=false;current='';
+  ++poseRequest;layer.hidden=true;active=false;current='';
   if(portrait.hidden)return;
   if(departure){try{await departure.finished}catch{}return}
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){portrait.hidden=true;return}
@@ -2024,7 +1901,7 @@ window.Encounter=(()=>{
   try{await fade.finished;if(departure===fade){portrait.hidden=true;fade.cancel();departure=null}}catch{}
  }
  window.addEventListener('chapter:stage',({detail})=>{
-  if(detail==='prepare')PixelArt.warm('art-revision/workbench.png',images.door,images['look-down']);
+  if(detail==='prepare')PixelArt.warm('seaside/A.png',images.door,images['look-down']);
  });
  const previewMood=new URLSearchParams(location.search).get('portrait');if(GameState.mode==='explore'&&portraits[previewMood])pose(previewMood);
  return {start,pose,warmPose,leave,get ready(){return prepareFrame(lastMood)},get mood(){return lastMood},get active(){return active},get shot(){return current},get inspecting(){return !inspect.hidden},get inspectReady(){return inspectReady}};
@@ -2100,7 +1977,7 @@ window.Chapter1 = (() => {
  function badge(afterClose=null){
   const page=document.createElement('article');page.className='staff-badge';
   page.innerHTML=`<div class="credential-face"><span class="badge-clinic">能力调适诊所</span>
-   <img class="badge-photo" alt="药剂师半身证件照" src="ui-assets/pharmacist-${GameState.flags.pharmacistGender==='female'?'female':'male'}.png">
+   <img class="badge-photo" alt="药剂师半身证件照" src="seaside/pharmacist-${GameState.flags.pharmacistGender==='female'?'female':'male'}.png">
    <div class="credential-fields"><h1>药剂师</h1><dl>
     <div><dt>姓名</dt><dd class="badge-name"></dd></div>
     <div><dt>工作编号</dt><dd class="badge-number">STIN20213303</dd></div>
@@ -2114,18 +1991,18 @@ window.Chapter1 = (() => {
   InventoryUI.read(ClinicHistory.title,history.element,{cleanup:history.cleanup,type:'history'});history.focus();
  }
  function collectHistory(){
-  GameState.addItem({id:'opening',name:ClinicHistory.title,icon:'assets/history/01_两个世界.png',inspect:replay});
+  GameState.addItem({id:'opening',name:ClinicHistory.title,icon:'seaside/h1.png',inspect:replay});
  }
  function collectBadge(){
   if(!GameState.pharmacistName)return;
-  GameState.addItem({id:'badge',name:'工作证',icon:'art-revision/staff-credential.png',inspect:badge});
+  GameState.addItem({id:'badge',name:'工作证',icon:'seaside/staff.png',inspect:badge});
  }
- function collectGuide(){flags.guideCollected=true;GameState.addItem({id:'current_guide',name:'现行调适指南',icon:'assets/guide-icon.svg'});if(GameState.stage==='email')save('register')}
- function collectRegister(){flags.registerCollected=true;GameState.addItem({id:'medicine_register',name:'药剂登记表',icon:'assets/register-icon.svg'})}
- function collectManual(){GameState.addItem({id:'manual',name:'药方',icon:'assets/guide-icon.svg',inspect:Dispensary.recipe});save()}
+ function collectGuide(){flags.guideCollected=true;GameState.addItem({id:'current_guide',name:'现行调适指南',icon:'seaside/guide.png'});if(GameState.stage==='email')save('register')}
+ function collectRegister(){flags.registerCollected=true;GameState.addItem({id:'medicine_register',name:'药剂登记表',icon:'seaside/clipboard.png'})}
+ function collectManual(){GameState.addItem({id:'manual',name:'药方',icon:'seaside/guide.png',inspect:Dispensary.recipe});save()}
  function collectOld(){
   collectManual();
-  GameState.addItem({id:'old_guide',name:'旧指南',icon:'assets/guide-icon.svg'});
+  GameState.addItem({id:'old_guide',name:'旧指南',icon:'seaside/guide.png'});
  }
  async function guideClosed(){
   if(!flags.guideCollected||!['email','guide'].includes(GameState.stage))return;
@@ -2151,12 +2028,12 @@ window.Chapter1 = (() => {
    case 'filing_cabinet':CabinetScene.open();break;
   }
  }
- async function newGame(from='intro'){
+ async function newGame(from='intro',onCovered=()=>{}){
   Clinic.prepare();
   Clinic.warmFor('intro');
   flags.introComplete=true;collectHistory();
   if(from==='intro'){
-  await SceneCurtain.title('第一章');
+  await SceneCurtain.title('第一章',onCovered);
   await StoryPrompt.show([ClinicHistory.title+'已收录至背包，可随时查看。']);
   }
   if(['intro','name'].includes(from)){await NameEntry.open();
@@ -2165,7 +2042,11 @@ window.Chapter1 = (() => {
   if(['intro','name'].includes(from))window.GameSaves?.chapterEntry(1);
   if(from!=='arrival')await new Promise(resolve=>badge(resolve));
   await NarrativeDialogue.say({id:'clinic-arrival',speaker:'player',text:'这就是我要负责的诊所？看起来已经很久没有人来过了。'});await NarrativeDialogue.hide();
-  ClinicAudio.mail();GameState.setStage('email');await StoryPrompt.show(['你收到一封新邮件。点击背包上方的信封查看。']);document.querySelector('main').inert=false;
+  ClinicAudio.mail();GameState.setStage('email');
+  await StoryPrompt.show(['你收到一封新邮件。点击桌上的电脑查看。']);
+  document.querySelector('main').inert=false;
+  ClinicMap.sync();
+  if(!inHistoryReplay)HudTour.show();
  }
  async function restore(s,{handoff=false}={}){
   Clinic.prepare();
@@ -2202,11 +2083,11 @@ window.Chapter1 = (() => {
 ;
 /* game.js */
 (()=>{
-const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg',KEY='waiwai.scene.v1';
+const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg',KEY='waiwai.gouache.scene.contours.v2';
 let config=structuredClone(SCENE_DEFAULTS),debug=false,selected=config.objects[0].id,drag=null;
 function validate(c){if(c.version!==1||c.width!==1672||c.height!==941||![5,6].includes(c.objects?.length))throw Error('配置版本或尺寸不匹配');const ids=new Set();for(const o of c.objects){if(!SCENE_DEFAULTS.objects.some(d=>d.id===o.id)||ids.has(o.id)||!Array.isArray(o.rect)||o.rect.length!==4||!o.rect.every(Number.isFinite))throw Error('物品配置无效');ids.add(o.id);const [x,y,w,h]=o.rect;if(x<0||y<0||w<10||h<10||x+w>1672||y+h>941)throw Error('区域超出画面');if(!Array.isArray(o.polygon)||o.polygon.length<3||!o.polygon.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)))throw Error('轮廓无效')}return c}
 // 导入只接受位置与轮廓；素材和文字仍以项目文件为准。
-function load(c){validate(c);config=structuredClone(SCENE_DEFAULTS);for(const o of config.objects){const saved=c.objects.find(x=>x.id===o.id);if(saved){o.rect=saved.rect;o.polygon=saved.polygon}}}
+function load(c){validate(c);config=structuredClone(SCENE_DEFAULTS);for(const o of config.objects){const saved=c.objects.find(x=>x.id===o.id);if(saved){o.rect=saved.rect;if(JSON.stringify(o.polygon)!==JSON.stringify(saved.polygon)){o.polygon=saved.polygon;delete o.path}}}}
 try{const s=localStorage.getItem(KEY);if(s)load(JSON.parse(s))}catch(e){console.warn('忽略无法读取的本机配置',e)}
 // Backdrops, inventory and hotspot masks are unnecessary while the menu is open.
 let clinicReady=false;
@@ -2215,20 +2096,20 @@ function entryArt(){
   .filter(img=>!img.closest('#cabinet-scene')).map(img=>img.dataset.clinic)];
 }
 // Shared clinic transitions, including direct saves at the same step.
-const computerArt=['assets/computer-lock-000.png','assets/computer-wallpaper.png'];
-const workbench='art-revision/workbench.png';
+const computerArt=['seaside/monitor.png','seaside/wallpaper.png'];
+const workbench='seaside/A.png';
 function warmFor(step){
  switch(step){
-  case 'intro':PixelArt.warm('art-revision/staff-credential.png',...computerArt);break;
-  case 'email':PixelArt.warm(...computerArt,'assets/computer-guide.png');break;
-  case 'register':PixelArt.warm('assets/register-closeup.png',workbench);break;
+  case 'intro':PixelArt.warm('seaside/staff.png',...computerArt);break;
+  case 'email':PixelArt.warm(...computerArt,'seaside/monitor.png');break;
+  case 'register':PixelArt.warm('seaside/ledger.png',workbench);break;
   case 'observe':case 'arrival':case 'leave':case 'reviewNew':case 'mail':case 'report':
    PixelArt.warm(...computerArt);break;
   case 'diagnosis':case 'medical':PixelArt.warm(...computerArt,workbench);break;
-  case 'brew':PixelArt.warm(workbench,'art-revision/pipette.png');break;
-  case 'print':case 'archive':PixelArt.warm('assets/cabinet-glass-front.png','art-revision/cabinet-open.png');break;
-  case 'filing':case 'old_guide':PixelArt.warm('art-revision/guide-page.png','assets/chapter2/nox.png');break;
-  case 'scene8_complete':PixelArt.warm('assets/chapter2/nox.png','assets/scene345/door-closed.png');break;
+  case 'brew':PixelArt.warm(workbench,'seaside/pipette.png');break;
+  case 'print':case 'archive':PixelArt.warm('seaside/cabinet-closed.png','seaside/cabinet-open.png');break;
+  case 'filing':case 'old_guide':PixelArt.warm('seaside/page.png','seaside/nox.png');break;
+  case 'scene8_complete':PixelArt.warm('seaside/nox.png','seaside/door.png');break;
  }
 }
 window.addEventListener('chapter:stage',e=>warmFor(e.detail));
@@ -2250,17 +2131,13 @@ function outline(points){
  const trim=9;const segments=points.map((b,i)=>{const a=points[(i+points.length-1)%points.length],c=points[(i+1)%points.length];const toward=(p)=>{const length=Math.hypot(p[0]-b[0],p[1]-b[1]);const t=Math.min(trim/length,.24);return [b[0]+(p[0]-b[0])*t,b[1]+(p[1]-b[1])*t]};return {b,in:toward(a),out:toward(c)}});
  return 'M'+segments[0].in.join(',')+segments.map((s,i)=>(i?' L'+s.in.join(','):'')+' Q'+s.b.join(',')+' '+s.out.join(',')).join('')+' Z';
 }
-const computerParts=[[[27,23],[353,0],[372,225],[245,245],[251,259],[304,261],[302,278],[93,280],[89,264],[142,260],[143,250],[41,253]],[[37,280],[340,280],[333,356],[0,356]],[[380,276],[398,277],[414,286],[429,306],[427,328],[407,333],[382,331],[365,317],[363,298],[369,284]]];
-// 裁切素材在 1672×941 原背景中的位置；点击范围和发光素材分别配置。
-const spritePlacement={computer:[217,533,441,371],printer:[1130,665,304,229],medicine_analyzer:[336,291,341,145],medicine_register:[759,718,257,188],filing_cabinet:[1338,0,334,722]};
-function render(){const root=$('#hotspots');root.replaceChildren();const defs=svg('defs',{});defs.innerHTML='<filter id="pixel-aura" x="-35%" y="-35%" width="170%" height="170%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="13" result="outer"/><feGaussianBlur in="SourceAlpha" stdDeviation="5" result="inner"/><feComposite in="outer" in2="inner" operator="out" result="softEdge"/><feGaussianBlur in="softEdge" stdDeviation="3" result="softHalo"/><feComponentTransfer in="softHalo" result="brightHalo"><feFuncA type="linear" slope="2.2"/></feComponentTransfer><feFlood flood-color="#fffaf0"/><feComposite in2="brightHalo" operator="in"/></filter>';root.append(defs);for(const o of config.objects){const [x,y,w,h]=o.rect,base=SCENE_DEFAULTS.objects.find(d=>d.id===o.id).rect;const points=o.polygon.map(([px,py])=>`${x+px*w/base[2]},${y+py*h/base[3]}`).join(' ');const hit=svg('path',{d:(o.id==='computer'?computerParts: [o.polygon]).map(part=>outline(part.map(([px,py])=>[x+px*w/base[2],y+py*h/base[3]]))).join(' '),class:'hit',tabindex:debug||!GameState.canInteract(o.id)?-1:0,'aria-disabled':String(!GameState.canInteract(o.id)),role:'button','aria-label':o.name,'data-id':o.id});hit.addEventListener('click',()=>{if(debug)return;if(!GameState.canInteract(o.id))return;Chapter1.interact(o)});hit.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hit.dispatchEvent(new MouseEvent('click'))}});const aura=svg('g',{class:'object-aura','aria-hidden':'true'});
-// 使用用户原图的真实透明像素轮廓，过滤掉原图颜色，只显示向外扩散的柔光。
-const sprite=spritePlacement[o.id];
-if(o.id==='dispensary'){aura.append(svg('path',{d:hit.getAttribute('d'),fill:'white',filter:'url(#pixel-aura)'}))}else if(o.id==='filing_cabinet'){
-// 新背景的玻璃柜外形已改变，不沿用旧木柜透明素材的形状。
-const shape=[[1337,164],[1605,116],[1637,693],[1607,718],[1337,647]];
-aura.append(svg('path',{d:outline(shape),fill:'white',stroke:'none',filter:'url(#pixel-aura)'}));
-}else aura.append(svg('image',{href:o.asset,x:x+(sprite[0]-base[0])*w/base[2],y:y+(sprite[1]-base[1])*h/base[3],width:sprite[2]*w/base[2],height:sprite[3]*h/base[3],filter:'url(#pixel-aura)',preserveAspectRatio:'none'}));
+function render(){const root=$('#hotspots');root.replaceChildren();const defs=svg('defs',{});SceneTrace.build(defs);root.append(defs);
+ for(const o of config.objects){
+ const [x,y,w,h]=o.rect,base=SCENE_DEFAULTS.objects.find(d=>d.id===o.id).rect;
+ const geometry=o.path?{d:o.path,transform:'translate('+x+' '+y+') scale('+(w/base[2])+' '+(h/base[3])+') translate('+(-base[0])+' '+(-base[1])+')'}
+  :{d:outline(o.polygon.map(([px,py])=>[x+px*w/base[2],y+py*h/base[3]]))};
+ const hit=svg('path',{...geometry,class:'hit',tabindex:debug||!GameState.canInteract(o.id)?-1:0,'aria-disabled':String(!GameState.canInteract(o.id)),role:'button','aria-label':o.name,'data-id':o.id});hit.addEventListener('click',()=>{if(debug)return;if(!GameState.canInteract(o.id))return;Chapter1.interact(o)});hit.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hit.dispatchEvent(new MouseEvent('click'))}});const aura=svg('g',{class:'object-aura','aria-hidden':'true'});
+aura.append(svg('path',{...geometry,fill:'white',filter:'url(#pixel-aura)'}));
 const activate=()=>{if(!debug&&GameState.canInteract(o.id)&&(GameState.mode==='explore'||guidedTarget()===o.id))aura.classList.add('is-active')};
 const deactivate=()=>aura.classList.remove('is-active');
 hit.addEventListener('pointerenter',activate);hit.addEventListener('pointerleave',deactivate);hit.addEventListener('focus',activate);hit.addEventListener('blur',deactivate);hit.addEventListener('click',deactivate);
@@ -2328,11 +2205,16 @@ window.InventoryUI=(()=>{
  function render(){
   const list=panel.querySelector('#inventory');list.replaceChildren();
   const items=GameState.inventory.slice();
-  if(AnalyzerScene.hasSamples())items.push({id:'sample-collection',name:'留样',icon:'assets/chapter2/compound-bottle.png'});
+  if(AnalyzerScene.hasSamples()){
+   const latest=VisitRecords.samples().at(-1);
+   items.push({id:'sample-collection',name:'留样',renderIcon:()=>BrewFinish.doseIcon(latest)});
+  }
   if(!items.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='物品栏为空';list.append(empty)}
   for(const item of items){
    const card=document.createElement('div');card.className='inventory-card';card.dataset.itemId=item.id;
-   const b=document.createElement('button');b.className='inventory-item';b.dataset.itemId=item.id;const img=new Image();img.loading='lazy';img.src=item.icon||'assets/guide-icon.svg';img.alt='';img.draggable=false;const label=document.createElement('span');label.textContent=item.name;b.append(img,label);b.onclick=()=>inspect(item);card.append(b);
+   const b=document.createElement('button');b.className='inventory-item';b.dataset.itemId=item.id;const img=item.renderIcon?.()||new Image();
+   if(img instanceof HTMLImageElement){img.loading='lazy';img.src=item.icon||'seaside/guide.png';img.alt='';img.draggable=false}
+   const label=document.createElement('span');label.textContent=item.name;b.append(img,label);b.onclick=()=>inspect(item);card.append(b);
    if(item.id==='vitra_report'){
     card.draggable=true;card.addEventListener('dragstart',e=>{if(GameClock.paused){e.preventDefault();return}dragged=item.id;e.dataTransfer.setData('application/x-clinic-item',item.id);e.dataTransfer.setData('text/plain',item.id);e.dataTransfer.effectAllowed='move';e.dataTransfer.setDragImage(img,img.width/2,img.height/2);card.classList.add('dragging');window.CabinetPuzzle?.selectReport(true)});
     card.addEventListener('dragend',()=>{dragged=null;card.classList.remove('dragging');window.CabinetPuzzle?.selectReport(false)});
@@ -2345,10 +2227,16 @@ window.InventoryUI=(()=>{
   // the recipe book immediately. Reopen its return button in the new layer.
   reader.querySelector('.item-reader-close:popover-open')?.hidePopover();
   const closeButton=reader.querySelector('.item-reader-close');if(closeButton.parentElement!==reader)reader.append(closeButton);
-  reader.close();
+  SceneMotion.cancel(reader);reader.close();
  }
  function read(title,node,{type='paper',afterClose=null,cleanup=null}={}){
-  if(GameClock.paused)return;const priorClose=onReadClose;onReadClose=null;if(reader.open){dismissReader();priorClose?.()}previousFocus=document.activeElement;returnToBag=opened;close();dispose?.();dispose=cleanup;onReadClose=afterClose;reader.dataset.type=type;reader.setAttribute('aria-label',title);DialogueJournal.action('查看了「'+(type==='staff-badge'?'药剂师工作证':title)+'」。');content.replaceChildren(node);if(type==='recipe')node.append(reader.querySelector('.item-reader-close'));reader.showModal();window.dispatchEvent(new CustomEvent('inventory:read',{detail:{title,type}}));sync();GameMenu.sync();SceneMotion.enter(reader);reader.querySelector('.item-reader-close').focus({preventScroll:true});
+  if(GameClock.paused)return;const priorClose=onReadClose;onReadClose=null;if(reader.open){dismissReader();priorClose?.()}previousFocus=document.activeElement;returnToBag=opened;close();dispose?.();dispose=cleanup;onReadClose=afterClose;reader.dataset.type=type;reader.setAttribute('aria-label',title);DialogueJournal.action('查看了「'+(type==='staff-badge'?'药剂师工作证':title)+'」。');content.replaceChildren(node);if(type==='recipe')node.append(reader.querySelector('.item-reader-close'));reader.showModal();window.dispatchEvent(new CustomEvent('inventory:read',{detail:{title,type}}));sync();GameMenu.sync();
+  if(type==='staff-badge'){
+   const card=new Image();card.src='seaside/staff.png';
+   SceneMotion.reveal(reader,card,node.querySelector('.badge-photo'));
+  }else if(type==='register')SceneMotion.reveal(reader,node.querySelector('.register-backdrop'));
+  else SceneMotion.enter(reader);
+  reader.querySelector('.item-reader-close').focus({preventScroll:true});
  }
  function closeReader(){if(!reader.open||GameClock.paused||reader.querySelector('#dialogue:not([hidden])'))return;DialogueJournal.action('收起了「'+(reader.dataset.type==='staff-badge'?'药剂师工作证':reader.getAttribute('aria-label'))+'」。');const callback=onReadClose;onReadClose=null;dismissReader();dispose?.();dispose=null;content.replaceChildren();sync();GameMenu.sync();callback?.();if(returnToBag)open();else if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true})}
  function readReport(){read('Vitra 的诊疗记录',PatientReport.create())}
@@ -2418,14 +2306,14 @@ window.SceneTask=(()=>{
 })();
 window.ItemNotice=(()=>{
  const el=document.createElement('div');el.id='item-notice';el.hidden=true;el.setAttribute('role','status');document.querySelector('#inventory-hud').append(el);let timer;
- function show(text){GameClock.clearTimeout(timer);el.textContent=text;el.hidden=false;SceneMotion.enter(el);timer=GameClock.setTimeout(()=>SceneMotion.change(el,()=>el.hidden=true),3300)}
+ function show(text){GameClock.clearTimeout(timer);el.dataset.mail=String(text.includes('新邮件'));el.onclick=el.dataset.mail==='true'?()=>document.getElementById('clinic-mail').click():null;el.textContent=text;el.hidden=false;SceneMotion.enter(el);timer=GameClock.setTimeout(()=>SceneMotion.change(el,()=>el.hidden=true),3300)}
  window.addEventListener('inventory:added',({detail:item})=>{
   if(GameState.restoring)return;
   const label={badge:'工作证',vitra_report:'病历',old_guide:'旧指南'}[item.id]||item.name;
   show(item.id==='pending_dose'?'成品已放入背包':label+'已放入背包');
  });
- function dismissMail(){if(el.textContent.endsWith('收到一封新邮件。')){GameClock.clearTimeout(timer);el.hidden=true}}
- return {show,dismissMail};
+ function dismiss(text){if(el.textContent.endsWith(text)){GameClock.clearTimeout(timer);el.hidden=true}}
+ return {show,dismiss,dismissMail:()=>dismiss('收到一封新邮件。')};
 })();
 window.FollowupChapter=(()=>{
  let started=false,printing=false,collecting=false,printRequested=false;
@@ -2470,7 +2358,7 @@ window.FollowupChapter=(()=>{
  return {start,print,collect,requestPrint,get printing(){return printing}};
 })();
 window.OldGuide={
- get paperReady(){return PixelArt.prepare('art-revision/guide-page.png')},
+ get paperReady(){return PixelArt.prepare('seaside/page.png')},
  async open(collect=true){
   await OldGuide.paperReady;
   const book=document.createElement('div');book.className='archive-book';
@@ -2480,7 +2368,7 @@ window.OldGuide={
     <article class="archive-leaf"><header><span>能力调适诊所</span><span>Ⅰ</span></header><h1>治疗指南</h1><h2>治疗目的</h2><blockquote>帮助患者安全控制能力。</blockquote><p>改善身体状况，减少能力失控。</p><button type="button" class="folio-turn forward" data-turn="1" aria-label="翻到第二页，查看配方">下一页 ▶</button></article>
    </section>
    <section class="folio-spread" data-spread="1" aria-label="治疗指南第二页：适应配方" hidden>
-    <article class="archive-leaf"><header><span>配方附页</span><span>Ⅱ</span></header><h1><img class="folio-reagent" src="assets/cabinet-bottles/adapt.png" alt="适应药剂图标">适应</h1><dl><div><dt>原料</dt><dd>8 号 · 辅助原料</dd></div><div><dt>规定剂量</dt><dd><strong>2 mL</strong></dd></div><div><dt>配制方法</dt><dd>加热 → 装瓶 → 封装</dd></div></dl><button type="button" class="folio-turn backward" data-turn="0" aria-label="翻回第一页，查看治疗目的">◀ 上一页</button></article>
+    <article class="archive-leaf"><header><span>配方附页</span><span>Ⅱ</span></header><h1><img class="folio-reagent" src="seaside/adapt.png" alt="适应药剂图标">适应</h1><dl><div><dt>原料</dt><dd><span class="rx-code">${RegisterScene.symbolMarkup(MedicineRegisterData.rows[7])}8 号</span> · 辅助原料</dd></div><div><dt>规定剂量</dt><dd><strong>2 mL</strong></dd></div><div><dt>配制方法</dt><dd>加热 → 装瓶 → 封装</dd></div></dl><button type="button" class="folio-turn backward" data-turn="0" aria-label="翻回第一页，查看治疗目的">◀ 上一页</button></article>
    </section>
   </div><div class="folio-action"><button type="button" data-transcribe hidden>收录至药方</button></div>`;
   const spreads=[...book.querySelectorAll('[data-spread]')],turns=[...book.querySelectorAll('[data-turn]')],add=book.querySelector('[data-transcribe]'),stack=book.querySelector('.folio-stack');
@@ -2602,7 +2490,7 @@ window.CabinetPuzzle=(()=>{
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
    filed.style.opacity='.48';
    if(from){
-    const dest=filed.getBoundingClientRect(),paper=new Image();paper.src='assets/report-icon.svg';paper.className='archive-transfer';paper.alt='';paper.setAttribute('aria-hidden','true');paper.style.left=from.x+'px';paper.style.top=from.y+'px';document.body.append(paper);
+    const dest=filed.getBoundingClientRect(),paper=new Image();paper.src='seaside/report.png';paper.className='archive-transfer';paper.alt='';paper.setAttribute('aria-hidden','true');paper.style.left=from.x+'px';paper.style.top=from.y+'px';document.body.append(paper);
     const dx=dest.left+dest.width/2-from.x,dy=dest.top+dest.height*.4-from.y;
     try{await GameClock.animate(paper,[{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.65)`,opacity:.15}],{duration:320,easing:'cubic-bezier(.2,.75,.2,1)',fill:'forwards'}).finished}finally{paper.remove()}
    }
@@ -2736,34 +2624,29 @@ window.FirstPipeBoard=BrewBoards[1];
 window.SecondPipeBoard=BrewBoards[2];
 ;
 /* alchemy-art.js */
-// Integer-grid sprites share the clinic's brass, plum and cream palette.
+// The glass and its ferrules keep a circular cross-section on any rectangular workbench.
+// Extra tube length is clipped by the cell. Align each fitting to the edge it joins.
 window.AlchemyArt=(()=>{
- const svg=(body,box='0 0 64 64',cls='')=>`<svg class="${cls}" viewBox="${box}" aria-hidden="true" shape-rendering="crispEdges">${body}</svg>`;
- const rect=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
- const path=(d,c)=>`<path d="${d}" fill="${c}"/>`;
- const symbols={
-  square:'M22 22H42V42H22Z M27 27V37H37V27Z',
-  moon:'M37 17H26V21H21V26H18V38H22V43H28V46H39V42H30V38H26V26H30V21H37Z',
-  circle:'M27 19H37V22H42V27H45V37H42V42H37V45H27V42H22V37H19V27H22V22H27Z M28 25H25V28H24V36H27V39H36V37H39V28H36V25Z',
-  sun:'M29 14H35V21H29Z M29 43H35V50H29Z M14 29H21V35H14Z M43 29H50V35H43Z M19 19H24V24H19Z M40 19H45V24H40Z M19 40H24V45H19Z M40 40H45V45H40Z M27 24H37V27H40V37H37V40H27V37H24V27H27Z'
- };
- function reagent(icon,color){return svg(path('M20 8H44V15H41V21H45V25H49V51H45V56H19V51H15V25H19V21H23V15H20Z','#261d31')+rect(23,9,18,7,'#aa704b')+rect(25,10,13,3,'#f0c584')+path('M24 18H40V24H44V29H46V49H42V52H22V49H18V29H21V24H24Z','#79647d')+path('M21 28H43V48H40V50H24V48H21Z',color)+rect(23,20,3,8,'#f8dfbc')+rect(20,29,3,13,'#f8dfbc')+rect(40,32,3,12,'#fff1d0')+path(symbols[icon]||symbols.square,'#302439'))}
+ const vectors={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]};
+ const align={N:'xMidYMin',E:'xMaxYMid',S:'xMidYMax',W:'xMinYMid'};
  function pipe(ports,fluid){
-  const ends={N:'32 0',E:'64 32',S:'32 64',W:'0 32'};
-  const d=[...ports].map(p=>'M32 32L'+ends[p]).join(' ');
-  let art='';
-  for(const [w,c] of [[24,'#231b2c'],[20,'#8a5145'],[16,'#c28a5b'],[10,'#f0ca8c'],[6,fluid||'#756077']])art+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="square" stroke-linejoin="miter"/>`;
-  for(const p of ports){const vertical=p==='N'||p==='S',a=p==='N'?3:p==='S'?55:22,b=p==='W'?3:p==='E'?55:22;art+=vertical?rect(20,a,24,6,'#6a4545')+rect(22,a,20,2,'#e6b779'):rect(b,20,6,24,'#6a4545')+rect(b,22,2,20,'#e6b779')}
-  return svg(art,'0 0 64 64','pipe-art');
+  const point=(port,r)=>vectors[port].map(v=>32+r*v).join(' ');
+  const [a,b]=ports,elbow=ports.length===2&&vectors[a][0]!==-vectors[b][0];
+  const path=elbow?'M'+point(a,220)+'L'+point(a,17)+'Q32 32 '+point(b,17)+'L'+point(b,220)
+    :[...ports].map(dir=>'M32 32L'+point(dir,220)).join('');
+  const tube=(n,c)=>'<path d="'+path+'" stroke="'+c+'" stroke-width="'+n+'"/>';
+  const glass=tube(22,'#533528')+tube(20,'#cd9862')+tube(16,'#edd0a8')+tube(13,'#785341')+tube(10,fluid);
+  const fittings=[...ports].map(p=>'<svg viewBox="0 0 64 64" preserveAspectRatio="'+align[p]+' meet">'+
+    '<g transform="rotate('+'NESW'.indexOf(p)*90+' 32 32)">'+
+    '<path fill="#613d2d" d="M19 6Q18 2 22 2H42Q46 2 45 6L44 10H20Z"/>'+
+    '<rect x="19.5" y="2.6" width="25" height="5.6" rx="1.8" fill="#c38d5a"/>'+
+    '<path d="M22 4H41" stroke="#eac490" stroke-width="1.5"/>'+
+    '<path d="M27 2H37V10H27Z" fill="'+fluid+'"/></g></svg>').join('');
+  return '<svg class="pipe-art" fill="none" aria-hidden="true" overflow="hidden"><svg viewBox="0 0 64 64">'+glass+'</svg>'+fittings+'</svg>'
  }
- function device(kind){
-  if(['M','H','C'].includes(kind))return '<img src="assets/ui-refinement/device-'+({M:'mix',H:'heat',C:'cool'}[kind])+'.png" alt="">';
-  if(kind==='P')return reagent('square','#f0b66c');
-  if(kind==='C')return svg(path('M29 7H35V25L47 13L51 17L39 29H57V35H39L51 47L47 51L35 39V57H29V39L17 51L13 47L25 35H7V29H25L13 17L17 13L29 25Z','#9cdde2')+path('M26 25H38V39H26Z','#e6f6df')+rect(29,29,6,6,'#638dbd'));
-  if(kind==='F')return svg(path('M10 15H54V23L37 40V53H27V40L10 23Z','#f0c58c')+path('M16 21H48L34 35V47H30V35Z','#8d729f'));
-  return svg(path('M16 8H25V14H22V22H27V28H37V22H42V14H39V8H48V14H46V25L41 31V46H37V53H27V46H23V31L18 25V14H16Z','#2b2235')+path('M18 10H23V14H20V23L25 29H39L44 23V14H41V10H46V14H45V24L40 30V45H36V50H28V45H24V30L19 24V14H18Z','#d6b178')+path('M27 33H37V44H34V47H30V44H27Z','#b497d1')+rect(28,33,3,8,'#f5d8e9'));
- }
- return {reagent,pipe,device};
+ const devices={M:'oat-pipe-mixer.svg',F:'oat-filter.svg',H:'oat-heater.svg',C:'device-cool.png',P:'compound.png'};
+ function device(kind){return '<img src="seaside/'+devices[kind]+'" alt="">'}
+ return {pipe,device}
 })();
 ;
 /* chapter3-config.js */
@@ -2860,44 +2743,51 @@ window.BrewFinish=(()=>{
   return {listener,stop(){stopped=true;cancelAnimationFrame(id);events.abort()}};
  }
  function filter({body,round,say,done,saved}){
-  const [needed,threshold,radius,base,variation,rest]=[
-   [2,.80,24,68,0,0],[3,.85,20,83,.38,0],[3,.90,17,92,.45,.20],[4,.95,15,105,.52,.28]
+  const [needed,threshold,radius,shrink,base,variation,rest]=[
+   [2,.80,34,6,68,0,0],[3,.85,27,5,83,.38,0],[3,.90,21,4,92,.45,.20],[4,.95,16,4,105,.52,.28]
   ][round-5];
   const length=Math.hypot(174,97);
   let successes=saved?.successes||0,s=0,good=0,t=0,restLeft=0,nextRest=.7,tracking=false,pointer=null,x=0,y=0,r=radius,complete=false;
   const board=document.createElement('section');board.className='drain-station';
   board.innerHTML='<div class="drain-readout"><span>引流 <b></b></span><span>整体准确率 <output></output></span></div>'+
   '<svg class="drain-glass" viewBox="0 0 533 640" aria-label="从杯嘴沿玻璃棒跟随绿色圆圈至漏斗内" role="img">'+
-  '<image href="filter-apparatus.png" width="533" height="640"/>'+
-  '<defs><clipPath id="flask-interior"><path d="M210 541L214 526L253 427H305L346 525L350 541L338 550H222Z"/></clipPath></defs>'+
-  '<g clip-path="url(#flask-interior)"><rect class="drain-pool" x="205" width="150" fill="#b35d03" opacity=".85"/></g>'+
-  '<path class="filter-drop" d="M281 426l-3 6v3h6v-3z"/>'+
-  '<path class="drain-stream" d="M219 180L254 274" fill="none" stroke="#c89855" stroke-width="3"/>'+
-  '<path class="drain-splash" d="M254 274l-8-6m12 7 8-3m-10 6 3 5" fill="none" stroke="#e6b38a" stroke-width="2"/>'+
+  '<image href="seaside/oat-filter.svg" width="533" height="640"/>'+
+  '<defs><clipPath id="flask-interior"><path d="M181 547L232 448H310L361 547Q361 571 274 571Q181 571 181 547Z"/></clipPath></defs>'+
+  '<g clip-path="url(#flask-interior)"><rect class="drain-pool" x="175" width="190" fill="#b35d03" opacity=".85"/></g>'+
+  '<path class="filter-drop" d="M274 396l-3 6v3h6v-3z"/>'+
+  '<path class="drain-stream" d="M211 124L246 218" fill="none" stroke="#c89855" stroke-width="3"/>'+
+  '<path class="drain-splash" d="M246 218l-8-6m12 7 8-3m-10 6 3 5" fill="none" stroke="#e6b38a" stroke-width="2"/>'+
   '<g class="drain-target"><circle fill="#a8d6a72e" stroke="#bbecae" stroke-width="4"/><circle r="2.5" fill="#edf6dd"/></g></svg>';
   body.prepend(board);
   const svg=board.querySelector('svg'),target=board.querySelector('.drain-target'),ring=target.firstElementChild,score=board.querySelector('output'),meter=board.querySelector('b');
   // Keep the original timing units for saved runs. Draw and hit-test on the same rod.
-  const rodX=()=>219+35*s/length,rodY=()=>180+94*s/length;
-  function circle(){target.setAttribute('transform','translate('+rodX()+' '+rodY()+')');ring.setAttribute('r',r)}
+  const rodX=()=>211+35*s/length,rodY=()=>124+94*s/length;
+  // The displayed radius is also the hit radius. On retry only the current pass restarts.
+  const touchScale=matchMedia('(pointer: coarse)').matches?1.2:1;
+  function circle(){
+   r=(radius-shrink*(successes+s/length)/needed)*touchScale;
+   target.setAttribute('transform','translate('+rodX()+' '+rodY()+')');ring.setAttribute('r',r);
+  }
   function collected(){
    meter.textContent=successes+' / '+needed;
-   const depth=25+55*successes/needed,pool=board.querySelector('.drain-pool');
-   pool.setAttribute('y',550-depth);pool.setAttribute('height',depth);
+   const depth=85*successes/needed,pool=board.querySelector('.drain-pool');
+   pool.setAttribute('y',570-depth);pool.setAttribute('height',depth);
+   board.style.setProperty('--drip-travel',(165-depth)+'px');
   }
-  function ready(){s=good=t=restLeft=0;nextRest=.7;r=radius;tracking=false;pointer=null;board.removeAttribute('data-flow');circle()}
+  function ready(){s=good=t=restLeft=0;nextRest=.7;tracking=false;pointer=null;board.removeAttribute('data-flow');circle()}
   function accuracy(){return (100*good/length).toFixed(1)+'%'}
   function point(e){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());x=p.x;y=p.y}
   function onTarget(){return Math.hypot(x-rodX(),y-rodY())<=r}
   function tick(dt){
    if(!tracking||complete)return;
-   t+=dt;
+   // Never charge more than one 24 fps frame for a stale pointer after a slow repaint.
+   dt=Math.min(dt,1/24);t+=dt;
    if(rest&&t>=nextRest){restLeft=rest;nextRest=t+.75+Math.random()*.45}
    const hold=Math.min(restLeft,dt);restLeft-=hold;
    const ds=Math.min(length-s,base*(1+variation*Math.sin(5.4*t))*(dt-hold));s+=ds;
-   r=round===8?radius*(1+.26*Math.sin(4.7*t)):radius;
+   circle();
    const hit=pointer!==null&&onTarget();if(hit)good+=ds;
-   circle();board.dataset.flow=hit?'good':'warn';score.textContent=s?(100*good/s).toFixed(1)+'%':'—';
+   board.dataset.flow=hit?'good':'warn';score.textContent=s?(100*good/s).toFixed(1)+'%':'—';
    if(s<length)return;
    const passed=good/length>=threshold;
    if(passed){successes++;collected();ClinicAudio.crystal()}
@@ -2914,7 +2804,7 @@ window.BrewFinish=(()=>{
   svg.onpointerup=svg.onpointercancel=svg.onlostpointercapture=e=>{if(e.pointerId===pointer)pointer=null};
   function reset(){if(complete)return;successes=0;ready();collected();score.textContent='—';say('按住绿色圆圈，沿玻璃棒跟随。整次达到 '+threshold*100+'% 即可。')}
   const clock=runClock(tick,()=>{pointer=null});ready();
-  if(saved?.tracking){({s,good,t,restLeft,nextRest,r,tracking}=saved);circle()}
+  if(saved?.tracking||saved?.s>0){({s,good,t,restLeft,nextRest}=saved);circle()}
   collected();score.textContent=s?(100*good/s).toFixed(1)+'%':'—';say('按住绿色圆圈，沿玻璃棒跟随。整次达到 '+threshold*100+'% 即可。');
   return {stop:clock.stop,reset,skip(){if(!complete){complete=true;done()}},retry(){
    if(complete)return;ready();score.textContent='—';say('本次引流已复位。按住杯嘴旁的绿色圆圈重新开始。');
@@ -2953,16 +2843,29 @@ window.BrewFinish=(()=>{
    }
    track.append(mark);note.mark=mark;
   }
+  const counter=station.querySelector('output');
+  let lastIndex=-1;
   function paint(){
-   station.querySelector('output').textContent=finished?'封装成功':'瓶塞 '+index+' / '+notes.length;
-   station.style.setProperty('--pressed',(index/notes.length)*18+'px');
+   if(index!==lastIndex){
+    lastIndex=index;counter.textContent=finished?'封装成功':'瓶塞 '+index+' / '+notes.length;
+    station.style.setProperty('--pressed',(index/notes.length)*18+'px');
+   }
    notes.forEach((note,i)=>{
     const x=24+(note.at-time)*35;
-    note.mark.hidden=i<index;note.mark.style.left=x+'%';
-    if(note.tail){note.tail.hidden=i<index;note.tail.style.left=x+'%'}
-    if(note.second){note.second.hidden=i<index;note.second.style.left=(x+.72*35)+'%'}
+    if(note.mark.hidden!==(i<index)){
+     note.mark.hidden=i<index;
+     if(note.tail)note.tail.hidden=i<index;
+     if(note.second)note.second.hidden=i<index;
+    }
+    if(i<index)return;
+    note.mark.style.left=x+'%';
+    if(note.tail)note.tail.style.left=x+'%';
+    if(note.second)note.second.style.left=(x+.72*35)+'%';
    });
-   for(const el of keyRow.children)el.setAttribute('aria-pressed',String(held.has(el.dataset.key)));
+   for(const el of keyRow.children){
+    const pressed=String(held.has(el.dataset.key));
+    if(el.getAttribute('aria-pressed')!==pressed)el.setAttribute('aria-pressed',pressed);
+   }
   }
   function reset(message='跟随指令，在绿色区域内按下对应键。'){
    if(finished)return;index=0;time=0;pressedAt=null;held.clear();say(message);paint()
@@ -3033,52 +2936,116 @@ window.BrewFinish=(()=>{
   return {stop:clock.stop,reset,skip(){if(!finished)seatCork()},
    snapshot:()=>finished?{holdRemaining}:{pairs:notes.map(n=>n.pair),index,time}};
  }
- const fields=[['赭红','苔绿','灰蓝','藤紫','琥珀'],['☾','◇','○','✦','❄','△'],['solid','double','dashed'],['↑','↓','←','→'],['01','02','03','04','05','06','07','08']];
+ const fields=[['赭红','苔绿','灰蓝','藤紫','琥珀'],['☾','◇','○','✦','❄','△','□','♥︎'],['solid','double','dashed'],['↑','↓','←','→'],['01','02','03','04','05','06','07','08']];
  const inks=['#9d5746','#637448','#486c82','#7d5a78','#90652e'];
  function shuffle(list){for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}return list}
- function labels({body,round,patient,formula,scheme,say,done,bottle}){
+ function targetFor(round,formula,scheme){
   const seed=formula.reduce((acc,t)=>acc*3+t.id*5+t.ml,round)+(scheme==='permanent'?31:scheme==='suppressant'?17:0);
-  const target=fields.map((f,i)=>i===4?round-1:Math.floor(seed/(i+1))%f.length);
-  const station=document.createElement('section');station.className='label-station';station.innerHTML='<div class="label-reference"><small>目标标签</small></div><div class="label-tray"></div>';body.prepend(station);
-  function ticket(v,tag){
+  return fields.map((f,i)=>i===4?round-1:Math.floor(seed/(i+1))%f.length);
+ }
+ function ticket(v,tag,patient){
    const el=document.createElement(tag);if(tag==='button')el.type='button';el.className='specimen-tag';el.style.setProperty('--tint',inks[v[0]]);el.style.setProperty('--border',fields[2][v[2]]);
    el.setAttribute('aria-label',[patient,fields[0][v[0]],fields[1][v[1]],['单线','双线','虚线'][v[2]],fields[3][v[3]],fields[4][v[4]]].join(' '));
    el.innerHTML='<strong>'+fields[1][v[1]]+'</strong><span>'+patient+'<small>№ '+fields[4][v[4]]+'</small></span><b>'+fields[3][v[3]]+'</b>';return el;
   }
-  const ref=ticket(target,'div');station.firstChild.append(ref);
-  let finished=false;
+ // The blank paper is already painted on the bottle. Overlay just the player's chosen print.
+ function bottleView(bottle){
+  const packed=document.createElement('div');packed.className='label-bottle';
+  const img=new Image();img.className='dose-bottle';img.src=bottle;img.alt='已封装的药剂';
+  packed.append(img);return packed;
+ }
+ function printLabel(packed,label){
+  packed.classList.add('label-packed');packed.append(label);
+ }
+ function packaged({round,formula,scheme,patient,bottle}){
+  const packed=bottleView(bottle);
+  printLabel(packed,ticket(targetFor(round,formula,scheme),'div',patient));return packed;
+ }
+ function compoundBottle(round){return round%2?'seaside/compound.png':'seaside/compound-teal.png'}
+ function doseIcon(dose,alt='',bottle=compoundBottle(dose?.round||1)){
+  const complete=dose?.formula?.length&&dose.round>=1&&dose.round<=8;
+  const icon=complete?packaged({...dose,patient:dose.patient||(dose.round%2?'Vitra':'Nox'),
+   scheme:FinalTreatment.direction(dose.formula.map(t=>t.id)),bottle}):bottleView(bottle);
+  icon.classList.add('dose-icon');icon.querySelector('img').alt=alt;
+  if(!alt)icon.setAttribute('aria-hidden','true');
+  return icon;
+ }
+ function labels(config){
+  const {body,round,patient,formula,scheme,say,done,saved}=config;
+  const target=targetFor(round,formula,scheme);
+  const station=document.createElement('section');station.className='label-station';
+  station.innerHTML='<div class="label-reference"><small>目标标签</small></div><div class="label-tray"></div>'+
+    '<div class="label-pages" hidden><button type="button" aria-label="上一页标签">‹</button><output></output><button type="button" aria-label="下一页标签">›</button></div>';
+  const reference=station.firstChild,tray=station.children[1],pages=station.lastChild;
+  const ref=ticket(target,'div',patient),bottle=bottleView(config.bottle);
+  reference.append(ref);station.append(bottle);body.prepend(station);
+  const count=round<=2?8:round<=6?16:32;
+  let finished=false,order,first=0,capacity=0;
+  // Each set contains the same eight symbols. The second set changes the
+  // direction, the third the number, the fourth both. Colour is never the only clue.
+  function candidate(i){
+   const v=target.slice(),set=Math.floor(i/8);
+   v[1]=(v[1]+i)%fields[1].length;
+   v[3]=(v[3]+(set%2))%fields[3].length;
+   v[4]=(v[4]+Math.floor(set/2))%fields[4].length;
+   if(i%3===1)v[0]=(v[0]+i)%inks.length;
+   if(i%3===2)v[2]=(v[2]+1)%fields[2].length;
+   return v;
+  }
+  function page(index){
+   first=Math.floor(Math.max(0,Math.min(index,count-1))/capacity)*capacity;
+   pages.hidden=capacity>=count;
+   pages.firstChild.disabled=first===0;pages.lastChild.disabled=first+capacity>=count;
+   pages.querySelector('output').textContent=(1+first/capacity)+' / '+Math.ceil(count/capacity);
+   Array.from(tray.children).forEach((el,i)=>el.hidden=i<first||i>=first+capacity);
+  }
+  function layout(){
+   if(finished)return;
+   const {width,height}=station.getBoundingClientRect();
+   const columns=width>=580?4:2;
+   const max=columns===4&&height>=360?32:columns===4&&height>=205?16:8;
+   capacity=Math.min(count,max);
+   tray.style.setProperty('--rows',capacity/columns);
+   tray.style.setProperty('--side-cols',columns/2);
+   page(first);
+  }
+  pages.firstChild.onclick=()=>page(first-capacity);
+  pages.lastChild.onclick=()=>page(first+capacity);
+  const observer=new ResizeObserver(layout);observer.observe(station);
   function affix(){
    if(finished)return;
-   finished=true;ref.classList.add('affixed');
-   const packed=document.createElement('div');packed.className='label-packed';
-   const img=new Image();img.src=bottle;img.alt='已封装的药剂';packed.append(img,ref.cloneNode(true));
-   station.replaceChildren(packed);ClinicAudio.crystal();done();
-  }
-  function reset(){
-   if(finished)return;
-   const options=[target];
-   // 每张干扰项至少有一个不同的符号、方向或编号，辨认不依赖色差和细边框。
-   const count=2+2*Math.ceil(round/2);
-   for(let i=0;i<count-1;i++){
-    const v=[...target],k=[1,3,4][i%3],offset=1+Math.floor(i/3);
-    v[k]=(v[k]+offset)%fields[k].length;
-    if(i%2===0)v[0]=(v[0]+offset)%inks.length;
-    if(i%3===1)v[2]=(v[2]+1)%fields[2].length;
-    options.push(v);
+   finished=true;observer.disconnect();
+   // Keep the bottle in its original slot during the animation, on output and after a save.
+   const start=bottle.getBoundingClientRect();
+   printLabel(bottle,ref);ref.classList.add('affixed');
+   reference.remove();tray.remove();pages.remove();
+   const end=bottle.getBoundingClientRect();
+   if(start.width!==end.width&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const dx=start.x+start.width/2-end.x-end.width/2,dy=start.y+start.height/2-end.y-end.height/2;
+    GameClock.animate(bottle,[{transform:'translate('+dx+'px,'+dy+'px) scale('+start.width/end.width+')'},{transform:'none'}],{duration:320,easing:'ease-out'});
    }
-   const tray=station.lastChild;tray.replaceChildren();tray.style.setProperty('--columns',count/2);
-   for(const v of shuffle(options)){
-    const el=ticket(v,'button');tray.append(el);el.onclick=()=>{
+   ClinicAudio.crystal();done();
+  }
+  function reset(restore){
+   if(finished)return;
+   const keep=Array.isArray(restore?.order)&&restore.order.length===count&&
+    new Set(restore.order).size===count&&restore.order.every(i=>Number.isInteger(i)&&i>=0&&i<count);
+   order=keep?restore.order.slice():shuffle(Array.from({length:count},(_,i)=>i));
+   first=keep&&Number.isInteger(restore.first)?restore.first:0;
+   tray.replaceChildren();
+   for(const i of order){
+    const el=ticket(candidate(i),'button',patient);tray.append(el);el.onclick=()=>{
      if(GameClock.paused||finished)return;
-     if(v!==target){say('标签不匹配。再核对颜色、符号、边框、方向和编号。');return}
+     if(i!==0){say('标签不匹配。再核对颜色、符号、边框、方向和编号。');return}
      affix();
     };
    }
-   say('从候选标签中选出与目标完全相同的一张。');
+   layout();say('从候选标签中选出与目标完全相同的一张。');
   }
-  reset();return {stop(){finished=true},reset,skip:affix};
+  reset(saved);
+  return {stop(){finished=true;observer.disconnect()},reset,skip:affix,snapshot:()=>({order,first})};
  }
- return {filter,cork,labels};
+ return {filter,cork,labels,packaged,doseIcon,compoundBottle};
 })();
 ;
 /* dispensary.js */
@@ -3086,10 +3053,10 @@ window.Dispensary = (() => {
  let board=FirstPipeBoard,round=1;
  const stock=MedicineRegisterData.rows, doses={1:3,2:3,3:2,4:1,5:3,6:4,7:2,8:2,9:1};
  const colors=['#a1d07a','#87bff4','#c595da','#dfb1dc','#f1bb70','#e9aaae','#dd8a9d','#e6c967','#8ad6db'];
- const bottles=['assets/cabinet-bottles/green.png', 'assets/cabinet-bottles/blue.png', 'assets/cabinet-bottles/ease.png', 'assets/cabinet-bottles/senses.png', 'assets/cabinet-bottles/vitality.png', 'assets/cabinet-bottles/restore.png', 'assets/cabinet-bottles/heal.png', 'assets/cabinet-bottles/adapt.png', 'assets/cabinet-bottles/cool.png'];
+ const bottles=['seaside/green.png', 'seaside/blue.png', 'seaside/ease.png', 'seaside/senses.png', 'seaside/vitality.png', 'seaside/restore.png', 'seaside/heal.png', 'seaside/adapt.png', 'seaside/cool.png'];
  const shelf=document.createElement('section');shelf.id='dispensary';shelf.hidden=true;
  shelf.innerHTML='<div class="bench-layout"><div class="bench-art"></div><article class="bench-panel"><header><div><small>能力调适诊所</small><h1></h1></div><button data-act="close" aria-label="关闭配药柜">返回诊疗室</button></header><div class="bench-body"></div><p class="bench-status" role="status"></p></article></div>';
- const caseNote=document.createElement("aside");caseNote.className="patient-order-note";caseNote.setAttribute("aria-label","本次患者症状");shelf.querySelector(".bench-layout").append(caseNote);
+ const caseNote=document.createElement("aside");caseNote.className="patient-order-note";caseNote.hidden=true;caseNote.setAttribute("aria-label","本次患者症状");shelf.querySelector(".bench-layout").append(caseNote);
  const tabletopDropper=document.createElement('button');
  tabletopDropper.type='button';tabletopDropper.className='tabletop-dropper';tabletopDropper.hidden=true;
  tabletopDropper.setAttribute('aria-label','按压工作台上的滴管');
@@ -3126,18 +3093,20 @@ window.Dispensary = (() => {
   if(!shelf.hidden&&phase==='stock'){stockView();queueMicrotask(announcePreparation)}
  }
  function unlocked(id){return (GameState.flags.extendedRecipes&&[7,9].includes(id))|| (GameState.flags.labRecipes&&[4,5].includes(id))|| [1,2,3,6].includes(id)||(id===8&&GameState.flags.oldGuideCollected)}
- function say(message){status.textContent=message}
+ function say(message){if(status.textContent!==message)status.textContent=message}
  function button(act,text,cls=''){const b=document.createElement('button');b.type='button';b.dataset.act=act;b.className=cls;b.textContent=text;return b}
  function title(text){shelf.querySelector('h1').textContent=text}
  // Every preparation phase shares the same patient note; later visits can supply their own case.
  const cases={1:{name:'Vitra',kind:'美杜莎 · 初诊',symptoms:['非自主石化','事故后精神紧张'],},2:{name:'Nox',kind:'幽灵 · 初诊',symptoms:['非自主穿墙','机器振动时身体不稳'],}};
- let caseOverride=null;
+ let caseOverride=null,caseNoteKey;
  function setPatientCase(value){caseOverride=value;renderCaseNote()}
  function renderCaseNote(){
-  const info=caseOverride||cases[round];caseNote.hidden=preparing()||!info;
+  const info=caseOverride||cases[round];caseNote.hidden=!brewing()||!info;
   shelf.classList.toggle('has-patient-note',!caseNote.hidden);
   if(caseNote.hidden)return;
-  caseNote.replaceChildren();
+  const key=JSON.stringify([info.name,info.kind,info.symptoms]);
+  if(caseNoteKey===key&&caseNote.childElementCount)return;
+  caseNoteKey=key;caseNote.replaceChildren();
   const label=document.createElement('small');label.textContent='本次接诊';
   const name=document.createElement('h2');name.textContent=info.name;
   const kind=document.createElement('p');kind.className='patient-order-kind';kind.textContent=info.kind;
@@ -3148,7 +3117,7 @@ window.Dispensary = (() => {
  }
  function stopStation(){station?.stop();station=null}
  function clearBody(text){
-  stopStation();renderCaseNote();shelf.dataset.phase=phase;
+  stopStation();shelf.dataset.phase=phase;
   const process=['pipe','filter','heat','cork','labels'].includes(phase);
   back.hidden=process||phase==='output';tabletopDropper.hidden=true;title(text);
   body.classList.remove('stock-body','measuring','preparing');body.classList.toggle('process-body',process);
@@ -3157,8 +3126,11 @@ window.Dispensary = (() => {
  }
  function open(savedHeat,savedStation){
   if(GameClock.paused||!shelf.hidden)return;
-  if(!preparing())PixelArt.warm(compoundBottle(),'art-revision/pipette.png','display-art/heater-16bit.png',round>=5&&'filter-apparatus.png');
-  DialogueJournal.action('打开了配药柜。');shelf.hidden=false;document.querySelector('main').inert=true;back.hidden=false;
+  if(!preparing())PixelArt.warm('seaside/oat-dose.svg','seaside/oat-pipette.svg','seaside/oat-pipe-mixer.svg',
+   'seaside/oat-heater.svg','seaside/oat-flame.svg',round>=5&&'seaside/oat-filter.svg',compoundBottle(),
+   'seaside/oat-cork-press.svg','seaside/oat-cork-glass.svg','seaside/oat-cork-ram.svg');
+  // Pin the chart before revealing the cabinet. Rotating pipes and changing tools never reattach it.
+  renderCaseNote();DialogueJournal.action('打开了配药柜。');shelf.hidden=false;document.querySelector('main').inert=true;back.hidden=false;
   if(phase==='stock')stockView();
   else if(phase==='output')output();
   else if(['cork','labels','filter'].includes(phase))workstation(phase,savedStation);
@@ -3198,7 +3170,7 @@ window.Dispensary = (() => {
   const now=finalDirection();
   if(now===before)return;
   let notice='';
-  if(now==='permanent'&&initialDirection!=='permanent')notice='选择了第二种、第三种和第九种原料，即为更改你的治疗方向为永久调适方案。';
+  if(now==='permanent'&&initialDirection!=='permanent')notice='当前治疗方向已更改为永久调适方案。';
   if(before==='permanent'&&now==='suppressant')notice='当前治疗方向已更改为普通抑制治疗。';
   if(now==='stabilizer'&&initialDirection==='permanent')notice='治疗方向已更改为对症治疗。';
   if(notice)StoryPrompt.show([notice]);
@@ -3208,14 +3180,12 @@ window.Dispensary = (() => {
   return FinalTreatment.names[scheme]+'药剂已制作完成。'+(scheme==='permanent'?'永久调适可能永久改变患者的特殊能力，本次选择将影响最终游戏结局。':'');
  }
  function stockView(){
-  if(round>=7&&!initialDirection){phase='stock';clearBody('治疗方向');body.append(button('direction-stable','对症治疗方案'),button('direction-permanent','永久调适方案'));say('永久调适使用 2、3、9 号核心原料。对症治疗可选稳定或抑制药底。请谨慎选择。');return}
+  if(round>=7&&!initialDirection){phase='stock';clearBody('治疗方向');body.append(button('direction-stable','对症治疗方案'),button('direction-permanent','永久调适方案'));say('永久调适可能永久改变患者的特殊能力。对症治疗可选稳定或抑制药底。请谨慎选择。');return}
   phase='stock';clearBody('配药柜'); const canMeasure=brewing();
   shelf.dataset.recipeCue=String(preparing()&&!GameState.flags.basicRead);
   body.classList.add('stock-body');body.classList.toggle('measuring',canMeasure);
   const toolbar=document.createElement('nav');
-  const count=document.createElement('span');count.className='stock-count';
-  count.textContent='已掌握 '+stock.filter(item=>unlocked(item.number)).length+' / '+stock.length;
-  toolbar.append(count,button('recipe','药方'),button('register','药剂登记表'));body.append(toolbar);if(round>=7){const note=document.createElement('p');note.className='final-direction';body.append(note);updateDirection()}
+  toolbar.append(button('recipe','药方'),button('register','药剂登记表'));body.append(toolbar);if(round>=7){const note=document.createElement('p');note.className='final-direction';body.append(note);updateDirection()}
   if(preparing()){
    body.classList.add('preparing');
    toolbar.querySelector('[data-act="recipe"]').classList.toggle('preparation-next',!GameState.flags.basicRead);
@@ -3243,10 +3213,19 @@ window.Dispensary = (() => {
  }
  function updateDirection(){
   const note=body.querySelector('.final-direction');
-  if(note)note.textContent=({stabilizer:'对症治疗（稳定）',suppressant:'对症治疗（普通抑制）',permanent:'永久调适（239）'})[finalDirection()]||'治疗方向未确定';
+  if(note)note.textContent=({stabilizer:'对症治疗（稳定）',suppressant:'对症治疗（普通抑制）',permanent:'永久调适'})[finalDirection()]||'治疗方向未确定';
  }
  function renderMeasuringTools(){
-  body.querySelector('.mixing')?.remove();
+  const current=body.querySelector('.mixing');
+  if(activeId&&current?.classList.contains('has-apparatus')){
+   const tool=current.querySelector('.dose-apparatus');
+   tool.classList.remove('dispensing');
+   current.style.setProperty('--ink',colors[activeId-1]);
+   tool.setAttribute('aria-label','按压垂直滴管，向量杯滴入 1 mL '+stock[activeId-1].name+'原料');
+   updateDose();queueBrewingHelp();
+   say('本轮需 1 种药底 ＋ '+auxiliary().length+' 种辅助原料。');return;
+  }
+  current?.remove();
   const help=body.querySelector('.craft-help');
   const mixing=document.createElement('div');mixing.className='mixing';
   if(!activeId){
@@ -3310,6 +3289,7 @@ window.Dispensary = (() => {
    tool.classList.remove('dispensing');void tool.offsetWidth;tool.classList.add('dispensing');
    DialogueJournal.action('向'+name+'量杯滴入 1 mL。'+(message||'当前 '+t.ml+' mL。'));
   }else if(action==='empty'){
+   body.querySelector('.dose-apparatus').classList.remove('dispensing');
    delete tubes[activeId];message='当前量杯已清空。';DialogueJournal.action('清空了'+name+'量杯。');
   }else{
    t.ok=t.ml===doses[activeId];message=t.ok?'当前原料取量已确认。':'剂量不符，请核对药方。';
@@ -3326,6 +3306,7 @@ window.Dispensary = (() => {
   if(round>=7?!FinalTreatment.classify(round,finalFormula()):(Object.keys(tubes).length!==aux.length+1||![base,...aux].every(i=>tubes[i]?.ml===doses[i]))){
    DialogueJournal.action('尝试制备药剂，原料或剂量与配方不符。');say('当前配方不符合治疗要求，请重新检查原料及剂量。');return
   }
+  if(Object.values(tubes).some(t=>!t.ok)){say('还有原料未确认，请逐一核对并确认取量。');return}
   if(round>=7&&initialDirection==='permanent'&&finalDirection()==='suppressant')await StoryPrompt.show(['当前配方不属于永久调适方案，治疗方向已更改为普通抑制治疗。']);
   DialogueJournal.action('开始制备：'+Object.keys(tubes).map(Number).map(id=>stock[id-1].name+' '+doses[id]+' mL').join(' ＋ ')+'。');startBoard();
  }
@@ -3342,43 +3323,11 @@ window.Dispensary = (() => {
   if(shelf.hidden||StoryPrompt.active||InventoryUI.readerActive)return;
   if(phase==='stock'&&(!brewing()||(!activeId&&automatic)))return;
   if(automatic&&phase==='pipe'&&step!==0)return;
-  const canSkip=['stock','pipe','filter','heat','cork','labels'].includes(phase)&&!locked;
+  const canSkip=['pipe','filter','heat','cork','labels'].includes(phase)&&!locked;
   release();CraftTutorial.show(guideKey(),{automatic,round,onSkip:canSkip?skipCurrentGame:null});
  }
- // Skipping the mechanics cannot make the treatment decision for the player.
- function autoFill(scheme){
-  if(phase!=='stock'||!brewing()||alreadyGiven())return;
-  const ids=round<7?[scheme==='stabilizer'?1:2,...auxiliary()]:
-   FinalTreatment.sets[round].find(set=>FinalTreatment.direction(set)===scheme);
-  if(!ids||!ids.every(unlocked)){say('请先获得本轮需要的药方。');return}
-  tubes=Object.fromEntries(ids.map(id=>[id,{ml:doses[id],ok:true}]));
-  activeId=null;
-  DialogueJournal.action('跳过选药和取量，按'+FinalTreatment.names[scheme]+'方案配齐本轮原料。');
-  mix();
- }
- function skipStock(){
-  if(!activeId){
-   if(tubes[1]){autoFill('stabilizer');return}
-   if(initialDirection==='permanent'||(round>=7&&finalDirection()==='permanent')){autoFill('permanent');return}
-   if(tubes[2]){autoFill('suppressant');return}
-   const panel=body.querySelector('.mixing');
-   panel.replaceChildren(button('auto-stable','稳定药底'),button('auto-suppress','抑制药底'));
-   say('请选择治疗药底，其他原料与剂量将自动配齐。');return;
-  }
-  const id=activeId;
-  if(id<=2&&tubes[3-id]){say('稳定与抑制不能混用，请先移除原药底。');return}
-  if(!tubes[id]&&Object.keys(tubes).length>=auxiliary().length+1){say('请先清空一个量杯。');return}
-  const before=finalDirection();
-  tubes[id]={ml:doses[id],ok:true};
-  if(round>=7&&before!==finalDirection()){updateDirection();directionChange(before)}
-  updateDose();
-  body.querySelector('.reagent-rack .chosen')?.classList.remove('chosen');
-  activeId=null;renderMeasuringTools();
-  const text=stock[id-1].name+'已取量 '+doses[id]+' mL。';
-  DialogueJournal.action('跳过滴管，'+text);say(text);
- }
+ // Choosing and measuring ingredients always remains the player's decision.
  function skipCurrentGame(){
-  if(phase==='stock'){skipStock();return}
   if(phase==='pipe'){
    if(locked)return;
    const target=board.routes[step][1];
@@ -3420,20 +3369,17 @@ window.Dispensary = (() => {
    const fluid=n<0?'':step===0?colors[ingredients[n]-1]:({F:'#c89cda',H:round>=5?'#b1dca0':'#c89cda',P:'#ffad63'})[net.target];
    const dirs=fixed?(net.sources.includes(src)?fixed.out:net.target===src?fixed.in:''):v;
    if(!fixed){
-    // 保留 SVG 节点，旋转或重新着色时不替换整张棋盘里的任何图标。
-    if(!refresh)cell.insertAdjacentHTML('afterbegin',AlchemyArt.pipe(src,'var(--fluid)'));
+    // Only redraw the turned tile. Changing flow colors never replaces SVG nodes.
     if(cell.dataset.ports!==v){
-     let turns=0,ports=src;
-     while(ports!==v&&turns<4){ports=board.rotate(ports);turns++}
-     cell.querySelector('.pipe-art').style.transform='rotate('+turns*90+'deg)';
+     cell.innerHTML=AlchemyArt.pipe(v,'var(--fluid)');
      cell.dataset.ports=v;
     }
     if(cell.dataset.liquid!==fluid){
-     cell.style.setProperty('--fluid',fluid||'#756077');cell.dataset.liquid=fluid;
+     cell.style.setProperty('--fluid',fluid||'#574945');cell.dataset.liquid=fluid;
      cell.classList.toggle('flowing',n>=0);
     }
    }
-   if(fixed){if(refresh)return;cell.classList.add('device');const tag=document.createElement('span');const id=src.startsWith('R')?ingredients[Number(src.slice(1))-1]:null;
+   if(fixed){if(refresh)return;cell.classList.add('device');cell.classList.toggle('tip-right',i%board.size>=Math.floor(board.size/2));const tag=document.createElement('span');const id=src.startsWith('R')?ingredients[Number(src.slice(1))-1]:null;
     tag.className='device-icon';
     if(src==='P'){const bottle=new Image();bottle.src=compoundBottle();bottle.alt='';tag.append(bottle)}
     else if(id){const bottle=new Image();bottle.className='source-bottle';bottle.src=bottles[id-1];bottle.alt='';tag.append(bottle)}
@@ -3461,7 +3407,7 @@ window.Dispensary = (() => {
   const second=round===2,config=round>=3?ThirdChapterConfig[round].heat:{need:second?8:7.2,width:second?20:22,speed:second?.78:.72,amp:second?16:14,skew:second?-.14:.10}, {need,width}=config;
   stopHeat();phase='heat';clearBody(round>=3?({3:'加热 · 中幅往返',4:'加热 · 缓升快降',5:'加热 · 连续变向',6:'加热 · 大幅快降',7:'加热 · 双向追踪',8:'加热 · 最终调配'})[round]:second?'加热 · 反向节奏':'加热 · 基础跟随');back.hidden=true;
   heat={pointer:32,center:50,progress:0,time:0,started:false,last:0,inside:false,...savedHeat};
-  body.innerHTML='<div class="heat-zone"><div class="heat-apparatus"><div class="heater-illustration"><img src="display-art/heater-16bit.png" alt="玻璃药瓶与黄铜酒精灯"><span class="burner-flame" aria-hidden="true"></span></div></div><div class="heat-controls"><div class="thermometer" tabindex="0" role="button" aria-label="长按温度计升温，松开回落"><i class="safe-band"></i><b class="heat-needle"></b><span class="thermo-rail" aria-hidden="true"></span></div><small>按住升温 · 松开回落</small></div></div><progress max="7.2" value="0" aria-label="加热进度"></progress><div class="process-actions"></div>';
+  body.innerHTML='<div class="heat-zone"><div class="heat-apparatus"><div class="heater-illustration"><img src="seaside/oat-heater.svg" alt="玻璃药瓶与黄铜酒精灯"><span class="burner-flame" aria-hidden="true"></span></div></div><div class="heat-controls"><div class="thermometer" tabindex="0" role="button" aria-label="长按温度计升温，松开回落"><i class="safe-band"></i><b class="heat-needle"></b><span class="thermo-rail" aria-hidden="true"></span></div><small>按住升温 · 松开回落</small></div></div><progress max="7.2" value="0" aria-label="加热进度"></progress><div class="process-actions"></div>';
   body.querySelector('.process-actions').append(button('reset-heat','重置本关'),button('skip','跳过本轮'),helpButton());queueBrewingHelp();
   const area=body.querySelector('.heat-zone'),control=area.querySelector('.thermometer'),band=area.querySelector('.safe-band'),needle=area.querySelector('.heat-needle'),gauge=body.querySelector('progress');
   gauge.max=need;band.style.height=width+'%';
@@ -3489,31 +3435,48 @@ window.Dispensary = (() => {
  }
  function transport(next){stopStation();phase='transport';body.querySelectorAll('button').forEach(b=>b.disabled=true);ClinicAudio.flow();
   timer=GameClock.setTimeout(()=>enterPipeStage(next),550)}
+ function packaging(){
+  return {round,patient:(caseOverride||cases[round]).name,formula:finalFormula(),scheme:finalDirection(),bottle:compoundBottle()};
+ }
  function workstation(kind,saved){
   phase=kind;clearBody({filter:'过滤 · 连续引流',cork:'封装 · 塞瓶塞',labels:'封装 · 贴标签'}[kind]);
   const actions=document.createElement('div');actions.className='process-actions';
   if(kind==='filter')actions.append(button('retry-flow','重试本次'));
   actions.append(button('reset-station','重置本关'),helpButton());body.append(actions);
-  station=BrewFinish[kind]({body,round,saved,patient:(caseOverride||cases[round]).name,formula:finalFormula(),scheme:finalDirection(),bottle:compoundBottle(),say,done(){
+  station=BrewFinish[kind]({body,saved,...packaging(),say,done(){
    if(phase!==kind)return;
    if(kind==='filter'){DialogueJournal.action('完成了连续引流过滤。');transport(step+1)}
    else if(kind==='cork'){DialogueJournal.action('完成了瓶塞封装。');workstation('labels')}
    else{
-    DialogueJournal.action('贴上了匹配的药剂标签。');actions.inert=true;
+    DialogueJournal.action('贴上了匹配的药剂标签。');actions.inert=true;actions.remove();
     say('标签已贴好，封装完成。');timer=GameClock.setTimeout(output,420);
    }
   }});
   queueBrewingHelp();
  }
- const compoundBottles={1:'assets/chapter2/compound-bottle.png',2:'assets/chapter2-refined/compound-teal.png'};
- function compoundBottle(){return caseOverride?.bottle||compoundBottles[(pending?.round||round)%2?1:2]}
+ function compoundBottle(){return caseOverride?.bottle||BrewFinish.compoundBottle(pending?.round||round)}
  function compoundName(){return (pending?.patient||(round%2===0?'Nox':'Vitra'))+' · '+stock[(pending?.medicine==='stabilizer'||(!pending&&tubes[1]))?0:1].name+'复方药剂'}
  function packDose(){
-  GameState.addItem({id:'pending_dose',name:compoundName(),icon:compoundBottle(),inspect:()=>ItemNotice.show('返回诊疗室确认给药，或重新配药。')});
+  const dose=pending,bottle=compoundBottle();
+  // Save points after collection may have no measuring tubes. Rebuild the same label from the sealed dose.
+  const renderIcon=()=>BrewFinish.doseIcon(dose,'',bottle);
+  const heading=room.querySelector('strong');
+  heading.querySelector('.label-packed')?.remove();heading.prepend(renderIcon());
+  GameState.addItem({id:'pending_dose',name:compoundName(),icon:bottle,renderIcon,inspect:()=>ItemNotice.show('返回诊疗室确认给药，或重新配药。')});
  }
  function output(){
-  phase='output';clearBody('制药完成');back.hidden=true;
-  const img=new Image();img.className='dose-bottle';img.src=compoundBottle();img.alt=compoundName();const label=document.createElement('p');label.className='compound-label';label.textContent=compoundName();body.append(img,label,button('take','取出药剂','accent'));say(round>=7?finalDoseText({round,formula:finalFormula()}):'制药完成！点击取出药剂。');
+  const placed=phase==='labels'&&body.querySelector('.label-station:has(.label-packed)');
+  phase='output';
+  if(placed){
+   stopStation();shelf.dataset.phase=phase;title('制药完成');window.dispatchEvent(new Event('brew:stage'));
+  }else{
+   clearBody('制药完成');body.classList.add('process-body');
+   const pack=document.createElement('section');pack.className='label-station';pack.append(BrewFinish.packaged(packaging()));body.append(pack);
+  }
+  back.hidden=true;body.querySelector('.dose-bottle').alt=compoundName();
+  const label=document.createElement('p');label.className='compound-label';label.textContent=compoundName();
+  const actions=document.createElement('div');actions.className='process-actions';actions.append(button('take','取出药剂','accent'));
+  body.append(label,actions);say(round>=7?finalDoseText({round,formula:finalFormula()}):'制药完成！点击取出药剂。');
  }
  function take(){
   if(phase!=='output'||alreadyGiven())return;
@@ -3536,8 +3499,6 @@ window.Dispensary = (() => {
  shelf.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled||GameClock.paused)return;
   switch(b.dataset.act){
-   case 'auto-stable':autoFill('stabilizer');break;
-   case 'auto-suppress':autoFill('suppressant');break;
    case 'direction-stable':case 'direction-permanent':initialDirection=b.dataset.act==='direction-stable'?'stabilizer':'permanent';stockView();break;
    case 'brewing-help':release();showBrewingHelp();break;
    case 'close':close();break;case 'recipe':recipe();break;
@@ -3572,7 +3533,9 @@ window.Dispensary = (() => {
  function bookmark(){
   if((shelf.hidden&&room.hidden)||(round>=7&&alreadyGiven()))return null;
   const thermal=phase==='heat'&&heat?{pointer:heat.pointer,center:heat.center,progress:heat.progress,time:heat.time}:null;
-  return structuredClone({brewingVersion:2,phase,activeId,tubes,cells,stageStart,step,heatResult,pending,thermal,station:station?.snapshot?.(),initialDirection});
+  // A save during the short affix animation already owns the completed label.
+  const savedPhase=phase==='labels'&&body.querySelector('.label-packed')?'output':phase;
+  return structuredClone({brewingVersion:2,phase:savedPhase,activeId,tubes,cells,stageStart,step,heatResult,pending,thermal,station:station?.snapshot?.(),initialDirection});
  }
  function revisit(b){
   if(round>=7&&alreadyGiven())return;
@@ -3666,32 +3629,32 @@ window.ClinicFoley=(()=>{
 window.ClinicHistory = (() => {
  const title='诊所历史记录';
  const scenes = [
-  {name:'两个世界', art:'assets/history/history-01.png', lines:[
+  {name:'两个世界', art:'seaside/h1.png', lines:[
    '在这片大陆上生活着两个族群——人类和怪物。',
    '人类拥有先进科技，却缺乏自然资源。',
    '怪物世界则有着丰富的资源。']},
-  {name:'战争', art:'assets/history/history-02.png', lines:[
+  {name:'战争', art:'seaside/h2.png', lines:[
    '多年前，为夺取资源，人类向怪物世界发动侵略。',
    '长期的战争，让双方损失惨重。']},
-  {name:'共存协定', art:'assets/history/history-03.png', lines:[
+  {name:'共存协定', art:'seaside/h3.png', lines:[
    '最终，双方签订《共存协定》。',
    '怪物得以进入人类城市、使用先进科技；',
    '人类则通过合作开发，获取自然资源。']},
-  {name:'歪歪镇', art:'assets/history/history-04.png', lines:[
+  {name:'歪歪镇', art:'seaside/h4.png', lines:[
    '随着交流深入，人类科技逐渐传入怪物世界。',
    '歪歪镇，也在现代化的浪潮中发展起来。']},
-  {name:'现代生活的难题', art:'assets/history/history-05.png', lines:[
+  {name:'现代生活的难题', art:'seaside/h5.png', lines:[
    '然而，新的生活也带来了困扰。',
    '例如，狼人因变身打乱工作，',
    '吸血鬼则难以适应城市的日间作息。']},
-  {name:'诊所开业', art:'assets/history/history-06.png', lines:[
+  {name:'诊所开业', art:'seaside/h6.png', lines:[
    '于是，人类政府成立了能力调适诊所，',
    '以药剂帮助怪物调适自身能力，',
    '适应现代城市生活。']},
-  {name:'诊所关闭', art:'assets/history/history-07.png', lines:[
+  {name:'诊所关闭', art:'seaside/h7.png', lines:[
    '然而，在几年前，诊所突然关闭。',
    '原因无从得知，这里也逐渐被遗忘。']},
-  {name:'政府派遣', art:'assets/history/history-08.png', lines:[
+  {name:'政府派遣', art:'seaside/h8.png', lines:[
    '如今，人类政府决定重启诊所。',
    '而你，作为政府派遣的药剂师，',
    '将接手这里的工作。']}
@@ -3700,12 +3663,12 @@ window.ClinicHistory = (() => {
   id:'opening-'+(sceneIndex+1)+'-'+(lineIndex+1),sceneIndex,speaker:title,text
  })));
 
- function create(done,{replay=false,log=true,startIndex=0}={}){
+ function create(done,{replay=false,log=true,startIndex=0,onFirstFrame=null}={}){
   const stage=document.createElement('section');
   stage.className='history-stage';
   stage.setAttribute('aria-label',title);
   stage.innerHTML='<div class="history-frame"><img class="history-art" alt=""><i class="film-grain" aria-hidden="true"></i><i class="film-scratch" aria-hidden="true"></i><p class="history-caption" aria-hidden="true"></p><span class="film-transcript" aria-live="polite"></span></div><button class="history-advance"><span></span></button>';
-  const art=stage.querySelector('img');
+  let art=stage.querySelector('img'),loading=false,failed=false,waiting,retry=0;
   const caption=stage.querySelector('.history-caption');
   const advance=stage.querySelector('button');
   const hint=advance.querySelector('span');
@@ -3717,7 +3680,7 @@ window.ClinicHistory = (() => {
   const stopReel=ClinicFoley.play('reel',.26,true),frame=stage.querySelector('.history-frame');
   function tick(){
    if(disposed)return;
-   if(!document.hidden&&!DialogueJournal.active){
+   if(!document.hidden&&!DialogueJournal.active&&!GameClock.paused){
     const glyph=letters[cursor++];caption.textContent+=glyph;
     if(!/[\s，。；、——《》]/u.test(glyph))ClinicFoley.play(cursor%3?'key':'returnKey',.31);
    }
@@ -3730,16 +3693,40 @@ window.ClinicHistory = (() => {
    if(disposed||document.hidden||GameClock.paused){music.pause();return}
    if(music.paused)music.play().catch(()=>{});
   }
-  function show(){
-   const current=captions[index],scene=scenes[current.sceneIndex];frame.style.setProperty('--film-art','url("'+scene.art+'")');
+  async function show(){
+   const current=captions[index],scene=scenes[current.sceneIndex];
    if(stage.dataset.scene!==String(current.sceneIndex+1)){
-    frame.classList.remove('film-splice');void frame.offsetWidth;frame.classList.add('film-splice');
-    ClinicFoley.play('splice',.70);art.src=scene.art;art.alt=scene.name;stage.dataset.scene=String(current.sceneIndex+1);
+    // 不改动屏幕上的图片、字幕和回放位置，直到下一张可绘制。
+    loading=true;failed=false;
+    const next=new Image();
+    next.className='history-art';next.alt=scene.name;next.fetchPriority='high';
+    next.src=scene.art+(retry?'?retry='+retry:'');
+    const status=text=>{hint.textContent=text;advance.setAttribute('aria-label',text)};
+    waiting=setTimeout(()=>status('画面载入中…'),600);
+    try{await next.decode()}catch{
+     clearTimeout(waiting);if(disposed)return;
+     loading=false;failed=true;retry++;
+     status('画面未载入 · 点击重试');
+     onFirstFrame?.(stage);onFirstFrame=null;
+     return;
+    }
+    clearTimeout(waiting);if(disposed)return;
+    loading=false;retry=0;art.replaceWith(next);art=next;
+    frame.style.setProperty('--film-art','url("'+scene.art+'")');
+    stage.dataset.scene=String(current.sceneIndex+1);
+    onFirstFrame?.(stage);onFirstFrame=null;
+    // 放映机只在换底片时走片一次。新图已经解码，文字和读档进度与该帧一起更新。
+    stage.style.setProperty("--film-art",frame.style.getPropertyValue("--film-art"));
+    frame.classList.remove("film-splice");
+    void frame.offsetWidth;
+    frame.classList.add("film-splice");
+    ClinicFoley.play("splice",.70);
     // Give the large clinic layers several lines of lead time, behind the next slide.
     const remaining=scenes.length-1-current.sceneIndex;
     if(!replay&&!remaining){
      Clinic.prepare();
-     PixelArt.warm('art-revision/staff-credential.png');
+     NameEntry.prepare();
+     PixelArt.warm('seaside/staff.png');
     }else{
      const clinicSoon=!replay&&remaining<=3;
      PixelArt.warm(scenes[current.sceneIndex+1]?.art,...(clinicSoon?Clinic.entryArt():[]));
@@ -3747,14 +3734,14 @@ window.ClinicHistory = (() => {
    }
    GameClock.clearTimeout(timer);cursor=0;letters=Array.from(current.text);caption.textContent='';
    stage.querySelector('.film-transcript').textContent=current.text;tick();stage.dataset.line=String(index+1);
-   hint.textContent='点击继续　▸';
+   hint.textContent='轻点任意处继续　▸';
    advance.setAttribute('aria-label',hint.textContent.trim());
    if(!log)return;
    if(!replay)DialogueJournal.record(current);
    else if(index>0)DialogueJournal.action('重温'+title+' · '+scene.name+'：'+current.text);
   }
   function cleanup(){
-   if(disposed)return;disposed=true;GameClock.clearTimeout(timer);stopReel?.();
+   if(disposed)return;disposed=true;clearTimeout(waiting);GameClock.clearTimeout(timer);stopReel?.();
    music.pause();music.removeAttribute('src');music.load();
    document.removeEventListener('visibilitychange',syncPlayback);
    window.removeEventListener('game:pause',syncPlayback);
@@ -3763,7 +3750,8 @@ window.ClinicHistory = (() => {
    window.dispatchEvent(new Event('history:sound'));
   }
   advance.onclick=()=>{
-   if(disposed||GameClock.paused||DialogueJournal.active)return;
+   if(disposed||loading||GameClock.paused||DialogueJournal.active)return;
+   if(failed){show();return}
    if(cursor<letters.length){finishLine();return}
    if(index===captions.length-1){cleanup();done();return}
    index++;show();
@@ -3801,7 +3789,7 @@ window.JournalReplay=(()=>{
   else if(Encounter.inspecting)at.line='goggles';
   const guide=document.querySelector('#inventory-reader[open] .archive-book');if(guide)at.guidePage=Number(guide.dataset.page);
   const film=document.querySelector('.history-stage');
-  if(film)at.film=Number(film.dataset.line)-1;
+  if(film?.dataset.line)at.film=Number(film.dataset.line)-1;
   return at;
  }
 
@@ -4088,6 +4076,8 @@ window.DialogueJournal = (() => {
      const line={...row,speaker:EncounterScript[0].speaker,text:EncounterScript[0].text};
      return row.text.includes(EncounterScript[1].text)?[line,{id:'door-eyes',speaker:EncounterScript[1].speaker,text:EncounterScript[1].text}]:[line];
     }
+    if(row.id.includes('-c4-memory-3')&&row.text.includes('2、3、9'))return [{...row,text:'那只药瓶上有三个符号……我喝了下去。'}];
+    if(row.id.includes('-c4-sample-')&&row.text.includes('239'))return [{...row,text:row.text.includes('档案柜')?'（档案柜的密码……）':'（抑制、舒缓、冷却……这就是零号当时喝下的药？）'}];
     if(row.id.startsWith('opening-'))return [{...row,speaker:ClinicHistory.title}];
     if(row.kind==='action'||row.kind==='notice')
      return [{...row,text:(row.kind==='notice'?HintText.savedPrompt(row.text):row.text).replace(/诊所历史(?=」| · |已收录至背包)/,ClinicHistory.title)}];
@@ -4169,13 +4159,60 @@ window.DialogueJournal = (() => {
 })();
 ;
 /* chapter2.js */
+// 第二章初访、地图回访和第三章移物都使用研究室的 1672 × 941 画稿坐标。
+window.ResearchRoom=(()=>{
+ const floorArt='seaside/lab.png';
+ const hatchArt='seaside/hatch.png';
+ const clutterArt=p=>'seaside/clutter-'+(p.art||p.id)+'.png';
+ const hatch={x:1190,y:763,w:276,h:123};
+ // y 是摆在地面时的上缘。叠在木箱上的物品只抬高箱身的高度，保留箱盖的透视深度。
+ // 移到左侧的物件各有固定落点。只需保存已经搬过的 id 即可还原两侧的摆放。
+ const pieces=[
+  {id:'rearcrate',art:'crate',name:'后排木箱',x:1378,y:606,w:179,z:3,lift:143,rest:[188,620]},
+  {id:'crate',name:'大木箱',x:1191,y:629,w:210,z:5,lift:165,rest:[402,581]},
+  {id:'box',name:'收纳盒',x:1220,y:702,w:164,z:6,lift:99,on:'crate',rest:[292,722]},
+  {id:'book',name:'旧书',x:1242,y:754,w:116,z:7,on:'box',rest:[524,774]},
+  {id:'scroll',name:'卷纸',x:1442,y:707,w:53,z:8,on:'rearcrate',angle:93,rest:[375,831]},
+  {id:'basket',name:'卷纸篮',x:1464,y:663,w:171,z:9,rest:[79,641]}
+ ];
+ function positions(removed){
+  const top=new Map();
+  return pieces.map(p=>{
+   if(removed.includes(p.id))return {...p,x:p.rest[0],y:p.rest[1]};
+   const lift=top.get(p.on)||0;
+   top.set(p.id,lift+(p.lift||0));
+   return {...p,y:p.y-lift};
+  });
+ }
+ function assets(clear=false){
+  return [floorArt,...pieces.map(clutterArt),...(clear?[hatchArt]:[])];
+ }
+ function place(el,{x,y,w,h,z,angle}){
+  Object.assign(el.style,{left:x/1672*100+'%',top:y/941*100+'%',width:w/1672*100+'%',zIndex:z||0});
+  if(h)Object.assign(el.style,{height:h/941*100+'%',objectFit:'fill'});
+  if(angle)el.style.setProperty('rotate',angle+'deg','important');
+ }
+ function decorate(root,clear=false,removed=[]){
+  const layer=document.createElement('div');layer.className='still-props';layer.setAttribute('aria-hidden','true');
+  const props=positions(clear?pieces.map(p=>p.id):removed);
+  if(clear||pieces.every(p=>removed.includes(p.id)))props.push(hatch);
+  for(const p of props){
+   const el=new Image();el.src=p===hatch?hatchArt:clutterArt(p);el.alt='';el.draggable=false;
+   place(el,p);layer.append(el);
+  }
+  root.append(layer);
+ }
+ return {floorArt,pieces,hatch,hatchArt,clutterArt,assets,positions,place,decorate};
+})();
 window.Chapter2=(()=>{
  const preview=new URLSearchParams(location.search).get('chapter')==='2';
  const key=preview?'crock.chapter2.preview.v1':'crock.chapter2.story.v1';
- const nox='assets/chapter2/nox.png',litRoom='chapter2-art/lab-clutter-v6.png',darkRoom='chapter2-art/lab-dark-smallbulb.png';
- const overhead='chapter2-art/desk-two-sheets-matte.png',sideDoor='chapter2-art/side-door-clinic.png';
- const galleryRoom='chapter2-art/storeroom.png',passage='chapter2-art/passage.png';
- const art=['assets/chapter2-refined/painting-1.png','assets/chapter2-refined/painting-2.png','assets/chapter2-refined/painting-3.png','assets/chapter2-refined/painting-4.png'];
+ const nox='seaside/nox.png',litRoom=ResearchRoom.floorArt;
+ const overhead='seaside/desk-docs.png',sideDoor='seaside/side-door.png';
+ const galleryRoom='seaside/gallery-wall.png';
+ const art=['seaside/art-1.png','seaside/art-2.png','seaside/art-3.png','seaside/art-4.png'];
+ // 与第三章共用同一张 1672 × 941 研究室画稿。
+ const labAnalyzer={path:SceneTrace.extras.lab.path,rect:SceneTrace.extras.lab.rect.map((n,i)=>n*100/(i%2?941:1672))};
  const paintingNames=['两界','烽火','盟约','开业'];
  const fullGoal='研究目标变更为消除怪物能力';
  const symptoms='非自主穿墙；外部机械振动引起身体不稳。';
@@ -4212,42 +4249,31 @@ window.Chapter2=(()=>{
   catch{ItemNotice.show('第二章暂时只保存在本页。')}
  }
  function action(text,id){DialogueJournal.action(text,id)}
- async function roomTravel(step){if(root.dataset.travelling)return;root.dataset.travelling='true';await SceneCurtain.cover(()=>{state.step=step;state.line=0;state.pageId=null;save();render(null,{deferDialogue:true})});delete root.dataset.travelling;if(active&&state.step===step)playLines(step,sequences[step]);}
+ async function roomTravel(step){
+  if(root.dataset.travelling)return;
+  root.dataset.travelling='true';
+  const artSet=step==='galleryArrival'?[galleryRoom,...art]:ResearchRoom.assets();
+  const ready=Promise.all(artSet.map(src=>PixelArt.prepare(src)));
+  try{
+   await SceneCurtain.cover(async()=>{
+    await ready;if(!active)return;
+    state.step=step;state.line=0;state.pageId=null;save();render(null,{deferDialogue:true});
+   });
+  }finally{delete root.dataset.travelling}
+  if(active&&state.step===step)playLines(step,sequences[step]);
+ }
  function transition(step){state.step=step;state.line=0;state.pageId=null;save();render()}
  const btn=(text,cls,click)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;if(['放回桌上','再看字迹','回到诊疗室','返回主菜单'].includes(text)){b.dataset.sceneBack='';b.dataset.sceneBackLabel=text}b.onclick=click;return b};
  function tool(text,click){return btn(text,'ch2-button',click)}
- function item(id,name,inspect){GameState.addItem({id,name,icon:'assets/report-icon.svg',inspect})}
+ function item(id,name,inspect){GameState.addItem({id,name,icon:'seaside/report.png',inspect})}
  function readCompleteRecord(){InventoryUI.read('完整实验记录',recordPaper('full'),{type:'lab-archive'})}
  function recordItem(){item('zero_record','完整实验记录',readCompleteRecord)}
  function recipeItem(){Chapter1.collectManual()}
- function point(name,x,y,w,h,click,glow=true,outline=null){
+ function point(name,id,click,glow=true){
   const b=btn('','ch2-point'+(glow?' marked':''),()=>{if(!GameClock.paused)click()});
-  if(glow)b.aura=markTarget(name,x,y,w,h,outline);
-  else if(name==='查看电脑病历'||name==='检测治疗留样'){
-   const aura=markTarget(name,x,y,w,h,outline);aura.setAttribute('visibility','hidden');
-   const show=()=>aura.setAttribute('visibility','visible'),hide=()=>aura.setAttribute('visibility','hidden');
-   b.onpointerenter=b.onfocus=show;b.onpointerleave=b.onblur=hide;
-  }
-  b.setAttribute('aria-label',name);Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});root.append(b);return b;
- }
- function markTarget(name,x,y,w,h,outline){
-  const ns='http://www.w3.org/2000/svg';
-  const svg=document.createElementNS(ns,'svg');svg.classList.add('ch2-aura');
-  svg.setAttribute('viewBox','0 0 1672 941');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');
-  const id={'打开电脑':'computer','查看电脑病历':'computer','检测治疗留样':'medicine_analyzer','打开配药柜':'dispensary'}[name];
-  const original=id&&document.querySelector('[data-aura-for="'+id+'"]');
-  const g=original?original.cloneNode(true):document.createElementNS(ns,'g');
-  g.removeAttribute('data-aura-for');g.setAttribute('class','object-aura next-object');
-  if(!original){
-   const shape=document.createElementNS(ns,outline?.paths?'path':'polygon');
-   if(outline?.paths)shape.setAttribute('d',outline.paths);
-   else {
-    const corners=outline||[[5,5],[95,5],[95,95],[5,95]];
-    shape.setAttribute('points',corners.map(([u,v])=>[(x+w*u/100)*16.72,(y+h*v/100)*9.41].join(',')).join(' '));
-   }
-   shape.setAttribute('fill','white');shape.setAttribute('filter','url(#pixel-aura)');g.append(shape);
-  }
-  svg.append(g);root.append(svg);return svg;
+  b.setAttribute('aria-label',name);root.append(b);
+  SceneTrace.light(root,b,id,glow);
+  return b;
  }
  function cue(text){
   if(suppressCue||Dispensary.active||StoryPrompt.active)return;
@@ -4262,12 +4288,19 @@ window.Chapter2=(()=>{
   let scenery=root.querySelector('.ch2-scenery');
   if(!image){scenery?.remove();return}
   if(!scenery){scenery=document.createElement('div');scenery.className='ch2-scenery';scenery.setAttribute('aria-hidden','true');root.prepend(scenery)}
-  scenery.style.setProperty('--scene-art','url("'+image+'")');scenery.classList.toggle('clutter-dark-room',image===darkRoom&&!state.lit);
+  scenery.dataset.room=image===litRoom?'lab':image===overhead?'desk':'';
+  scenery.style.setProperty('--scene-art','url("'+image+'")');scenery.classList.toggle('clutter-dark-room',image===litRoom&&!state.lit);
+  scenery.classList.toggle('research-lamp-on',image===litRoom&&state.lit);
+  if(image===litRoom&&!scenery.querySelector('.still-props'))ResearchRoom.decorate(scenery);
  }
  function ghost(pose='seated'){
   let img=root.querySelector('.ch2-ghost');
-  if(!img){img=new Image();img.src=nox;img.alt='Nox，戴着星纹兜帽的幽灵';root.append(img)}
-  img.style.removeProperty('opacity');img.className='ch2-ghost '+pose;return img;
+  if(!img){img=new Image();img.alt='Nox，系红领结的幽灵';root.append(img)}
+  if(!img.classList.contains(pose)){
+   img.src=pose==='at-door'?'seaside/nox-right.png':pose==='through-wall'?'seaside/nox-left.png':nox;
+   img.style.removeProperty('opacity');img.className='ch2-ghost '+pose;
+  }
+  return img;
  }
  async function drift(frames,duration){
   const img=root.querySelector('.ch2-ghost');if(!img)return;
@@ -4275,20 +4308,11 @@ window.Chapter2=(()=>{
   const flight=GameClock.animate(img,frames,{duration,easing:'ease-in-out',fill:'forwards'});
   await flight.finished;img.style.opacity=frames.at(-1).opacity;flight.cancel();
  }
- // Keep the whole sprite above the dialogue even on short landscape screens.
- function fitGhost(){
-  const img=root.querySelector('.ch2-ghost'),dialogue=document.querySelector('#dialogue');
-  if(!img||dialogue.hidden)return;
-  const bounds=root.getBoundingClientRect(),top=dialogue.getBoundingClientRect().top;
-  const reserve=Math.max(0,bounds.bottom-top+8);
-  img.style.setProperty('--dialogue-clearance',reserve+'px');
- }
- const ghostLayout=new ResizeObserver(fitGhost);
- ghostLayout.observe(root);ghostLayout.observe(document.querySelector('#dialogue'));
- window.addEventListener('narrative:line',fitGhost);
  function pictureWall(){
   backdrop(galleryRoom);const rail=document.createElement('div');rail.className='painting-rail';
-  state.order.forEach((picture,i)=>{
+  // 直接预览已开门的场景也要保持解谜后的顺序，不改存档中的排序。
+  const solved=['secret','entrance'].includes(state.step);
+  (solved?[0,1,2,3]:state.order).forEach((picture,i)=>{
    const b=btn('','gallery-frame',()=>{if(suppressClick||state.step!=='frames')return;examine(i)});
    b.draggable=state.step==='frames';b.setAttribute('aria-label','查看画框「'+paintingNames[picture]+'」');b.dataset.slot=i;
    const img=new Image();img.src=art[picture];img.alt=paintingNames[picture];img.draggable=false;b.append(img);
@@ -4300,20 +4324,31 @@ window.Chapter2=(()=>{
    if(selected!==null){b.classList.toggle('picked',selected===i);b.onclick=()=>swap(selected,i)}
    rail.append(b);
   });root.append(rail);
-  if(['secret','entrance'].includes(state.step)){
-   const recess=document.createElement('div');recess.className='secret-recess';
-   const frames=[...rail.children];
-   for(const column of [0,1]){
-    const panel=document.createElement('div');
-    panel.className='secret-panel '+(column===0?'hinge-left':'hinge-right');
-    for(const index of [column*2,column*2+1]){
+  if(solved)rail.before(slidingWall([...rail.children],state.step==='entrance'));
+ }
+ function slidingWall(frames,opened){
+  const recess=document.createElement('div');recess.className='secret-recess';
+  if(opened)recess.classList.add('opened');
+  for(const column of [0,1]){
+   const panel=document.createElement('div');
+   panel.className='secret-panel '+(column===0?'hinge-left':'hinge-right');
+   for(const i of [column*2,column*2+1]){
+    const frame=frames[i];
+    if(frame.parentNode){
      const spacer=document.createElement('i');spacer.className='frame-spacer';
-     frames[index].replaceWith(spacer);panel.append(frames[index]);frames[index].disabled=true;
+     frame.replaceWith(spacer);frame.disabled=true;
     }
-    recess.append(panel);
+    panel.append(frame);
    }
-   rail.before(recess);if(state.step==='entrance')recess.classList.add('opened');
+   recess.append(panel);
   }
+  return recess;
+ }
+ function galleryRevisit(){
+  return slidingWall(art.map((src,i)=>{
+   const frame=document.createElement('div'),img=new Image();frame.className='gallery-frame';
+   img.src=src;img.alt=paintingNames[i];frame.append(img);return frame;
+  }),true);
  }
  function swap(from,to){
   if(state.step!=='frames'||GameClock.paused||NarrativeDialogue.active)return;selected=null;if(from===to){render();return}
@@ -4323,7 +4358,7 @@ window.Chapter2=(()=>{
   if(state.order.every((v,i)=>v===i))openPassage();
   else render('没有反应。')
  }
- function openPassage(){selected=dragFrom=null;ClinicAudio.unlock();transition('secret')}
+ function openPassage(){selected=dragFrom=null;ItemNotice.dismiss('没有反应。');ClinicAudio.unlock();transition('secret')}
  function skipPuzzle(){
   if(GameClock.paused||StoryPrompt.active||NarrativeDialogue.active)return;
   if(state.step==='frames'){
@@ -4407,7 +4442,7 @@ window.Chapter2=(()=>{
  }
  function formulary(){
   const paper=document.createElement('article');paper.className='lab-paper formula-sheet';
-  paper.innerHTML='<header><h1>辅助原料配方</h1></header><dl><div><dt><img src="assets/cabinet-bottles/vitality.png" alt="活力药瓶"><span>活力<small>原料 05</small></span></dt><dd>3 mL</dd></div><div><dt><img src="assets/cabinet-bottles/senses.png" alt="感官增强药瓶"><span>感官增强<small>原料 04</small></span></dt><dd>1 mL</dd></div></dl><footer>★ 配制方法　 加热 → 装瓶 → 封装</footer>';return paper;
+  paper.innerHTML='<header><h1>辅助原料配方</h1></header><dl><div><dt><img src="seaside/vitality.png" alt="活力药瓶"><span>活力<small>原料 05</small></span></dt><dd>3 mL</dd></div><div><dt><img src="seaside/senses.png" alt="感官增强药瓶"><span>感官增强<small>原料 04</small></span></dt><dd>1 mL</dd></div></dl><footer>★ 配制方法　 加热 → 装瓶 → 封装</footer>';return paper;
  }
  function overlay(paper){
   const wrap=document.createElement('div');wrap.className='lab-inspector';const controls=document.createElement('nav');controls.className='lab-actions';wrap.append(paper,controls);root.append(wrap);return controls;
@@ -4427,10 +4462,6 @@ window.Chapter2=(()=>{
   if(NarrativeDialogue.active)return;
   thought('old-analyzer','这台旧药剂分析仪积了好多灰……现在还不知道该怎么用。');
  }
- function addDust(){
-  const dust=document.createElement('div');dust.className='research-dust';dust.setAttribute('aria-hidden','true');
-  for(let i=0;i<24;i++){const mote=document.createElement('i');mote.style.cssText='left:'+((i*37+13)%100)+'%;top:'+((i*23+7)%100)+'%;animation-delay:-'+(i*.77)+'s;';dust.append(mote)}root.append(dust);
- }
  function deskView(){
   root.classList.add('research-desk');
   const formula=['formula','learned'].includes(state.step);
@@ -4440,15 +4471,15 @@ window.Chapter2=(()=>{
   const interactive=['papers','record','research','formula'].includes(state.step);
   if(!interactive)return;
   if(!state.recordDone)observeInk();
-  const lamp=point(state.lit?'关闭台灯':'打开台灯',4,2,22,38,()=>{
+  const lamp=point(state.lit?'关闭台灯':'打开台灯','overheadLamp',()=>{
    if(state.recordDone){light();render();return}
    lampInPaper();
   },false);lamp.classList.add('desk-lamp');lamp.title=state.lit?'关闭台灯':'打开台灯';
-  point('旧药剂分析仪',73,1,25,37,inspectOldAnalyzer,false);
+  point('旧药剂分析仪','overheadAnalyzer',inspectOldAnalyzer,false);
   const nav=document.createElement('nav');nav.className='desk-actions';root.append(nav);
   if(!state.recordDone&&state.seenLit&&state.seenDark)nav.append(tool('整理记录',()=>{action('开始整理实验记录。');transition('answers')}));
   if(state.recordDone&&!formula)nav.append(tool('查看辅助原料配方',()=>{if(!state.lit)light();action('翻看了桌上的辅助原料药方。');transition('formula')}));
-  if(formula)nav.append(tool('收录药方',()=>{
+  if(formula&&state.lit)nav.append(tool('收录药方',()=>{
    if(!state.recordDone||!state.lit)return;
    GameState.flags.labRecipes=state.recipes=true;recipeItem();action('获得了「活力」和「感官增强」药方。','ch2-formula');
    ItemNotice.show('活力与感官增强已收录至药方');ClinicAudio.unlock();transition('learned');
@@ -4467,23 +4498,22 @@ window.Chapter2=(()=>{
  }
  function clinicNode(stage){
   if(stage==='nextRoom'){backdrop(sideDoor);return}
-  if(stage==='arrival'&&!state.line){backdrop('assets/scene345/door-closed.png');ghost('at-door')}
+  if(stage==='arrival'&&!state.line){backdrop('seaside/door.png');ghost('at-door')}
   else if(stage==='crossing'){const n=ghost('through-wall');if(!state.line)n.style.opacity='0'}
-  else if(!['title','nextRoom','done'].includes(stage))ghost();
+  else if(!['title','nextRoom','done'].includes(stage)){
+   const n=ghost();
+   // 读档恰好落在玩家发言或记录病历时，也接上 Nox 上一句的表情。
+   if(!n.dataset.mood&&stage!=='missing'&&(stage!=='arrival'||state.line>1))PatientEmotion.nox(n,sequences.arrival.at(-1)[1]);
+  }
   if(['observe','medical','brew','dose','treated','crossing','nextRoom'].includes(stage)&&state.recorded&&stage!=='medical'&&stage!=='crossing'&&stage!=='treated')
-   point('查看电脑病历',13,55,23,29,()=>ComputerScene.open(),false);
+   point('查看电脑病历','computer',()=>ComputerScene.open(),false);
  }
  function treatmentLines(){
   return state.dose.medicine==='stabilizer'?[['player','我会帮助你学会控制穿墙，减少环境对你的影响。'],['Nox','好像感觉又拥有对我身体的控制能力了……'],['Nox','太好了，这样我就能慢慢学会控制它了。']]:
    [['player','这瓶药会降低你穿墙的能力，减少意外。'],['Nox','身体没有刚才那么飘了，不过想穿过去的感觉也变弱了。'],['Nox','希望至少能让我安心工作吧。']];
  }
  async function machineReaction(){
-  const img=root.querySelector('.ch2-ghost');if(!img)return;
-  img.classList.add('reacting');ClinicAudio.printer();
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const frames=reduced?[{opacity:1},{opacity:.55},{opacity:1}]:Array.from({length:9},(_,i)=>({opacity:i%2?.12:1,transform:i%2?'translateY(-6px)':'translateY(0)',offset:i/8}));
-  await GameClock.animate(img,frames,{duration:reduced?500:1600,easing:'linear'}).finished;
-  img.classList.remove('reacting');img.style.opacity='1';
+  await MachineActivity.react(root.querySelector('.ch2-ghost'),'printer');
  }
  async function playLines(stage,lines){
   if(stage==='secret'){
@@ -4492,29 +4522,38 @@ window.Chapter2=(()=>{
    ClinicFoley.play('wood-door',.82);
    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
     const panels=[...door.children];
-    await Promise.all(panels.map((panel,i)=>GameClock.animate(panel,[
-     {transform:'rotateY(0deg)'},{transform:'rotateY('+(i?-3:3)+'deg)',offset:.13},
-     {transform:'rotateY('+(i?-78:78)+'deg)'}
-    ],{duration,easing:'cubic-bezier(.32,.05,.26,1)',fill:'forwards'}).finished));
+    // 两块墙板连画在同一条水平轨道上滑动。终点与读档、回看共用。
+    await Promise.all(panels.map(panel=>GameClock.animate(panel,[
+     {transform:'translateX(0)'},{transform:'translateX(var(--gallery-travel))'}
+    ],{duration,easing:'cubic-bezier(.42,.07,.23,1)',fill:'forwards'}).finished));
    }else await GameClock.wait(duration);
    door.classList.add('opened');
    await GameClock.wait(850);
   }
   if(['ink','discovery','solved','galleryArrival','learned'].includes(stage))await GameClock.wait(1850);
   for(;state.line<lines.length;state.line++){
-   const [speaker,text,effect]=lines[state.line];save();if(stage==='galleryArrival'&&state.line===1){await NarrativeDialogue.hide();await GameClock.wait(3000)}if(speaker==='Nox')window.PatientEmotion?.nox(root.querySelector('.ch2-ghost'),text);
+   const [speaker,text,effect]=lines[state.line];save();if(stage==='galleryArrival'&&state.line===1){await NarrativeDialogue.hide();await GameClock.wait(3000)}
    if(effect==='sit'){
-    if(root.querySelector('.ch2-ghost.at-door'))await drift([{opacity:1},{opacity:0,transform:'translate(-8%,2%)'}],360);
-    backdrop(null);ghost();await drift([{opacity:0,transform:'translate(5%,1%)'},{opacity:1,transform:'none'}],480);
+    const entering=root.querySelector('.ch2-ghost.at-door');
+    if(entering)await drift([{opacity:1},{opacity:0,transform:'translate(-8%,2%)'}],360);
+    const seated=ghost();if(entering)seated.style.opacity='0';
+    await PatientEmotion.nox(seated,text);if(!seated.isConnected)return;
+    backdrop(null);
+    if(entering)await drift([{opacity:0,transform:'translate(5%,1%)'},{opacity:1,transform:'none'}],480);
    }
+   if(speaker==='Nox'&&effect!=='sit')await PatientEmotion.nox(root.querySelector('.ch2-ghost'),text);
    if(effect==='vanish'){
-    await NarrativeDialogue.hide();ghost();await machineReaction();
+    const profile=ghost(),ready=PixelArt.prepare('seaside/nox-side.png');
+    await NarrativeDialogue.hide();await machineReaction();
+    const url=await ready;if(!profile.isConnected)return;
+    profile.src=url;
     const distance=root.clientWidth*.25;
     await drift([{opacity:1},{opacity:.7,transform:'translate('+distance*.65+'px,-4%)',offset:.7},{opacity:0,transform:'translate('+distance+'px,-4%)'}],1100);
     await GameClock.wait(1000);
    }
    if(effect==='return'){
-    await NarrativeDialogue.hide();await GameClock.wait(650);
+    await NarrativeDialogue.hide();
+    await Promise.all([GameClock.wait(650),PixelArt.prepare('seaside/nox-left.png')]);
     ghost('through-wall');
     await drift([{opacity:0,transform:'translate(8%,-2%)'},{opacity:1,transform:'none'}],700);
     ClinicFoley.play('sneeze');
@@ -4539,69 +4578,89 @@ window.Chapter2=(()=>{
  }
  function warmNext(step){
   switch(step){
-   case 'title':PixelArt.warm('assets/scene345/door-closed.png',nox);break;
+   case 'title':PixelArt.warm('seaside/door.png','seaside/nox-right.png',nox);break;
+   case 'arrival':PixelArt.warm('seaside/nox-worried.png','seaside/nox-smile.png');break;
+   case 'treated':case 'missing':PixelArt.warm('seaside/nox-side.png','seaside/nox-left.png',sideDoor,galleryRoom,...art);break;
    // The paintings total about 15 MB. Start during Nox's dialogue, door first.
-   case 'treated':case 'missing':case 'crossing':PixelArt.warm(sideDoor,galleryRoom,...art);break;
+   case 'crossing':PixelArt.warm(sideDoor,galleryRoom,...art);break;
    case 'nextRoom':PixelArt.warm(galleryRoom,...art);break;
-   case 'galleryArrival':case 'frames':PixelArt.warm(passage,darkRoom);break;
-   case 'secret':case 'entrance':PixelArt.warm(darkRoom);break;
-   case 'labArrival':case 'lamp':PixelArt.warm(litRoom);break;
-   case 'paperDiscovery':case 'papers':PixelArt.warm(overhead,'assets/polish16/aged-paper.png');break;
+   case 'galleryArrival':case 'frames':
+   case 'secret':case 'entrance':PixelArt.warm(...ResearchRoom.assets());break;
+   case 'labArrival':case 'lamp':PixelArt.warm(overhead);break;
+   case 'paperDiscovery':case 'papers':PixelArt.warm(overhead,'seaside/paper.png');break;
    case 'learned':case 'appointment':case 'notice':Chapter3.warmVisit(3);break;
    default:Clinic.warmFor(step);
   }
  }
+ function roomFor(step){
+  if(['research','ink','discovery','record','answers','solved','formula','learned'].includes(step))return 'desk';
+  if(['labArrival','darkness','lamp','paperDiscovery','papers','appointment','notice'].includes(step))return 'lab';
+  return '';
+ }
  function render(message,{deferDialogue=false}={}){
-  VisitAppointment.clear();renderVersion++;GameClock.clearTimeout(hintTimer);SceneTask.hide();root.replaceChildren();root.className='';root.hidden=false;
+  const seated=['diagnosis','observe','medical','brew','dose','treated','missing'].includes(state.step)&&root.querySelector('.ch2-ghost.seated');
+  VisitAppointment.clear();renderVersion++;GameClock.clearTimeout(hintTimer);SceneTask.hide();
+  // 对话时保留幽灵节点。开关灯时保留已解码的同一张画和静物，不先闪出空场景。
+  const lab=roomFor(state.step),keep=seated||(lab&&root.querySelector('.ch2-scenery[data-room="'+lab+'"]'));
+  if(keep){for(const child of Array.from(root.children))if(child!==keep)child.remove()}
+  else root.replaceChildren();
+  root.className='';root.hidden=false;
   if(state.step==='darkness')state.step='lamp';
   const documentView=false;
   const host=documentView?document.body:document.querySelector('#scene');
   if(root.parentNode!==host)host.append(root);
   root.classList.toggle('document-view',documentView);
-  const s=state.step;root.dataset.step=s;backdrop(null);
+  const s=state.step;root.dataset.step=s;root.style.backgroundImage='none';
   warmNext(s);
   const gallery=['galleryArrival','frames','secret','entrance'].includes(s);
-  const lab=['labArrival','darkness','lamp','paperDiscovery','papers','ink','discovery','record','answers','solved','research','formula','learned','appointment','notice'].includes(s);
   state.mapSeen={clinic:true,...state.mapSeen};
   if(gallery||lab||s==='done')state.mapSeen.gallery=true;
   if(lab||s==='done')state.mapSeen.lab=true;
   if(!['observe','medical','brew','nextRoom','entrance','lamp','papers','appointment'].includes(s))window.ClinicMap?.hide();
   else window.ClinicMap?.show({current:gallery?'gallery':lab?'lab':'clinic',discovered:state.mapSeen});
   if(gallery)pictureWall();
-  else if(['research','ink','discovery','record','answers','solved','formula','learned'].includes(s)){
+  else if(lab==='desk'){
    backdrop(overhead);root.classList.toggle('unlit-desk',!state.lit);
-  }else if(lab)backdrop(state.lit?litRoom:darkRoom);else clinicNode(s);
-  if(['ink','record','discovery','solved','research','formula','learned'].includes(s))deskView();
-  if(lab)addDust();
+  }else if(lab)backdrop(litRoom);else clinicNode(s);
+  if(lab==='desk'&&s!=='answers')deskView();
   if(s==='frames'||(!state.recordDone&&['lamp','papers','record','answers'].includes(s))){
    const skip=tool('跳过小游戏',skipPuzzle);skip.classList.add('game-skip','chapter-puzzle-skip');root.append(skip);
   }
-  if(['labArrival','lamp','appointment'].includes(s))point('旧药剂分析仪',54,32,15,23,inspectOldAnalyzer,false);
-  if(['observe','medical','brew'].includes(s))point('检测治疗留样',20,32,20,13,()=>AnalyzerScene.open(),false);
+  if(['labArrival','lamp','appointment'].includes(s))point('旧药剂分析仪','lab',inspectOldAnalyzer,false);
+  if(['observe','medical','brew'].includes(s))point('检测治疗留样','medicine_analyzer',()=>AnalyzerScene.open(),false);
   if(sequences[s]||s==='treated'){if(!deferDialogue)playLines(s,sequences[s]||treatmentLines());return}
   switch(s){
-   case 'title':SceneCurtain.title('第二章',()=>{},{delayBefore:2400,reveal:'fade'}).then(()=>transition('arrival'));break;
+   case 'title':SceneCurtain.title('第二章',async()=>{
+    await Promise.all(['seaside/door.png','seaside/nox-right.png'].map(src=>PixelArt.prepare(src)));
+    if(!active||state.step!=='title')return;
+    state.step='arrival';state.line=0;state.pageId=null;save();render(null,{deferDialogue:true});
+   },{delayBefore:2400,reveal:'fade'}).then(()=>{if(active&&state.step==='arrival')playLines('arrival',sequences.arrival)});break;
    case 'observe':transition('medical');break;
    case 'medical':
-    idle(2000,()=>cue('点击电脑打开病历，记录本次症状。'));point('打开电脑',13,55,23,29,()=>ComputerScene.open());break;
+    idle(2000,()=>cue('点击电脑打开病历，记录本次症状。'));point('打开电脑','computer',()=>ComputerScene.open());break;
    case 'brew':
-    idle(2000,()=>cue('根据本次症状，在配药柜中配制药剂。'));point('打开配药柜',4,11,15,40,()=>Dispensary.open());break;
+    idle(2000,()=>cue('根据本次症状，在配药柜中配制药剂。'));point('打开配药柜','dispensary',()=>Dispensary.open());break;
    case 'dose':break;
    case 'nextRoom':
-    point('前往隔壁房间',35,4,30,87,()=>{action('前往隔壁房间。');roomTravel('galleryArrival')},false);
+    point('前往隔壁房间','door',()=>{action('前往隔壁房间。');roomTravel('galleryArrival')},false);
     idle(8000,()=>cue('前往隔壁房间。'));break;
    case 'frames':
     if(message)ItemNotice.show(message);
     if(selected!==null)idle(6000,()=>cue('选择想与它交换位置的画作。'));
     else startHints([[8,'这些画的顺序……好像和诊所历史记录里不太一样。',true],[19,'拖动两幅画可以交换位置。']]);break;
    case 'entrance':
-    point('进入隐藏研究室',31,18,38,70,()=>{action('穿过画后的暗道，走进了隐藏研究室。');roomTravel('labArrival')},false);
+    point('进入隐藏研究室','entrance',()=>{action('穿过画后的暗道，走进了隐藏研究室。');roomTravel('labArrival')},false);
     idle(9000,()=>cue('画后露出了一条通道。'));break;
    case 'lamp':
-    point('台灯',31,32,11,22,()=>{if(!state.lit)light();transition('paperDiscovery')},false);
+    point('台灯','lamp',()=>{if(!state.lit)light();transition('paperDiscovery')},false);
     darkReminder();break;
    case 'papers':
-    point('查看桌上的两张纸',36,50,17,7,()=>{state.seenIntro=true;observeInk();action('查看了桌上的实验记录。');transition('ink')},true,{paths:'M 633 506 L 672 479 L 762 483 L 725 512 Z M 759 507 L 793 481 L 881 484 L 853 515 Z'});idle(5000,()=>cue('点击桌上的纸张，看看上面写了什么。'));break;
+    point('查看桌上的两张纸','papers',async()=>{
+     const v=renderVersion;
+     await PixelArt.prepare(overhead,'high');
+     if(v!==renderVersion||!active||GameClock.paused)return;
+     state.seenIntro=true;observeInk();action('查看了桌上的实验记录。');transition('ink');
+    },true);idle(5000,()=>cue('点击桌上的纸张，看看上面写了什么。'));break;
    case 'research':
     idle(2000,()=>thought('research-2','记录旁边还压着一份辅助原料配方。'));
     break;
@@ -4664,7 +4723,6 @@ window.Chapter2=(()=>{
   await NarrativeDialogue.say({id:row.id,speaker:'player',text:row.text});
   await NarrativeDialogue.hide();
   if(state.step==='research'){
-   root.querySelector('.ch2-aura')?.setAttribute('visibility','visible');
    idle(10000,()=>cue('也许该翻看另一张纸了。'));
   }else if(state.step==='lamp')darkReminder();
   else if(state.step==='record')render();
@@ -4672,7 +4730,8 @@ window.Chapter2=(()=>{
  function reopenPainting(name){
   const slot=state.order.indexOf(paintingNames.indexOf(name));if(slot>=0)examine(slot);
  }
- return {bookmark,reopenPainting,revisitThought,preview,saved,start,save,report,give,awaitDose:()=>transition('dose'),remix:()=>transition('brew'),
+ return {labAnalyzer,bookmark,reopenPainting,revisitThought,preview,saved,start,save,report,give,awaitDose:()=>transition('dose'),remix:()=>transition('brew'),
+  galleryRevisit,
   get galleryArt(){return [galleryRoom,...art]},
   clear:()=>{try{StoryStorage.removeItem(key)}catch{}},stop:()=>{active=false;renderVersion++;GameClock.clearTimeout(hintTimer);root.hidden=true;document.body.classList.remove('in-chapter-two')},get active(){return active},get dose(){return state?.dose},get step(){return state?.step}};
 })();
@@ -4680,67 +4739,92 @@ window.Chapter2=(()=>{
 /* chapter3-data.js */
 // Dialogue follows 完整脚本.docx, Chapter 3. Names use the established Latin spelling.
 window.ThirdChapterVisits={
-3:{name:'Vitra',portrait:'assets/pixel-unified-v1/vitra-neutral.png',kind:'美杜莎 · 第一次复诊',previous:1,symptoms:['非自主石化','持续视力衰退','动态目标辨识困难'],intro:[
+3:{name:'Vitra',portrait:'seaside/vitra-spec-neutral.png',kind:'美杜莎 · 第一次复诊',previous:1,symptoms:['非自主石化','持续视力衰退','动态目标辨识困难'],intro:[
  ['我可以一定程度上控制自己的能力了，但我还没有通过公司的评估……','我通过评估了，但感觉我的小蛇们最近精神不佳，而且我的眼睛也越来越差……'],
  ['Vitra','现在连电脑上的字都看不清，有时候移动的画面也跟不上。'],['player','休息之后呢？'],['Vitra','还是会模糊。而且有些时候我以为自己已经可以控制我的能力了，我还是会不小心石化别人。'],['player','那我根据你的情况重新配药吧。']],
  stable:[['player','这次会帮助你重新控制石化能力，也会缓解视力和感知的状况。'],['Vitra','只要能正常看清东西，我愿意再试试看。']],
  suppress:[['player','这次会进一步降低石化能力，同时改善你目前的身体不适。'],['Vitra','希望这次之后，我的工作和生活都能恢复正常吧。']]},
-4:{name:'Nox',portrait:'assets/chapter2/nox.png',kind:'幽灵 · 第一次复诊',previous:2,symptoms:['能力控制异常','持续疲劳','伤口无法愈合'],intro:[
+4:{name:'Nox',portrait:'seaside/nox.png',kind:'幽灵 · 第一次复诊',previous:2,symptoms:['能力控制异常','持续疲劳','伤口无法愈合'],intro:[
  ['我感觉比之前好多了，偶尔还可以主动穿墙。不过工作时还是要一直集中精神确保自己不会意外穿墙，特别累……','我已经很少意外穿墙了，但有时候连自己想穿也穿不过去，工作一天下来特别累……'],['Nox','还有，你看这里。我被机器划到后一直没有愈合。']],
  stable:[['player','这个药会继续帮助你控制能力，同时也会减缓疲劳和帮助伤口愈合。'],['Nox','好。等身体舒服一点儿，我再练习怎么控制它。']],
  suppress:[['player','这次会降低穿墙能力，也会处理你的疲劳和伤口。'],['Nox','希望我以后不会在睡觉的时候掉到地板下面去……虽然我还是很想保留我穿墙的能力。']]},
-5:{name:'Vitra',portrait:'assets/pixel-unified-v1/vitra-neutral.png',kind:'美杜莎 · 第二次复诊',previous:3,symptoms:['石化能力控制异常','持续视力问题','强光刺激','紧张情绪'],intro:[
+5:{name:'Vitra',portrait:'seaside/vitra-spec-neutral.png',kind:'美杜莎 · 第二次复诊',previous:3,symptoms:['石化能力控制异常','持续视力问题','强光刺激','紧张情绪'],intro:[
  ['现在石化比以前好控制了，视力也好了一些，但还没有完全恢复。','这次公司给我的评估分数更高了，可我的蛇不怎么动了，眼睛还是经常模糊。'],['Vitra','最近公司让我重新负责展示工作。会议室的投影灯一开，眼睛就很不舒服。我还是会因为担心再次伤到别人而紧张。']],
  stable:[['player','这次会针对你的视力、光线刺激和紧张分别处理，继续让你掌握自己的能力。'],['Vitra','好的，嘶嘶。']],
  suppress:[['player','这次会降低石化强度，同时处理你的其他症状。'],['Vitra','好的，嘶嘶。']]},
-6:{name:'Nox',portrait:'assets/chapter2/nox.png',kind:'幽灵 · 第二次复诊',previous:4,symptoms:['穿墙能力控制异常','外部机械振动引起身体不稳','持续性疲劳','身体边界感知迟钝'],intro:[
+6:{name:'Nox',portrait:'seaside/nox.png',kind:'幽灵 · 第二次复诊',previous:4,symptoms:['穿墙能力控制异常','外部机械振动引起身体不稳','持续性疲劳','身体边界感知迟钝'],intro:[
  ['我的伤口痊愈了！现在比之前更能控制身体了。但是工作环境一复杂，还是会有问题。','我的伤口痊愈了！可是我最近想穿墙的时候总是做不到，经常得像人类一样找门，好不方便吧……'],['Nox','机器运转的时候还是会影响我，工作一会儿就很累。'],['Nox','而且我分不清什么时候可以穿过桌子或者墙，有时候都撞上去了，好痛吧……']],
  stable:[['player','我会继续改善你对身体的控制，同时让你更容易感知周围环境。'],['Nox','太好啦。']],
  suppress:[['player','这个药会进一步降低你的穿墙反应，同时改善疲劳和感知困难。'],['Nox','我明白了……那我到时候是不是没有穿墙能力了……']]}
 };
 ;
 /* clinic-map-art.js */
-// Hand-drawn SVG furniture keeps the map sharp at every display size.
+// A fold-out clinic plan. The viewBox and artwork always stop at explored rooms.
 window.ClinicMapArt=(()=>{
- const use=(id,x,y,s=1)=>`<use href="#cm-${id}" transform="translate(${x} ${y}) scale(${s})"/>`;
  const defs=`<defs>
- <pattern id="cm-tiles" width="36" height="36" patternUnits="userSpaceOnUse"><rect width="36" height="36" fill="#e9dfcc"/><path d="M36 0H0V36" fill="none" stroke="#d5c8b5" stroke-width=".7"/></pattern>
- <g id="cm-chair" stroke="#71616a" stroke-width="2.4" stroke-linejoin="round"><path d="M10 10V5L15 0H43L48 5V10" fill="#a69987"/><path d="M8 12L13 7H45L50 12V48L45 55H13L8 48Z" fill="#c8bca6"/><path d="M14 17H44V43H14Z" fill="#d5cab5"/><path d="M8 24H2V43H9M50 24H56V43H49M15 55V60H43V55" fill="#ab9c87"/></g>
- <g id="cm-cabinet" stroke="#74646a" stroke-width="2.5"><path d="M0 0H58V108H0Z" fill="#ad9d87"/><path d="M4 6H54V17H4Z" fill="#c5b79d"/><path d="M6 21H52V93H6Z" fill="#776e65"/><path d="M8 54H50M8 83H50" stroke="#c0af8f" stroke-width="5"/><g fill="#d3c6a5"><path d="M14 28H21V34L24 37V49H11V37L14 34Z"/><path d="M34 28H41V34L44 37V49H31V37L34 34Z"/><path d="M16 63H23V69L26 72V79H13V72L16 69Z"/><path d="M35 62H42V67L45 70V79H32V70L35 67Z"/></g><path d="M6 98H52" stroke="#d4c5ab"/></g>
- <g id="cm-drawers" stroke="#78666a" stroke-width="2.4"><rect width="56" height="133" fill="#a79783"/><path d="M4 5H52V38H4ZM4 45H52V79H4ZM4 86H52V125H4Z" fill="#c4b39a"/><path d="M22 17H35V23H22ZM22 58H35V64H22ZM22 100H35V106H22Z" fill="#e5d8bd"/><path d="M7 10H49M7 50H49M7 91H49" stroke="#d7c7ac"/></g>
- <g id="cm-monitor" stroke="#71636a" stroke-width="2.2"><path d="M0 0H56L60 4V37H0Z" fill="#b3a893"/><path d="M6 6H53V28H6Z" fill="#858b8b"/><path d="M9 9H49M8 24H52" stroke="#a7aca4" stroke-width="1.2"/><path d="M23 37V43H40V37M17 44H46V48H17Z" fill="#92877a"/></g>
- <g id="cm-desk" stroke="#76646a" stroke-width="2.6"><path d="M3 18H137V103H3Z" fill="#ac987b"/><path d="M0 4L5 0H135L140 4V85L135 91H5L0 85Z" fill="#c8b69b"/><path d="M6 7H134V80H6Z" fill="#d4c5aa"/><path d="M11 86V99M129 86V99M43 94H99" stroke="#796963"/><path d="M11 75H130M114 13H128" stroke="#b6a285" stroke-width="1.3"/><rect x="10" y="-4" width="33" height="53" fill="#eee7d3"/><path d="M15 6H37M15 13H37M15 20H37M15 27H34M15 34H37" stroke="#b4a58b" stroke-width="1.2"/>${use('monitor',64,19,.85)}</g>
- <g id="cm-book" stroke="#8b796c" stroke-width="1.5"><path d="M0 2Q14-3 28 4Q42-3 56 2V37Q42 32 28 39Q14 32 0 37Z" fill="#f1e7ce"/><path d="M28 5V35"/><path d="M5 8L23 10M5 14L23 16M5 20L23 22M5 26L23 28M33 10L51 8M33 16L51 14M33 22L51 20M33 28L51 26" stroke="#bbac92" stroke-width="1"/></g>
- <g id="cm-reading-table" stroke="#76656a" stroke-width="2.5"><path d="M0 8H141V88H0Z" fill="#a8947d"/><path d="M-6 2L0-4H141L147 2V75L141 81H0L-6 75Z" fill="#c5b397"/><path d="M1 3H140V73H1Z" fill="#d4c4a8"/>${use('book',43,18)}<path d="M6 82V93M135 82V93"/></g>
- <g id="cm-analyzer" stroke="#75676d" stroke-width="2.3"><path d="M0 0H65V85L60 94H5L0 85Z" fill="#b3a68f"/><path d="M6 7H59V55H6Z" fill="#777c78"/><path d="M11 34H19L23 22L28 44L34 29L39 35H53" fill="none" stroke="#c9c7a4" stroke-width="2"/><path d="M8 62H27V78H8Z" fill="#e1d2b2"/><circle cx="42" cy="66" r="4" fill="#a8ad8d"/><circle cx="54" cy="66" r="4" fill="#c9b58e"/><path d="M36 78H59M8 87H56" stroke-width="2"/></g>
- <g id="cm-old-analyzer" stroke="#74666c" stroke-width="2.5"><path d="M0 0H111V70H0Z" fill="#b3a48e"/><path d="M6 7H47V35H6Z" fill="#8b9183"/><path d="M12 25H19L25 16L31 29L39 20" fill="none" stroke="#c7c8aa"/><path d="M57 8H104V35H57Z" fill="#a49483"/><path d="M65 11V30M77 11V30M90 11V30M100 11V30" stroke="#c6b9a1" stroke-width="5"/><path d="M6 42H38V49H6Z" fill="#d1b98f"/><circle cx="16" cy="59" r="5" fill="#ad9285"/><circle cx="35" cy="59" r="5" fill="#a3a48c"/><circle cx="61" cy="53" r="9" fill="#cfbfa4"/><circle cx="92" cy="53" r="9" fill="#cfbfa4"/><path d="M61 46V53M92 46V53"/></g>
- <g id="cm-lamp" stroke="#71636c" stroke-width="2.5" stroke-linejoin="round"><path d="M8 70H52L57 75H3Z" fill="#b8a58c"/><path d="M27 69L17 38L40 11" fill="none" stroke-width="5"/><circle cx="17" cy="38" r="4" fill="#d7c4a2"/><path d="M38 6L48 8L63 27L40 41L31 18Z" fill="#c4b193"/><path d="M43 39L63 29L80 72L45 72Z" fill="#e0c789" opacity=".6" stroke="none"/><path d="M34 16L48 10" stroke="#e1d2b3"/></g>
- <g id="cm-painting" stroke="#786971" stroke-width="2.3"><rect width="42" height="44" fill="#b4a287"/><rect x="5" y="5" width="32" height="34" fill="#ece1c7"/><path d="M11 31L20 18L27 27L31 20L34 34H10Z" fill="#a1a18b" stroke="none"/><circle cx="14" cy="14" r="4" fill="#cfb989" stroke="none"/></g>
- <g id="cm-bookcase" stroke="#77666b" stroke-width="2.4"><rect width="58" height="164" fill="#a5957f"/><path d="M5 7H53V156H5Z" fill="#766b61"/><path d="M6 48H52M6 98H52M6 148H52" stroke="#c1ad8e" stroke-width="4"/><g stroke-width="1.7" fill="#c6b79c"><path d="M11 14H18V44H11ZM21 14H28V44H21ZM31 18H39V44H31ZM40 12H47V44H40ZM11 59H18V94H11ZM20 63H27V94H20ZM30 56H37V94H30ZM40 59H47V94H40ZM11 109H18V144H11ZM21 108H28V144H21ZM31 115H39V144H31ZM40 106H47V144H40Z"/></g></g>
- <g id="cm-plant" stroke="#777264" stroke-width="2"><path d="M13 34L16 59H38L42 34Z" fill="#baa790"/><path d="M11 34H43V40H11Z" fill="#d0bda0"/><path d="M27 36V8" fill="none"/><path d="M26 30C2 33 0 14 9 14C21 15 26 30 26 30ZM29 24C49 23 54 6 44 9C35 10 29 24 29 24ZM27 21C8 15 13-2 21 1C27 7 27 21 27 21ZM27 15C26-5 40-3 38 7Z" fill="#9a9e7c"/></g>
- <g id="cm-crates" stroke="#79696b" stroke-width="2"><path d="M0 23H44V61H0ZM48 23H92V61H48ZM23-17H69V21H23Z" fill="#b6a388"/><path d="M3 25H41V34H3ZM51 25H89V34H51ZM26-14H66V-5H26Z" fill="#c9b89a"/><path d="M16 40H29V47H16ZM64 40H77V47H64ZM39 1H52V8H39Z" fill="#e3d5b6"/></g>
+ <pattern id="cm-boards" width="84" height="44" patternUnits="userSpaceOnUse">
+  <path fill="#e9c397" d="M0 0H84V44H0Z"/><path d="M0 0H84M0 22H84M18 0V22M61 22V44" fill="none" stroke="#bb8059" opacity=".46" stroke-width="1.8"/>
+  <path d="M5 29h28m-18 7h32M47 7h26" fill="none" stroke="#fff0c9" opacity=".54" stroke-width="2"/>
+ </pattern>
+ <g id="cm-cupboard" stroke="#805335" stroke-width="3">
+  <rect width="46" height="126" rx="5" fill="#a56341"/><rect x="3" y="-4" width="40" height="121" rx="3" fill="#bb7f4b"/>
+  ${[3,40,77].map(y=>'<g transform="translate(7 '+y+')"><rect width="32" height="32" rx="2" fill="#da9e63"/><path d="M27 11V21" stroke="#ffde97" stroke-width="4"/></g>').join('')}
+ </g>
+ <g id="cm-chair"><rect y="6" width="58" height="47" rx="13" fill="#743f31" opacity=".35"/><rect width="58" height="46" rx="13" fill="#b65c44" stroke="#804833" stroke-width="3"/><rect x="8" y="10" width="42" height="30" rx="9" fill="#f3af83"/><path d="M4 23V11Q4 5 11 5H47Q54 5 54 11V23" fill="none" stroke="#d47955" stroke-width="6" stroke-linecap="round"/></g>
+ <g id="cm-table">
+  <rect y="6" width="150" height="73" rx="5" fill="#8e5736"/>
+  <rect width="150" height="71" rx="5" fill="#ca8556" stroke="#814d35" stroke-width="3"/>
+  <path d="M4 5H145" stroke="#f5bd81" stroke-width="3"/>
+  <path fill="#ffeac0" stroke="#a6794d" stroke-width="2" d="M71 18l27 -4 6 37-27 4Z"/>
+  <path d="M78 26l16 -2m-15 8l16 -2m-15 8l12 -2" stroke="#b97553" stroke-width="2"/>
+  <circle cx="125" cy="25" r="10" fill="#f5dfa9" stroke="#7a4634" stroke-width="2"/>
+  <circle cx="125" cy="25" r="6" fill="#7d4c33"/>
+ </g>
+ <g id="cm-monitor" stroke="#704632" stroke-width="2.5"><rect width="46" height="33" rx="6" fill="#ffe3b0"/><rect x="6" y="4" width="34" height="22" rx="3" fill="#486273"/><path d="M8 39H38L42 48H4Z" fill="#ffdead"/></g>
+ <g id="cm-carpet"><rect width="198" height="234" rx="10" fill="#709594"/><rect x="7" y="7" width="184" height="220" rx="7" stroke="#f4e4b7" fill="none" stroke-width="4"/><rect x="14" y="14" width="170" height="206" rx="3" stroke="#aac0a6" fill="none" stroke-width="2"/></g>
+ <g id="cm-frame"><rect width="45" height="44" rx="3" fill="#af724c" stroke="#794931" stroke-width="3"/><rect x="5" y="5" width="35" height="34" fill="#ffe3b8"/><circle cx="15" cy="14" r="5" fill="#d88950"/><path d="M7 34L20 21L24 25L32 16L38 23V34Z" fill="#598080"/></g>
+ <g id="cm-flask" stroke="#f5e4bf" stroke-width="3"><path d="M7 0H25V13Q25 17 31 21V42Q31 45 28 45H4Q1 45 1 42V21Q7 17 7 13Z" fill="#c0c8b5"/><path d="M3 25H29V42H3Z" stroke="none" fill="#497680"/><path d="M6 0H26" stroke="#754731" stroke-width="7"/></g>
  </defs>`;
- function plaque(x,y,w,label){return `<g class="map-plaque"><path d="M${x-w/2+9} ${y-23}H${x+w/2-9}L${x+w/2} ${y-14}V${y+14}L${x+w/2-9} ${y+23}H${x-w/2+9}L${x-w/2} ${y+14}V${y-14}Z" fill="#66545c" stroke="#b8a58e" stroke-width="2"/><text x="${x}" y="${y+8}" text-anchor="middle">${label}</text></g>`}
- function shell(x,y,w,h){return `<rect class="map-room-floor" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#cm-tiles)"/><rect class="room-outline" x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#5e4d58" stroke-width="17"/><path d="M${x+12} ${y+h-13}H${x+w-12}" stroke="#cfc0aa" stroke-width="3"/>`}
+ const use=(id,x,y,s=1)=>`<use href="#cm-${id}" transform="translate(${x} ${y}) scale(${s})"/>`;
+ function room(x,y,w,h,name,furniture){
+  const cw=Math.min(w-20,Math.max(150,name.length*33+32));
+  return `<g transform="translate(${x} ${y})">
+   <rect width="${w}" y="8" height="${h}" rx="9" fill="#a7795f"/>
+   <rect class="map-room-floor" width="${w}" height="${h}" rx="9" fill="url(#cm-boards)"/>
+   <rect class="room-outline" width="${w}" height="${h}" rx="9" stroke="#704530" stroke-width="9" fill="none"/>
+   <path d="M7 10H${w-7}V${h-8}" stroke="#a6714a" fill="none" stroke-width="5"/>
+   ${furniture}
+   <g class="map-plaque" transform="translate(${w/2} ${h-38})">
+    <path d="M${-cw/2} -22H${cw/2}V22H${-cw/2}Z" stroke="#f5d299" stroke-width="3" fill="#3c5b63" stroke-linejoin="round"/>
+    <text text-anchor="middle" y="10">${name}</text>
+   </g></g>`;
+ }
  const rooms={
- clinic:shell(70,65,315,440)+use('cabinet',96,122,.86)+use('analyzer',96,290,.83)+use('chair',215,111,.8)+use('desk',170,168)+use('chair',211,299)+use('drawers',312,258,.91)+plaque(228,437,156,'诊疗室'),
- gallery:shell(575,65,355,440)+[620,674,728,782].map(x=>use('painting',x,107,.93)).join('')+use('bookcase',846,176)+use('chair',713,222,.8)+use('reading-table',671,282)+use('chair',710,376,.8)+use('chair',633,306,.67)+use('chair',823,306,.67)+use('plant',853,417,.82)+plaque(751,452,171,'隔壁房间'),
- lab:shell(385,65,190,440)+use('lamp',438,122)+use('old-analyzer',423,206)+plaque(480,327,155,'隐藏房间1'),
- basement:shell(350,640,580,166)+use('drawers',372,660,.87)+use('drawers',427,660,.87)+use('desk',607,720,.69)+use('crates',813,733,.93)+plaque(655,675,183,'隐藏房间2')
+  clinic:room(38,40,336,348,'诊疗室',use('carpet',69,34)+use('cupboard',16,44)+use('cupboard',278,92)+
+   use('chair',139,54)+use('table',93,128)+use('monitor',105,140)+use('chair',143,217,.85)+use('flask',24,211)),
+  gallery:room(654,40,336,348,'隔壁房间',[46,111,180,245].map(x=>use('frame',x,30)).join('')+
+   use('cupboard',20,115)+use('cupboard',270,115)+use('table',93,111)+use('flask',111,125)+
+   use('chair',96,218,.86)+use('chair',190,218,.86)),
+  lab:room(410,40,208,348,'隐藏研究室',use('table',29,50)+use('monitor',42,59)+use('flask',43,165)+use('flask',91,165)+use('flask',139,165)),
+  basement:room(188,516,652,192,'地下室',use('cupboard',22,38)+use('cupboard',82,38)+use('table',251,30)+use('monitor',265,42)+
+   use('cupboard',520,38)+use('cupboard',580,38))
  };
- function stairs(){return `<g class="map-stairs" aria-label="已发现楼梯"><path d="M437 388H523V478H437Z" fill="#6d6367" stroke="#b3a38c" stroke-width="3"/><path d="M443 393H476V406H443ZM443 409H476V422H443ZM443 425H476V438H443ZM443 441H476V454H443ZM443 457H476V472H443Z" fill="#c9bba0" stroke="#8c7c72" stroke-width="1.5"/><path d="M496 407V443M485 434L496 445L507 434" stroke="#eee1c0" stroke-width="6" fill="none"/></g>`}
- function door(x){return `<path d="M${x-26} 498H${x+26}V516H${x-26}Z" fill="#e6dac5"/><path d="M${x-29} 493V516M${x+29} 493V516" stroke="#5e4d58" stroke-width="6"/>`}
- function corridor(seen){return seen.gallery?`<path d="M222 504V556H751V504" fill="none" stroke="#5e4d58" stroke-width="62"/><path d="M222 504V556H751V504" fill="none" stroke="#e2d5bf" stroke-width="43"/>`:''}
- function connection(){return `<path d="M480 480V599H654V628" stroke="#eee4ce" stroke-width="12" fill="none"/><path d="M480 480V599H654V628" stroke="#826d64" stroke-width="4" stroke-dasharray="9 6" fill="none"/><path d="M643 619L654 634L665 619" fill="none" stroke="#826d64" stroke-width="4"/>`}
- function marker(room){const [x,y]={clinic:[222,524],gallery:[751,524],lab:[480,521],basement:[330,724]}[room]||[222,524];return `<g class="map-position" transform="translate(${x} ${y})" aria-label="当前位置"><path d="M0-16L18 15L0 9L-18 15Z" fill="#e9c77f" stroke="#fbf2da" stroke-width="9" stroke-linejoin="round"/><path d="M0-16L18 15L0 9L-18 15Z" fill="#e9c77f" stroke="#725a50" stroke-width="3" stroke-linejoin="round"/></g>`}
+ function stairs(){return '<g aria-label="已发现的入口"><rect x="482" y="274" width="64" height="40" rx="3" fill="#75533d" stroke="#513927" stroke-width="4"/><path d="M495 282h38m-38 10h38m-38 10h38" stroke="#e2b178" stroke-width="4"/></g>'}
+ const door=x=>`<path d="M${x-30} 389h60" stroke="#eac798" stroke-width="19"/><path d="M${x-31} 380v20m62-20v20" stroke="#73452e" stroke-width="6"/>`;
+ const corridor=seen=>seen.gallery?'<path d="M206 396V452H822V396" fill="none" stroke="#805737" stroke-width="29" stroke-linejoin="round"/><path d="M206 396V452H822V396" fill="none" stroke="#e8bd86" stroke-width="21" stroke-linejoin="round"/>':'';
+ const connection=()=>'<path d="M514 393V510" stroke="#f6e7c9" stroke-width="16"/><path d="M514 399V508" stroke="#973e34" stroke-width="6" stroke-dasharray="8 7"/><path d="M499 492l15 16 15-16" stroke="#973e34" stroke-width="6" fill="none"/>';
+ function marker(room){
+  const [x,y]={clinic:[206,414],gallery:[822,414],lab:[514,414],basement:[154,623]}[room];
+  return `<g class="map-position" transform="translate(${x} ${y})" pointer-events="none"><path d="M0 20 Q-23 -2 -23 -14a23 23 0 1 1 46 0 Q23 -2 0 20" fill="#ac4339" stroke="#fff1c9" stroke-width="5"/><path d="M-12 -14H12M0 -26V-2" stroke="#fff0cf" stroke-width="6"/></g>`;
+ }
  return {defs,rooms,stairs,door,corridor,connection,marker};
 })();
 ;
 /* clinic-map.js */
 // Map contents come from the active checkpoint, never from a later save or global unlock.
 window.ClinicMap=(()=>{
- const names={clinic:'诊疗室',gallery:'隔壁房间',lab:'隐藏房间1',basement:'隐藏房间2'};
- const trigger=document.createElement('button');trigger.id='clinic-map-button';trigger.className='ch2-button';trigger.textContent='地图';trigger.hidden=true;trigger.setAttribute('aria-label','打开诊所地图');document.body.append(trigger);
+ const names={clinic:'诊疗室',gallery:'隔壁房间',lab:'隐藏研究室',basement:'地下室'};
+ const trigger=document.createElement('button');trigger.id='clinic-map-button';trigger.className='ch2-button';trigger.textContent='地图';trigger.title='地图';trigger.hidden=true;trigger.setAttribute('aria-label','打开诊所地图');document.body.append(trigger);
  const modal=document.createElement('dialog');modal.id='clinic-map';modal.setAttribute('aria-labelledby','clinic-map-title');document.body.append(modal);
  let routes=null,excursion=null,pauseOwned=false,mapFocus=null,travelling=false;
  function current(){return excursion?.room||routes?.current||'clinic'}
@@ -4758,7 +4842,7 @@ window.ClinicMap=(()=>{
  function close(){modal.close();mapFocus?.focus({preventScroll:true})}
  function roomArt(room){
   if(room==='gallery')return Chapter2.galleryArt;
-  if(room==='lab')return [known().basement?'chapter2-art/floor-cleared-v4.png':'chapter2-art/lab-clutter-v6.png'];
+  if(room==='lab')return ResearchRoom.assets(known().basement);
   if(room==='basement')return [Chapter4.basementArt];
   return [document.querySelector('#background').getAttribute('src')];
  }
@@ -4766,44 +4850,59 @@ window.ClinicMap=(()=>{
   if(!routes||!known()[room]||room===current())return;
   endVisit();SceneTask.hide();
   const dialog=document.createElement('dialog');dialog.className='map-room-visit';dialog.setAttribute('aria-label',names[room]);
-  const [source,...paintings]=roomArt(room);
-  const art=new Image();art.src=source;art.alt=names[room];art.className='map-visit-scenery';art.dataset.room=room;dialog.append(art);
-  if(room==='gallery'){const wall=document.createElement('div');wall.className='map-visit-paintings';for(const painting of paintings){const frame=document.createElement('div'),img=new Image();img.src=painting;img.alt='已整理的画作';frame.append(img);wall.append(frame)}dialog.append(wall)}
-  const nav=document.createElement('nav');nav.innerHTML='<button type="button" class="ch2-button" data-open-map>地图</button><span></span><button type="button" class="ch2-button" data-return>返回'+names[routes.current]+'</button>';nav.querySelector('span').textContent=names[room];dialog.append(nav);document.body.append(dialog);
-  pauseOwned=!GameClock.paused;if(pauseOwned)GameClock.pause({keepMusic:true});excursion={room,dialog};dialog.showModal();
+  const plane=document.createElement('div');plane.className='map-visit-frame map-'+room;dialog.append(plane);
+  const art=new Image();art.src=roomArt(room)[0];art.alt=names[room];art.className='map-visit-scenery';art.dataset.room=room;plane.append(art);
+  if(room==='gallery')plane.append(Chapter2.galleryRevisit());
+  if(room==='lab')ResearchRoom.decorate(plane,known().basement);
+  if(room==='clinic'){
+   // 静态诊室原画含占位数字。回访取当前滚轮，不沿用占位锁。
+   const lock=document.querySelector('#room-unified-lock').cloneNode(true);
+   lock.removeAttribute('id');lock.classList.add('map-cabinet-lock');plane.append(lock);
+  }
+  const nav=document.createElement('nav');nav.innerHTML='<button type="button" class="ch2-button" data-open-map aria-label="打开诊所地图">地图</button><span></span><button type="button" class="ch2-button" data-return>返回'+names[routes.current]+'</button>';nav.querySelector('span').textContent=names[room];dialog.append(nav);document.body.append(dialog);
+  excursion={room,dialog};dialog.showModal();
   nav.querySelector('[data-open-map]').onclick=open;nav.querySelector('[data-return]').onclick=returnVisit;dialog.oncancel=e=>{e.preventDefault();returnVisit()};
  }
- async function roomFade(change){
-  if(travelling)return;travelling=true;
-  // A top-layer visit dialog must not cover the transition; fade its own layer first.
-  if(excursion){if(pauseOwned){pauseOwned=false;GameClock.resume()}await SceneMotion.exit(excursion.dialog,()=>endVisit())}
-  try{await SceneCurtain.cover(change)}finally{travelling=false;sync()}
+ // 地图回访位于顶层。旧房间和遮幕同步淡出，遮幕不透明后再切换，
+ // 否则切换两个回访地点时会在中间露出剧情所在的第三个房间。
+ async function roomFade(change,room){
+  if(travelling)return;
+  travelling=true;sync();
+  const ready=Promise.all((room?roomArt(room):[]).filter(Boolean).map(src=>PixelArt.prepare(src)));
+  if(pauseOwned){pauseOwned=false;GameClock.resume()}
+  const old=excursion?.dialog;
+  const outgoing=old&&SceneMotion.exit(old,()=>old.style.opacity='0');
+  try{
+   await SceneCurtain.cover(async()=>{
+    await Promise.all([ready,outgoing]);endVisit();
+    if(change)await change();
+    else if(room){visit(room);if(excursion)SceneMotion.enter(excursion.dialog)}
+   });
+   if(excursion&&!GameClock.paused){pauseOwned=true;GameClock.pause({keepMusic:true})}
+  }finally{travelling=false;sync()}
  }
- function returnVisit(){roomFade(()=>{}).then(()=>trigger.focus({preventScroll:true}))}
+ function returnVisit(){if(!travelling)roomFade().then(()=>trigger.focus({preventScroll:true}))}
  function travel(room){
   if(travelling||!known()[room])return;
   const here=current();if(room===here){close();return}
   const callback=room==='clinic'?routes.back:room==='lab'?routes.travel:room==='gallery'?routes.gallery:routes.underground;
   close();
   if(room===routes.current){returnVisit();return}
-  if(typeof callback==='function'){roomFade(callback);return}
-  // Passive revisits fade their own top-layer scene before pausing simulation.
-  roomFade(()=>{}).then(()=>{visit(room);if(excursion){if(pauseOwned){pauseOwned=false;GameClock.resume()}SceneMotion.enter(excursion.dialog);GameClock.setTimeout(()=>{if(excursion&&!GameClock.paused){pauseOwned=true;GameClock.pause({keepMusic:true})}},SceneMotion.duration)}});
+  roomFade(typeof callback==='function'?callback:null,room);
  }
-
  function open(){
   if(!routes||travelling||(!excursion&&(blocked()||GameClock.paused||NarrativeDialogue.active||window.StoryPrompt?.active)))return;
   SceneTask.hide();mapFocus=document.activeElement;
   const seen=known(),here=current(),art=ClinicMapArt;
   const level=seen.basement?5:routes.stairs?4:seen.lab?3:seen.gallery?2:1;
   modal.dataset.level=level;
-  const vb=seen.basement?'20 30 960 805':seen.gallery?'20 30 960 580':'25 30 405 550';
+  const vb=seen.basement?'0 0 1028 742':seen.gallery?'0 0 1028 486':'3 0 406 451';
   const rooms=['clinic','gallery','lab','basement'].filter(id=>seen[id]);
   let drawing=art.defs+art.corridor(seen);
   for(const room of rooms){drawing+=`<g class="map-room${room===here?' current-room':''}" role="button" tabindex="0" data-room="${room}" aria-label="${names[room]}${room===here?'，当前位置':'，已探索'}" aria-current="${room===here?'location':'false'}">${art.rooms[room]}${room==='lab'&&routes.stairs?art.stairs():''}</g>`}
-  drawing+=art.door(222)+(seen.gallery?art.door(751):'')+(seen.lab?art.door(480):'');
+  drawing+=art.door(206)+(seen.gallery?art.door(822):'')+(seen.lab?art.door(514):'');
   if(seen.basement)drawing+=art.connection();drawing+=art.marker(here);
-  modal.innerHTML='<i class="map-corner corner-nw" aria-hidden="true"></i><i class="map-corner corner-ne" aria-hidden="true"></i><i class="map-corner corner-sw" aria-hidden="true"></i><i class="map-corner corner-se" aria-hidden="true"></i><header class="map-heading"><div><small>能力调适诊所</small><h1 id="clinic-map-title">诊所平面图</h1></div><button type="button" class="ch2-button map-close" aria-label="关闭地图">返回</button></header><div class="clinic-floorplan"><svg xmlns="http://www.w3.org/2000/svg" viewBox="'+vb+'" aria-label="已探索房间与通道">'+drawing+'</svg></div><footer><span class="map-current"><i aria-hidden="true">▲</i> 当前位置 · '+names[here]+'</span><span>点击房间前往 · 仅显示已探索区域</span></footer>';
+  modal.innerHTML='<i class="map-corner corner-nw" aria-hidden="true"></i><i class="map-corner corner-ne" aria-hidden="true"></i><i class="map-corner corner-sw" aria-hidden="true"></i><i class="map-corner corner-se" aria-hidden="true"></i><header class="map-heading"><div><small>能力调适诊所</small><h1 id="clinic-map-title">诊所平面图</h1></div><button type="button" class="ch2-button map-close" aria-label="关闭地图">返回</button></header><div class="clinic-floorplan"><svg xmlns="http://www.w3.org/2000/svg" viewBox="'+vb+'" aria-label="已探索房间与通道">'+drawing+'</svg></div><footer><span class="map-current"><i aria-hidden="true">◆</i> 当前位置 · '+names[here]+'</span><span>点击房间前往 · 仅显示已探索区域</span></footer>';
   modal.querySelector('.map-close').onclick=close;
   modal.querySelectorAll('[data-room]').forEach(room=>{
    const id=room.dataset.room;
@@ -4857,7 +4956,14 @@ window.OldAnalyzerUI=(()=>{
  return {create,module,readPaper};
 })();
 window.MachineActivity=(()=>{
- async function react(img,kind){if(!img)return;if(kind==='printer')ClinicAudio.printer();else ClinicAudio.analyzer();if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const a=GameClock.animate(img,[{opacity:1},{opacity:.5},{opacity:1},{opacity:.35},{opacity:1}],{duration:1100,easing:'linear'});try{await a.finished}finally{a.cancel()}}
+ async function react(img,kind){
+  if(!img)return;
+  if(kind==='printer')ClinicAudio.printer();else ClinicAudio.analyzer();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  // 机械声让身体短暂摇摆。独立的 rotate 不抢占悬浮、穿墙或淡出的属性。
+  const reaction=GameClock.animate(img,[{rotate:'0deg'},{rotate:'-2deg'},{rotate:'1.6deg'},{rotate:'-.8deg'},{rotate:'0deg'}],{duration:950,easing:'ease-in-out'});
+  try{await reaction.finished}catch{}finally{reaction.cancel()}
+ }
  return {react};
 })();
 ;
@@ -4941,8 +5047,8 @@ window.FinalTreatment={
  }
 };
 Object.assign(ThirdChapterVisits,{
- 7:{name:'Vitra',kind:'美杜莎 · 第三次复诊',previous:5,portrait:'assets/pixel-unified-v1/vitra-neutral.png',symptoms:['能力异常','机能衰退','局部擦伤','外部光照刺激','魔力积热'],intro:[['我能更好地控制好自己石化的能力了，而且眼睛也在好转，但……有些地方还没恢复……','公司的报告说我越来越符合标准了，可是我的眼睛和小蛇们都没恢复到原来的样子。'],['Vitra','灯光还是会刺激眼睛，最近蛇发根部发烫，而且感觉皮肤特别脆弱，带个护目镜都会磨破皮肤。视力也有点模糊。']],stable:[['player','我会继续帮助你控制石化，也会处理眼睛、擦伤和积热的情况。'],['Vitra','那太好了！我确实想要自己能够控制它。']],suppress:[['player','这次使用的是医疗管理部门强烈推荐的调适方案。它能彻底消除你的石化能力，但这个过程可能无法逆转。'],['Vitra','彻底消除？那就是说……我以后再也不会把别人变成石头了？'],['player','是的，但你也可能永远失去这项能力。'],['Vitra','……至少公司以后不用再担心我了。'],['Vitra','奇怪……她们怎么都不动了？'],['Vitra','……原来这就是100分。']]},
- 8:{name:'Nox',kind:'幽灵 · 第三次复诊',previous:6,portrait:'assets/chapter2/nox.png',symptoms:['能力异常','身体机能衰弱','持续疲劳','外部环境振动','魔力积热'],intro:[['最近我已经能自主决定什么时候穿墙了。','医生！我越来越难穿过墙壁了。有时身体明明很轻，却什么都做不了。'],['Nox','机器振动还是会让我不舒服，最近工作一久身体就发烫、很累。休息后身体边缘也会变得虚弱，偶尔还是失控。']],stable:[['player','这次的药会继续帮助你稳定身体，减少外界振动对你的影响，也能缓解疲劳和魔力积热。'],['Nox','那我以后还是可以自己穿墙，对吧？'],['player','我们会尽量保留你的能力，帮助你重新控制它，而不是把它消除。'],['Nox','那就好！我还想继续做一个能穿墙的幽灵呢。']],suppress:[['player','这次使用的是医疗管理部门强烈推荐的永久调适方案。它能彻底消除你的穿墙能力，但这个过程可能无法逆转。'],['Nox','彻底消除？那就是说……我以后再也不能穿墙了？'],['player','是的，不过这样也不会再发生意外穿墙的情况。'],['Nox','可是……那我还是幽灵吗？'],['Nox','好吧……']]}
+ 7:{name:'Vitra',kind:'美杜莎 · 第三次复诊',previous:5,portrait:'seaside/vitra-spec-neutral.png',symptoms:['能力异常','机能衰退','局部擦伤','外部光照刺激','魔力积热'],intro:[['我能更好地控制好自己石化的能力了，而且眼睛也在好转，但……有些地方还没恢复……','公司的报告说我越来越符合标准了，可是我的眼睛和小蛇们都没恢复到原来的样子。'],['Vitra','灯光还是会刺激眼睛，最近蛇发根部发烫，而且感觉皮肤特别脆弱，带个护目镜都会磨破皮肤。视力也有点模糊。']],stable:[['player','我会继续帮助你控制石化，也会处理眼睛、擦伤和积热的情况。'],['Vitra','那太好了！我确实想要自己能够控制它。']],suppress:[['player','这次使用的是医疗管理部门强烈推荐的调适方案。它能彻底消除你的石化能力，但这个过程可能无法逆转。'],['Vitra','彻底消除？那就是说……我以后再也不会把别人变成石头了？'],['player','是的，但你也可能永远失去这项能力。'],['Vitra','……至少公司以后不用再担心我了。'],['Vitra','奇怪……她们怎么都不动了？'],['Vitra','……原来这就是100分。']]},
+ 8:{name:'Nox',kind:'幽灵 · 第三次复诊',previous:6,portrait:'seaside/nox.png',symptoms:['能力异常','身体机能衰弱','持续疲劳','外部环境振动','魔力积热'],intro:[['最近我已经能自主决定什么时候穿墙了。','医生！我越来越难穿过墙壁了。有时身体明明很轻，却什么都做不了。'],['Nox','机器振动还是会让我不舒服，最近工作一久身体就发烫、很累。休息后身体边缘也会变得虚弱，偶尔还是失控。']],stable:[['player','这次的药会继续帮助你稳定身体，减少外界振动对你的影响，也能缓解疲劳和魔力积热。'],['Nox','那我以后还是可以自己穿墙，对吧？'],['player','我们会尽量保留你的能力，帮助你重新控制它，而不是把它消除。'],['Nox','那就好！我还想继续做一个能穿墙的幽灵呢。']],suppress:[['player','这次使用的是医疗管理部门强烈推荐的永久调适方案。它能彻底消除你的穿墙能力，但这个过程可能无法逆转。'],['Nox','彻底消除？那就是说……我以后再也不能穿墙了？'],['player','是的，不过这样也不会再发生意外穿墙的情况。'],['Nox','可是……那我还是幽灵吗？'],['Nox','好吧……']]}
 });
 
 ThirdChapterVisits[7].ordinary=[['player','这次是普通抑制治疗，会减弱石化反应。'],['Vitra','行吧。']];
@@ -4953,13 +5059,13 @@ ThirdChapterVisits[8].ordinary=[['player','这次是普通抑制治疗。它会�
 window.Chapter4Endings=(()=>{
  const storageKey='crock.endings.v1';
  const entries=[
-  ['vitra-good','Vitra','完好无损','assets/pixel-unified-v1/vitra-happy.png'],
-  ['vitra-bad','Vitra','最安全的员工','assets/pixel-unified-v1/vitra-neutral.png'],
-  ['nox-good','Nox','自由穿行','chapter2-art/nox-smiling-full.png'],
-  ['nox-bad','Nox','请走正门','assets/chapter2/nox.png'],
-  ['career-good','药剂师','新的开始','chapter2-art/independent-clinic.png'],
-  ['career-bad','药剂师','零号的继承者','chapter2-art/basement-archive-center.png'],
-  ['career-trial','特殊结局','试营业','chapter2-art/title-town-matte.png']
+  ['vitra-good','Vitra','完好无损'],
+  ['vitra-bad','Vitra','最安全的员工'],
+  ['nox-good','Nox','自由穿行'],
+  ['nox-bad','Nox','请走正门'],
+  ['career-good','药剂师','新的开始'],
+  ['career-bad','药剂师','零号的继承者'],
+  ['career-trial','特殊结局','试营业']
  ];
  const achievement='医者自医',description='没能治好患者，但成功改变了自己的命运。';
  function goodCount(end){return Number(end.vitra==='recovered')+Number(end.nox==='recovered')}
@@ -5023,28 +5129,41 @@ window.Chapter4Endings=(()=>{
   const at={stage:'chapter3',flags,three:{round:8,step,chapter4:true,line:0,records:e.records.filter(r=>r.round!==1),first,intakes:[3,4,5,6,7,8],extended:true,permission:true,dialogueMoved:true,endings:e.result,replayEnding:who,legacyCareer:id==='career-good'&&!goodCount(e.result),evidence:['zero','staff'],name:e.name,flags}};
   JournalReplay.open([{id:'ending-'+id,text:title,kind:'checkpoint',at}],0,e.name,{sample:first,endingReplay:true});
  }
+ // Preserve old save keys, but keep the register code out of the player's catalog.
+ function emblem(index){
+  const icon=document.createElement('i');icon.className='ending-emblem';icon.setAttribute('aria-hidden','true');
+  icon.style.backgroundPosition=(index%3*50)+'% '+Math.floor(index/3)*50+'%';
+  return icon;
+ }
+ function markLocked(el){
+  const label=document.createElement('span');label.className='ending-seal';label.setAttribute('aria-label','未解锁');
+  label.append(emblem(8),'？？？');el.append(label);
+ }
  function open(){
   const bank=read(),page=document.createElement('article');page.className='c4-ending-book';
   const button=(label,onClick)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=onClick;return b};
   function catalog(){
-   page.replaceChildren();
+   page.classList.add("catalog");page.replaceChildren();
    const h=document.createElement('h1');
    h.textContent='结局回顾　'+entries.filter(([id])=>Object.keys(variants(bank[id],id)).length).length+' / 7';page.append(h);
    let category;
-   for(const [id,who,title,cover] of entries){
+   for(const [index,[id,who,title]] of entries.entries()){
     if(category!==who){const heading=document.createElement('h2');heading.textContent=category=who;page.append(heading)}
-    const saved=Object.entries(variants(bank[id],id)),b=button(saved.length?title:'🔒　？？？',()=>{
+    const saved=Object.entries(variants(bank[id],id)),b=button(saved.length?title:'',()=>{
      if(saved.length===1){play(id,title,saved[0][1]);return}
-     page.replaceChildren();const h=document.createElement('h2');h.textContent=title;page.append(h);
-     for(const [label,item] of saved)page.append(button(label,()=>play(id,title,item)));
+     page.classList.remove("catalog");page.replaceChildren();const h=document.createElement('h2');h.textContent=title;page.append(h);
+     for(const [label,item] of saved)page.append(button(label.replace('使用 239','使用永久调适').replace('239 永久调适','永久调适'),()=>play(id,title,item)));
      page.append(button('返回',catalog));
     });
     b.disabled=!saved.length;
-    if(saved.length){const img=new Image();img.alt='';img.src=cover;b.prepend(img)}
+    if(saved.length)b.prepend(emblem(index));
+    else markLocked(b);
     page.append(b);
    }
    const h2=document.createElement('h2'),reward=document.createElement('p');h2.textContent='隐藏成就';
-   reward.textContent=bank.achievements?.selfHealer?achievement+'　'+description:'🔒　？？？';page.append(h2,reward);
+   if(bank.achievements?.selfHealer)reward.append(emblem(7),achievement+'　'+description);
+   else markLocked(reward);
+   page.append(h2,reward);
   }
   catalog();InventoryUI.read('结局回顾',page);
  }
@@ -5053,7 +5172,7 @@ window.Chapter4Endings=(()=>{
 ;
 /* chapter4.js */
 window.Chapter4=(()=>{
- const art='chapter2-art/basement-archive-center.png?v=basement-original-1212';
+ const art='seaside/archive2.png?v=basement-original-1212';
  const labels={visitsComplete:'几天后',doseReport:'治疗病历',trialSign:'试营业',evidenceFlash:'封存线索',arrivalThought:'复诊来信',experimentFile:'实验报告',identityForm:'零号信息采集表',mailRecall:'方案回忆',personnel:'工作人员管理系统',title:'第四章',enter:'地下病历',case:'零号病历',earlyPage:'早期病历',caseLater:'后续病历',samplePickup:'桌上的留样',sampleDetail:'零号历史留样',experimentPage:'封存实验报告',returnAppointment:'复诊预约',sample:'历史留样',tests:'双仪器检测',testOld:'旧仪器报告',testNew:'新仪器报告',discrepancy:'历史方案',experiment:'实验报告',identity:'身份转换记录',badge:'核对工作证',recoil:'撞到主机',recognition:'身份终端',permission:'模拟身份验证',scan:'正在识别',welcome:'欢迎回家',desktop:'零号档案',faces:'身份档案',memory:'封存记忆',realization:'零号的身份',tomorrow:'第二天',lastAppointment:'最后一次复诊',endVitra:'美杜莎回访',vitraCard:'美杜莎结局',endNox:'幽灵回访',noxCard:'幽灵结局',career:'最终工作评估',careerMail:'工作评估邮件',resign:'辞职申请',newClinic:'新的诊所',inherit:'几周后',investigation:'调查通知',revoked:'执业资格',final:'旅程终点'};
  const badgeReaction='（这怎么跟我的工作编号一样？！）';
  const titleFor=s=>labels[s.replace(/^c4-/,'')];
@@ -5063,14 +5182,14 @@ window.Chapter4=(()=>{
  }).join('、');
  function analysisReport(label,score,heading,note){
   return '<div class="c4-score"><span>'+label+'</span><strong>'+score+' <small>/ 100</small></strong><meter min="0" max="100" value="'+score+'" aria-label="'+label+'"></meter></div>'+
-   '<div class="c4-report-row"><h2>核心成分</h2><p>2 号抑制、3 号舒缓、9 号冷却。</p></div>'+
+   '<div class="c4-report-row"><h2>核心成分</h2><p>' + treatment239 + '。</p></div>'+
    '<div class="c4-report-row"><h2>'+heading+'</h2><p>'+note+'</p></div>';
  }
  const docs={
-  zero:['Patient #000','<p>编号：000　｜　儿童　｜　种族：吸血鬼</p><h2>治疗目标</h2><p>改善身体状况、适应外部环境，保留原有能力。</p><h2>治疗记录</h2><p>早期：多次稳定治疗。</p><p>后期：多次抑制治疗。</p><p>最终治疗：'+treatment239+'（239）。</p><h2>最终记录</h2><p>原能力反应未检出。零号随后接受额外实验，原有记忆被消除并完成身份重建。</p><p>239 本身消除特殊能力；记忆清除与外貌改变属于此后的额外实验。</p>'],
-  later:['Patient #000','<h2>治疗目标变更</h2><p><del>帮助患者控制能力，改善身体状况。</del></p><p>降低能力反应，继而永久消除怪物能力。</p><h2>后续实验</h2><p>'+treatment239+'（239）：抑制怪物能力 → 消除怪物能力。原能力反应未检出。</p><p>额外外貌转换治疗。</p><p>额外记忆消除治疗。</p><p>最新记录：000 号经后续额外治疗，最终以人类身份重新登记。</p>'],
-  experiment:['Project Zero · 实验报告','<p>零号实验完成后，治疗程序暂封存。</p><h2>研究目标</h2><p><del>帮助怪物安全控制自身能力。</del></p><p>永久消除怪物能力，实施后续人类化改造。</p><h2>实验结论</h2><p>239 核心方案可令原能力反应消失。身体疼痛及机能变化仍需跟踪。外貌转换与原始记忆清除须另行实施。</p>'],
-  identity:['身份转换记录','<p>病人 000 已符合现行人类社会适应标准。</p><p>原能力反应未检出。</p><p>接受 239 后，另行完成记忆消除及身份转换实验。</p><p>原有记忆已消除。</p><p>原身份封存，重新建立工作人员个人档案。</p><h2>工作人员编号</h2><strong class="zero-number">STIN20213303</strong>'],
+  zero:['Patient #000','<p>编号：000　｜　儿童　｜　种族：吸血鬼</p><h2>治疗目标</h2><p>改善身体状况、适应外部环境，保留原有能力。</p><h2>治疗记录</h2><p>早期：多次稳定治疗。</p><p>后期：多次抑制治疗。</p><p>最终治疗：'+treatment239+'。</p><h2>最终记录</h2><p>原能力反应未检出。零号随后接受额外实验，原有记忆被消除并完成身份重建。</p><p>消除特殊能力后，另行开展记忆清除与外貌改变实验。</p>'],
+  later:['Patient #000','<h2>治疗目标变更</h2><p><del>帮助患者控制能力，改善身体状况。</del></p><p>降低能力反应，继而永久消除怪物能力。</p><h2>后续实验</h2><p>'+treatment239+'：抑制怪物能力 → 消除怪物能力。原能力反应未检出。</p><p>额外外貌转换治疗。</p><p>额外记忆消除治疗。</p><p>最新记录：000 号经后续额外治疗，最终以人类身份重新登记。</p>'],
+  experiment:['Project Zero · 实验报告','<p>零号实验完成后，治疗程序暂封存。</p><h2>研究目标</h2><p><del>帮助怪物安全控制自身能力。</del></p><p>永久消除怪物能力，实施后续人类化改造。</p><h2>实验结论</h2><p>该核心方案可令原能力反应消失。身体疼痛及机能变化仍需跟踪。外貌转换与原始记忆清除须另行实施。</p>'],
+  identity:['身份转换记录','<p>病人 000 已符合现行人类社会适应标准。</p><p>原能力反应未检出。</p><p>接受最终治疗后，另行完成记忆消除及身份转换实验。</p><p>原有记忆已消除。</p><p>原身份封存，重新建立工作人员个人档案。</p><h2>工作人员编号</h2><strong class="zero-number">STIN20213303</strong>'],
   old:['旧药剂分析仪',analysisReport('和谐指数',55,'身体反应','身体疼痛、特殊能力大幅减弱。未见自主控制改善。')],
   modern:['新药剂分析仪',analysisReport('官方和谐指数',100,'评价','特殊能力反应已达到现行调适标准。')],
   staff:['工作人员档案','<p>工作人员编号：STIN20213303</p><p>原身份：Patient #000</p><p>原种族：吸血鬼</p><p>身份重建：已完成</p><p>记忆处理：已完成</p>']
@@ -5109,10 +5228,13 @@ window.Chapter4=(()=>{
   return spread;
  }
  function collect(state,key){state.evidence||=[];if(!state.evidence.includes(key))state.evidence.push(key);restoreItems(state)}
- const bottleArt='chapter2-art/zero-sample.png?v=desk-vial-1212';
+ const bottleArt='seaside/zero.png?v=desk-vial-1212';
+ function labelSymbols(){return [2,3,9].map(n=>RegisterScene.symbolMarkup(MedicineRegisterData.rows[n-1])).join('')}
  function sampleCard(){
   const card=document.createElement('figure');card.className='c4-sample';
-  const bottle=new Image();bottle.src=bottleArt;bottle.alt='零号历史留样，竖立的琥珀色短玻璃瓶，瓶口塞着软木塞，瓶身裹着微微落灰的旧纸签';card.append(bottle);
+  const bottle=new Image();bottle.src=bottleArt;bottle.alt='零号历史留样，竖立的琥珀色短玻璃瓶，瓶口塞着软木塞，瓶身裹着微微落灰的旧纸签';const label=document.createElement('span');label.className='case-marks';
+  label.innerHTML=labelSymbols();
+  card.append(bottle,label);
   return card;
  }
  function analysisPanel(key){
@@ -5120,7 +5242,7 @@ window.Chapter4=(()=>{
   panel.setAttribute('role','status');
   panel.innerHTML=`<h1>${VisitRecords.sampleLabel(null,'000号')}</h1>
    <div class="analysis-display" aria-hidden="true">
-    <div class="analysis-cell"><img src="${bottleArt}" alt=""><i></i></div>
+    <div class="analysis-cell"><img src="${bottleArt}" alt=""><span class="analysis-marks">${labelSymbols()}</span><i></i></div>
     <svg viewBox="0 0 180 72" preserveAspectRatio="none"><path pathLength="1" d="M0 60H15l4-3 3 3h6l5-13 4 13h6l7-41 7 41h10l5-6 3 6h9l7-26 5 26h11l4-8 4 8h10l8-49 6 49h7l4-13 4 13h20"/></svg>
    </div><p>正在读取中</p>`;
   return panel;
@@ -5129,22 +5251,10 @@ window.Chapter4=(()=>{
   for(const key of state.evidence||[]){
    if(!docs[key])continue;
    const name=key==='modern'||key==='old'?docs[key][0]+'检测报告':key==='zero'?'Patient #000 · 第一页':key==='later'?'Patient #000 · 第二页':docs[key][0];
-   GameState.addItem({id:'zero-'+key,name,icon:'assets/report-icon.svg',inspect:()=>{
+   GameState.addItem({id:'zero-'+key,name,icon:'seaside/report.png',inspect:()=>{
     const page=sheet(key);page.tabIndex=0;InventoryUI.read(name,page,{type:'zero-document'});
    }});
   }
- }
- // Trace the two objects in the native 1672 × 941 desk illustration.
- const deskClues={
-  book:{rect:[59.85,53.8,10.5,9.2],outline:'M1022 507H1142L1161 536L1174 581L1175 590H1001V578Z'},
-  bottle:{rect:[72.65,56.65,6.15,5.15],outline:'M1219 547L1223 542H1236L1241 537H1249L1251 535H1297L1308 541L1312 550V568L1306 577H1250L1241 574L1238 570H1222L1219 566Z'}
- };
- function lightClue(root,clue){
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.setAttribute('viewBox','0 0 1672 941');svg.setAttribute('preserveAspectRatio','none');
-  svg.setAttribute('aria-hidden','true');svg.classList.add('ch2-aura','c4-clue-light');
-  svg.innerHTML='<g class="object-aura next-object"><path d="'+clue.outline+'" fill="white" filter="url(#pixel-aura)"/></g>';
-  root.append(svg);
  }
  function results(){return FinalTreatment.endings(Chapter3.allSamples())}
  function terminalView(root,distance,powered=false){
@@ -5181,30 +5291,30 @@ window.Chapter4=(()=>{
   later(25,sync);
  }
  const frames=[
-  ['memory-000-street.png','我曾经也住在歪歪镇。那时候，我每天和街上的怪物们一起玩。'],
-  ['memory-000-sunlight.png','那天的阳光太强了。我抬手去挡，手已经烧伤了，只能去诊所求助。'],
-  ['memory-000-medicine.png','医生一次又一次递给我药剂。可每次照镜子，脸上的烧伤都还在。'],
-  ['memory-000-dose-239.png','那只药瓶上有三个符号……2、3、9。我喝了下去。'],
-  ['memory-000-project.png','医生又检查了一遍。他们发现我的能力消失了，互相看了一眼，笑了。他们收起我的病历，拿出了另一份计划。'],
-  ['memory-000-mirror.png','他们把我带进地下实验室，反复检查我的能力有没有恢复。后来我在镜子里，已经看不到原来那对尖牙了。'],
-  ['memory-000-terminal.png','能力永久抑制成功。人类化改造完成。开始清除原始记忆。']
+  ['seaside/memory-1.png','我曾经也住在歪歪镇。那时候，我每天和街上的怪物们一起玩。'],
+  ['seaside/memory-2.png','那天的阳光太强了。我抬手去挡，手已经烧伤了，只能去诊所求助。'],
+  ['seaside/memory-3.png','医生一次又一次递给我药剂。可每次照镜子，脸上的烧伤都还在。'],
+  ['seaside/memory-4.png','那只药瓶上有三个符号……我喝了下去。'],
+  ['seaside/memory-5.png','医生又检查了一遍。他们发现我的能力消失了，互相看了一眼，笑了。他们收起我的病历，拿出了另一份计划。'],
+  ['seaside/memory-6.png','他们把我带进地下实验室，反复检查我的能力有没有恢复。后来我在镜子里，已经看不到原来那对尖牙了。'],
+  ['seaside/memory-7.png','能力永久抑制成功。人类化改造完成。开始清除原始记忆。']
  ];
- const newClinic='chapter2-art/independent-clinic.png',trialTown='chapter2-art/title-town-matte.png';
- const childPhoto=()=>GameState.flags.pharmacistGender==='female'?'chapter2-art/zero-child-female.png':'chapter2-art/zero-child-male.png';
- const adultPhoto=()=>GameState.flags.pharmacistGender==='female'?'ui-assets/pharmacist-female.png':'ui-assets/pharmacist-male.png';
+ const newClinic='seaside/independent-home.png',trialTown='seaside/town.png';
+ const childPhoto=()=>GameState.flags.pharmacistGender==='female'?'seaside/child-f.png':'seaside/child-m.png';
+ const adultPhoto=()=>GameState.flags.pharmacistGender==='female'?'seaside/pharmacist-female.png':'seaside/pharmacist-male.png';
  function warmNext(s){
   switch(s){
-   case 'title':case 'enter':case 'case':PixelArt.warm('assets/polish16/aged-paper.png');break;
+   case 'title':case 'enter':case 'case':PixelArt.warm('seaside/folio.png');break;
    case 'earlyPage':case 'sample':case 'samplePickup':PixelArt.warm(bottleArt);break;
-   case 'identityForm':case 'badge':PixelArt.warm('art-revision/staff-credential.png',adultPhoto());break;
-   case 'welcome':case 'desktop':PixelArt.warm(childPhoto(),adultPhoto(),'art-revision/guide-page.png');break;
-   case 'faces':PixelArt.warm('art-revision/guide-page.png',frames[0][0]);break;
+   case 'identityForm':case 'badge':PixelArt.warm('seaside/staff.png',adultPhoto());break;
+   case 'welcome':case 'desktop':PixelArt.warm(childPhoto(),adultPhoto(),'seaside/page.png');break;
+   case 'faces':PixelArt.warm('seaside/page.png',frames[0][0]);break;
    case 'evidenceFlash':PixelArt.warm(frames[0][0]);break;
    case 'realization':case 'tomorrow':case 'arrivalThought':case 'returnAppointment':Chapter3.warmVisit(7);break;
    case 'lastAppointment':Chapter3.warmVisit(8);break;
    case 'careerMail':case 'investigation':Clinic.warmFor('mail');break;
    case 'doseReport':Clinic.warmFor('report');break;
-   case 'endVitra':case 'vitraCard':PixelArt.warm('assets/chapter2/nox.png');break;
+   case 'endVitra':case 'vitraCard':PixelArt.warm('seaside/nox.png');break;
    case 'resign':case 'personnel':PixelArt.warm(newClinic);break;
   }
  }
@@ -5232,8 +5342,7 @@ window.Chapter4=(()=>{
    case 'case':case 'experiment':{
     const report=s==='experiment';
     point(report?'翻开 000 号病历本中的实验报告':'查看 000 号早期病历',
-     ...deskClues.book.rect,()=>to(report?'experimentPage':'earlyPage'),false);
-    lightClue(root,deskClues.book);
+     'record',()=>to(report?'experimentPage':'earlyPage'));
     a.idle(5000,()=>hint(report?'翻开桌上的「000」病历本，查看实验报告。':'点击桌上标注“000”的旧病历。'));
     break;
    }
@@ -5254,11 +5363,10 @@ window.Chapter4=(()=>{
      turn.title=toFirst?'下一页':'上一页';
      turn.setAttribute('aria-label',turn.title);
     };
-    speak([['player','（这些符号……看上去很眼熟。）'],['player','（这不就是档案柜的密码……239。）'],['player','（2 号抑制、3 号舒缓、9 号冷却……239 居然是 000 号变成人类的药。）'],['player','（这还有一支药剂，是不是就是他最后用的？我去检测一下。不过新的药剂分析仪和旧的药剂分析仪好像不一样，我得都检测一下。）']],'samplePickup');break;
+    speak([['player','（这些符号……看上去很眼熟。）'],['player','（档案柜的密码……）'],['player','（抑制、舒缓、冷却……这就是零号当时喝下的药？）'],['player','（这还有一支药剂，是不是就是他最后用的？我去检测一下。不过新的药剂分析仪和旧的药剂分析仪好像不一样，我得都检测一下。）']],'samplePickup');break;
    }
    case 'samplePickup':
-    point('查看桌上的历史留样',...deskClues.bottle.rect,()=>to('sampleDetail'),false);
-    lightClue(root,deskClues.bottle);
+    point('查看桌上的历史留样','sample',()=>to('sampleDetail'));
     a.idle(5000,()=>hint('查看病历旁横放的旧药瓶。'));break;
    case 'sampleDetail':showPage(sampleCard(),button('收起',()=>{state.sampleCollected=true;to('tests')}));break;
    case 'tests':{
@@ -5352,7 +5460,7 @@ window.Chapter4=(()=>{
     terminalView(root,'near',true);
     const field=document.createElement('div');field.className='c4-pressure';field.setAttribute('aria-hidden','true');root.append(field);
     const box=document.createElement('dialog');box.className='c4-camera';box.setAttribute('aria-labelledby','camera-title');
-    box.innerHTML='<header><span class="camera-window-icon" aria-hidden="true"></span>Oddly Normal</header><div class="camera-request"><span class="camera-device" aria-hidden="true"></span><div><h1 id="camera-title">Oddly Normal 正在申请访问你的摄像头</h1><p>用于终端身份识别。</p></div></div><nav></nav>';
+    box.innerHTML='<header><span class="camera-window-icon" aria-hidden="true"></span>oddlynormal·见怪不怪</header><div class="camera-request"><span class="camera-device" aria-hidden="true"></span><div><h1 id="camera-title">oddlynormal·见怪不怪 正在申请访问你的摄像头</h1><p>用于终端身份识别。</p></div></div><nav></nav>';
     let accepted=false;
     const yes=button('同意',()=>{
      if(accepted)return;accepted=true;
@@ -5383,50 +5491,55 @@ window.Chapter4=(()=>{
     lens.removeAttribute('aria-hidden');
     const box=document.createElement('div');box.className='c4-terminal-desktop';
     const folder=button('000 档案',()=>to('faces'),'c4-folder');
-    folder.innerHTML='<img src="assets/records-folder.svg" alt="">000 档案';
+    folder.innerHTML='<img src="seaside/blue-folder.png" alt="">000 档案';
     box.append(folder);lens.append(box);break;
    }
-   case 'faces':{collect(state,'staff');save();const wrap=document.createElement('div');wrap.className='c4-faces';wrap.innerHTML='<figure><img alt="零号童年档案照"><figcaption>Patient #000 · 童年</figcaption></figure><figure class="current"><img alt="当前工作人员照片"><figcaption>STIN20213303 · 当前身份</figcaption></figure>';
+   case 'faces':{collect(state,'staff');save();const wrap=document.createElement('div');wrap.className='c4-faces';wrap.innerHTML='<figure><img alt="零号童年档案照"><figcaption><span>Patient #000</span> · 童年</figcaption></figure><figure class="current"><img alt="当前工作人员照片"><figcaption><span>STIN20213303</span> · 当前身份</figcaption></figure>';
     const [child,adult]=wrap.querySelectorAll('img');
     child.src=childPhoto();
     adult.src=adultPhoto();
-    root.append(wrap);Promise.all([...wrap.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))).then(()=>{if(state.step==='c4-faces')speak([['player','（！！！）'],['player','（怎么可能……这个人是我……吗？？）']],'evidenceFlash')});break}
+    const lens=terminalView(root,'desktop',true);
+    lens.removeAttribute('aria-hidden');
+    const desktop=document.createElement('div');desktop.className='c4-terminal-desktop';
+    desktop.append(wrap);lens.append(desktop);Promise.all([...wrap.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))).then(()=>{if(state.step==='c4-faces')speak([['player','（！！！）'],['player','（怎么可能……这个人是我……吗？？）']],'evidenceFlash')});break}
    case 'evidenceFlash':{
     const shot=memoryShot(root),flash=document.createElement('div');flash.className='c4-flashback';shot.append(flash);
     const cut=content=>{flash.replaceChildren(content);memoryCut(shot)};
     const photo=(src,alt)=>{const img=new Image();img.src=src;img.alt=alt;return img};
-    const marks=paper('<h1>239</h1>'+treatment239);
+    const marks=paper('<h1>最终治疗</h1>'+treatment239);
     const pair=document.createElement('div');pair.className='c4-comparison';pair.append(sheet('modern'),sheet('old'));
     const child=photo(childPhoto(),'零号童年档案照');
     const stamp=document.createElement('b');stamp.textContent='变成人类';
     cut(marks);
-    later(740,()=>cut(photo('art-revision/guide-page.png','旧指南')));
+    later(740,()=>cut(photo('seaside/page.png','旧指南')));
     later(1480,()=>cut(pair));
     later(2320,()=>cut(sheet('zero')));
     later(3100,()=>cut(child));
     later(3600,()=>flash.append(stamp));
-    later(4470,()=>{const adult=photo(adultPhoto(),'当前工作人员照片');adult.className='c4-flash-present';flash.append(adult)});
-    later(5500,()=>to('memory'));break;
+    later(4470,()=>{const adult=photo(adultPhoto(),'当前工作人员照片');adult.className='c4-flash-present';cut(adult)});
+    later(5500,async()=>{
+     await PixelArt.prepare(frames[0][0]);
+     if(shot.isConnected&&state.step==='c4-evidenceFlash')to('memory');
+    });break;
    }
    case 'memory':{
     const i=state.memoryIndex||0;
     if(i>=frames.length){state.memoryIndex=0;to('realization');break}
     const [src,text]=frames[i];bg(src);root.dataset.memoryFrame=i;
-    const shot=memoryShot(root);memoryCut(shot);
-    // Warm just the upcoming still while the current line is on screen.
-    PixelArt.warm(frames[i+1]?.[0]||art);
-    if(i===3){
-     const slip=document.createElement('aside');slip.className='c4-memory-formula';
-     slip.innerHTML='<strong>最终治疗（239）</strong>'+treatment239;shot.append(slip);
-    }else if(i===4){
-     const plan=document.createElement('aside');plan.className='c4-memory-formula c4-memory-plan';
-     plan.innerHTML='<strong>Project Zero</strong><del>帮助怪物控制能力</del><span>永久消除怪物能力，实现人类化改造。</span>';shot.append(plan);
-    }
+    const shot=memoryShot(root),ready=PixelArt.prepare(src);
+    const nextReady=PixelArt.prepare(frames[i+1]?.[0]||art,'low');
     const entry={id:'ch3-'+state.round+'-c4-memory-'+i,speaker:i===6?'电脑记录':'回忆',text};
     (async()=>{
-     await NarrativeDialogue.say(entry);if(state.step!=='c4-memory')return;
-     await NarrativeDialogue.hide();
-     await SceneCurtain.cover(()=>{state.memoryIndex=i+1;to('memory')});
+     const current=()=>shot.isConnected&&state.step==='c4-memory';
+     await ready;if(!current())return;
+     memoryCut(shot);
+     await NarrativeDialogue.say(entry);if(!current())return;
+     await NarrativeDialogue.hide();if(!current())return;
+     // 慢网和快速点按时，等下张画面解码后再揭幕。
+     await SceneCurtain.cover(async()=>{
+      await nextReady;if(!current())return;
+      state.memoryIndex=i+1;to('memory');
+     });
     })();break;
    }
    case 'realization':{
@@ -5461,7 +5574,7 @@ window.Chapter4=(()=>{
     break;
    }
    case 'endNox':{
-    const end=state.endings||results(),n=new Image();n.src='assets/chapter2/nox.png';n.className='ch3-nox';n.alt='Nox';root.append(n);
+    const end=state.endings||results(),n=new Image();n.src='seaside/nox.png';n.className='ch3-nox';n.alt='Nox';root.append(n);
     const strong=FinalTreatment.stableCount(Chapter3.allSamples(),8)>=3;
     if(end.nox==='recovered'){
      MachineActivity.react(n,'printer');
@@ -5487,7 +5600,7 @@ window.Chapter4=(()=>{
    }
    case 'newClinic':{
     bg(newClinic);
-    const p=paper('<h1>怪物能力诊所</h1><p>帮助每一位患者了解并控制自己的能力，根据他们的实际需要选择治疗方式。</p>');
+    const p=paper('<h1>怪物能力诊所</h1><p>帮助每一位患者了解并控制自己的能力，<br>根据他们的实际需要选择治疗方式。</p>');
     p.classList.add('c4-new-guide');root.append(p);
     const rows=[['？？？','请问，这里可以看诊吗？'],['player','当然，请进。']];
     const special=!state.legacyCareer&&Chapter4Endings.goodCount(state.endings)===0;
@@ -5525,7 +5638,17 @@ window.Chapter4=(()=>{
   }
  }
  const openEndings=()=>Chapter4Endings.open();
- async function crossWall(img,good){if(!img)return;img.style.animation='none';const x=Math.min(innerWidth*.32,470),frames=good?[{transform:'translateX(0)',opacity:1},{transform:'translateX('+x+'px)',opacity:1,offset:.4},{transform:'translateX('+(x+50)+'px)',opacity:0,offset:.52},{transform:'translateX(-240px)',opacity:0,offset:.64},{transform:'translateX(-170px)',opacity:1,offset:.78},{transform:'translateX(0)',opacity:1}]:[{transform:'translateX(0)'},{transform:'translateX('+x+'px)',offset:.55},{transform:'translateX('+(x-15)+'px)',offset:.66},{transform:'translateX('+(x-10)+'px)'}];const animation=GameClock.animate(img,frames,{duration:good?2200:1500,easing:'ease-in-out',fill:'forwards'});try{await animation.finished}catch{}animation.cancel();img.style.animation='';}
+ async function crossWall(img,good){
+  if(!img?.isConnected||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  // 以诊室实际宽度为准。失败分支先碰壁，再回到椅子上方，不能在取消动画时瞬移。
+  const span=img.parentElement.clientWidth*.252;
+  const frame=(ratio,offset,opacity=1)=>({transform:'translateX('+span*ratio+'px)',opacity,offset});
+  const frames=good
+   ?[frame(0,0),frame(.84,.4),frame(1,.52,0),frame(-1,.64,0),frame(-.84,.78),frame(0,1)]
+   :[frame(0,0),frame(1,.48),frame(.91,.56),frame(.92,.64),frame(0,1)];
+  const flight=GameClock.animate(img,frames,{duration:good?2200:1500,easing:'ease-in-out',fill:'forwards'});
+  try{await flight.finished}catch{}finally{flight.cancel()}
+ }
  return {render,basementArt:art,restoreItems,titleFor,results,openEndings,docs,crossWall,sampleCard};
 })();
 
@@ -5543,8 +5666,6 @@ window.addEventListener('narrative:line',({detail})=>{
 window.TerminalVoice=(()=>{let voice=null,resume=false;function stop(){voice?.pause();voice=null;resume=false}function play(key){stop();voice=new Audio('chapter2-art/terminal-'+key+'.wav');voice.volume=ChapterAudio.level('sfx')*.7;voice.play().catch(()=>{});return voice}window.addEventListener('narrative:line',e=>{stop();if(e.detail.role==='终端')play(e.detail.text.includes('持续识别')?'recognize':'closer')});window.addEventListener('game:pause',e=>{if(e.detail.paused){resume=!!voice&&!voice.paused;voice?.pause()}else if(resume){resume=false;voice?.play().catch(()=>{})}});window.addEventListener('volume:sfx',()=>{if(voice)voice.volume=ChapterAudio.level('sfx')*.7});window.addEventListener('pagehide',stop);return {play,stop};})();
 ;
 /* chapter3.js */
-const CLUTTER_BOUNDS={"clutter-basket": {"size": [142, 173], "box": [0, 0, 142, 173]}, "clutter-book": {"size": [137, 34], "box": [0, 0, 137, 34]}, "clutter-box": {"size": [104, 47], "box": [0, 0, 104, 47]}, "clutter-crate": {"size": [219, 176], "box": [0, 0, 219, 176]}, "clutter-scroll": {"size": [41, 48], "box": [0, 0, 41, 48]}, "floor-hatch": {"size": [1774, 887], "box": [139, 175, 1628, 761]}};
-const ORIGINAL_CLUTTER={"crate": {"x": 1242, "y": 563, "width": 219, "height": 176}, "book": {"x": 1265, "y": 533, "width": 137, "height": 34}, "box": {"x": 1313, "y": 487, "width": 104, "height": 47}, "scroll": {"x": 1397, "y": 517, "width": 41, "height": 48}, "basket": {"x": 1387, "y": 579, "width": 142, "height": 173}};
 window.Chapter3=(()=>{
  const key='crock.chapter3.story.v1',root=document.createElement('section');root.id='chapter-three';root.hidden=true;document.querySelector('#scene').append(root);
  let state,active=false,version=0,timers=[],busy=false;
@@ -5567,19 +5688,22 @@ window.Chapter3=(()=>{
  function idle(ms,fn){const v=version;let t=0;const tick=()=>{if(v!==version)return;if(!document.hidden&&!GameClock.paused&&!NarrativeDialogue.active&&!InventoryUI.active&&!InventoryUI.readerActive&&!ComputerScene.active&&!Dispensary.active&&!StoryPrompt.active)t+=250;if(t>=ms)fn();else later(250,tick)};later(250,tick)}
  function go(step,line=0){cancel();state.step=step;state.line=line;save();render()}
  function button(text,fn,cls='ch2-button'){const b=document.createElement('button');b.type='button';b.textContent=text;b.className=cls;b.onclick=()=>{if(!GameClock.paused&&!busy&&!NarrativeDialogue.active)fn()};return b}
- function point(text,x,y,w,h,fn,glow=true){const b=button('',fn,'ch3-point'+(glow?' marked':''));b.setAttribute('aria-label',text);Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});root.append(b);
-  const id=text.includes('电脑')||text.includes('病历')||text.includes('新邮件')?'computer':text.includes('配药柜')?'dispensary':text==='检测治疗留样'?'medicine_analyzer':null;
-  const oldMachine=(x===54&&y===32),original=!root.classList.contains('has-scenery')&&id&&document.querySelector('#hotspots [data-aura-for="'+id+'"]');
-  if(original){const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),aura=original.cloneNode(true);svg.classList.add('ch2-aura');svg.setAttribute('viewBox','0 0 1672 941');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');aura.removeAttribute('data-aura-for');aura.setAttribute('class','object-aura next-object');svg.append(aura);root.append(svg);if(!glow){svg.style.visibility='hidden';b.onpointerenter=b.onfocus=()=>svg.style.visibility='visible';b.onpointerleave=b.onblur=()=>svg.style.visibility='hidden'}}
-  if(oldMachine){const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.classList.add('ch2-aura');svg.setAttribute('viewBox','0 0 1672 941');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');svg.innerHTML='<g class="object-aura next-object"><path fill="white" filter="url(#pixel-aura)" d="M900 491L899 454L914 382L926 367L976 367L978 346L988 340L988 326L1000 312L1060 312L1078 322L1081 341L1113 343L1113 360L1123 363L1123 376L1113 378L1113 412L1134 421L1134 493Z"/></g>';root.append(svg);b.classList.remove('marked');if(!glow){svg.style.visibility='hidden';b.onpointerenter=b.onfocus=()=>svg.style.visibility='visible';b.onpointerleave=b.onblur=()=>svg.style.visibility='hidden'}}
-  return b}
+ function point(text,id,fn,glow=true){
+  const b=button('',fn,'ch3-point'+(glow?' marked':''));
+  b.setAttribute('aria-label',text);root.append(b);
+  SceneTrace.light(root,b,id,glow,id==='record'||id==='sample'?'c4-clue-light':'');
+  return b;
+ }
+ function labPoint(name,open,glow=true){
+  return point(name,'lab',open,glow);
+ }
  function hint(text){SceneTask.show(text)}
- function bg(src){root.style.setProperty('--third-art',src?'url("'+src+'")':'none');root.classList.toggle('has-scenery',!!src)}
+ function bg(src){root.style.setProperty('--third-art',src?'url("'+src+'")':'none');root.classList.toggle('has-scenery',!!src);root.classList.toggle('research-lamp-on',src===floorArt)}
  function actions(...buttons){const nav=document.createElement('nav');nav.className='ch3-actions';nav.append(...buttons);root.append(nav);return nav}
  function paper(html,cls=''){const p=document.createElement('article');p.className='ch3-paper '+cls;p.innerHTML=html;return p}
- function item(id,name,reader,icon='assets/report-icon.svg'){GameState.addItem({id,name,icon,inspect:reader})}
+ function item(id,name,reader,icon='seaside/report.png'){GameState.addItem({id,name,icon,inspect:reader})}
  const bottle={1:'green',2:'blue',3:'ease',4:'senses',5:'vitality',6:'restore',7:'heal',8:'adapt',9:'cool'};
- function bottleImg(id){return '<img src="assets/cabinet-bottles/'+bottle[id]+'.png" alt="'+MedicineRegisterData.rows[id-1].name+'">'}
+ function bottleImg(id){return '<img src="seaside/'+bottle[id]+'.png" alt="'+MedicineRegisterData.rows[id-1].name+'">'}
  function allSamples(){return [GameState.sample,...(state?.records||[])].filter((r,i,a)=>r&&a.findIndex(x=>x?.round===r.round)===i).sort((a,b)=>a.round-b.round)}
  function restoreItems(){
   if(state.oldRead)item('third-old-report','旧分析仪扩展报告',()=>InventoryUI.read('旧分析仪扩展报告',oldReport()));
@@ -5610,7 +5734,24 @@ window.Chapter3=(()=>{
   if(!checkpoint)GameSaves.chapterEntry(3);save();render();
  }
  async function lines(rows,next){const v=version,stage=state.step;busy=true;
-  for(;state.line<rows.length;state.line++){if(v!==version)return;save();const [speaker,text]=rows[state.line];if(speaker==='Vitra'){state.mood=PatientEmotion.mood(text);await Encounter.pose(state.mood)}if(speaker==='Nox'){await PatientEmotion.nox(root.querySelector('.ch3-nox'),text);if([6,8].includes(state.round)&&stage==='arrival'&&state.line===1)MachineActivity.react(root.querySelector('.ch3-nox'),'analyzer')}if(stage==='c4-endNox'&&((state.endings?.nox==='recovered'&&state.line===2)||(state.endings?.nox!=='recovered'&&state.line===1)))await Chapter4.crossWall(root.querySelector('.ch3-nox'),state.endings.nox==='recovered');if(speaker==='Vitra'&&text.includes('嘶嘶'))ClinicFoley.play('hiss',.35);await NarrativeDialogue.say({id:'ch3-'+state.round+'-'+stage+'-'+state.line,speaker,text});}
+  // 结局的语气由真实治疗结果决定。“小蛇再也没有动过”不能触发指着小蛇的动作。
+  const farewell=stage==='c4-endVitra'?(state.endings?.vitra==='recovered'?['happy','neutral','happy']:['neutral','worried','sad'])
+   :stage==='c4-endNox'?(state.endings?.nox==='recovered'?['worried','happy','happy']:['worried','sad']):[];
+  for(;state.line<rows.length;state.line++){
+   if(v!==version)return;save();
+   const [speaker,text]=rows[state.line];
+   if(speaker==='Vitra'){
+    state.mood=farewell[state.line]||PatientEmotion.mood(text);
+    await Encounter.pose(state.mood);if(v!==version)return;
+   }
+   if(speaker==='Nox'){
+    await PatientEmotion.nox(root.querySelector('.ch3-nox'),text,farewell[state.line]);if(v!==version)return;
+    if([6,8].includes(state.round)&&stage==='arrival'&&state.line===1)MachineActivity.react(root.querySelector('.ch3-nox'),'analyzer');
+   }
+   if(stage==='c4-endNox'&&((state.endings?.nox==='recovered'&&state.line===2)||(state.endings?.nox!=='recovered'&&state.line===1)))await Chapter4.crossWall(root.querySelector('.ch3-nox'),state.endings.nox==='recovered');
+   if(v!==version)return;
+   if(speaker==='Vitra'&&text.includes('嘶嘶'))ClinicFoley.play('hiss',.35);
+   await NarrativeDialogue.say({id:'ch3-'+state.round+'-'+stage+'-'+state.line,speaker,text});}
   await NarrativeDialogue.hide();if(v!==version)return;
   if(stage==='treated'&&state.round>=7){
    const scheme=root.dataset.treatment,positive=root.dataset.stability==='steady';
@@ -5623,7 +5764,7 @@ window.Chapter3=(()=>{
     if(scheme==='permanent')await Chapter4.crossWall(ghost,false);
     else if(ghost){
      const opacity=positive?(scheme==='stabilizer'?1:.84):.56;
-     const effect=GameClock.animate(ghost,[{opacity:.95},{opacity:.45},{opacity}],{duration:reduced?1:800,fill:'forwards'});
+     const effect=GameClock.animate(ghost,[{opacity:Number(getComputedStyle(ghost).opacity)},{opacity}],{duration:reduced?1:800,easing:'ease-in-out',fill:'forwards'});
      try{await effect.finished}finally{ghost.style.opacity=String(opacity);effect.cancel()}
     }
    }
@@ -5633,16 +5774,29 @@ window.Chapter3=(()=>{
  }
  function intro(){const visit=current(),previous=visit.previous===1?GameState.sample:record(visit.previous),bad=previous?.medicine==='suppressant';return [[visit.name,visit.intro[0][bad?1:0]],...visit.intro.slice(1)]}
  async function departPatient(){const n=root.querySelector('.ch3-nox');if(n){await SceneMotion.exit(n,()=>n.remove())}else await Encounter.leave();state.mood=null}
- const noxArt=round=>round===4?'chapter2-art/nox-wound.png':'assets/chapter2/nox.png';
+ const noxArt=round=>round===4?'seaside/nox-wound.png':'seaside/nox.png';
  function arrivalMood(round){
   const previous=ThirdChapterVisits[round].previous;
-  return (previous===1?GameState.sample:record(previous))?.medicine==='suppressant'?'sad':'worried';
+  const suppressed=(previous===1?GameState.sample:record(previous))?.medicine==='suppressant';
+  return PatientEmotion.mood(ThirdChapterVisits[round].intro[0][suppressed?1:0]);
  }
  function warmVisit(round){
   if(ThirdChapterVisits[round].name==='Vitra')Encounter.warmPose(arrivalMood(round));
   else PixelArt.warm(noxArt(round));
  }
- function showPatient(existing){if(current().name==='Vitra'){Encounter.pose(state.mood||arrivalMood(state.round));return}Encounter.leave();const n=existing||new Image();if(!existing)n.src=noxArt(state.round);n.className='ch3-nox';n.alt='Nox';root.append(n)}
+ function showPatient(existing){
+  if(current().name==='Vitra')return Encounter.pose(state.mood||arrivalMood(state.round));
+  Encounter.leave();
+  const wounded=state.round===4;
+  const n=existing&&existing.classList.contains('nox-wound-pose')===wounded
+   ?existing:wounded?PatientEmotion.wounded('Nox'):Object.assign(new Image(),{src:noxArt(state.round),alt:'Nox'});
+  if(existing)n.querySelectorAll('[data-contour=wound],[data-trace=wound]').forEach(el=>el.remove());
+  n.classList.add('ch3-nox');
+  if(n.parentNode!==root)root.append(n);
+  if(state.step==='arrival')return PatientEmotion.nox(n,intro()[state.line]?.[1]||intro()[0][1]);
+  // 从观察、病历或工作台存档恢复时，接上患者刚刚讲完病情的神情。
+  if(!existing)return PatientEmotion.nox(n,intro().at(-1)[1]);
+ }
 
  function report(){
   const visit=current(),dose=record(state.round),prior=allSamples().filter(x=>x.patient===visit.name&&x.round<state.round),sections=[];
@@ -5659,7 +5813,11 @@ window.Chapter3=(()=>{
  }
  function oldReport(){const stable=record(3)?.medicine==='stabilizer';const p=paper('<header><h1>药剂检测报告</h1><p>旧分析仪 · '+VisitRecords.sampleLabel(3)+'</p></header><section><h2>和谐指数 '+(stable?88:48)+'</h2><p>'+(stable?'能力控制改善，未见新增机能损伤风险。':'能力减弱，但自主控制未改善；存在进一步视力衰退风险。')+'</p></section><section><h2>配方成分</h2><p>'+record(3).formula.map(t=>MedicineRegisterData.rows[t.id-1].name+' '+t.ml+' mL').join(' ＋ ')+'</p></section>');p.classList.add('assay-result');return p}
  function recipePage(){return paper('<header><h1>辅助原料配方</h1></header><section class="new-recipe">'+bottleImg(7)+'<h2>♡ 治愈</h2><strong>2 mL</strong></section><section class="new-recipe">'+bottleImg(9)+'<h2>❄ 冷却</h2><strong>1 mL</strong></section><section><h2>四原料制药</h2><p>融合 → 过滤 → 加热 → 装瓶 → 封装</p><p>四种及以上原料，融合后须经过滤网，再进行加热、装瓶和封装。</p></section>')}
- function compare(){const wrap=document.createElement('div');wrap.className='guide-comparison';const newGuide=paper('<h1>现行调适指南</h1>'+WorkGuide.html);newGuide.innerHTML=newGuide.innerHTML.replace('减少特殊能力对社会环境的影响','<mark>减少特殊能力对社会环境的影响</mark>');const old=paper('<h1>治疗指南</h1><h2>治疗目的</h2><p class=guide-purpose><strong><mark>帮助患者安全控制能力，改善身体状况</mark>，减少能力失控。</strong></p><h2>配方附页</h2><section class="new-recipe">'+bottleImg(8)+'<h3>适应</h3><strong>2 mL</strong></section><p>8 号 · 辅助原料</p><p>配制方法　加热 → 装瓶 → 封装</p>');newGuide.querySelector('.guide-intro').classList.add('guide-purpose');wrap.append(newGuide,old);return wrap}
+ function compare(){const wrap=document.createElement('div');wrap.className='guide-comparison';const newGuide=paper('<h1>现行调适指南</h1>'+WorkGuide.html);newGuide.innerHTML=newGuide.innerHTML.replace('减少特殊能力对社会环境的影响','<mark>减少特殊能力对社会环境的影响</mark>');const old=paper('<h1>治疗指南</h1><h2>治疗目的</h2><p class=guide-purpose><strong><mark>帮助患者安全控制能力，改善身体状况</mark>，减少能力失控。</strong></p><h2>配方附页</h2><section class="new-recipe">'+bottleImg(8)+'<h3>适应</h3><strong>2 mL</strong></section><p><span class="rx-code">'+RegisterScene.symbolMarkup(MedicineRegisterData.rows[7])+'8 号</span> · 辅助原料</p><p>配制方法　加热 → 装瓶 → 封装</p>');newGuide.querySelector('.guide-intro').classList.add('guide-purpose');for(const [page,kind] of [[newGuide,'current'],[old,'original']]){
+    const cover=document.createElement('div');cover.className='guide-binding '+kind;
+    page.tabIndex=0;cover.append(page);wrap.append(cover);
+   }
+   return wrap}
  function computerWindow(title){const w=OldAnalyzerUI.create({title,view:state.step,home:state.step==='oldTesting'?null:()=>go('oldHome'),close:state.step==='oldTesting'?null:()=>go(state.permission?'floor':state.round>=6?'archiveLab':'oldLab')});root.append(w);return w.querySelector('.terminal-body')}
  function terminalPage(page,primary){
   const controls=[primary];
@@ -5686,19 +5844,19 @@ window.Chapter3=(()=>{
   go('c4-title');GameSaves.chapterEntry(4);
  }
  function map(next){ClinicMap.show({...mapOptions('clinic'),travel:()=>go(next)})}
- async function nextVisit(n){busy=true;await SceneCurtain.cover(()=>{state.round=n;state.mood=null;state.step='arrival';state.line=0;Dispensary.configureRound(n,current());save();render({deferArrival:true})});if(active&&state.round===n&&state.step==='arrival')lines(intro(),n===5?'medical':'observe')}
- const labArt='chapter2-art/lab-clutter-v6.png',floorArt='chapter2-art/floor-cleared-v4.png';
+ async function nextVisit(n){busy=true;await SceneCurtain.cover(()=>{state.round=n;state.mood=null;state.step='arrival';state.line=0;Dispensary.configureRound(n,current());save();return render({deferArrival:true})});if(active&&state.round===n&&state.step==='arrival')lines(intro(),n===5?'medical':'observe')}
+ const {floorArt,pieces,hatchArt,clutterArt}=ResearchRoom;
  function warmNext(step){
   switch(step){
    case 'title':warmVisit(state.round);break;
-   case 'missingBody':case 'toLab':case 'mailThought':case 'archiveMap':PixelArt.warm(labArt);break;
-   case 'difference':case 'compare':PixelArt.warm('art-revision/guide-page.png','assets/polish16/aged-paper.png');break;
+   case 'missingBody':case 'toLab':case 'mailThought':case 'archiveMap':PixelArt.warm(...ResearchRoom.assets());break;
+   case 'difference':case 'compare':PixelArt.warm('seaside/page.png','seaside/paper.png');break;
    case 'recipes':case 'returnClinic':warmVisit(4);break;
    case 'days':if(state.round===4)warmVisit(5);else Clinic.warmFor('mail');break;
    case 'vitraAppointment':warmVisit(5);break;
    case 'appointment':warmVisit(6);break;
    case 'transferRecord':case 'permission':case 'passageStatus':
-    PixelArt.warm(floorArt,...Object.keys(CLUTTER_BOUNDS).map(id=>'chapter2-art/'+id+'.png'));break;
+    PixelArt.warm(floorArt,hatchArt,...pieces.map(clutterArt));break;
    case 'floor':PixelArt.warm(Chapter4.basementArt);break;
    default:Clinic.warmFor(step);
   }
@@ -5706,21 +5864,30 @@ window.Chapter3=(()=>{
  function render({deferArrival=false}={}){
   if(NarrativeDialogue.held)NarrativeDialogue.hide();
   const task=document.querySelector('#scene-task');task?.style.removeProperty('top');task?.style.removeProperty('bottom');
-  VisitAppointment.clear();const v=++version;timers.forEach(t=>GameClock.clearTimeout(t));timers=[];const existingNox=root.querySelector('.ch3-nox');root.replaceChildren();root.classList.remove('light-reaction','c4-black-end');root.hidden=false;root.dataset.step=state.step;delete root.dataset.memoryFrame;delete root.dataset.treatment;delete root.dataset.stability;busy=false;SceneTask.hide();window.ClinicMap?.hide();bg(null);
+  VisitAppointment.clear();const v=++version;timers.forEach(t=>GameClock.clearTimeout(t));timers=[];
+  const existingNox=['arrival','observe','medical','brew','dose','treated'].includes(state.step)&&current()?.name==='Nox'&&root.querySelector('.ch3-nox');
+  // 只拆卸上一步的界面。坐标、悬浮进度和表情都留在角色节点里。
+  if(existingNox){for(const child of Array.from(root.children))if(child!==existingNox)child.remove()}
+  else root.replaceChildren();
+  root.classList.remove('light-reaction','c4-black-end');root.hidden=false;root.dataset.step=state.step;delete root.dataset.memoryFrame;delete root.dataset.treatment;delete root.dataset.stability;busy=false;SceneTask.hide();window.ClinicMap?.hide();bg(null);
   window.dispatchEvent(new Event('chapter:audio-mode'));
   if(state.step.startsWith('c4-')){Chapter4.render(state,{root,go,bg,button,point,actions,paper,hint,lines,linesInline,later,idle,save,nextVisit,departPatient,showPatient});return}
   const s=state.step,clinic=['title','arrival','observe','medical','brew','dose','treated','question','leave','reviewNew','missingBody','toLab','appointment','vitraAppointment','days','mail','mailThought'].includes(s);
   if(['observe','medical','brew','reviewNew','mail'].includes(s))ClinicMap.show(mapOptions('clinic'));
-  if(clinic&&['arrival','observe','medical','brew','dose','treated','question'].includes(s))showPatient(existingNox);else Encounter.leave();
+  const patientReady=clinic&&['arrival','observe','medical','brew','dose','treated','question'].includes(s)
+   ?showPatient(existingNox):Encounter.leave();
   warmNext(s);
-  if(!clinic&&s!=='archiveMap')bg(['floor','passageStatus'].includes(s)?floorArt:labArt);
-  if(['medical','brew','reviewNew','toLab','mail','appointment'].includes(s))point('检测治疗留样',20,32,20,13,()=>AnalyzerScene.open(),false);
+  if(!clinic&&s!=='archiveMap'){
+   bg(floorArt);
+   if(s!=='floor')ResearchRoom.decorate(root,false,s==='passageStatus'?state.removed:[]);
+  }
+  if(['medical','brew','reviewNew','toLab','mail','appointment'].includes(s))point('检测治疗留样','medicine_analyzer',()=>AnalyzerScene.open(),false);
   switch(s){
-   case 'title':SceneCurtain.title('第三章',()=>{state.step='arrival';state.line=0;save();render({deferArrival:true})}).then(()=>{if(active&&state.step==='arrival')lines(intro(),state.round===5?'medical':'observe')});break;
-   case 'arrival':if(deferArrival)busy=true;else lines(intro(),state.round===5?'medical':'observe');break;
-   case 'observe':if(state.round===4){point('查看 Nox 的伤口',48,47,10,14,()=>WoundView.open(()=>go('medical')),true);idle(2200,()=>hint('点击 Nox 身体右下方的伤口，放大查看。'))}else{point('打开电脑',13,55,23,29,()=>ComputerScene.open());idle(2200,()=>hint('点击电脑，记录本次症状。'))}break;
-   case 'medical':point('打开电脑',13,55,23,29,()=>ComputerScene.open());idle(2200,()=>hint('点击电脑，记录本次症状。'));break;
-   case 'brew':point('打开配药柜',4,11,15,40,()=>Dispensary.open());point('查看电脑病历',13,55,23,29,()=>ComputerScene.open(),false);idle(2200,()=>hint('根据病症和药剂手册，在配药柜中完成配药。'));break;
+   case 'title':SceneCurtain.title('第三章',()=>{state.step='arrival';state.line=0;save();return render({deferArrival:true})}).then(()=>{if(active&&state.step==='arrival')lines(intro(),state.round===5?'medical':'observe')});break;
+   case 'arrival':if(deferArrival){busy=true;return patientReady}lines(intro(),state.round===5?'medical':'observe');break;
+   case 'observe':if(state.round===4){point('查看 Nox 的伤口','wound',()=>WoundView.open(()=>go('medical')),true);idle(2200,()=>hint('点击 Nox 身体右下方的伤口，放大查看。'))}else{point('打开电脑','computer',()=>ComputerScene.open());idle(2200,()=>hint('点击电脑，记录本次症状。'))}break;
+   case 'medical':point('打开电脑','computer',()=>ComputerScene.open());idle(2200,()=>hint('点击电脑，记录本次症状。'));break;
+   case 'brew':point('打开配药柜','dispensary',()=>Dispensary.open());point('查看电脑病历','computer',()=>ComputerScene.open(),false);idle(2200,()=>hint('根据病症和药剂手册，在配药柜中完成配药。'));break;
    case 'dose':break;
    case 'treated':{
     const dose=record(state.round);
@@ -5739,16 +5906,16 @@ window.Chapter3=(()=>{
    case 'leave':lines([
     ['player',GameState.sample?.medicine==='suppressant'?'初诊开的抑制剂让她通过了公司的评估，可小蛇的精神和她的视力反而变差了。分数高，就等于身体好转吗？':'初诊开的稳定剂让她能控制一些石化反应，却没能通过公司的评估。身体的变化，似乎没有完整地反映在这个分数里。'],
     ['player','先打开电脑，把她初诊和这次复诊的病历放在一起核对：药底、官方和谐指数，以及她自己说的身体变化。']],'reviewNew');break;
-   case 'reviewNew':point('查看 Vitra 完整病历',13,55,23,29,()=>ComputerScene.open());idle(700,()=>hint('打开电脑中的病历，点击左下角 Vitra 第一次就诊病历，查阅之前的治疗记录。'));break;
+   case 'reviewNew':point('查看 Vitra 完整病历','computer',()=>ComputerScene.open());idle(700,()=>hint('打开电脑中的病历，点击左下角 Vitra 第一次就诊病历，查阅之前的治疗记录。'));break;
    case 'missingBody':lines([
     ['player',GameState.sample?.medicine==='suppressant'?'初诊病历给抑制剂的评价很高，但她这次说身体不舒服。报告只写了能力强度降低，没有说明视力和身体机能的代价。':'初诊病历里稳定剂的分数不高，可她已经能控制一部分能力。报告为什么只评价能力变化，却没有单独记录身体有没有好转？'],
     ['player','现行的和谐指数，会不会更看重能力对外界的影响，而不是患者本人的健康？只看分数，恐怕还不能决定下一次该怎么用药。'],
     ['player','旧研究记录提过身体机能检测。我把这次复诊的同一份留样交给旧分析仪，配方不变，只换检测设备，再对比两边的报告。']],'toLab');break;
    case 'toLab':map('oldLab');idle(2000,()=>hint('点击左上角地图，前往隐藏研究室检测同一份样本。'));break;
-   case 'oldLab':ClinicMap.show({...mapOptions('lab'),travel:()=>go('oldLab'),back:()=>go('toLab')});point('检测'+VisitRecords.sampleLabel(3),54,32,15,23,()=>go('oldHome'));idle(1600,()=>hint('点击旧分析仪，检测「'+VisitRecords.sampleLabel(3)+'」。'));break;
+   case 'oldLab':ClinicMap.show({...mapOptions('lab'),travel:()=>go('oldLab'),back:()=>go('toLab')});labPoint('检测'+VisitRecords.sampleLabel(3),()=>go('oldHome'));idle(1600,()=>hint('点击旧分析仪，检测「'+VisitRecords.sampleLabel(3)+'」。'));break;
    case 'oldHome':case 'folder':analyzerHome();break;
-   case 'oldSelect':{const b=computerWindow('旧药剂分析仪');b.innerHTML='<div class=sample-chamber><img src=assets/chapter2/compound-bottle.png alt=Vitra留样></div><div><h2>'+VisitRecords.sampleLabel(3)+'</h2><p>配方成分已载入</p></div>';b.append(button('开始检测',()=>{go('oldTesting')}));break}
-   case 'oldTesting':{const b=computerWindow('样本检测中');b.innerHTML='<div class="sample-chamber scanning"><img src=assets/chapter2/compound-bottle.png alt=正在检测留样><i></i></div><p>正在分析身体机能反应……</p>';ClinicAudio.printer();later(1800,()=>go('oldResult'));break}
+   case 'oldSelect':{const b=computerWindow('旧药剂分析仪');b.innerHTML='<div class=sample-chamber></div><div><h2>'+VisitRecords.sampleLabel(3)+'</h2><p>配方成分已载入</p></div>';b.firstChild.append(BrewFinish.doseIcon(record(3),'Vitra留样'));b.append(button('开始检测',()=>{go('oldTesting')}));break}
+   case 'oldTesting':{const b=computerWindow('样本检测中');b.innerHTML='<div class="sample-chamber scanning"><i></i></div><p>正在分析身体机能反应……</p>';b.firstChild.prepend(BrewFinish.doseIcon(record(3),'正在检测留样'));ClinicAudio.printer();later(1800,()=>go('oldResult'));break}
    case 'oldResult':{terminalPage(oldReport(),button('保存检测报告',()=>{const read=state.oldRead;state.oldRead=true;restoreItems();go(read?'oldHome':'difference')}));break}
    case 'difference':lines([['player','同一份样本，怎么会得到完全不同的结果？'],['player','两台设备对药剂的评价正好相反……这个的评判标准到底是什么……']],'compare');break;
    case 'compare':{hint('打开左下角背包中的两份调适指南，核对其治疗目标。');break}
@@ -5773,7 +5940,7 @@ window.Chapter3=(()=>{
     break;
    case 'mailThought':lines([['player','重新启用？也就是说，这种治疗方法以前就已经使用过了？'],['player','之前发现的零号计划，研究目标也是消除怪物能力……这两件事会不会有什么联系？']],'archiveMap');break;
    case 'archiveMap':bg(null);map('archiveLab');hint('点击左上角地图，前往隐藏研究室查阅历史实验记录。');break;
-   case 'archiveLab':ClinicMap.show({...mapOptions('lab'),travel:()=>go('archiveLab'),back:()=>go('archiveMap')});point('查看旧分析仪历史记录',54,32,15,23,()=>go('oldHome'));break;
+   case 'archiveLab':ClinicMap.show({...mapOptions('lab'),travel:()=>go('archiveLab'),back:()=>go('archiveMap')});labPoint('查看旧分析仪历史记录',()=>go('oldHome'));break;
    case 'archives':{const b=computerWindow('历史研究档案');for(const [name,moved] of [['01　能力控制治疗',false],['02　抑制药剂反应记录',false],['03　Project Zero',true],['04　治疗对象病历',true]])b.append(button(name+'　'+(moved?'原始档案已转移':'已归档'),()=>{if(moved){state.triedArchive=true;go('transferred')}else ItemNotice.show('已归档')}));b.append(button('设备维护与档案转移记录',()=>go('transferRecord')));break}
    case 'transferred':{const b=computerWindow('原始档案已转移');b.innerHTML='<p>原始档案已转移至封存区，本设备无法读取。</p>';b.append(button('设备维护与档案转移记录',()=>go('transferRecord')));if(!state.transferThought){state.transferThought=true;linesInline([['player','为什么这两份档案被转移了？哪有还有封存区？']],()=>idle(10000,()=>linesInline([['player','既然档案被转移过，应该会留下相关记录吧。']])))}else idle(10000,()=>linesInline([['player','既然档案被转移过，应该会留下相关记录吧。']]));break}
    case 'transferRecord':{const b=computerWindow('设备维护与档案转移记录');b.innerHTML='<p>研究项目终止后，Project Zero的原始数据及病历已停止电子调阅，相关纸质档案仍保存在本研究室的地下诊疗室。</p><p>如需查阅原始资料，请在本设备中申请调阅。</p>';b.append(button('申请调阅',()=>{if(!state.extended)return;state.permission=true;go('permission')}));linesInline([['player','这里居然还有一个地下空间……那些被封存的实验记录肯定就在那里了吧。']]);break}
@@ -5786,65 +5953,146 @@ window.Chapter3=(()=>{
  async function linesInline(rows,after,{keep=false}={}){const v=version;busy=true;for(const [speaker,text] of rows){await NarrativeDialogue.say({id:'ch3-'+state.step+'-note-'+rows.indexOf(rows.find(x=>x[1]===text)),speaker,text});if(v!==version)return}if(!keep)await NarrativeDialogue.hide();busy=false;after?.()}
  function openMail(){state.mailRead=true;save();return permanentMail()}
  function permanentMail(){
-  return {title:'关于重新启用永久调适方案的通知',sender:'医疗管理部门',subject:'关于重新启用永久调适方案',html:'<p>经医疗管理部门审核，诊所将于下一阶段重新启用永久调适方案。该方案已通过早期临床实验验证，是一种<strong class="permanent-claim">非常有效且通用的调适配方</strong>。</p><p>本次正式下发核心配方：</p><div class="mail-formula">'+[2,3,9].map(id=>'<div>'+bottleImg(id)+'<span>'+MedicineRegisterData.rows[id-1].symbol+' '+id+' 号 '+MedicineRegisterData.rows[id-1].name+'</span><strong>'+({2:3,3:2,9:1}[id])+' mL</strong></div>').join('')+'</div><p>另配两种针对患者症状的辅助原料。下一阶段使用五种原料，经管道融合、过滤、加热、装瓶及封装后制成。</p>'};
+  return {title:'关于重新启用永久调适方案的通知',sender:'医疗管理部门',subject:'关于重新启用永久调适方案',html:'<p>经医疗管理部门审核，诊所将于下一阶段重新启用永久调适方案。该方案已通过早期临床实验验证，是一种<strong class="permanent-claim">非常有效且通用的调适配方</strong>。</p><p>本次正式下发核心配方：</p><div class="mail-formula">'+[2,3,9].map(id=>'<div>'+bottleImg(id)+'<span class="rx-name"><span class="rx-code">'+RegisterScene.symbolMarkup(MedicineRegisterData.rows[id-1])+id+' 号</span> '+MedicineRegisterData.rows[id-1].name+'</span><strong>'+({2:3,3:2,9:1}[id])+' mL</strong></div>').join('')+'</div><p>另配两种针对患者症状的辅助原料。下一阶段使用五种原料，经管道融合、过滤、加热、装瓶及封装后制成。</p>'};
  }
  function floorPuzzle(){
-  const floorVersion=version,card=document.querySelector('#dialogue');
-  const pieces=[
-   {id:'rearcrate',art:'crate',name:'后排木箱',x:1240,y:590,z:3},
-   {id:'crate',name:'大木箱',dx:0,dy:-.80,w:.82,z:6},
-   {id:'book',name:'旧书',dx:.04,dy:-.98,w:.57,z:7},
-   {id:'box',name:'收纳盒',dx:.22,dy:-1.23,w:.43,z:8},
-   {id:'scroll',name:'卷纸',dx:.65,dy:-1.03,w:.16,z:9},
-   {id:'basket',name:'卷纸篮',dx:.73,dy:-.62,w:.52,z:10}
-  ];
+  const floorVersion=version,card=document.querySelector('#dialogue'),hatch=ResearchRoom.hatch;
   if(state.clutterVersion!==6){state.removed=[];state.dialoguePosition=null;state.clutterVersion=6;state.floorIntroduced=false;state.floorThought=null;save()}
-  bg(floorArt);
-  let baseLayout=null,clearTimer=false,ready=false,disposed=false;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),nodes=new Map();
+  let ready=false,grabbed=null,origin;
   const cleared=()=>pieces.every(p=>state.removed.includes(p.id));
   const entrance=button('',()=>{
-   if(!cleared()||overlap())return;
+   if(!ready||!cleared()||!state.dialoguePosition||overlap())return;
    entrance.disabled=true;enterBasement();
-  },'floor-hatch');entrance.setAttribute('aria-label','通往地下诊疗室的入口');root.append(entrance);entrance.hidden=!cleared();
-  const metrics=CLUTTER_BOUNDS;
-  function sprite(el,id){const {size:[iw,ih],box:[x,y,x1,y1]}=metrics[id],img=new Image();img.src='chapter2-art/'+id+'.png';img.alt='';Object.assign(img.style,{width:iw/(x1-x)*100+'%',height:ih/(y1-y)*100+'%',left:-x/(x1-x)*100+'%',top:-y/(y1-y)*100+'%'});el.append(img);return (y1-y)/(x1-x)}
-  const hatchRatio=sprite(entrance,'floor-hatch');
-  const objects=pieces.filter(p=>!state.removed.includes(p.id)).map(p=>{const el=button('',()=>{},'floor-clutter');el.dataset.clutter=p.id;el.setAttribute('aria-label','移开'+p.name);el.style.zIndex=p.z;const ratio=sprite(el,'clutter-'+(p.art||p.id));root.append(el);drag(el,false,()=>{const a=el.getBoundingClientRect(),b=entrance.getBoundingClientRect();if(intersects(a,b))return;state.removed.push(p.id);el.remove();save();unlock()});return {el,p,ratio}});
-  function intersects(a,b){return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top}
-  function overlap(){return intersects(card.getBoundingClientRect(),entrance.getBoundingClientRect())}
+  },'floor-hatch');
+  entrance.setAttribute('aria-label','通往地下诊疗室的入口');
+  function sprite(el,src){
+   const img=new Image();img.src=src;img.alt='';img.draggable=false;
+   el.append(img);root.append(el);
+  }
+  sprite(entrance,hatchArt);ResearchRoom.place(entrance,hatch);
+  entrance.hidden=!cleared();
+  function overlap(){
+   const a=card.getBoundingClientRect(),b=entrance.getBoundingClientRect();
+   // 只挡住门框边缘时允许进入，挂号单本身的透明留白也不拦截入口。
+   const x=b.left+.50*b.width,y=b.top+.54*b.height;
+   return x>a.left&&x<a.right&&y>a.top&&y<a.bottom;
+  }
+  function settle(lifting,carry){
+   const arranged=ResearchRoom.positions(lifting?[...state.removed,lifting]:state.removed);
+   for(const p of arranged){
+    if(lifting===p.id)continue;
+    const el=nodes.get(p.id),before={left:el.style.left,top:el.style.top};
+    ResearchRoom.place(el,p);
+    if(state.removed.includes(p.id)&&!el.disabled){
+     el.disabled=true;el.dataset.landed=p.id;delete el.dataset.clutter;
+     el.setAttribute('aria-label','已移开的'+p.name);
+    }
+    const after={left:el.style.left,top:el.style.top};
+    if(!before.left||reduced.matches||(before.left===after.left&&before.top===after.top))continue;
+    for(const a of el.getAnimations())a.cancel();
+    if(carry===p.id){
+     // 搬至左侧空地，落在桌脚或手推车前，不让物件突然消失。
+     const y=Math.max(1,Math.min(parseFloat(before.top),parseFloat(after.top))-8);
+     GameClock.animate(el,[{...before,zIndex:16},{top:y+'%',zIndex:16,offset:.36},{...after,zIndex:p.z}],{duration:480,easing:'ease-in-out'});
+    }else{
+     // 下层木箱被抽走时，上层物品一起落到下一个支撑面。
+     GameClock.animate(el,[before,after],{duration:210,easing:'ease-in'});
+    }
+   }
+  }
+  function movePiece(id){
+   if(!ready||state.removed.includes(id))return;
+   state.removed.push(id);settle(null,id);save();
+   if(!cleared())return;
+   entrance.hidden=false;
+   if(!reduced.matches)GameClock.animate(entrance,[{clipPath:'inset(0 0 99% 0)'},{clipPath:'inset(0)'}],{duration:450,easing:'ease-in-out'});
+  }
+  const clamp=(v,max)=>Math.max(0,Math.min(v,max));
+  // 初次出现与停留时使用同一张标准挂号单。只在特殊画幅露出整个入口时补足遮挡。
+  function placeCard(left,top){
+   const x=clamp(left,origin.view.width-origin.width),y=clamp(top,origin.view.height-origin.height);
+   card.style.setProperty('--floor-shift',(x-origin.left)+'px '+(y-origin.top)+'px');
+   return [x/origin.view.width,y/origin.view.height];
+  }
   function layout(){
-   if(disposed||!ready)return;
-   const r=root.getBoundingClientRect(),c=card.getBoundingClientRect();
-   // Record the normal, unchanged dialogue location. The hatch moves closer to it.
-   if(!baseLayout)baseLayout={right:c.right,top:c.top};
-   // Entrance sits entirely on the floor, with a clear gap from the cabinet feet.
-   const w=r.width*250/1664,h=w*hatchRatio,left=r.width*1230/1664,top=r.height*785/936;
-   Object.assign(entrance.style,{left:left+'px',top:top+'px',width:w+'px',height:h+'px'});
-   objects.forEach(({el,p,ratio})=>{if(el.dataset.moved)return;const q=ORIGINAL_CLUTTER[p.art||p.id];Object.assign(el.style,{left:(p.x??q.x-36)/1664*100+'%',top:(p.y??q.y+135)/936*100+'%',width:q.width/1664*100+'%',height:q.height/936*100+'%'})});
+   if(floorVersion!==version)return;
+   const view=document.body.getBoundingClientRect(),r=root.getBoundingClientRect();
+   card.style.removeProperty('--floor-shift');
+   const edge=r.left+r.width*(hatch.x+hatch.w*.32)/1672;
+   card.style.setProperty('--floor-min',Math.max(0,Math.ceil((edge-view.left-view.width/2)*2))+'px');
+   const c=card.getBoundingClientRect();
+   origin={view,left:c.left-view.left,top:c.top-view.top,width:c.width,height:c.height};
+   const saved=state.dialoguePosition;
+   if(saved)placeCard(saved[0]*view.width,saved[1]*view.height);
+   else placeCard(origin.left,Math.min(origin.top,r.top-view.top+r.height*(hatch.y+hatch.h*.55)/941));
   }
-  function unlock(){
-   entrance.hidden=!cleared();card.dataset.movable=String(cleared());card.tabIndex=cleared()?0:-1;
-   if(!cleared()||clearTimer)return;clearTimer=true;
-   // Count only active, unobstructed play time AFTER the last object is removed.
-   idle(20000,()=>{if(!overlap())return;card.dataset.nudged='true';if(!matchMedia('(prefers-reduced-motion: reduce)').matches)GameClock.animate(card,[{translate:'0 0'},{translate:'-1px 0'},{translate:'1px 0'},{translate:'0 0'}],{duration:340,easing:'ease-in-out'});});
+  function drag(el,id){
+   let grab;
+   el.onpointerdown=e=>{
+    if(!ready||grabbed||e.button!==0||GameClock.paused||NarrativeDialogue.active||el.disabled)return;
+    e.preventDefault();
+    const a=el.getBoundingClientRect(),area=id?root.getBoundingClientRect():origin.view;
+    grab={pointer:e.pointerId,x:e.clientX,y:e.clientY,left:id?el.offsetLeft:a.left-area.left,top:id?el.offsetTop:a.top-area.top,area,moved:false};
+    grabbed=el;el.setPointerCapture(e.pointerId);
+   };
+   el.onpointermove=e=>{
+    if(!grab||e.pointerId!==grab.pointer||GameClock.paused)return;
+    const dx=e.clientX-grab.x,dy=e.clientY-grab.y;
+    if(!grab.moved){
+     if(Math.hypot(dx,dy)<7)return;
+     grab.moved=true;
+     if(id){for(const a of el.getAnimations())a.cancel();settle(id);el.style.zIndex=16}
+    }
+    if(!id){grab.position=placeCard(grab.left+dx,grab.top+dy);return}
+    const {width,height}=grab.area;
+    el.style.left=clamp(grab.left+dx,width-el.offsetWidth)/width*100+'%';
+    el.style.top=clamp(grab.top+dy,height-el.offsetHeight)/height*100+'%';
+   };
+   el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{
+    if(!grab||grab.pointer!==e.pointerId)return;
+    const g=grab;grabbed=grab=null;
+    if(!g.moved)return;
+    const dropped=e.type==='pointerup'&&!GameClock.paused;
+    if(id){
+     const travel=Math.hypot(e.clientX-g.x,e.clientY-g.y);
+     if(dropped&&travel>=Math.max(12,el.offsetWidth*.35))movePiece(id);
+     else settle();
+    }else if(dropped){state.dialoguePosition=g.position;save()}else layout();
+   };
   }
-  function drag(el,dialogue,done){let grab=null;
-   el.onpointerdown=e=>{if(e.button!==0||GameClock.paused||NarrativeDialogue.active||(dialogue&&!cleared()))return;e.preventDefault();const a=el.getBoundingClientRect(),r=dialogue?{left:0,top:0}:root.getBoundingClientRect();grab={x:e.clientX,y:e.clientY,left:a.left-r.left,top:a.top-r.top,moved:false};el.setPointerCapture(e.pointerId)};
-   el.onpointermove=e=>{if(!grab||GameClock.paused)return;const width=dialogue?innerWidth:root.clientWidth,height=dialogue?innerHeight:root.clientHeight,dx=e.clientX-grab.x,dy=e.clientY-grab.y;if(Math.hypot(dx,dy)<8&&!grab.moved)return;grab.moved=true;const x=Math.max(0,Math.min(width-el.offsetWidth,grab.left+dx)),y=Math.max(0,Math.min(height-el.offsetHeight,grab.top+dy));Object.assign(el.style,{left:x+'px',top:y+'px',bottom:'auto',transform:'none'});el.dataset.moved='true';if(dialogue)state.dialoguePosition=[x/innerWidth,y/innerHeight]};
-   el.onpointerup=()=>{if(grab?.moved)done?.();grab=null;save()};el.onpointercancel=()=>grab=null;
+  for(const p of pieces){
+   const el=button('',()=>{},'floor-clutter');el.dataset.clutter=p.id;
+   el.setAttribute('aria-label','移开'+p.name);
+   sprite(el,clutterArt(p));nodes.set(p.id,el);drag(el,p.id);
+   el.onclick=e=>{if(!e.detail&&!GameClock.paused&&!grabbed)movePiece(p.id)};
   }
+  settle();
   function keepThought(){
    if(floorVersion!==version)return;
    NarrativeDialogue.hold({id:'ch3-floor-note-0',speaker:'player',text:'入口应该就在这些杂物下面。先把挡路的东西搬开吧……'});
-   card.dataset.floorPuzzle='true';ready=true;layout();
-   if(state.dialoguePosition){Object.assign(card.style,{left:state.dialoguePosition[0]*innerWidth+'px',top:state.dialoguePosition[1]*innerHeight+'px',bottom:'auto',transform:'none'})}
-   drag(card,true);unlock();
-   card.onkeydown=e=>{if(!cleared()||GameClock.paused||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();const r=card.getBoundingClientRect(),x=Math.max(0,Math.min(innerWidth-r.width,r.left+({ArrowLeft:-24,ArrowRight:24}[e.key]||0))),y=Math.max(0,Math.min(innerHeight-r.height,r.top+({ArrowUp:-24,ArrowDown:24}[e.key]||0)));Object.assign(card.style,{left:x+'px',top:y+'px',bottom:'auto',transform:'none'});state.dialoguePosition=[x/innerWidth,y/innerHeight];save()};
+   card.dataset.kind='speech';card.dataset.floorPuzzle='true';card.tabIndex=0;
+   ready=true;layout();drag(card);
+   card.onkeydown=e=>{
+    const step={ArrowLeft:[-24,0],ArrowRight:[24,0],ArrowUp:[0,-24],ArrowDown:[0,24]}[e.key];
+    if(!step||GameClock.paused||grabbed)return;
+    e.preventDefault();
+    const r=card.getBoundingClientRect();
+    state.dialoguePosition=placeCard(r.left-origin.view.left+step[0],r.top-origin.view.top+step[1]);save();
+   };
   }
-  NarrativeDialogue.puzzleCleanup=()=>{disposed=true;window.removeEventListener('resize',layout);for(const key of ['floorPuzzle','movable','nudged','moved'])delete card.dataset[key];card.removeAttribute('tabindex');for(const key of ['left','top','bottom','transform'])card.style.removeProperty(key);card.onpointerdown=card.onpointermove=card.onpointerup=card.onpointercancel=card.onkeydown=null};
+  NarrativeDialogue.puzzleCleanup=()=>{
+   ready=false;window.removeEventListener('resize',layout);
+   delete card.dataset.floorPuzzle;card.removeAttribute('tabindex');
+   card.onpointerdown=card.onpointermove=card.onpointerup=card.onpointercancel=card.onlostpointercapture=card.onkeydown=null;
+  };
   window.addEventListener('resize',layout);
-  point('确认地下通道状态',54,32,15,23,()=>go('passageStatus'),false);
-  if(!state.floorIntroduced){state.floorIntroduced=true;save();linesInline([['player','入口应该就在这些杂物下面。先把挡路的东西搬开吧……']],keepThought,{keep:true})}else keepThought();
+  labPoint('确认地下通道状态',()=>go('passageStatus'),false);
+  if(!state.floorIntroduced){
+   state.floorIntroduced=true;save();
+   linesInline([['player','入口应该就在这些杂物下面。先把挡路的东西搬开吧……']],keepThought,{keep:true});
+   layout();
+  }else keepThought();
  }
  window.addEventListener('patient-record-opened',({detail})=>{if(active&&state.step==='reviewNew'&&detail.round===1){state.newRead=true;save()}});
  window.addEventListener('computer-closed',()=>{if(!active)return;if(state.step==='c4-doseReport')go('treated');else if(['observe','medical'].includes(state.step)&&state.intakes.includes(state.round))go('brew');else if(state.step==='reviewNew'&&state.newRead)go('missingBody');else if(state.step==='mail'&&state.mailRead)go('mailThought')});
@@ -5865,7 +6113,7 @@ window.VisitRecords=(()=>{
  function historical(n){if(n===1&&GameState.sample)return PatientReport.create();const dose=samples().find(x=>x.round===n),who=name(n),v=n>2?ThirdChapterVisits[n]:null,sections=[];
   if(n===2)sections.push({title:'患者自述',text:'对呀！我上次想穿过墙去拿我的杯子，结果撞了一脑袋包。',quote:true});
   if(dose)sections.push({title:'处方',text:dose.formula.map(x=>MedicineRegisterData.rows[x.id-1].name+' '+x.ml+' mL').join(' ＋ ')},{title:'官方和谐指数',text:dose.harmony+' / 100。'+(n>=7?FinalTreatment.evaluation(dose):dose.medicine==='stabilizer'?'能力波动预计改善。':'能力强度预计降低。')});
-  return PatientReport.visit({name:who,species:n%2?'美杜莎':'幽灵',portrait:v?.portrait||(n%2?'assets/pixel-unified-v1/vitra-neutral.png':'assets/chapter2/nox.png'),time:dates[n],symptoms:v?v.symptoms.join('；')+'。':n===1?'非自主石化；事故后精神紧张。':'非自主穿墙；外部机械振动引起身体不稳。',sections});
+  return PatientReport.visit({name:who,species:n%2?'美杜莎':'幽灵',portrait:v?.portrait||(n%2?'seaside/vitra-spec-neutral.png':'seaside/nox.png'),time:dates[n],symptoms:v?v.symptoms.join('；')+'。':n===1?'非自主石化；事故后精神紧张。':'非自主穿墙；外部机械振动引起身体不稳。',sections});
  }
  function attach(content,currentRound){
   const currentNode=content.querySelector('.visit-note'),available=[...new Set([...samples().map(x=>x.round),currentRound])].filter(n=>n<=currentRound).sort((a,b)=>a-b);
@@ -5926,7 +6174,7 @@ window.VisitAppointment=(()=>{
   window.dispatchEvent(new Event('statechange'));
  }
  function notify(id,letter,accept,action='继续'){
-  pending={id,...letter,accept,action};sync();PixelArt.prepare('assets/computer-lock-000.png','low');
+  pending={id,...letter,accept,action};sync();PixelArt.prepare('seaside/monitor.png','low');
   if(icon.classList.contains('unread')){ClinicAudio.mail();ItemNotice.show('收到一封新邮件。')}
  }
  function appointment(round){
@@ -5945,25 +6193,154 @@ window.VisitAppointment=(()=>{
  return {deliver,notify,clear,open};
 })();
 window.PatientEmotion=(()=>{
- function mood(text){if(/不舒服|不太舒服|难受|再次伤到|模糊|不怎么动|看不清|衰退|眼睛.*差/.test(text))return 'sad';if(/小蛇|我的蛇/.test(text))return 'pointing';if(/好的，嘶嘶|好的吧|我明白/.test(text))return 'neutral';if(/太好|好啦|好多了|痊愈|舒服|好控制|好了一些|控制能力了|控制能力|愿意|控制能力了|拥有.*控制/.test(text)&&!/没有|无法|不能/.test(text))return 'happy';if(/疲劳|特别累|模糊|衰退|看不清|不佳|伤口|没有.*能力|不怎么动|眼睛.*差/.test(text))return 'sad';return 'worried'}
+ // 按剧本中两条初诊用药分支、后续问诊和各处方的患者台词顺序排练。
+ // 三段式提示在转折词真正显示时才换表情，快进和手动展开也走同一处。
+ const beats=new Map();
+ function visit(round,arrival,stable,suppress,ordinary=[]){
+  const script=ThirdChapterVisits[round];
+  const record=(lines,faces)=>lines.forEach((text,i)=>beats.set(text,faces[i]));
+  const answers=rows=>(rows||[]).filter(([actor])=>actor===script.name).map(([,text])=>text);
+  record([...script.intro[0],...answers(script.intro.slice(1))],arrival);
+  record(answers(script.stable),stable);record(answers(script.suppress),suppress);record(answers(script.ordinary),ordinary);
+ }
+ visit(3,[['neutral','但我还没有','worried'],['neutral','但感觉','worried'],'sad','worried'],['neutral'],['neutral']);
+ visit(4,[['happy','不过工作','worried'],['neutral','但有时候','worried'],'worried'],['neutral'],['sad']);
+ visit(5,[['happy','但还没有','neutral'],['neutral','可我的蛇','sad'],'worried'],['neutral'],['neutral']);
+ visit(6,[['happy','但是工作','neutral'],['happy','可是我','worried'],'worried','sad'],['happy'],['sad']);
+ visit(7,[['happy','但……','worried'],['neutral','可是我的','sad'],'worried'],['happy'],['worried','neutral','worried','sad'],['neutral']);
+ visit(8,['happy','sad','worried'],['neutral','happy'],['worried','sad','sad'],['worried','neutral']);
+ // 第二章的治疗和复诊之外的独立对白。
+ function cue(text){
+  if(beats.has(text))return beats.get(text);
+  if(text.startsWith('身体没有刚才'))return ['neutral','不过','worried'];
+  if(text.startsWith('好像感觉又拥有')||text.startsWith('太好了，这样'))return 'happy';
+  if(/^(我其实不害怕|对呀！我上次|对了，药剂师|希望至少|好的吧)/.test(text))return 'worried';
+  return 'neutral';
+ }
+ function mood(text=''){const face=cue(text);return Array.isArray(face)?face[0]:face}
  const sprites=new WeakMap(),readySprites=new Map();
  function readySprite(source){
   if(!readySprites.has(source)){const asset=new Image();asset.src=source;readySprites.set(source,asset.decode().then(()=>asset.src).catch(error=>{readySprites.delete(source);throw error}))}
   return readySprites.get(source);
  }
- async function nox(img,text){
-  if(!img)return;
-  let sprite=sprites.get(img);
-  if(!sprite){sprite={source:img.src,version:0};sprites.set(img,sprite)}
-  const version=++sprite.version,face=mood(text);img.dataset.mood=face;
-  if(face!=='happy'){img.src=sprite.source;return}
-  const asset=sprite.source.includes('nox-wound')?'chapter2-art/nox-wound-smiling-full.png':'chapter2-art/nox-smiling-full.png';
-  try{const source=await readySprite(asset);if(sprite.version===version&&img.isConnected)img.src=source}
-  catch{if(sprite.version===version)img.src=sprite.source}
+ function wounded(alt){
+  const slot=document.createElement('span'),body=new Image(),tie=new Image();
+  body.src=tie.src='seaside/nox-wound.png';
+  body.alt=alt;tie.alt='';body.className='nox-body';tie.className='nox-tie';
+  slot.className='nox-wound-pose';slot.append(body,tie);return slot;
  }
- return {mood,nox};
+ // 白边和点击区改用人物自己的坐标。只有一份悬浮动画，暂停和换步骤都不脱节。
+ function bindWound(slot,button,svg){
+  if(!slot)return;
+  const [x,y,w,h]=SceneTrace.extras.wound.rect;
+  const left=1672*.437,top=941*.372,width=1672*.153,height=941*.28;
+  svg.setAttribute('viewBox',[left,top,width,height].join(' '));
+  Object.assign(button.style,{left:(x+w/2-left)*100/width+'%',top:(y+h/2-top)*100/height+'%',width:w*100/width+'%',height:h*100/height+'%'});
+  slot.append(svg,button);
+ }
+ async function nox(slot,text,override){
+  if(!slot||slot.matches('.at-door'))return;
+  if(slot.matches('.through-wall')){
+   // 穿墙镜头一直保持侧面。道歉时微微低头，询问隔间时抬头。
+   slot.dataset.mood=text.startsWith('题外话')?'curious':'worried';return;
+  }
+  const img=slot.querySelector('.nox-body')||slot,tie=slot.querySelector('.nox-tie');
+  let sprite=sprites.get(img);
+  if(!sprite){sprite={version:0};sprites.set(img,sprite);slot.style.visibility='hidden'}
+  const version=++sprite.version,face=override||mood(text),wound=!!tie;
+  const asset=face==='happy'?(wound?'seaside/nox-wound-smiling-full.png':'seaside/nox-smile.png')
+   :['sad','worried'].includes(face)?(wound?'seaside/nox-wound-worried.png':'seaside/nox-worried.png')
+   :wound?'seaside/nox-wound.png':'seaside/nox.png';
+  try{
+   const source=await readySprite(asset);
+   if(sprite.version!==version||!img.isConnected)return;
+   slot.dataset.mood=face;
+   if(img.src!==source){img.src=source;if(tie)tie.src=source}
+  }catch{ /* 缺图时保留上一个完整姿态。 */ }
+  finally{if(sprite.version===version)slot.style.removeProperty('visibility')}
+ }
+ // 保留原挂号单的一色印章轮廓，眉眼、嘴角跟随当前立绘。
+ const seals={
+  Nox:{
+   body:'M41 5q4-3 2-5 6 6 0 10 16 7 12 26l7 4q-10 7-22 4C11 44 10 30 15 19Q21 6 41 5Z',
+   tie:'M26 37q9 4 16 0l-6 4 2 6-4 2-4-2 2-6Z',
+   neutral:'M27 20v5m14-5v5M30 30q2 4 4 0q2 4 4 0',
+   happy:'M23 24q4-8 8 0M37 24q4-8 8 0M29 29q5 8 10 0',
+   curious:'M27 21v5m14-5v5M24 17l5-2M32 31h4',
+   worried:'M27 22v5m14-5v5M31 33q3-5 6 0M23 18l5-2m11 0 5 2',
+   sad:'M23 23q4 5 8 0M37 23q4 5 8 0M30 33q4-6 8 0M22 19l6-3M40 16l6 3'
+  },
+  Vitra:{
+   body:'M15 43q8-12 14-6 8 8 14 1 4-5-5-6C10 31 16 6 35 6q15-8 23 6c8 14-12 19-16 13q-5-5-10 1m11 3q20 2 12 12-7 8-27 4',
+   neutral:'M39 11v5m11-5v5M43 20q2 2 5 0',
+   happy:'M35 15q3-6 6 0M48 15q3-6 6 0M41 19q4 6 8 0M16 10Q9 8 9 4m6 15-9 1',
+   worried:'M38 14v3M51 14v3M42 22q3-4 6 0M35 11l5-2M49 9l5 2',
+   sad:'M35 14q3 5 7 0M47 14q4 5 7 0M42 22q3-4 6 0M35 11l5-2M49 9l5 2',
+   pointing:'M39 11v5m11-5v5M45 23q2 3 8 3m-2-2 3 4M16 10Q9 8 9 4m6 15-9 1'
+  }
+ };
+ function stamp(role){
+  const speaker=document.querySelector('#conversation-speaker'),data=seals[role];
+  if(!speaker||!data||document.querySelector('#dialogue').dataset.voice!==role)return;
+  const actor=document.querySelector(role==='Nox'?'.ch3-nox,.ch2-ghost':'#vitra-seated');
+  const face=actor?.dataset.mood||(actor?.matches('.at-door')?'worried':'neutral');
+  let mark=speaker.querySelector('.cast-stamp');
+  if(!mark){
+   speaker.insertAdjacentHTML('afterbegin','<svg class="cast-stamp" viewBox="0 0 74 50" fill="none" stroke="#ad4934" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+data.body+'"/>'+(data.tie?'<path fill="#ad4934" stroke="none" d="'+data.tie+'"/>':'')+'<path/></svg>');
+   mark=speaker.querySelector('.cast-stamp');
+  }
+  mark.lastElementChild.setAttribute('d',data[face]||data.neutral);
+  mark.dataset.mood=face;
+ }
+ let turn;
+ window.addEventListener('narrative:line',({detail})=>{
+  turn?.disconnect();
+  if(!['Vitra','Nox'].includes(detail.role))return;
+  stamp(detail.role);
+  const beat=cue(detail.text);
+  if(!Array.isArray(beat))return;
+  const [,word,after]=beat,line=document.querySelector('#conversation-line');
+  if(detail.role==='Vitra')Encounter.warmPose(after);
+  turn=new MutationObserver(async ()=>{
+   if(!line.textContent.includes(word))return;
+   turn.disconnect();
+   if(!NarrativeDialogue.active||document.querySelector('#dialogue').dataset.entry!==detail.id)return;
+   if(detail.role==='Vitra')await Encounter.pose(after);
+   else await nox(document.querySelector('.ch3-nox,.ch2-ghost.seated'),detail.text,after);
+   if(document.querySelector('#dialogue').dataset.entry===detail.id)stamp(detail.role);
+  });
+  turn.observe(line,{childList:true});
+ });
+ return {mood,nox,wounded,bindWound};
 })();
-window.WoundView={open(done){const d=document.createElement('dialog');d.className='wound-closeup';d.innerHTML='<div class="wound-camera"><img src="chapter2-art/nox-wound.png" alt="Nox 身体轮廓上的伤口，放大查看"></div><button class="ch2-button">返回诊疗室</button>';document.body.append(d);const close=()=>{d.close();d.remove();done()};d.querySelector('button').onclick=close;d.oncancel=e=>{e.preventDefault();close()};SceneTask.hide();d.showModal()}};
+window.WoundView={open(done){
+ const dialog=document.createElement('dialog');
+ dialog.className='wound-closeup wound-loupe';dialog.setAttribute('aria-label','放大查看 Nox 的伤口');
+ dialog.innerHTML='<div class="nox-glass"><div><img alt="Nox 身体右侧的伤口"></div></div><button class="ch2-button">返回诊疗室</button>';
+ const lens=dialog.querySelector('.nox-glass'),close=dialog.querySelector('button');
+ let patient=document.querySelector('#chapter-three .nox-wound-pose');
+ if(!patient){patient=PatientEmotion.wounded('Nox');patient.classList.add('loupe-preview');dialog.prepend(patient)}
+ const body=patient.querySelector('.nox-body'),sample=lens.querySelector('img');
+ sample.src=body.src;
+ function position(){
+  const box=body.getBoundingClientRect(),frame=dialog.getBoundingClientRect();
+  const ratio=(body.naturalWidth||324)/(body.naturalHeight||357);
+  const w=Math.min(box.width,box.height*ratio),h=w/ratio;
+  // 原图的伤处在左侧，诊室内水平翻转。取 contain 后的有效图框，不包含空白。
+  const x=box.left-frame.left+box.width/2+w*.265,y=box.top-frame.top+box.height/2+h*.135;
+  const size=Math.min(Math.max(90,h*.63),frame.height*.31,frame.width*.34);
+  const offset=Math.max(size*.12,(size-h*.65)*.52);
+  Object.assign(lens.style,{left:x+offset+'px',top:y+offset*.75+'px',width:size+'px',height:size+'px'});
+ }
+ function finish(){
+  if(!dialog.isConnected)return;
+  resize.disconnect();window.removeEventListener('resize',position);dialog.close();dialog.remove();done();
+ }
+ const resize=new ResizeObserver(position);
+ close.onclick=finish;dialog.oncancel=e=>{e.preventDefault();finish()};
+ document.body.append(dialog);SceneTask.hide();dialog.showModal();position();
+ resize.observe(dialog);resize.observe(body);window.addEventListener('resize',position);sample.onload=position;
+}};
 ;
 /* title-screen.js */
 window.TitleScreen = (() => {
@@ -5972,6 +6349,64 @@ window.TitleScreen = (() => {
   const tag=document.createElement('p');tag.className='title-label';tag.textContent=label;const h=document.createElement('h1');h.textContent=heading;panel.append(tag,h);root.append(panel);return panel}
  function action(parent,label,fn,disabled=false){const b=PixelUI.button(label,fn,{disabled});if(['返回','返回试玩菜单','返回完整游戏','返回主菜单'].includes(label)){b.dataset.sceneBack='';b.dataset.sceneBackLabel=label}parent.append(b);return b}
  function full(){try{if(!document.fullscreenElement)document.documentElement.requestFullscreen()?.catch(()=>{})}catch{}}
+ // 题字沿用游戏的 SVG，直接在书页上以红墨印出，离线同样可见。
+ function journalCover(world){
+  world.classList.add('journal-world');
+  world.innerHTML=`<svg class="journal-desk" aria-hidden="true">
+   <defs>
+    <svg id="journal-grain-tile" width="240" height="78" viewBox="0 0 159 61" overflow="hidden" preserveAspectRatio="none">
+     <image href="seaside/cover-journal.png" width="1672" height="941"/>
+    </svg>
+    <pattern id="journal-grain" patternUnits="userSpaceOnUse" width="480" height="156">
+     <use href="#journal-grain-tile"/>
+     <use href="#journal-grain-tile" transform="translate(480 0) scale(-1 1)"/>
+     <use href="#journal-grain-tile" transform="translate(0 156) scale(1 -1)"/>
+     <use href="#journal-grain-tile" transform="translate(480 156) scale(-1 -1)"/>
+    </pattern>
+   </defs>
+   <rect fill="url(#journal-grain)" width="100%" height="100%"/>
+  </svg>
+  <div class="journal-spread">
+   <img class="title-landscape" fetchpriority="high" src="seaside/cover-journal.png" alt="" draggable="false">
+   <div class="journal-identity">
+    <h1 aria-label="oddlynormal·见怪不怪"><img src="seaside/wordmark.svg" alt="" draggable="false"></h1>
+    <div class="journal-latin" aria-hidden="true"><i></i>oddlynormal<i></i></div>
+   </div>
+   <nav class="title-menu journal-menu" aria-label="主菜单"></nav>
+   <svg class="journal-seal" viewBox="0 0 80 80" aria-hidden="true" fill="none">
+    <defs><filter id="journal-ink"><feFlood flood-color="#863d35"/><feComposite in2="SourceAlpha" operator="in"/></filter></defs>
+  <g stroke="currentColor"><circle cx="40" cy="40" r="37" stroke-width="2.1" stroke-dasharray="66 2 87 1 72 4"/><circle cx="40" cy="40" r="32" stroke-width="1.3"/><path d="M14 41h5m42 0h5M40 13v4m0 45v5" stroke-width="1.9"/></g>
+  <path fill="currentColor" fill-rule="evenodd" d="M33 22h14v5H33Zm1.5 7h11v3.5a14 14 0 1 1-11 0Zm3.3 9v4.4h-4.5V47h4.5v4.5h4.5V47H47v-4.6h-4.7V38Z"/>
+ </svg>
+  </div>`;
+ }
+ function journalEntry(menu,label,handler,disabled){
+  // Safari 默认不会把焦点移到鼠标点选的按钮。弹窗关闭后应回到目录的这一行。
+  const b=PixelUI.button(label,e=>{b.focus({preventScroll:true});handler(e)},{disabled});
+  b.className='journal-item';b.setAttribute('aria-label',label);
+  const page=document.createElement('em');
+  page.setAttribute('aria-hidden','true');page.textContent=String(menu.childElementCount+1).padStart(2,'0');
+  b.append(document.createElement('i'),page);
+  if(disabled)b.title='暂无存档';
+  const mark=()=>{
+   if(b.disabled)return;
+   menu.querySelector('.chosen')?.classList.remove('chosen');b.classList.add('chosen');
+  };
+  b.addEventListener('pointerenter',mark);
+  b.addEventListener('focus',mark);
+  if(!menu.childElementCount)mark();
+  menu.append(b);return b;
+ }
+ // 在跳过按钮 Tab 停靠的浏览器中，也可直接从方向键进入目录。
+ document.addEventListener('keydown',e=>{
+  if(e.target!==document.body||e.defaultPrevented||root.hidden||root.inert||document.querySelector('dialog[open]'))return;
+  if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  const menu=root.querySelector('.journal-world.art-ready .journal-menu');
+  if(!menu)return;
+  e.preventDefault();
+  const items=menu.querySelectorAll('button:enabled');
+  items[['End','ArrowUp','ArrowLeft'].includes(e.key)?items.length-1:0]?.focus({preventScroll:true});
+ });
  function open(){
   const s=Chapter1.saved(),s2=Chapter2.saved(),current=window.GameSaves?.latest();
   if(Chapter2.preview){
@@ -5985,20 +6420,41 @@ window.TitleScreen = (() => {
   }
   root.hidden=false;root.className='title-home';root.replaceChildren();
   const world=document.createElement('div');world.className='title-world';
-  world.innerHTML='<div class="title-art"><img class="title-landscape" fetchpriority="high" src="town-lossless.webp" alt="蓝天白云下的小镇街道与药剂诊所" draggable="false"><div class="title-identity"><h1 class="title-wordmark" aria-label="见怪不怪"><img src="art-revision/title-wordmark.svg" alt="" draggable="false"></h1></div></div><nav class="title-menu" aria-label="主菜单"></nav><div class="title-bottom"><span>药剂 · 诊疗 · 小镇旧事</span></div>';
+  const journal=document.documentElement.dataset.cover==='journal';
+  if(journal)journalCover(world);
+  else world.innerHTML='<div class="title-art"><img class="title-landscape" fetchpriority="high" src="seaside/cover-'+document.documentElement.dataset.cover+'.png" alt="" draggable="false"><div class="title-identity"><h1 class="title-wordmark" aria-label="oddlynormal·见怪不怪"><img src="seaside/wordmark.svg" alt="" draggable="false"></h1></div></div><nav class="title-menu" aria-label="主菜单"></nav><div class="title-bottom"><span>药剂 · 诊疗 · 小镇旧事</span></div>';
   const menu=world.querySelector('.title-menu');
-  function entry(label,description,symbol,handler,disabled=false){const b=PixelUI.button(label,handler,{symbol,disabled});b.classList.add('title-entry');b.setAttribute('aria-label',label);const details=document.createElement('small');details.textContent=description;b.append(details);menu.append(b);return b}
+  // Small enamel motifs for the same menu actions as the original title.
+ const motifs={
+  door:'<path d="M8 54V23C8 0 52 0 52 23V54Z" fill="#dfb17a"/><path d="M12 54V23C12 5 48 5 48 23V54Z" fill="#ffedbf"/><path d="M12 54V23C12 16 18 12 27 11L37 7V54L21 59Z" fill="#567184"/><path d="M17 30V22Q18 17 30 15V29ZM17 35L31 34V49L17 51Z" fill="#b0c4c3" stroke-width="1.6"/><circle cx="32" cy="32" r="3.3" fill="#edb361"/><path d="M4 55H60" stroke="#bf8c60"/><path d="M52 14v16m-7-8h14" stroke="#fff1c8" stroke-width="3.5"/>',
+  book:'<path d="M13 48V11Q13 5 20 5L53 8V57H17Q12 57 12 51Z" fill="#86474a"/><path d="M12 51L12 12Q12 5 20 5L48 8V45L17 45Q12 45 12 51Z" fill="#aa5650"/><path d="M18 7L18 44" stroke="#6b3b37"/><path d="M18 45H50V55H18Q10 54 13 48Q14 45 18 45Z" fill="#ffe4b3"/><path d="M23 15L41 16V28L23 27Z" fill="#f4d4a2" stroke-width="1.6"/><path d="M29 21H35M25 35H39" stroke="#ca945c" stroke-width="2.5"/><path d="M33 48V60L38 56L43 60V48" fill="#739c9d" stroke="#334852" stroke-width="1.7"/>',
+  settings:'<g fill="#d8a161"><path d="M27 6H38L39 13L45 16L52 13L58 22L51 28V35L57 41L52 50L44 47L39 50L37 58H26L24 50L18 47L11 50L6 40L12 35V28L6 23L12 13L19 16L25 13Z"/><circle cx="32" cy="32" r="15" fill="#f3cf92" stroke-width="2"/><circle cx="32" cy="32" r="7" fill="#506173"/></g>'
+ };
+ function entry(label,description,symbol,handler,disabled=false){
+   if(journal)return journalEntry(menu,label,handler,disabled);
+   const b=PixelUI.button(label,handler,{symbol,disabled});b.classList.add('title-entry');
+   const icon=b.querySelector('svg');icon.setAttribute('viewBox','0 0 64 64');icon.removeAttribute('shape-rendering');icon.innerHTML='<g stroke="#694536" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+motifs[symbol]+'</g>';
+   b.setAttribute('aria-label',label);const details=document.createElement('small');details.textContent=description;b.append(details);menu.append(b);return b}
   const startButton=entry('开始游戏','开启新的故事','door',()=>{if(s||s2||current){const q=shell('旅程档案','开启新的旅程？');q.insertAdjacentHTML('beforeend','<p class="title-confirm-copy">上次旅程将结束；手动存档仍会保留。</p>');action(q,'重新开始',begin);action(q,'返回',open)}else begin()});
   PixelArt.onIntent(startButton,()=>world.classList.contains('art-ready')?[ClinicHistory.firstArt]:[]);
   entry('继续游戏',current||s||s2?'接续上次的旅程':'暂无存档','book',()=>{full();if(current){GameSaves.load(current);return}root.hidden=true;if(s2&&(!s||s.stage==='scene8_complete'))Chapter2.start({resume:true,origin:s||{name:s2.name||'药剂师',flags:{introComplete:true,guideCollected:true,registerCollected:true,basicRead:true,oldGuideCollected:true},journal:[],historyVersion:2}});else Chapter1.restore(s)},!current&&!s&&!s2);
-  entry('设置','声音与画面','settings',PixelUI.openSettings);
-  if(s){const journal=PixelUI.button('历史回顾',()=>DialogueJournal.open(s2&&s?.stage==='scene8_complete'?{...s,journal:s2.journal}:s),{secondary:true});world.querySelector('.title-bottom').append(journal)}
-  world.querySelector('.title-bottom').append(PixelUI.button('结局回顾',()=>Chapter4.openEndings(),{secondary:true}));
-  world.querySelector('.title-bottom').append(PixelUI.button('读取存档',()=>GameSaves.open(),{secondary:true}));
+  const load=()=>GameSaves.open(),endings=()=>Chapter4.openEndings();
+  const history=()=>DialogueJournal.open(s2&&s?.stage==='scene8_complete'?{...s,journal:s2.journal}:s);
+  if(journal){
+   journalEntry(menu,'读取存档',load);
+   journalEntry(menu,'结局回顾',endings);
+   journalEntry(menu,'设置',PixelUI.openSettings);
+   if(s)journalEntry(menu,'历史回顾',history);
+  }else{
+   entry('设置','声音与画面','settings',PixelUI.openSettings);
+   const bottom=world.querySelector('.title-bottom');
+   if(s)bottom.append(PixelUI.button('历史回顾',history,{secondary:true}));
+   bottom.append(PixelUI.button('结局回顾',endings,{secondary:true}),PixelUI.button('读取存档',load,{secondary:true}));
+  }
   root.append(world);
   const landscape=world.querySelector('.title-landscape');
   const revealTitle=()=>world.classList.add('art-ready');
-  PixelArt.watchScene(landscape,world,revealTitle,'chapter2-art/title-town-matte.png');
+  PixelArt.watchScene(landscape,world,revealTitle,journal?undefined:'seaside/town.png');
   // Arrow navigation supplements native Tab/Enter; disabled entries are skipped.
   menu.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;const entries=[...menu.querySelectorAll('button:not(:disabled)')],i=entries.indexOf(document.activeElement);const n=e.key==='Home'?0:e.key==='End'?entries.length-1:(i+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1)+entries.length)%entries.length;e.preventDefault();entries[n]?.focus()});
  }
@@ -6007,9 +6463,21 @@ window.TitleScreen = (() => {
   playOpening(0);
  }
  function playOpening(startIndex){
-  root.hidden=false;root.className='film-screen';
-  const history=ClinicHistory.create(()=>{root.replaceChildren();root.hidden=true;document.querySelector('main').inert=true;Chapter1.newGame()},{startIndex});
-  root.replaceChildren(history.element);history.focus();
+  // 封面或确认框保留到第一张画面就绪，避免网速较慢时出现黑屏。
+  if(root.hasAttribute('aria-busy'))return;
+  root.hidden=false;root.inert=true;root.setAttribute('aria-busy','true');
+  const wait=document.createElement('span');wait.className='scene-load-status';wait.textContent='诊所历史载入中…';
+  const timer=setTimeout(()=>root.append(wait),550);
+  const onFirstFrame=stage=>{
+   clearTimeout(timer);root.inert=false;root.removeAttribute('aria-busy');
+   root.className='film-screen';root.replaceChildren(stage);
+   stage.querySelector('button').focus({preventScroll:true});
+  };
+  ClinicHistory.create(()=>{
+   // 保留最后的派遣信画面直到章标题完全盖住，不能提前露出诊疗室。
+   root.inert=true;document.querySelector('main').inert=true;
+   Chapter1.newGame('intro',()=>{root.replaceChildren();root.hidden=true;root.inert=false});
+  },{startIndex,onFirstFrame});
  }
  let chapterTransition=false;
  async function completed(){
@@ -6030,7 +6498,7 @@ window.TitleScreen = (() => {
 // Manual slots and chapter openings are independent of the continuing journey.
 window.GameSaves=(()=>{
  const namespace=Chapter2.preview?'crock.saves.preview.v1':'crock.saves.v1';
- const currentKey=namespace+'.current',pendingKey=namespace+'.pending';
+ const currentKey=namespace+'.current',pendingKey=clinicStoragePrefix+namespace+'.pending';
  const chapterNames={1:'第一章',2:'第二章',3:'第三章',4:'第四章'};
  const labels={intro:'药剂师报到',email:'诊所邮件',guide:'调适指南',register:'药剂登记表',prepare:'配药准备',ready:'患者来访',vitra:'Vitra 问诊',diagnosis:'症状记录',brew:'配制药剂',dose:'确认给药',treatment:'治疗反馈',report:'治疗报告',print:'打印病历',printing:'打印病历',collect_report:'收取病历',report_notice:'收取病历',archive:'病历归档',puzzle1:'档案柜',filing:'病历归档',old_guide:'旧指南',scene8_complete:'章节交接',review:'诊疗室',title:'章节开场',arrival:'Nox 来访',observe:'观察 Nox',medical:'Nox 病历',treated:'治疗反馈',missing:'诊所里的异动',crossing:'诊所里的异动',nextRoom:'前往隔壁',galleryArrival:'旧储藏室',frames:'整理画作',secret:'隐藏通道',entrance:'隐藏通道',labArrival:'研究室',darkness:'研究室',lamp:'研究室',papers:'实验记录',ink:'实验记录',discovery:'隐藏字迹',record:'拼合记录',answers:'整理实验记录',solved:'研究目标',research:'旧配方',formula:'旧配方',learned:'收录配方',appointment:'复诊预约邮件',notice:'复诊预约邮件',done:'本章结束'};
  const secondSteps=new Set(['title','arrival','observe','medical','diagnosis','brew','dose','treated','missing','crossing','nextRoom','galleryArrival','frames','secret','entrance','labArrival','darkness','lamp','paperDiscovery','papers','ink','discovery','record','answers','solved','research','formula','learned','appointment','notice','done']);
@@ -6079,7 +6547,7 @@ window.GameSaves=(()=>{
  function canCapture(){
   if(inHistoryReplay||GameState.mode!=='story'||restoring||GameState.restoring||NameEntry.active||JournalReplay.active||document.querySelector('#dialogue-journal[open]'))return false;
   const title=document.querySelector('#title-screen:not([hidden])');
-  if(title)return title.classList.contains('film-screen')&&!!title.querySelector('.history-stage[data-line]');
+  if(title)return !title.inert&&title.classList.contains('film-screen')&&!!title.querySelector('.history-stage[data-line]');
   if(!GameState.pharmacistName||NarrativeDialogue.busy||StoryPrompt.busy||CabinetPuzzle.busy||FollowupChapter.printing)return false;
   if(Encounter.active&&!NarrativeDialogue.active&&!Encounter.inspectReady)return false;
   if(document.querySelector('main').inert&&!NarrativeDialogue.active&&!StoryPrompt.active&&!InventoryUI.readerActive&&!Dispensary.active&&!Encounter.inspectReady&&!ComputerScene.active&&!RegisterScene.active&&!CabinetScene.active)return false;
@@ -6178,7 +6646,7 @@ window.GameSaves=(()=>{
   try{sessionStorage.setItem(pendingKey,StoryStorage.pack(JSON.stringify(r)))}
   catch{if(dialog)message('暂时无法读取存档，请保持此页面打开。');else ItemNotice.show('暂时无法读取存档。');return false}
   // A fresh page cancels all old dialogue, animation and puzzle callbacks together.
-  navigating=true;clearTimeout(timer);const url=new URL(location.href);url.searchParams.delete('mode');url.searchParams.delete('sceneReplay');url.hash='';location.replace(url.href);return true;
+  navigating=true;clearTimeout(timer);const url=new URL(location.href);url.searchParams.delete('mode');url.searchParams.delete('demo');url.searchParams.delete('sceneReplay');url.hash='';location.replace(url.href);return true;
  }
  function render(){
   const body=dialog.querySelector('.save-list');body.replaceChildren();dialog.querySelector('.save-confirm').hidden=true;confirmAction=null;
@@ -6199,7 +6667,7 @@ window.GameSaves=(()=>{
   else chapters.forEach(n=>slot((chapterNames[n]||'第 '+n+' 章')+' · 章节开头',b.chapters[n],null));
  }
  function exportSave(){
-  try{const data={format:'crock-portable-save',version:1,exportedAt:Date.now(),bank:bank(),current:frozen||latest(),endings:JSON.parse(StoryStorage.getItem('crock.endings.v1')||'{}')};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='见怪不怪_存档_'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);message('存档已导出。请将这个 JSON 文件一起复制到另一台电脑。')}catch{message('导出失败，请保留当前浏览器数据。')}
+  try{const data={format:'crock-portable-save',version:1,exportedAt:Date.now(),bank:bank(),current:frozen||latest(),endings:JSON.parse(StoryStorage.getItem('crock.endings.v1')||'{}')};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='oddlynormal·见怪不怪_存档_'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);message('存档已导出。请将这个 JSON 文件一起复制到另一台电脑。')}catch{message('导出失败，请保留当前浏览器数据。')}
  }
  async function importSave(file){
   if(!file)return;
@@ -6215,7 +6683,7 @@ window.GameSaves=(()=>{
   }catch(e){message(e.message||'无法读取这个文件，原存档未改变。')}
  }
  function open(){
-  if(inHistoryReplay||dialog?.open)return;
+  if(inHistoryReplay||dialog?.open)return;if(new URLSearchParams(location.search).has('demo')){ItemNotice.show('分场试玩不存档。可从试玩入口进入完整游戏。');return;}
   focusBefore=document.activeElement;
   const live=capture();
   playing=!document.querySelector('#title-screen:not([hidden]):not(.film-screen)');
@@ -6374,5 +6842,187 @@ window.GameSaves=(()=>{
  document.fonts.ready.then(request);
  document.fonts.addEventListener('loadingdone',request);
  request();
+})();
+;
+/* oat-tools.js */
+// Match the liquid in the cork press to the finished potion, including a restored station.
+// The game alone owns the timing, formula and success state.
+(() => {
+  window.addEventListener('brew:stage', () => {
+    const shelf = document.getElementById('dispensary');
+    if (shelf?.dataset.phase !== 'cork') return;
+    const name = shelf.querySelector('.patient-order-note h2')?.textContent;
+    shelf.classList.toggle('oat-teal-liquid', name === 'Nox');
+  });
+})();
+;
+/* seaside.js */
+// 本地美术快速试玩。未指定 demo 时保留完整游戏流程。
+(() => {
+ const demo = new URLSearchParams(location.search).get('demo');
+ if (!demo || window.self !== window.top || GameState.mode !== 'explore') return;
+ const showDemo=async()=>{
+  const visit=(step,round=3)=>Chapter3.start({checkpoint:{step,round,chapter4:step.startsWith('c4-'),dialogueMoved:step.startsWith('c4-')}});
+  if(demo==='vitra') return visit('arrival');
+  if(demo==='profile'){await Chapter2.start({checkpoint:{step:'arrival',line:0}});document.querySelector('#chapter-two .ch2-ghost').src='seaside/nox-side.png';return;}
+  if(demo==='wound') return visit('arrival',4);
+  if(demo==='nox') return Chapter2.start({checkpoint:{step:'arrival',line:1}});
+  if(demo==='side') return Chapter2.start({checkpoint:{step:'arrival',line:0}});
+  if(demo==='cross') return Chapter2.start({checkpoint:{step:'crossing',line:0}});
+  if(['frames','entrance','lamp','papers'].includes(demo)) return Chapter2.start({checkpoint:{step:demo,lit:demo==='papers',solved:demo==='entrance'}});
+  if(demo==='floor') return Chapter3.start({checkpoint:{step:'floor',round:6,clutterVersion:6,floorIntroduced:true}});
+  if(demo==='archive') return visit('c4-case',6);
+  if(demo==='mail') return ComputerScene.open('mail');
+  if(demo==='guide') return ComputerScene.open('guide');
+  if(demo==='cabinet'||demo==='lock'||demo==='open'){
+   await Chapter1.restore({name:'药剂师',stage:'archive',flags:{reportCollected:true,basicRead:true,registerCollected:true,guideCollected:true,lockThought:true,cabinetSeen:true,cabinetUnlocked:demo==='open'},journal:[],historyVersion:2});
+   CabinetScene.open();
+   if(demo==='lock') CabinetScene.near();
+   if(demo==='open'){SceneTask.hide();await PixelArt.prepare('seaside/cabinet-open.png')}
+   return;
+  }
+  if(demo==='prepare'){GameState.setStage('prepare');return Dispensary.open()}
+  if(['brew','measure','pipe','filter','heat','cork','labels'].includes(demo)){
+   await visit('brew',6);
+   if(demo==='brew')return Dispensary.open();
+   const board=BrewBoards[6],step=({filter:1,heat:2,cork:3,labels:3})[demo]||0;
+   Dispensary.revisit({brewingVersion:2,phase:demo==='measure'?'stock':demo,activeId:demo==='measure'?1:null,tubes:demo==='measure'?{}:{1:{ml:3,ok:true},4:{ml:1,ok:true},5:{ml:3,ok:true},8:{ml:2,ok:true}},cells:board.layout.slice(),step:Math.min(step,board.routes.length-1),heatResult:['cork','labels'].includes(demo)?'完成':'',pending:null});
+   return;
+  }
+  if(demo==='intro'){const film=ClinicHistory.create(()=>location.href='index.html',{replay:true,log:false});const screen=document.getElementById('title-screen');screen.className='film-screen';screen.hidden=false;screen.replaceChildren(film.element);return}
+  if(demo==='woundview')return WoundView.open(()=>{});
+  if(demo==='entry'){
+   await NameEntry.open();return Chapter1.badge(()=>{});
+  }
+  if(demo==='badge')return Chapter1.badge(()=>{});
+  if(demo==='home')return ComputerScene.open('home');
+  if(demo==='story')return Chapter1.newGame('arrival');
+  if(demo==='appointment')return visit('appointment',6);
+  if(demo==='report'){await visit('medical',4);return ComputerScene.open('report')}
+  if(demo==='manual')return RegisterScene.open();
+  if(['labnote','ink-off','formula'].includes(demo)){
+   const recipe=demo==='formula',lit=demo!=='ink-off';
+   return Chapter2.start({checkpoint:{step:recipe?'formula':'record',lit,seenIntro:true,seenLit:true,seenDark:!lit||recipe,recordDone:recipe}});
+  }
+  if(demo==='task')return SceneTask.show('点击桌上的纸张，看看上面写了什么。',['纸张']);
+  if(demo==='prompt')return StoryPrompt.show(['点击桌上的纸张，看看上面写了什么。']);
+  if(demo==='notice') {GameState.setStage('email');ItemNotice.show('收到一封新邮件。')}
+ };
+ if(document.readyState==='complete')setTimeout(showDemo,0);else window.addEventListener('load',showDemo,{once:true});
+})();
+;
+/* advance-anywhere.js */
+// 共用一次真实点击。仅在当前阅读层有明确的继续动作时，才把空白处的点击交给它。
+// 在捕获阶段分流，避免第二章场景拦截对白，或同一次点击又命中下一幕。
+(() => {
+ const $=selector=>document.querySelector(selector);
+ const controls='button,a,input,select,textarea,label,summary,[role="button"]:not([aria-disabled="true"]),[contenteditable="true"],#game-menu,#inventory-hud,#inventory-panel,.inventory-card';
+ function actionFor(target){
+  const dialog=target.closest('dialog[open]');
+  if(dialog?.id==='dialogue-journal')return dialog.querySelector('header button');
+  if(GameClock.paused||DialogueJournal.active||CraftTutorial.active||JournalReplay.active)return null;
+  if(dialog){
+   if(dialog.id==='story-prompt')return dialog.querySelector('.smoke-card');
+   if(dialog.classList.contains('wound-closeup'))return dialog.querySelector('button');
+   if(dialog.id!=='inventory-reader'||dialog.hasAttribute('data-loading-art'))return null;
+   if(dialog.dataset.type==='history')return dialog.querySelector('.history-advance');
+   if(dialog.contains($('#dialogue'))&&NarrativeDialogue.active)return $('#conversation-next');
+   if(dialog.dataset.type==='staff-badge')return dialog.querySelector('.item-reader-close');
+   return null;
+  }
+  if($('dialog[open],#scene-curtain:not([hidden]),.story-transition'))return null;
+  if(NarrativeDialogue.active)return $('#conversation-next');
+  if(Encounter.inspecting)return $('#inspect-goggles');
+  if(ComputerScene.active){
+   const next=$('#computer-scene:not([inert],[data-loading-art]) .mail-accept');
+   return next?.textContent==='继续'?next:null;
+  }
+  return $('#title-screen.film-screen:not([hidden]) .history-advance,#chapter-three[data-step="c4-revoked"]:not([hidden]) .c4-page-actions button');
+ }
+ // 菜单在按下时已自行收起，松手时不能再推进。移动后回到起点也按拖动处理。
+ // iOS WebKit 只在可点击元素及其后代合成 click。让场景空白也触发同一个 click，
+ // 避免同时监听 touchend 导致一次触摸翻两页。
+ document.body.addEventListener('click',()=>{},{passive:true});
+ let press=null;
+ window.addEventListener('pointerdown',event=>{
+  const {button,clientX:x,clientY:y,pointerId,target}=event;
+  press=button===0?{x,y,pointerId,action:actionFor(target),menu:!!$('#menu-actions:not([hidden])'),moved:false}:null;
+ },true);
+ function track(event){
+  if(press&&press.pointerId===event.pointerId&&Math.hypot(event.clientX-press.x,event.clientY-press.y)>8)press.moved=true;
+ }
+ window.addEventListener('pointermove',track,true);
+ window.addEventListener('pointerup',track,true);
+ for(const type of ['pointercancel','dragstart','scroll']){
+  window.addEventListener(type,()=>{if(press)press.moved=true},true);
+ }
+ window.addEventListener('click',event=>{
+  if(event.button!==0||event.detail===0||event.defaultPrevented)return;
+  const down=press;press=null;
+  const target=event.target,action=actionFor(target);
+  if(!action)return;
+  const native=action.contains(target);
+  // 已锁定的场景物品只是本句的背景。仍可操作的输入、翻页、跳转和 HUD 优先。
+  const blocked=NarrativeDialogue.active&&target.closest('#chapter-two .gallery-frame,#cabinet-lock-hotspot,.wheel-hit,.cabinet-door-hit');
+  if(!native&&!blocked&&target.closest(controls))return;
+  const cancel=()=>{event.preventDefault();event.stopImmediatePropagation()};
+  if(!down||down.action!==action||down.moved||down.menu){cancel();return}
+  if(InventoryUI.active&&!DialogueJournal.active){
+   cancel();InventoryUI.close();return;
+  }
+  if(native)return;
+  cancel();
+  if(!action.disabled)action.click();
+ },true);
+})();
+;
+/* hud-tour.js */
+// First shift only. Let the same click dismiss the tips AND operate its target.
+window.HudTour=(()=>{
+ const controls=[
+  ['clinic-map-button','地图','前往已探索的房间','east'],
+  ['journal-open','历史回顾','重看对白和剧情','west'],
+  ['menu-toggle','菜单','存档、声音和设置','south'],
+  ['clinic-mail','邮件','查看通知和预约','east'],
+  ['inventory-bag','背包','查阅物品和资料','east']
+ ];
+ let active=null;
+ function show(){
+  if(active||inHistoryReplay||GameState.stage!=='email')return;
+  ItemNotice.dismiss('工作证已放入背包');
+  const layer=document.createElement('div');
+  layer.id='hud-tour';layer.popover='manual';layer.dataset.noSnapshot='';
+  layer.setAttribute('role','status');layer.setAttribute('aria-label','诊所操作说明');
+  document.body.append(layer);layer.showPopover();
+  const tips=controls.map(([id,title,copy,side])=>{
+   const tip=document.createElement('div');tip.className='tour-'+side;
+   tip.innerHTML='<strong>'+title+'</strong><span>'+copy+'</span>';layer.append(tip);
+   return [document.getElementById(id),tip,side];
+  });
+  const events=new AbortController();
+  function close(){
+   events.abort();observer.disconnect();layer.remove();active=null;
+  }
+  function layout(){
+   if(!layer.isConnected)return;
+   const viewport=layer.getBoundingClientRect();
+   for(const [button,tip,side] of tips){
+    const rect=button?.getBoundingClientRect();
+    tip.hidden=!rect?.width||!rect.height||getComputedStyle(button).visibility==='hidden'||button.closest('[hidden]');
+    if(tip.hidden)continue;
+    const x=rect.left-viewport.left+rect.width/2,y=rect.top-viewport.top+rect.height/2;
+    const left=side==='east'?x+rect.width/2+10:side==='west'?x-rect.width/2-10-tip.offsetWidth:x-tip.offsetWidth+16;
+    const top=side==='south'?y+rect.height/2+10:y-tip.offsetHeight/2;
+    tip.style.left=Math.round(Math.max(4,Math.min(left,viewport.width-tip.offsetWidth-4)))+'px';
+    tip.style.top=Math.round(Math.max(4,Math.min(top,viewport.height-tip.offsetHeight-4)))+'px';
+   }
+  }
+  const observer=new ResizeObserver(layout);
+  for(const [control] of tips)if(control)observer.observe(control);
+  observer.observe(layer);active=close;
+  for(const type of ['pointerdown','keydown','chapter:stage'])window.addEventListener(type,close,{capture:true,signal:events.signal});
+  layout();requestAnimationFrame(layout);
+ }
+ return {show,hide(){active?.()}};
 })();
 ;Chapter1.start();

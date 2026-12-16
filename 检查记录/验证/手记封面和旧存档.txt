@@ -1,0 +1,39 @@
+手记封面与旧版存档验证
+
+以下为独立的 Chrome 与 WebKit 测试窗口，使用合成存档和本地文件。保留原有的五个入口和已有进度时的历史回顾入口。覆盖首屏、弹窗焦点、开场黑白放映、存档续读及旧版封面。
+initial ch [ 'cover-journal.png', 'wordmark.svg' ] BODY
+home 开始游戏
+read+close 读取存档
+endings+close 结局回顾
+settings+close 设置
+first 1
+next 2
+resume true
+restored 2
+history+close 历史回顾
+legacy restore ok
+ch all errors []
+initial wk [ 'cover-journal.png', 'wordmark.svg' ] BODY
+home 开始游戏
+read+close 读取存档
+endings+close 结局回顾
+settings+close 设置
+first 1
+next 2
+resume true
+restored 2
+history+close 历史回顾
+legacy restore ok
+wk all errors []
+
+独立模拟浏览器中沿用旧域名的存档测试
+slots [
+  '第一章 · 药剂师报到 · ',
+  '第一章 · 诊所邮件 · 同域测试',
+  '尚未存档',
+  '第一章 · 药剂登记表 · 同域测试',
+  '第一章 · 药剂师报到 · 同域测试'
+]
+chromium oddlynormal.fun upgrade SAME ORIGIN CONTINUE + 2 MANUAL + ENDING + VOLUME + NEW SLOT PASS
+chromium www.oddlynormal.fun old pending crosses upgrade PASS
+chromium localhost local isolation PASS

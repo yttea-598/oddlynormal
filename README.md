@@ -1,0 +1,41 @@
+# oddlynormal·见怪不怪
+
+[开始游戏](https://oddlynormal.fun/)
+
+## 在另一台电脑继续开发
+
+1. 在 GitHub Desktop 中克隆 `yttea-598/oddlynormal`，用 Codex 打开包含 `AGENTS.md` 的项目根目录。
+2. 已有副本时，先在 GitHub Desktop 点击 Fetch origin，再按需点击 Pull origin。
+3. 先看 `AGENTS.md` 和 `使用说明.txt`。运行离线版本可直接打开 `打开游戏.html`。
+4. 修改后在本机测试，再提交并推送。切换电脑前确认提交已同步。
+
+## 项目入口
+
+- 游戏源码、图片、字体和音乐在 `public/`。新画稿以 `public/seaside/clinic2.png` 为首张画风参考。
+- 入口模板在 `tools/index.source.html`，素材映射在 `tools/seaside.json`。
+- 使用 Node.js 在项目根目录执行以下命令重建并核对启动文件。构建脚本只用 Node.js 内置模块。
+
+```sh
+node tools/build-startup.cjs
+node tools/build-startup.cjs --check
+```
+
+请在源文件中修改内容。构建会重新生成 `public/index.html`、`public/oddly-start.js` 和 `public/oddly-start.css`，提交时一同带上这三个文件。
+
+## 发布与存档
+
+推送到 GitHub 可以同步源码。正式网站单独发布，Cloudflare Worker 为 `oddlynormal`，绑定 `oddlynormal.fun`。用 Node.js 22 或更高版本在项目根目录运行以下命令，在发布前核对目标账号、域名和构建结果。
+
+```sh
+node tools/build-web.cjs
+npx wrangler@4 login
+npx wrangler@4 deploy --dry-run --keep-vars
+npx wrangler@4 deploy --keep-vars
+```
+
+- Wrangler 会自动生成并发布 `dist/`。只改源码，避免直接修改生成目录。
+- `tools/web-media/` 里的 WebP 与原始 PNG 尺寸一致，采用有损编码，透明通道无损。原图、原始字体与音频随源码保存。更新 PNG 后，构建会核对校验值，缺少匹配版本就用新原图。
+- 可选维护步骤。安装 sharp 后运行 `node tools/encode-web.cjs` 更新 WebP。安装 fonttools 和 brotli 后运行 `python3 tools/pack-font.py` 更新网页字体。重新构建并测试，再提交对应文件。
+- 对比首屏时用同样的网络和空缓存分别测试书页可点击、首段动画出现的时间。测试旧存档请用独立的浏览器配置。
+
+个人游戏存档保存在浏览器内。换设备前在「存档与读取」导出文件，另一台设备在「读取存档」导入。导入会覆盖目标浏览器中的现有进度，请先备份。

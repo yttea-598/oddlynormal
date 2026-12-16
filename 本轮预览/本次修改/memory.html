@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>零号的七段回忆 · 见怪不怪</title><link rel="stylesheet" href="./style.css"><body><div class="bar"><a href="../../打开游戏.html">见怪不怪　/　进入游戏</a><nav><a href="memory.html">回忆对照</a><a href="index.html">实机截图</a></nav></div><main><h1>零号的七段回忆</h1><div class="toggle"><button aria-pressed="true" id="raw">原画</button><button aria-pressed="false" id="shot">实机画面</button></div>
+<div class="sheets">
+<figure><a href="../../public/seaside/clinic2.png" target="_blank"><img src="../../public/seaside/clinic2.png" alt="主诊疗室"></a><figcaption>画风参考　/　主诊疗室</figcaption></figure>
+<figure><a id="view" target="_blank"><img id="frame" alt="回忆"></a><figcaption id="where" aria-live="polite"></figcaption></figure></div>
+<div class="strip"><button><img src="../../public/seaside/memory-1.png" alt="">街头踢球</button><button><img src="../../public/seaside/memory-2.png" alt="">诊所门前</button><button><img src="../../public/seaside/memory-3.png" alt="">第一杯药</button><button><img src="../../public/seaside/memory-4.png" alt="">三个符号</button><button><img src="../../public/seaside/memory-5.png" alt="">另一份计划</button><button><img src="../../public/seaside/memory-6.png" alt="">镜子里的我</button><button><img src="../../public/seaside/memory-7.png" alt="">电脑记录</button></div>
+<footer>选下方缩略图或用方向键换片。点击大图可查看原尺寸。　<a href="../notes/诊疗室画风与回忆.txt">查看七张画稿的参考和提示词</a></footer>
+</main><script>
+const tiles=[...document.querySelectorAll('.strip button')],get=id=>document.getElementById(id);let ix=2,ingame=false;
+function render(){const current=tiles[ix],url=ingame?'story-'+ix+'.jpg':current.firstChild.src;get('view').href=url;get('frame').src=url;get('where').textContent='0'+(ix+1)+' / 07　'+current.textContent;get('frame').alt=current.textContent;
+tiles.forEach((b,i)=>b.setAttribute('aria-pressed',i===ix));get('raw').setAttribute('aria-pressed',!ingame);get('shot').setAttribute('aria-pressed',ingame)}
+tiles.forEach((b,i)=>b.onclick=()=>{ix=i;render()});get('raw').onclick=()=>{ingame=false;render()};get('shot').onclick=()=>{ingame=true;render()};
+window.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ix=(ix+(e.key==='ArrowRight'?1:6))%7;render()}};render()
+</script></body></html>

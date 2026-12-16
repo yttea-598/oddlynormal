@@ -1,0 +1,38 @@
+/* Chalk on painted slate. One surface for the action, its reading state and passive hints. */
+@layer chalk {
+ :root{--board:#303e4b url("seaside/hint.svg") center / 100% 100% no-repeat;--chalk:#fff3d9;--accent-chalk:#ffd18e}
+ #story-prompt[open]{top:calc(var(--frameY,0px) + 14dvh)!important;background:none!important;padding:0!important;max-height:75dvh!important;overflow:visible!important}
+ :is(#story-prompt .smoke-card,#scene-task,#reading-hint,#printer-working,.guide-collected,.floor-move-hint,.scene-load-status,#tooltip,:where(#inventory-hud) #item-notice){
+  background:var(--board)!important;box-shadow:0 3px 0 #37273446!important;color:var(--chalk)!important;border:0!important;border-image:none!important;
+  text-shadow:none!important;border-radius:6px!important;filter:none!important;letter-spacing:.025em!important;
+  transition:none!important;line-height:1.55!important;padding:.72em 1.55em!important;box-sizing:border-box!important
+ }
+ :is(#story-prompt .smoke-card,#scene-task,#reading-hint){
+  width:max-content!important;min-width:min(23vw,310px)!important;max-width:min(86vw,885px)!important;
+  height:auto!important;max-height:65dvh!important;padding:.95em 2.2em!important;
+  font-size:clamp(16px,1.56vw,25px)!important;text-align:center!important;gap:.27em!important;
+  overflow:auto!important;white-space:normal!important;opacity:1!important;line-break:strict!important
+ }
+ #story-prompt .smoke-card {min-width:min(380px,78vw)!important;top:0!important;transform:none!important;animation:none!important}
+ #story-prompt .smoke-card:focus-visible{outline:2px solid #f2c482!important;outline-offset:2px!important}
+ #story-prompt .smoke-card small{font-size:max(.7em,13px)!important;color:#ffddac!important}
+
+ :is(#story-prompt .smoke-card,#scene-task,#reading-hint) .smoke-copy{color:var(--chalk)!important;white-space:normal!important;text-wrap:balance;text-shadow:none!important}
+ :is(#story-prompt .smoke-card,#scene-task,#reading-hint) .hint-emphasis{color:var(--accent-chalk)!important;text-shadow:none!important}
+ :is(#story-prompt .smoke-card,#scene-task,#reading-hint,#inventory-hud #item-notice)::before,
+ :is(#story-prompt .smoke-card,#scene-task,#reading-hint,#inventory-hud #item-notice)::after{display:none!important}
+ #reading-hint{top:10dvh!important}
+ .guide-collected{bottom:auto!important;top:12dvh!important}
+ #inventory-hud #item-notice{font-size:clamp(14px,1.17vw,20px)!important}
+ #inventory-hud #item-notice[data-mail=true]{cursor:pointer!important}
+ body:has(#dispensary:not([hidden])) #item-notice:not([data-mail=true]){max-width:27vw!important;padding:.65em 1.2em!important}
+ .floor-move-hint{font-size:clamp(13px,1.18vw,19px)!important}
+}
+@layer chalk {
+ :is(#computer-scene #attachment-hint,.answer-sheet .answer-feedback:not(:empty),.guide-scroll-hint,.analysis-instruction,.pipe-cell.device .device-tip){
+  box-sizing:border-box!important;background:var(--board)!important;border:0!important;color:var(--chalk)!important;
+  padding:.42em 1.14em!important;text-align:center!important;line-height:1.45!important;box-shadow:none!important
+ }
+ #computer-scene #attachment-hint{margin:.72cqw auto 0!important;align-self:center!important;font-size:2.43cqw!important;flex-shrink:0}
+ #attachment-hint .hint-emphasis{background:none!important;color:var(--accent-chalk)!important}
+}

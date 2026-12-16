@@ -1,0 +1,55 @@
+/* 第二章与第三章由同一盏台灯照明。关灯后保留木色与物件层次。 */
+#chapter-two .ch2-scenery.clutter-dark-room{filter:brightness(.64) saturate(.88)!important}
+
+/* 窄窗下让灯罩、开关和分析仪随画幅一起缩放，点击位置仍在实物上。 */
+@media(max-aspect-ratio:3/2){
+ #chapter-two.research-desk,
+ #chapter-two:is([data-step=labArrival],[data-step=lamp],[data-step=paperDiscovery],[data-step=papers]),
+ #chapter-three:is([data-step=oldLab],[data-step=archiveLab]){
+  inset:50% auto auto 50%;transform:translate(-50%,-50%);
+  width:min(100%,200vw);height:auto;aspect-ratio:1672/941;
+  box-shadow:0 0 0 150vmax #211b21;
+ }
+ #chapter-two.research-desk{width:114vw}
+}
+@media(max-aspect-ratio:6/5) and (min-height:480px){
+ #chapter-two.research-desk .desk-actions{bottom:0;transform:translate(-50%,120%)}
+ #chapter-two.research-desk .chapter-puzzle-skip{bottom:calc(100% + 6px)}
+}
+
+/* 谜题沿用挂号单，在画面右下方保留可拖动的物件和通道。 */
+#chapter-three[data-step=floor]{
+ inset:auto max(0px,50% - 55vw) calc(50% - 50dvh) auto;
+ width:min(100%,145vw);height:auto;aspect-ratio:1672/941;
+ box-shadow:0 0 0 150vmax #211b21;
+}
+#chapter-three[data-step=floor] :is(.floor-hatch,.floor-clutter){
+ height:auto;display:block;line-height:0;
+ filter:drop-shadow(0 .18cqw .14cqw #160d11a6)!important;
+}
+#chapter-three[data-step=floor] :is(.floor-hatch,.floor-clutter) img{
+ position:static;display:block;width:100%;height:auto;object-fit:contain;
+}
+#chapter-three[data-step=floor] :is(.floor-hatch,.floor-clutter):focus-visible{outline:2px solid #f7d199}
+#chapter-three[data-step=floor] .floor-clutter:active{cursor:grabbing}
+@media(max-aspect-ratio:3/2){
+ #chapter-three[data-step=floor]{bottom:50%;transform:translateY(50%)}
+}
+
+/* 第四章终端。屏幕边缘和放大时的可点击桌面共享同一玻璃区域。 */
+.terminal-approach{
+ --crt-x:42.95%;--crt-y:36.12%;--crt-w:10.77%;--crt-h:13.93%;
+ transform-origin:48.34% 43.08%;
+}
+.terminal-approach::after,.terminal-approach>.c4-terminal-desktop{
+ left:var(--crt-x);top:var(--crt-y);width:var(--crt-w);height:var(--crt-h);
+ border-radius:12% / 15%;
+}
+.terminal-approach::after{
+ background:radial-gradient(ellipse,#b2bec23d,#7e91a22e 66%,#5565801c);
+ box-shadow:inset 0 0 2px #abc1d322;
+}
+.terminal-approach[data-distance=desktop]{transform:translate(-48.34%,-43.08%)}
+.terminal-approach>.c4-terminal-desktop{
+ background:radial-gradient(ellipse at center,#384253,#212532 82%,#181721);
+}

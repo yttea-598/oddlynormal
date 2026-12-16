@@ -1,3 +1,15 @@
 .DS_Store
+Thumbs.db
 .wrangler/
 node_modules/
+.work/
+*.zip
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+*.log
+*.pem
+*.key
+*_存档_*.json
+dist/

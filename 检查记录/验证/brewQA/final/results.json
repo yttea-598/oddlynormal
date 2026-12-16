@@ -1,0 +1,114 @@
+{
+  "at": "2026-12-15T12:07:01.943Z",
+  "long": true,
+  "results": [
+    {
+      "name": "r8",
+      "ok": true,
+      "seconds": 39.4,
+      "details": {
+        "turns": [
+          24,
+          8,
+          9,
+          23
+        ],
+        "heat": "完成",
+        "filtered": true,
+        "formula": [
+          {
+            "id": 1,
+            "ml": 3
+          },
+          {
+            "id": 5,
+            "ml": 3
+          },
+          {
+            "id": 6,
+            "ml": 4
+          },
+          {
+            "id": 8,
+            "ml": 2
+          },
+          {
+            "id": 9,
+            "ml": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "verify",
+      "ok": true,
+      "seconds": 3.1
+    },
+    {
+      "name": "geom",
+      "ok": true,
+      "seconds": 1.6
+    },
+    {
+      "name": "moving",
+      "ok": true,
+      "seconds": 5.4
+    }
+  ],
+  "errors": [],
+  "media": [
+    "seaside/A.png",
+    "seaside/adapt.png",
+    "seaside/analyzer.png",
+    "seaside/bag.png",
+    "seaside/blue.png",
+    "seaside/clinic.png",
+    "seaside/clipboard.png",
+    "seaside/clutter-basket.png",
+    "seaside/clutter-book.png",
+    "seaside/clutter-box.png",
+    "seaside/clutter-crate.png",
+    "seaside/clutter-scroll.png",
+    "seaside/compound-teal.png",
+    "seaside/compound.png",
+    "seaside/cool.png",
+    "seaside/cover-a.png",
+    "seaside/desk-logo.svg",
+    "seaside/ease.png",
+    "seaside/green.png",
+    "seaside/heal.png",
+    "seaside/hint.svg",
+    "seaside/hud-bag.svg",
+    "seaside/hud-journal.svg",
+    "seaside/hud-mail.svg",
+    "seaside/hud-map.svg",
+    "seaside/hud-menu.svg",
+    "seaside/lab-light.svg",
+    "seaside/lab.png",
+    "seaside/ledger.png",
+    "seaside/lock.png",
+    "seaside/monitor.png",
+    "seaside/nox.png",
+    "seaside/oat-cork-glass.svg",
+    "seaside/oat-cork-press.svg",
+    "seaside/oat-cork-ram.svg",
+    "seaside/oat-dose.svg",
+    "seaside/oat-filter.svg",
+    "seaside/oat-flame.svg",
+    "seaside/oat-heater.svg",
+    "seaside/oat-pipe-mixer.svg",
+    "seaside/oat-pipette.svg",
+    "seaside/page.png",
+    "seaside/paper.png",
+    "seaside/pipette.png",
+    "seaside/qiu.ttf",
+    "seaside/qiu.woff2",
+    "seaside/restore.png",
+    "seaside/senses.png",
+    "seaside/shelves.png",
+    "seaside/sign.svg",
+    "seaside/ticket.svg",
+    "seaside/vitality.png",
+    "seaside/wordmark.svg"
+  ]
+}

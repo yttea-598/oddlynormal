@@ -1,0 +1,55 @@
+{
+  "errors": [],
+  "retryAndSave": 3,
+  "restoreFilm": "ok",
+  "cancelWhileLoading": "ok",
+  "mail": {
+    "frames": 62,
+    "issues": []
+  },
+  "jumpResume": "11",
+  "opening": {
+    "count": 360,
+    "late": [],
+    "missing": [],
+    "curtain": [],
+    "seen": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21
+    ],
+    "records": 21
+  },
+  "introToRegister": {
+    "name": "尹小雨",
+    "stage": "prepare",
+    "read": true,
+    "items": [
+      "opening",
+      "badge",
+      "current_guide",
+      "medicine_register"
+    ],
+    "saved": "prepare"
+  },
+  "replay": "ok",
+  "end": "ok"
+}

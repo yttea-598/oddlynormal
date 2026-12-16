@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1168 657" preserveAspectRatio="none">
+ <defs>
+  <clipPath id="lip"><path d="M163 150C161 146 178 133 211 111C247 90 300 66 305 72C309 80 281 100 245 120C208 141 165 156 163 150Z"/></clipPath>
+  <radialGradient id="bulb" cy=".67" r=".64">
+   <stop stop-color="#fff3ca"/><stop offset=".71" stop-color="#ffe8a9"/><stop offset="1" stop-color="#efc380" stop-opacity=".75"/>
+  </radialGradient>
+  <radialGradient id="reflector">
+   <stop stop-color="#ffdd98" stop-opacity=".75"/><stop offset=".7" stop-color="#ffcd83" stop-opacity=".42"/><stop offset="1" stop-color="#ffcf87" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="pool">
+   <stop stop-color="#ffcc80" stop-opacity=".24"/><stop offset=".6" stop-color="#ffb75f" stop-opacity=".1"/><stop offset="1" stop-color="#ffb659" stop-opacity="0"/>
+  </radialGradient>
+ </defs>
+ <ellipse rx="176" ry="104" transform="translate(302 205) rotate(26)" fill="url(#pool)"/>
+ <g clip-path="url(#lip)">
+  <ellipse rx="82" ry="18" transform="translate(234 112) rotate(-28)" fill="url(#reflector)"/>
+  <circle cx="231" cy="92" r="20" fill="url(#bulb)"/>
+ </g>
+</svg>

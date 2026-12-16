@@ -1,0 +1,409 @@
+{
+  "at": "2026-12-15T12:07:31.159Z",
+  "long": false,
+  "results": [
+    {
+      "name": "ch2",
+      "ok": true,
+      "seconds": 5.5
+    },
+    {
+      "name": "legacy",
+      "ok": true,
+      "seconds": 1.6
+    },
+    {
+      "name": "decode",
+      "ok": true,
+      "seconds": 0.7,
+      "details": {
+        "references": 120,
+        "decoded": 131
+      }
+    },
+    {
+      "name": "r1",
+      "ok": true,
+      "seconds": 8.4,
+      "details": {
+        "turns": [
+          14,
+          3,
+          9
+        ],
+        "heat": "跳",
+        "filtered": false,
+        "formula": [
+          {
+            "id": 1,
+            "ml": 3
+          },
+          {
+            "id": 3,
+            "ml": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2",
+      "ok": true,
+      "seconds": 7.9,
+      "details": {
+        "turns": [
+          17,
+          8,
+          11
+        ],
+        "heat": "跳",
+        "filtered": false,
+        "formula": [
+          {
+            "id": 1,
+            "ml": 3
+          },
+          {
+            "id": 8,
+            "ml": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "r3",
+      "ok": true,
+      "seconds": 8,
+      "details": {
+        "turns": [
+          16,
+          4,
+          14
+        ],
+        "heat": "跳",
+        "filtered": false,
+        "formula": [
+          {
+            "id": 1,
+            "ml": 3
+          },
+          {
+            "id": 4,
+            "ml": 1
+          },
+          {
+            "id": 6,
+            "ml": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "r4",
+      "ok": true,
+      "seconds": 8.2,
+      "details": {
+        "turns": [
+          21,
+          10,
+          10
+        ],
+        "heat": "跳",
+        "filtered": false,
+        "formula": [
+          {
+            "id": 1,
+            "ml": 3
+          },
+          {
+            "id": 5,
+            "ml": 3
+          },
+          {
+            "id": 7,
+            "ml": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "r5",
+      "ok": true,
+      "seconds": 9.6,
+      "details": {
+        "turns": [
+          10,
+          3,
+          8,
+          8
+        ],
+        "heat": "跳",
+        "filtered": true,
+        "formula": [
+          {
+            "id": 1,
+            "ml": 3
+          },
+          {
+            "id": 3,
+            "ml": 2
+          },
+          {
+            "id": 6,
+            "ml": 4
+          },
+          {
+            "id": 8,
+            "ml": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "r6",
+      "ok": true,
+      "seconds": 10.9,
+      "details": {
+        "turns": [
+          14,
+          5,
+          9,
+          18
+        ],
+        "heat": "跳",
+        "filtered": true,
+        "formula": [
+          {
+            "id": 1,
+            "ml": 3
+          },
+          {
+            "id": 4,
+            "ml": 1
+          },
+          {
+            "id": 5,
+            "ml": 3
+          },
+          {
+            "id": 8,
+            "ml": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "r7",
+      "ok": true,
+      "seconds": 9.8,
+      "details": {
+        "turns": [
+          37,
+          7,
+          10,
+          19
+        ],
+        "heat": "跳",
+        "filtered": true,
+        "formula": [
+          {
+            "id": 1,
+            "ml": 3
+          },
+          {
+            "id": 6,
+            "ml": 4
+          },
+          {
+            "id": 7,
+            "ml": 2
+          },
+          {
+            "id": 8,
+            "ml": 2
+          },
+          {
+            "id": 9,
+            "ml": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "r8",
+      "ok": true,
+      "seconds": 10.4,
+      "details": {
+        "turns": [
+          24,
+          8,
+          9,
+          23
+        ],
+        "heat": "跳",
+        "filtered": true,
+        "formula": [
+          {
+            "id": 1,
+            "ml": 3
+          },
+          {
+            "id": 5,
+            "ml": 3
+          },
+          {
+            "id": 6,
+            "ml": 4
+          },
+          {
+            "id": 8,
+            "ml": 2
+          },
+          {
+            "id": 9,
+            "ml": 1
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [],
+  "media": [
+    "seaside/A.png",
+    "seaside/adapt.png",
+    "seaside/analyzer.png",
+    "seaside/archive.png",
+    "seaside/art-1.png",
+    "seaside/art-2.png",
+    "seaside/art-3.png",
+    "seaside/art-4.png",
+    "seaside/badge.png",
+    "seaside/bag.png",
+    "seaside/blue-folder.png",
+    "seaside/blue.png",
+    "seaside/book.png",
+    "seaside/cabinet-closed.png",
+    "seaside/cabinet-open.png",
+    "seaside/cabinet.png",
+    "seaside/child-f.png",
+    "seaside/child-m.png",
+    "seaside/clinic.png",
+    "seaside/clipboard.png",
+    "seaside/clutter-basket.png",
+    "seaside/clutter-book.png",
+    "seaside/clutter-box.png",
+    "seaside/clutter-crate.png",
+    "seaside/clutter-scroll.png",
+    "seaside/compound-teal.png",
+    "seaside/compound.png",
+    "seaside/cool.png",
+    "seaside/cork.png",
+    "seaside/cover-a.png",
+    "seaside/cover-b.png",
+    "seaside/cover-c.png",
+    "seaside/desk-clear.png",
+    "seaside/desk-docs.png",
+    "seaside/desk-light.svg",
+    "seaside/desk-logo.svg",
+    "seaside/device-cool.png",
+    "seaside/device-heat.png",
+    "seaside/device-mix.png",
+    "seaside/door.png",
+    "seaside/ease.png",
+    "seaside/frame-label.png",
+    "seaside/frame-paper.png",
+    "seaside/frame-wood.png",
+    "seaside/gallery-wall.png",
+    "seaside/glass.png",
+    "seaside/goggles.png",
+    "seaside/green.png",
+    "seaside/guide.png",
+    "seaside/h1.png",
+    "seaside/h2.png",
+    "seaside/h3.png",
+    "seaside/h4.png",
+    "seaside/h5.png",
+    "seaside/h6.png",
+    "seaside/h7.png",
+    "seaside/h8.png",
+    "seaside/hatch.png",
+    "seaside/heal.png",
+    "seaside/heater.png",
+    "seaside/hint.svg",
+    "seaside/hud-bag.svg",
+    "seaside/hud-journal.svg",
+    "seaside/hud-mail.svg",
+    "seaside/hud-map.svg",
+    "seaside/hud-menu.svg",
+    "seaside/independent.png",
+    "seaside/lab-dark-full.png",
+    "seaside/lab-full.png",
+    "seaside/lab-light.svg",
+    "seaside/lab.png",
+    "seaside/ledger.png",
+    "seaside/letter.png",
+    "seaside/lock.png",
+    "seaside/m1.png",
+    "seaside/m2.png",
+    "seaside/m3.png",
+    "seaside/m4.png",
+    "seaside/m5.png",
+    "seaside/m6.png",
+    "seaside/m7.png",
+    "seaside/mail.svg",
+    "seaside/monitor.png",
+    "seaside/nox-left.png",
+    "seaside/nox-right.png",
+    "seaside/nox-side.png",
+    "seaside/nox-smile.png",
+    "seaside/nox-worried.png",
+    "seaside/nox-wound-left.png",
+    "seaside/nox-wound-right.png",
+    "seaside/nox-wound-side.png",
+    "seaside/nox-wound-smiling-full.png",
+    "seaside/nox-wound-worried.png",
+    "seaside/nox-wound.png",
+    "seaside/nox.png",
+    "seaside/oat-cork-glass.svg",
+    "seaside/oat-cork-press.svg",
+    "seaside/oat-cork-ram.svg",
+    "seaside/oat-dose.svg",
+    "seaside/oat-filter.svg",
+    "seaside/oat-flame.svg",
+    "seaside/oat-heater.svg",
+    "seaside/oat-pipe-mixer.svg",
+    "seaside/oat-pipette.svg",
+    "seaside/page.png",
+    "seaside/paper.png",
+    "seaside/passage.png",
+    "seaside/pc.png",
+    "seaside/pharmacist-female.png",
+    "seaside/pharmacist-male.png",
+    "seaside/pipette.png",
+    "seaside/printer.png",
+    "seaside/qiu.ttf",
+    "seaside/qiu.woff2",
+    "seaside/report.png",
+    "seaside/restore.png",
+    "seaside/senses.png",
+    "seaside/shelves.png",
+    "seaside/shoes.png",
+    "seaside/side-door.png",
+    "seaside/sign.svg",
+    "seaside/smoke.png",
+    "seaside/staff.png",
+    "seaside/stampN.svg",
+    "seaside/stampV.svg",
+    "seaside/ticket.svg",
+    "seaside/title.png",
+    "seaside/town.png",
+    "seaside/vitality.png",
+    "seaside/vitra-spec-happy.png",
+    "seaside/vitra-spec-neutral.png",
+    "seaside/vitra-spec-pointing.png",
+    "seaside/vitra-spec-sad.png",
+    "seaside/vitra-spec-worried.png",
+    "seaside/wallpaper.png",
+    "seaside/wordmark.svg",
+    "seaside/zero.png"
+  ]
+}

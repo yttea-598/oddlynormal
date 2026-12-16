@@ -1,0 +1,173 @@
+/* 入职登记。纸面只借用原有纹理，姓名、底片和编号仍是可操作的内容。 */
+#name-dialog{
+ --stamp:#994735;--ink:#53362d;--rule:#a77954a6;--type:#34485a;
+ --sheet:min(92vw,clamp(416px,59dvh,575px));
+ --edge:clamp(18px,4dvh,40px);
+ --pad:clamp(13px,2.7dvh,25px);
+ width:var(--sheet);max-width:94vw;max-height:94dvh;inset:0;margin:auto;
+ border:0;background:none;color:var(--ink);outline:none;overflow:auto;
+ box-shadow:0 15px 42px -12px #32171bb0,0 4px 0 #ac7957;border-radius:6px;
+ scrollbar-width:thin;scrollbar-color:#ab7957 #efddc3;scroll-padding:12px;
+}
+#name-dialog::backdrop{background:#30243377}
+#name-dialog #name-form{
+ position:relative;isolation:isolate;box-sizing:border-box;display:flex;gap:var(--pad);
+ align-items:stretch;margin:0;padding:var(--edge);padding-block:calc(var(--edge) * .83);
+ color:var(--ink);border:0;border-radius:5px;border-image:none;
+ background:#fef5de;box-shadow:inset 0 0 0 1px #fbf4d5;line-height:1.45
+}
+#name-form::before{
+ content:"";position:absolute;inset:0;z-index:-2;border-radius:inherit;
+ background:url("seaside/paper.png") 49% 43%/134% auto;opacity:.43
+}
+#name-form::after{
+ content:"";position:absolute;inset:7px;z-index:-1;pointer-events:none;
+ border:1px solid #bb906479;border-radius:3px;
+ background:linear-gradient(90deg,#ad553e 0 12%,transparent 12% 14%,#ad553e 14% 16%,transparent 16%) top left / 100% 3px no-repeat
+}
+#name-form .intake-heading{
+ display:flex;align-items:center;gap:12px;text-align:left;padding:0 0 calc(.67 * var(--pad));
+ border-bottom:3px double var(--rule);font-size:clamp(13px,1.85dvh,17px);color:var(--stamp);letter-spacing:.08em
+}
+#name-form .intake-heading svg{flex:none;height:clamp(42px,7.3dvh,66px);transform:rotate(-9deg)}
+#name-dialog #name-form h2{
+ font:normal clamp(24px,3.65dvh,33px)/1.27 var(--round);letter-spacing:.08em;
+ padding:0;color:var(--ink);border:none;white-space:nowrap;margin:0
+}
+.intake-heading .intake-id{margin-left:auto;color:#786154;text-align:right;letter-spacing:.045em;font-size:clamp(12px,1.6dvh,15px);line-height:1.7}
+.intake-id b{display:block;color:var(--stamp);font-weight:400;letter-spacing:.04em}
+#name-dialog #name-form .pharmacist-choice{
+ padding:0;margin:0;min-inline-size:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ align-self:center;gap:7%;width:96%;max-width:48dvh;overflow:visible
+}
+#name-dialog #name-form .pharmacist-choice legend{
+ text-align:center;width:100%;padding:0;margin:0 0 calc(.89 * var(--pad));color:#624233;
+ font:clamp(15px,2dvh,19px)/1.1 var(--round);letter-spacing:.11em
+}
+#name-dialog #name-form .portrait-choice{
+ display:grid;grid-template-columns:100%;gap:0;box-sizing:border-box;min-height:0;
+ color:#674d40;border:2px solid transparent;border-image:none;background:#fffaf0;
+ padding:clamp(6px,1.15dvh,10px) clamp(6px,1.15dvh,10px) 0;border-radius:3px;
+ box-shadow:0 2px 4px #4a282533,0 0 0 1px #8c604627;cursor:pointer;font:clamp(16px,2.15dvh,20px)/1.85 var(--round);
+}
+#name-dialog #name-form .portrait-choice img{
+ width:100%;height:auto;aspect-ratio:1;display:block;object-fit:cover;margin:6px auto 1px;
+ background:#afc2d8;outline:1px solid #604d4133;outline-offset:-1px
+}
+#name-dialog #name-form .portrait-choice::before{
+ content:"";position:absolute;display:block;pointer-events:none;top:-.38em;left:32%;width:36%;height:.76em;
+ background:#caa97ec9;transform:rotate(-4deg);clip-path:polygon(0 1%,100% 0%,98% 21%,100% 47%,98% 77%,100% 100%,0 97%,2% 70%,0 42%,2% 21%)
+}
+#name-dialog #name-form .portrait-choice:nth-of-type(2)::before{transform:rotate(4deg)}
+#name-dialog #name-form .portrait-choice:hover{border-color:#bd8d66}
+#name-dialog #name-form .portrait-choice:has(:checked){border-color:var(--stamp);color:var(--stamp);box-shadow:0 2px 0 #99503945}
+#name-dialog #name-form .portrait-choice:has(:checked)::before{background:#b45841df}
+#name-dialog #name-form .portrait-choice:has(:focus-visible){outline:2px dashed var(--type);outline-offset:4px}
+#name-dialog #name-form .portrait-choice input{
+ position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:2
+}
+#name-dialog #name-form .portrait-choice span{display:flex;align-items:center;justify-content:center;gap:.48em;letter-spacing:.08em}
+#name-dialog #name-form .portrait-choice span::before{
+ content:"";width:.7em;height:.7em;border:1.5px solid #aa8b72;border-radius:50%;box-sizing:content-box
+}
+#name-dialog #name-form .portrait-choice :checked ~ span::before{border-color:var(--stamp);background:var(--stamp);box-shadow:inset 0 0 0 2px #fffaf0}
+#name-dialog #name-form .name-fields{
+ display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;width:100%;max-width:none;min-width:0;
+ justify-items:stretch;align-items:center;font-size:clamp(17px,2.5dvh,22px);text-align:left;
+}
+#name-form .name-fields label{letter-spacing:.14em}
+#name-dialog #pharmacist-name{
+ box-sizing:border-box;height:2.15em;padding:.15em .45em;border:0;
+ border-radius:2px 2px 0 0;background:#fffbef96;box-shadow:none;outline:0;
+ border-bottom:1.5px solid #a77a59;font:inherit;color:var(--type);text-align:left;letter-spacing:.04em;
+}
+#name-dialog #pharmacist-name:focus{border-color:var(--stamp);background:#fff9e9;box-shadow:0 1px var(--stamp)}
+#name-form #pharmacist-name::placeholder{font-size:.82em;color:#8b7863}
+#name-dialog #name-help{
+ grid-column:1/-1;justify-self:stretch;color:#735748;text-align:right;
+ font-size:clamp(12px,1.73dvh,16px);letter-spacing:.02em;line-height:1.45
+}
+#name-dialog #pharmacist-name[aria-invalid]+#name-help{color:#982d20}
+html[data-art=gouache] #name-dialog #name-form .name-fields button{
+ grid-column:1/-1;justify-self:center;display:flex;align-items:center;justify-content:center;gap:.72em;
+ font:normal clamp(17px,2.45dvh,22px)/1.3 var(--round);padding:.52em 1.8em;
+ letter-spacing:.08em;margin-top:calc(var(--pad)*.5);
+ background:#964738!important;border:1px solid #823c31!important;border-radius:5px!important;
+ box-shadow:0 3px 0 #73372b,inset 0 0 0 3px #964738,inset 0 0 0 4px #ffd4a257!important;
+ color:#fff2d8!important
+}
+html[data-art=gouache] #name-dialog #name-form .name-fields button:hover{background:#833d31!important}
+#name-form button:active{translate:0 2px}
+#name-form button svg{width:1em;height:auto}
+@media(max-width:500px){
+ #name-dialog{--edge:clamp(17px,5.6vw,27px);--pad:clamp(12px,2.2dvh,21px)}
+ #name-form .intake-heading{gap:8px;font-size:13px}
+ #name-form .intake-heading svg{height:44px}
+ #name-dialog #name-form h2{font-size:clamp(18px,5.8vw,25px)}
+ #name-form .intake-id{font-size:11px}
+ #name-form .intake-id b{letter-spacing:0}
+ #name-dialog #name-help{font-size:clamp(12px,3.3vw,14px)}
+}
+@media(max-width:354px){#name-form .intake-id{display:none}}
+@media(max-height:560px) and (min-width:550px){
+ #name-dialog{--sheet:min(88vw,720px);--edge:clamp(15px,4dvh,24px);--pad:clamp(9px,3.6dvh,18px)}
+ #name-dialog #name-form{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:center;gap:var(--pad) 4%}
+ #name-form .intake-heading{grid-column:1/-1;width:100%;gap:8px}
+ #name-form .intake-heading svg{height:36px}
+ #name-dialog #name-form h2{font-size:21px}
+ #name-form .intake-heading div{display:flex;gap:10px;align-items:center}
+ #name-dialog #name-form .pharmacist-choice{max-width:82dvh;width:100%;gap:6%}
+ #name-dialog #name-form .name-fields{gap:7px}
+ #name-dialog #name-form .name-fields label{letter-spacing:0}
+ #name-dialog #name-help{text-align:left}
+}
+@media(max-height:580px) and (max-width:549px){
+ #name-dialog{--pad:11px;--edge:18px}
+ #name-form .intake-heading svg{height:36px}
+ #name-dialog #name-form .pharmacist-choice{max-width:39dvh}
+}
+/* 提示是中上方一块小黑板。药品和任务用金色粉笔，继续提示只是轻量说明。 */
+@layer chalk {
+ html[data-art] body #story-prompt[open]{top:15dvh!important;cursor:pointer}
+ #story-prompt::backdrop{background:#241c291f;cursor:pointer}
+ html[data-art] body :is(#story-prompt[open] button.smoke-card,#scene-task,#reading-hint){
+  --chalk:#fff6df;--accent-chalk:#ffda9a;
+  background:linear-gradient(104deg,#354850,#30414b 58%,#2d3f48)!important;
+  border:4px solid #ae7750!important;border-radius:8px!important;
+  box-shadow:0 0 0 1px #684532,0 3px 0 1px #744934,0 6px 11px #452c2736,
+    inset 0 0 0 1px #1d3239,inset 0 0 0 4px #35464a,inset 0 0 0 5px #fbe5b725!important;
+  padding:.86em 1.6em!important;line-height:1.55!important;gap:.34em!important;
+  min-width:0!important;max-width:min(88vw,38em)!important;justify-content:safe center;
+  font-size:clamp(16px,1.44vw,24px)!important;
+ }
+ html[data-art] #story-prompt[open] button.smoke-card small{
+  display:flex;align-items:center;justify-content:center;gap:.46em;flex-shrink:0;
+  color:#f4d7a4!important;font:normal max(13px,.72em)/1.35 var(--round)!important;
+  text-decoration:none!important;letter-spacing:.055em;white-space:nowrap
+ }
+ #story-prompt[open] button.smoke-card small::before,#story-prompt[open] button.smoke-card small::after{
+  content:"";width:2.35em;height:1px;background:#f4d7a46b
+ }
+ #story-prompt[open] .smoke-card small span{font-size:.92em}
+ @media(max-width:600px),(max-height:500px){
+  html[data-art] body :is(#story-prompt[open] button.smoke-card,#scene-task,#reading-hint){
+   padding:.7em 1em!important;font-size:clamp(14px,3.9vw,17px)!important;max-width:87vw!important
+  }
+ }
+}
+@media(max-height:440px) and (min-width:510px){
+ #name-form .intake-id{margin-right:48px}
+ #name-dialog #name-form .name-fields{align-self:center}
+ #name-dialog #name-form .portrait-choice{display:flex;flex-direction:column;justify-content:flex-start}
+}
+@media(max-height:370px){
+ #name-form .intake-id{display:none}
+ #name-form .intake-heading{justify-content:flex-start}
+}
+#name-dialog .name-fields #name-help{text-wrap:pretty}
+@media(max-width:630px) and (max-height:360px){
+ #name-dialog{--sheet:81vw}
+ #name-form .intake-heading svg{height:32px}
+ #name-dialog #name-form .name-fields{gap:6px 4px}
+ #name-dialog #name-form .name-fields button{padding-inline:1.1em}
+}

@@ -5,7 +5,7 @@ window.Dispensary = (() => {
  const bottles=['assets/cabinet-bottles/green.png', 'assets/cabinet-bottles/blue.png', 'assets/cabinet-bottles/ease.png', 'assets/cabinet-bottles/senses.png', 'assets/cabinet-bottles/vitality.png', 'assets/cabinet-bottles/restore.png', 'assets/cabinet-bottles/heal.png', 'assets/cabinet-bottles/adapt.png', 'assets/cabinet-bottles/cool.png'];
  const shelf=document.createElement('section');shelf.id='dispensary';shelf.hidden=true;
  shelf.innerHTML='<div class="bench-layout"><div class="bench-art"></div><article class="bench-panel"><header><div><small>能力调适诊所</small><h1></h1></div><button data-act="close" aria-label="关闭配药柜">返回诊疗室</button></header><div class="bench-body"></div><p class="bench-status" role="status"></p></article></div>';
- const caseNote=document.createElement("aside");caseNote.className="patient-order-note";caseNote.setAttribute("aria-label","本次患者症状");shelf.querySelector(".bench-layout").append(caseNote);
+ const caseNote=document.createElement("aside");caseNote.className="patient-order-note";caseNote.hidden=true;caseNote.setAttribute("aria-label","本次患者症状");shelf.querySelector(".bench-layout").append(caseNote);
  const tabletopDropper=document.createElement('button');
  tabletopDropper.type='button';tabletopDropper.className='tabletop-dropper';tabletopDropper.hidden=true;
  tabletopDropper.setAttribute('aria-label','按压工作台上的滴管');
@@ -42,18 +42,20 @@ window.Dispensary = (() => {
   if(!shelf.hidden&&phase==='stock'){stockView();queueMicrotask(announcePreparation)}
  }
  function unlocked(id){return (GameState.flags.extendedRecipes&&[7,9].includes(id))|| (GameState.flags.labRecipes&&[4,5].includes(id))|| [1,2,3,6].includes(id)||(id===8&&GameState.flags.oldGuideCollected)}
- function say(message){status.textContent=message}
+ function say(message){if(status.textContent!==message)status.textContent=message}
  function button(act,text,cls=''){const b=document.createElement('button');b.type='button';b.dataset.act=act;b.className=cls;b.textContent=text;return b}
  function title(text){shelf.querySelector('h1').textContent=text}
  // Every preparation phase shares the same patient note; later visits can supply their own case.
  const cases={1:{name:'Vitra',kind:'美杜莎 · 初诊',symptoms:['非自主石化','事故后精神紧张'],},2:{name:'Nox',kind:'幽灵 · 初诊',symptoms:['非自主穿墙','机器振动时身体不稳'],}};
- let caseOverride=null;
+ let caseOverride=null,caseNoteKey;
  function setPatientCase(value){caseOverride=value;renderCaseNote()}
  function renderCaseNote(){
-  const info=caseOverride||cases[round];caseNote.hidden=preparing()||!info;
+  const info=caseOverride||cases[round];caseNote.hidden=!brewing()||!info;
   shelf.classList.toggle('has-patient-note',!caseNote.hidden);
   if(caseNote.hidden)return;
-  caseNote.replaceChildren();
+  const key=JSON.stringify([info.name,info.kind,info.symptoms]);
+  if(caseNoteKey===key&&caseNote.childElementCount)return;
+  caseNoteKey=key;caseNote.replaceChildren();
   const label=document.createElement('small');label.textContent='本次接诊';
   const name=document.createElement('h2');name.textContent=info.name;
   const kind=document.createElement('p');kind.className='patient-order-kind';kind.textContent=info.kind;
@@ -64,7 +66,7 @@ window.Dispensary = (() => {
  }
  function stopStation(){station?.stop();station=null}
  function clearBody(text){
-  stopStation();renderCaseNote();shelf.dataset.phase=phase;
+  stopStation();shelf.dataset.phase=phase;
   const process=['pipe','filter','heat','cork','labels'].includes(phase);
   back.hidden=process||phase==='output';tabletopDropper.hidden=true;title(text);
   body.classList.remove('stock-body','measuring','preparing');body.classList.toggle('process-body',process);
@@ -73,8 +75,11 @@ window.Dispensary = (() => {
  }
  function open(savedHeat,savedStation){
   if(GameClock.paused||!shelf.hidden)return;
-  if(!preparing())PixelArt.warm(compoundBottle(),'art-revision/pipette.png','display-art/heater-16bit.png',round>=5&&'filter-apparatus.png');
-  DialogueJournal.action('打开了配药柜。');shelf.hidden=false;document.querySelector('main').inert=true;back.hidden=false;
+  if(!preparing())PixelArt.warm('seaside/oat-dose.svg','seaside/oat-pipette.svg','seaside/oat-pipe-mixer.svg',
+   'seaside/oat-heater.svg','seaside/oat-flame.svg',round>=5&&'seaside/oat-filter.svg',compoundBottle(),
+   'seaside/oat-cork-press.svg','seaside/oat-cork-glass.svg','seaside/oat-cork-ram.svg');
+  // Pin the chart before revealing the cabinet. Rotating pipes and changing tools never reattach it.
+  renderCaseNote();DialogueJournal.action('打开了配药柜。');shelf.hidden=false;document.querySelector('main').inert=true;back.hidden=false;
   if(phase==='stock')stockView();
   else if(phase==='output')output();
   else if(['cork','labels','filter'].includes(phase))workstation(phase,savedStation);
@@ -114,7 +119,7 @@ window.Dispensary = (() => {
   const now=finalDirection();
   if(now===before)return;
   let notice='';
-  if(now==='permanent'&&initialDirection!=='permanent')notice='选择了第二种、第三种和第九种原料，即为更改你的治疗方向为永久调适方案。';
+  if(now==='permanent'&&initialDirection!=='permanent')notice='当前治疗方向已更改为永久调适方案。';
   if(before==='permanent'&&now==='suppressant')notice='当前治疗方向已更改为普通抑制治疗。';
   if(now==='stabilizer'&&initialDirection==='permanent')notice='治疗方向已更改为对症治疗。';
   if(notice)StoryPrompt.show([notice]);
@@ -124,14 +129,12 @@ window.Dispensary = (() => {
   return FinalTreatment.names[scheme]+'药剂已制作完成。'+(scheme==='permanent'?'永久调适可能永久改变患者的特殊能力，本次选择将影响最终游戏结局。':'');
  }
  function stockView(){
-  if(round>=7&&!initialDirection){phase='stock';clearBody('治疗方向');body.append(button('direction-stable','对症治疗方案'),button('direction-permanent','永久调适方案'));say('永久调适使用 2、3、9 号核心原料。对症治疗可选稳定或抑制药底。请谨慎选择。');return}
+  if(round>=7&&!initialDirection){phase='stock';clearBody('治疗方向');body.append(button('direction-stable','对症治疗方案'),button('direction-permanent','永久调适方案'));say('永久调适可能永久改变患者的特殊能力。对症治疗可选稳定或抑制药底。请谨慎选择。');return}
   phase='stock';clearBody('配药柜'); const canMeasure=brewing();
   shelf.dataset.recipeCue=String(preparing()&&!GameState.flags.basicRead);
   body.classList.add('stock-body');body.classList.toggle('measuring',canMeasure);
   const toolbar=document.createElement('nav');
-  const count=document.createElement('span');count.className='stock-count';
-  count.textContent='已掌握 '+stock.filter(item=>unlocked(item.number)).length+' / '+stock.length;
-  toolbar.append(count,button('recipe','药方'),button('register','药剂登记表'));body.append(toolbar);if(round>=7){const note=document.createElement('p');note.className='final-direction';body.append(note);updateDirection()}
+  toolbar.append(button('recipe','药方'),button('register','药剂登记表'));body.append(toolbar);if(round>=7){const note=document.createElement('p');note.className='final-direction';body.append(note);updateDirection()}
   if(preparing()){
    body.classList.add('preparing');
    toolbar.querySelector('[data-act="recipe"]').classList.toggle('preparation-next',!GameState.flags.basicRead);
@@ -159,10 +162,19 @@ window.Dispensary = (() => {
  }
  function updateDirection(){
   const note=body.querySelector('.final-direction');
-  if(note)note.textContent=({stabilizer:'对症治疗（稳定）',suppressant:'对症治疗（普通抑制）',permanent:'永久调适（239）'})[finalDirection()]||'治疗方向未确定';
+  if(note)note.textContent=({stabilizer:'对症治疗（稳定）',suppressant:'对症治疗（普通抑制）',permanent:'永久调适'})[finalDirection()]||'治疗方向未确定';
  }
  function renderMeasuringTools(){
-  body.querySelector('.mixing')?.remove();
+  const current=body.querySelector('.mixing');
+  if(activeId&&current?.classList.contains('has-apparatus')){
+   const tool=current.querySelector('.dose-apparatus');
+   tool.classList.remove('dispensing');
+   current.style.setProperty('--ink',colors[activeId-1]);
+   tool.setAttribute('aria-label','按压垂直滴管，向量杯滴入 1 mL '+stock[activeId-1].name+'原料');
+   updateDose();queueBrewingHelp();
+   say('本轮需 1 种药底 ＋ '+auxiliary().length+' 种辅助原料。');return;
+  }
+  current?.remove();
   const help=body.querySelector('.craft-help');
   const mixing=document.createElement('div');mixing.className='mixing';
   if(!activeId){
@@ -226,6 +238,7 @@ window.Dispensary = (() => {
    tool.classList.remove('dispensing');void tool.offsetWidth;tool.classList.add('dispensing');
    DialogueJournal.action('向'+name+'量杯滴入 1 mL。'+(message||'当前 '+t.ml+' mL。'));
   }else if(action==='empty'){
+   body.querySelector('.dose-apparatus').classList.remove('dispensing');
    delete tubes[activeId];message='当前量杯已清空。';DialogueJournal.action('清空了'+name+'量杯。');
   }else{
    t.ok=t.ml===doses[activeId];message=t.ok?'当前原料取量已确认。':'剂量不符，请核对药方。';
@@ -242,6 +255,7 @@ window.Dispensary = (() => {
   if(round>=7?!FinalTreatment.classify(round,finalFormula()):(Object.keys(tubes).length!==aux.length+1||![base,...aux].every(i=>tubes[i]?.ml===doses[i]))){
    DialogueJournal.action('尝试制备药剂，原料或剂量与配方不符。');say('当前配方不符合治疗要求，请重新检查原料及剂量。');return
   }
+  if(Object.values(tubes).some(t=>!t.ok)){say('还有原料未确认，请逐一核对并确认取量。');return}
   if(round>=7&&initialDirection==='permanent'&&finalDirection()==='suppressant')await StoryPrompt.show(['当前配方不属于永久调适方案，治疗方向已更改为普通抑制治疗。']);
   DialogueJournal.action('开始制备：'+Object.keys(tubes).map(Number).map(id=>stock[id-1].name+' '+doses[id]+' mL').join(' ＋ ')+'。');startBoard();
  }
@@ -258,43 +272,11 @@ window.Dispensary = (() => {
   if(shelf.hidden||StoryPrompt.active||InventoryUI.readerActive)return;
   if(phase==='stock'&&(!brewing()||(!activeId&&automatic)))return;
   if(automatic&&phase==='pipe'&&step!==0)return;
-  const canSkip=['stock','pipe','filter','heat','cork','labels'].includes(phase)&&!locked;
+  const canSkip=['pipe','filter','heat','cork','labels'].includes(phase)&&!locked;
   release();CraftTutorial.show(guideKey(),{automatic,round,onSkip:canSkip?skipCurrentGame:null});
  }
- // Skipping the mechanics cannot make the treatment decision for the player.
- function autoFill(scheme){
-  if(phase!=='stock'||!brewing()||alreadyGiven())return;
-  const ids=round<7?[scheme==='stabilizer'?1:2,...auxiliary()]:
-   FinalTreatment.sets[round].find(set=>FinalTreatment.direction(set)===scheme);
-  if(!ids||!ids.every(unlocked)){say('请先获得本轮需要的药方。');return}
-  tubes=Object.fromEntries(ids.map(id=>[id,{ml:doses[id],ok:true}]));
-  activeId=null;
-  DialogueJournal.action('跳过选药和取量，按'+FinalTreatment.names[scheme]+'方案配齐本轮原料。');
-  mix();
- }
- function skipStock(){
-  if(!activeId){
-   if(tubes[1]){autoFill('stabilizer');return}
-   if(initialDirection==='permanent'||(round>=7&&finalDirection()==='permanent')){autoFill('permanent');return}
-   if(tubes[2]){autoFill('suppressant');return}
-   const panel=body.querySelector('.mixing');
-   panel.replaceChildren(button('auto-stable','稳定药底'),button('auto-suppress','抑制药底'));
-   say('请选择治疗药底，其他原料与剂量将自动配齐。');return;
-  }
-  const id=activeId;
-  if(id<=2&&tubes[3-id]){say('稳定与抑制不能混用，请先移除原药底。');return}
-  if(!tubes[id]&&Object.keys(tubes).length>=auxiliary().length+1){say('请先清空一个量杯。');return}
-  const before=finalDirection();
-  tubes[id]={ml:doses[id],ok:true};
-  if(round>=7&&before!==finalDirection()){updateDirection();directionChange(before)}
-  updateDose();
-  body.querySelector('.reagent-rack .chosen')?.classList.remove('chosen');
-  activeId=null;renderMeasuringTools();
-  const text=stock[id-1].name+'已取量 '+doses[id]+' mL。';
-  DialogueJournal.action('跳过滴管，'+text);say(text);
- }
+ // Choosing and measuring ingredients always remains the player's decision.
  function skipCurrentGame(){
-  if(phase==='stock'){skipStock();return}
   if(phase==='pipe'){
    if(locked)return;
    const target=board.routes[step][1];
@@ -336,20 +318,17 @@ window.Dispensary = (() => {
    const fluid=n<0?'':step===0?colors[ingredients[n]-1]:({F:'#c89cda',H:round>=5?'#b1dca0':'#c89cda',P:'#ffad63'})[net.target];
    const dirs=fixed?(net.sources.includes(src)?fixed.out:net.target===src?fixed.in:''):v;
    if(!fixed){
-    // 保留 SVG 节点，旋转或重新着色时不替换整张棋盘里的任何图标。
-    if(!refresh)cell.insertAdjacentHTML('afterbegin',AlchemyArt.pipe(src,'var(--fluid)'));
+    // Only redraw the turned tile. Changing flow colors never replaces SVG nodes.
     if(cell.dataset.ports!==v){
-     let turns=0,ports=src;
-     while(ports!==v&&turns<4){ports=board.rotate(ports);turns++}
-     cell.querySelector('.pipe-art').style.transform='rotate('+turns*90+'deg)';
+     cell.innerHTML=AlchemyArt.pipe(v,'var(--fluid)');
      cell.dataset.ports=v;
     }
     if(cell.dataset.liquid!==fluid){
-     cell.style.setProperty('--fluid',fluid||'#756077');cell.dataset.liquid=fluid;
+     cell.style.setProperty('--fluid',fluid||'#574945');cell.dataset.liquid=fluid;
      cell.classList.toggle('flowing',n>=0);
     }
    }
-   if(fixed){if(refresh)return;cell.classList.add('device');const tag=document.createElement('span');const id=src.startsWith('R')?ingredients[Number(src.slice(1))-1]:null;
+   if(fixed){if(refresh)return;cell.classList.add('device');cell.classList.toggle('tip-right',i%board.size>=Math.floor(board.size/2));const tag=document.createElement('span');const id=src.startsWith('R')?ingredients[Number(src.slice(1))-1]:null;
     tag.className='device-icon';
     if(src==='P'){const bottle=new Image();bottle.src=compoundBottle();bottle.alt='';tag.append(bottle)}
     else if(id){const bottle=new Image();bottle.className='source-bottle';bottle.src=bottles[id-1];bottle.alt='';tag.append(bottle)}
@@ -405,31 +384,48 @@ window.Dispensary = (() => {
  }
  function transport(next){stopStation();phase='transport';body.querySelectorAll('button').forEach(b=>b.disabled=true);ClinicAudio.flow();
   timer=GameClock.setTimeout(()=>enterPipeStage(next),550)}
+ function packaging(){
+  return {round,patient:(caseOverride||cases[round]).name,formula:finalFormula(),scheme:finalDirection(),bottle:compoundBottle()};
+ }
  function workstation(kind,saved){
   phase=kind;clearBody({filter:'过滤 · 连续引流',cork:'封装 · 塞瓶塞',labels:'封装 · 贴标签'}[kind]);
   const actions=document.createElement('div');actions.className='process-actions';
   if(kind==='filter')actions.append(button('retry-flow','重试本次'));
   actions.append(button('reset-station','重置本关'),helpButton());body.append(actions);
-  station=BrewFinish[kind]({body,round,saved,patient:(caseOverride||cases[round]).name,formula:finalFormula(),scheme:finalDirection(),bottle:compoundBottle(),say,done(){
+  station=BrewFinish[kind]({body,saved,...packaging(),say,done(){
    if(phase!==kind)return;
    if(kind==='filter'){DialogueJournal.action('完成了连续引流过滤。');transport(step+1)}
    else if(kind==='cork'){DialogueJournal.action('完成了瓶塞封装。');workstation('labels')}
    else{
-    DialogueJournal.action('贴上了匹配的药剂标签。');actions.inert=true;
+    DialogueJournal.action('贴上了匹配的药剂标签。');actions.inert=true;actions.remove();
     say('标签已贴好，封装完成。');timer=GameClock.setTimeout(output,420);
    }
   }});
   queueBrewingHelp();
  }
- const compoundBottles={1:'assets/chapter2/compound-bottle.png',2:'assets/chapter2-refined/compound-teal.png'};
- function compoundBottle(){return caseOverride?.bottle||compoundBottles[(pending?.round||round)%2?1:2]}
+ function compoundBottle(){return caseOverride?.bottle||BrewFinish.compoundBottle(pending?.round||round)}
  function compoundName(){return (pending?.patient||(round%2===0?'Nox':'Vitra'))+' · '+stock[(pending?.medicine==='stabilizer'||(!pending&&tubes[1]))?0:1].name+'复方药剂'}
  function packDose(){
-  GameState.addItem({id:'pending_dose',name:compoundName(),icon:compoundBottle(),inspect:()=>ItemNotice.show('返回诊疗室确认给药，或重新配药。')});
+  const dose=pending,bottle=compoundBottle();
+  // Save points after collection may have no measuring tubes. Rebuild the same label from the sealed dose.
+  const renderIcon=()=>BrewFinish.doseIcon(dose,'',bottle);
+  const heading=room.querySelector('strong');
+  heading.querySelector('.label-packed')?.remove();heading.prepend(renderIcon());
+  GameState.addItem({id:'pending_dose',name:compoundName(),icon:bottle,renderIcon,inspect:()=>ItemNotice.show('返回诊疗室确认给药，或重新配药。')});
  }
  function output(){
-  phase='output';clearBody('制药完成');back.hidden=true;
-  const img=new Image();img.className='dose-bottle';img.src=compoundBottle();img.alt=compoundName();const label=document.createElement('p');label.className='compound-label';label.textContent=compoundName();body.append(img,label,button('take','取出药剂','accent'));say(round>=7?finalDoseText({round,formula:finalFormula()}):'制药完成！点击取出药剂。');
+  const placed=phase==='labels'&&body.querySelector('.label-station:has(.label-packed)');
+  phase='output';
+  if(placed){
+   stopStation();shelf.dataset.phase=phase;title('制药完成');window.dispatchEvent(new Event('brew:stage'));
+  }else{
+   clearBody('制药完成');body.classList.add('process-body');
+   const pack=document.createElement('section');pack.className='label-station';pack.append(BrewFinish.packaged(packaging()));body.append(pack);
+  }
+  back.hidden=true;body.querySelector('.dose-bottle').alt=compoundName();
+  const label=document.createElement('p');label.className='compound-label';label.textContent=compoundName();
+  const actions=document.createElement('div');actions.className='process-actions';actions.append(button('take','取出药剂','accent'));
+  body.append(label,actions);say(round>=7?finalDoseText({round,formula:finalFormula()}):'制药完成！点击取出药剂。');
  }
  function take(){
   if(phase!=='output'||alreadyGiven())return;
@@ -452,8 +448,6 @@ window.Dispensary = (() => {
  shelf.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled||GameClock.paused)return;
   switch(b.dataset.act){
-   case 'auto-stable':autoFill('stabilizer');break;
-   case 'auto-suppress':autoFill('suppressant');break;
    case 'direction-stable':case 'direction-permanent':initialDirection=b.dataset.act==='direction-stable'?'stabilizer':'permanent';stockView();break;
    case 'brewing-help':release();showBrewingHelp();break;
    case 'close':close();break;case 'recipe':recipe();break;
@@ -488,7 +482,9 @@ window.Dispensary = (() => {
  function bookmark(){
   if((shelf.hidden&&room.hidden)||(round>=7&&alreadyGiven()))return null;
   const thermal=phase==='heat'&&heat?{pointer:heat.pointer,center:heat.center,progress:heat.progress,time:heat.time}:null;
-  return structuredClone({brewingVersion:2,phase,activeId,tubes,cells,stageStart,step,heatResult,pending,thermal,station:station?.snapshot?.(),initialDirection});
+  // A save during the short affix animation already owns the completed label.
+  const savedPhase=phase==='labels'&&body.querySelector('.label-packed')?'output':phase;
+  return structuredClone({brewingVersion:2,phase:savedPhase,activeId,tubes,cells,stageStart,step,heatResult,pending,thermal,station:station?.snapshot?.(),initialDirection});
  }
  function revisit(b){
   if(round>=7&&alreadyGiven())return;

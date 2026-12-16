@@ -2,7 +2,7 @@
 window.GameMenu = (() => {
  const svg=name=>PixelUI.icon(name==='restart'?'door':name);
  const toolbar=document.createElement('div');toolbar.id='game-menu';toolbar.popover='manual';toolbar.dataset.noSnapshot='';
- toolbar.innerHTML=`<div class="menu-heading"><button id="journal-open" type="button" aria-haspopup="dialog">历史回顾</button><button id="menu-toggle" aria-label="菜单" aria-expanded="false" aria-controls="menu-actions">${svg('menu')}</button></div><div id="menu-actions" hidden><button id="menu-saves" type="button" aria-haspopup="dialog">存档 / 读档</button><button id="menu-pause" aria-label="暂停" title="暂停">${svg('pause')}</button><button id="menu-music" aria-label="背景音乐" aria-pressed="true" title="关闭背景音乐">${svg('music')}</button><button id="menu-settings" aria-label="设置" title="设置">${svg('settings')}</button><button id="menu-restart" aria-label="返回主菜单" title="返回主菜单">${svg('restart')}</button></div>`;
+ toolbar.innerHTML=`<div class="menu-heading"><button id="journal-open" aria-label="历史回顾" title="历史回顾" type="button" aria-haspopup="dialog">历史回顾</button><button id="menu-toggle" aria-label="菜单" aria-expanded="false" aria-controls="menu-actions">${svg('menu')}</button></div><div id="menu-actions" hidden><button id="menu-saves" type="button" aria-haspopup="dialog">存档 / 读档</button><button id="menu-pause" aria-label="暂停" title="暂停">${svg('pause')}</button><button id="menu-music" aria-label="背景音乐" aria-pressed="true" title="关闭背景音乐">${svg('music')}</button><button id="menu-settings" aria-label="设置" title="设置">${svg('settings')}</button><button id="menu-restart" aria-label="返回主菜单" title="返回主菜单">${svg('restart')}</button></div>`;
  const overlay=document.createElement('dialog');overlay.id='pause-screen';overlay.innerHTML=`<div class="pause-message"><small>见怪不怪</small><p>歇一会儿</p><button id="resume-game" aria-label="继续游戏" title="继续游戏">${svg('play')}<span>继续游戏</span></button></div>`;
  document.body.append(toolbar,overlay);
  const toggle=toolbar.querySelector('#menu-toggle'),actions=toolbar.querySelector('#menu-actions'),pauseButton=toolbar.querySelector('#menu-pause');let previousFocus=null,focusBeforeMenu=null;
@@ -30,6 +30,23 @@ window.GameMenu = (() => {
  overlay.addEventListener('cancel',e=>{e.preventDefault();resume()});
  document.addEventListener('pointerdown',e=>{if(!toolbar.contains(e.target))panel(false)},true);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!window.GameSaves?.active&&(!actions.hidden||GameClock.paused)){e.preventDefault();e.stopImmediatePropagation();if(GameClock.paused)resume();else panel(false)}},true);
+ // WebKit 进入全屏时可能把根元素放到原有弹窗和工具栏之上，导致看得见却点不到。
+ document.addEventListener('fullscreenchange',()=>{
+  if(document.fullscreenElement!==document.documentElement)return;
+  const settings=document.querySelector('#pixel-settings[open]');
+  if(settings){
+   const stack=document.elementsFromPoint(innerWidth/2,innerHeight/2);
+   if(settings.contains(stack[0]))return;
+   // 从下至上重新置顶，保留原节点和设置值，仅忽略本次重排触发的关闭事件。
+   const focus=document.activeElement;
+   for(const dialog of stack.reverse().filter(el=>el.matches('dialog[open]'))){
+    dialog.addEventListener('close',e=>e.stopImmediatePropagation(),{capture:true,once:true});
+    dialog.close();dialog.showModal();
+   }
+   focus?.focus({preventScroll:true});return;
+  }
+  if(toolbar.matches(':popover-open')){toolbar.hidePopover();sync()}
+ });
  new MutationObserver(sync).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
  sync();
  return {pause,resume,restart,sync,get paused(){return GameClock.paused}};

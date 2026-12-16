@@ -1,0 +1,65 @@
+/* 柜子的轻微透视只作用在原画两侧，按内缘固定。中间、台灯与锁都不动。 */
+#scene:has(>#background[src="seaside/clinic2.png"]):not(:has(>#chapter-two:not([hidden])>.ch2-scenery,>#chapter-three.has-scenery:not([hidden]))),
+.map-visit-frame.map-clinic {--cabinet:"";--cabinet-paint:url('seaside/clinic2.png')}
+:is(#scene,.map-visit-frame.map-clinic)::before,:is(#scene,.map-visit-frame.map-clinic)::after{
+ content:var(--cabinet,none);position:absolute;inset:0;width:100%;height:100%;border-radius:0;pointer-events:none;
+ background:var(--cabinet-paint,none) center/100% 100% no-repeat;
+ mask-composite:intersect
+}
+:is(#scene,.map-visit-frame.map-clinic)::before{
+ transform-origin:18.6% 32%;transform:perspective(105vw) rotateY(7deg) scaleX(1.0075);
+ mask-image:linear-gradient(to right,black 16%,transparent 19.3%),linear-gradient(black 43%,transparent 50%)
+}
+:is(#scene,.map-visit-frame.map-clinic)::after{
+ transform-origin:88.2% 39%;transform:perspective(95vw) rotateY(-8deg) scaleX(1.01);
+ mask-image:linear-gradient(to left,black 10.3%,transparent 11.6%),linear-gradient(black 72%,transparent 78%)
+}
+/* 近 16:10 的横屏每侧最多裁约 0.57%，接续台面和地板。等比缩放整张画幅，
+   让动态零件、原画坐标、拾取和拖拽共享同一个参考框。 */
+@media (min-aspect-ratio: 3/2) and (max-aspect-ratio: 1672/941){
+ #stage:has(>#scene>#background[src="seaside/clinic2.png"]):not(:has(>#scene>#chapter-two:not([hidden])>.ch2-scenery,>#scene>#chapter-three.has-scenery:not([hidden]))),
+ .map-room-visit:has(.map-clinic){
+  --grain:url('seaside/clinic2.png') center bottom/100% 4650%;
+  --falloff:linear-gradient(#78391c26,transparent);
+ }
+ #stage:has(>#scene>#chapter-three.research-lamp-on:not([hidden]),>#scene>#chapter-two:not([hidden])>.ch2-scenery:is(.clutter-dark-room,.research-lamp-on)),
+ .map-room-visit:has(.map-lab){
+  --grain:url('seaside/lab.png') center bottom/100% 1190%;
+ }
+ #stage:has(>#scene>#chapter-three:not([hidden])[style*="archive2.png"]),
+ .map-room-visit:has(.map-basement){
+  /* 档案室地板的消失点位于画面中间，保持木板接缝由远向近发散。 */
+  --grain:url('seaside/archive2.png?v=basement-original-1212') center bottom/100% 5900%;
+  --join:.68vw;--plane:perspective(57vw) rotateX(58deg) scale(1.012,1.89);
+  --falloff:linear-gradient(transparent,#130f182e);
+ }
+ #stage:has(>#scene>#chapter-two:not([hidden])>.ch2-scenery.clutter-dark-room){--edge-light:.61}
+ #stage:has(>#scene>#background[src="seaside/clinic2.png"]):not(:has(>#scene>#chapter-two:not([hidden])>.ch2-scenery:not(.clutter-dark-room,.research-lamp-on),>#scene>#chapter-three.has-scenery:not([hidden]):not(.research-lamp-on,[style*="archive2.png"]))),
+ .map-room-visit:has(.map-clinic,.map-lab,.map-basement){
+  --viewW:min(101.15vw,calc(100dvh * 1672 / 941));
+  --artH:calc(var(--viewW) * 941 / 1672);
+ }
+ #stage #scene,.map-room-visit .map-visit-frame{top:calc(var(--artH,100%) / 2)}
+ #stage #scene:has(>#chapter-three.research-lamp-on:not([hidden]),>#chapter-two:not([hidden])>.ch2-scenery:is(.clutter-dark-room,.research-lamp-on)),
+ .map-room-visit .map-visit-frame.map-lab{left:50%}
+ #dispensary{
+  --grain:url('seaside/A.png') center 95%/100% 1050%;
+  --artH:calc(100vw * 941 / 1672);--viewW:100vw;align-items:start;
+  --falloff:linear-gradient(#4522119e,#431e0e80);
+ }
+ #dispensary .bench-layout{height:var(--artH)}
+ #stage::after,.map-room-visit::after,#dispensary::after{
+  content:'';position:absolute;pointer-events:none;
+  top:calc(var(--artH,100%) - var(--join,1px));bottom:0;left:50%;width:var(--viewW);
+  transform-origin:50% 0%;transform:translateX(-50%) var(--plane,translateY(100%) scaleY(-1));
+  background:var(--falloff,linear-gradient(#1e131730,transparent)),var(--grain,none) no-repeat;
+  filter:brightness(var(--edge-light,1))
+ }
+ #stage:has(>#scene>#chapter-three:not([hidden])[style*="archive2.png"])::after,.map-room-visit:has(.map-basement)::after{
+  mask-image:linear-gradient(transparent,black .54vw)
+ }
+ /* 终端贴近、身份比对、片尾的纯色全屏状态不再显示档案室的地板。 */
+ #stage:has(#chapter-three:not([hidden]):is(.c4-black-end,[data-step=c4-faces],[data-step=c4-welcome]),#chapter-three:not([hidden])>.terminal-approach){
+  --viewW:inherit!important;--artH:100dvh!important;--join:0px!important
+ }
+}

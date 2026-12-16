@@ -52,6 +52,8 @@ window.DialogueJournal = (() => {
      const line={...row,speaker:EncounterScript[0].speaker,text:EncounterScript[0].text};
      return row.text.includes(EncounterScript[1].text)?[line,{id:'door-eyes',speaker:EncounterScript[1].speaker,text:EncounterScript[1].text}]:[line];
     }
+    if(row.id.includes('-c4-memory-3')&&row.text.includes('2、3、9'))return [{...row,text:'那只药瓶上有三个符号……我喝了下去。'}];
+    if(row.id.includes('-c4-sample-')&&row.text.includes('239'))return [{...row,text:row.text.includes('档案柜')?'（档案柜的密码……）':'（抑制、舒缓、冷却……这就是零号当时喝下的药？）'}];
     if(row.id.startsWith('opening-'))return [{...row,speaker:ClinicHistory.title}];
     if(row.kind==='action'||row.kind==='notice')
      return [{...row,text:(row.kind==='notice'?HintText.savedPrompt(row.text):row.text).replace(/诊所历史(?=」| · |已收录至背包)/,ClinicHistory.title)}];

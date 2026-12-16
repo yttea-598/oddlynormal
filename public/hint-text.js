@@ -13,6 +13,6 @@ window.HintText = (() => {
   }
   element.replaceChildren(fragment);
  }
- function savedPrompt(text){return text.replace(/点击(?:左侧|右侧)(?:的)?配药柜/g,'点击配药柜').replace('查看台灯旁的实验记录','查看实验记录').replace('查看档案柜中的实验报告。','翻开桌上的「000」病历本，查看实验报告。')}
+ function savedPrompt(text){return text.replace('点击背包上方的信封查看','点击桌上的电脑查看').replace(/点击(?:左侧|右侧)(?:的)?配药柜/g,'点击配药柜').replace('查看台灯旁的实验记录','查看实验记录').replace('查看档案柜中的实验报告。','翻开桌上的「000」病历本，查看实验报告。')}
  return {render,savedPrompt};
 })();

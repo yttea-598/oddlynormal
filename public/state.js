@@ -2,7 +2,7 @@
 window.inHistoryReplay = window.parent!==window && new URLSearchParams(location.search).has('sceneReplay');
 // A replay uses its own chapter saves, even if it reaches the next chapter or restarts.
 window.StoryStorage=(()=>{
- const temporary=new Map();
+ const temporary=new Map(),isolated=inHistoryReplay||new URLSearchParams(location.search).has('demo');
  // Journal entries capture the same flags, patient records and pipe layout many
  // times. Store identical JSON subtrees once across a whole bank of slots.
  const prefix='ODDLY/1\n';
@@ -26,9 +26,9 @@ window.StoryStorage=(()=>{
   for(const node of pool)for(const key of Object.keys(node))node[key]=resolve(node[key]);
   return JSON.stringify(resolve(root));
  }
- return {pack,unpack,getItem:k=>inHistoryReplay?(temporary.get(k)??null):unpack(localStorage.getItem(k)),
-  setItem:(k,v)=>inHistoryReplay?temporary.set(k,v):localStorage.setItem(k,pack(v)),
-  removeItem:k=>inHistoryReplay?temporary.delete(k):localStorage.removeItem(k)};
+ return {pack,unpack,getItem:k=>isolated?(temporary.get(k)??null):unpack(localStorage.getItem(clinicStoragePrefix+k)),
+  setItem:(k,v)=>isolated?temporary.set(k,v):localStorage.setItem(clinicStoragePrefix+k,pack(v)),
+  removeItem:k=>isolated?temporary.delete(k):localStorage.removeItem(clinicStoragePrefix+k)};
 })();
 window.GameState = {
  mode: new URLSearchParams(location.search).get('mode') === 'explore' ? 'explore' : 'story',

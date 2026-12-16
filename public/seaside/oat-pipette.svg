@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="146" viewBox="0 0 44 146">
+<defs>
+<linearGradient id="glass">
+ <stop stop-color="#e6c4ab" stop-opacity=".66"/><stop offset=".16" stop-color="#efd6ba" stop-opacity=".47"/>
+ <stop offset=".5" stop-color="#e3d1b9" stop-opacity=".31"/><stop offset=".87" stop-color="#c6b9aa" stop-opacity=".37"/>
+ <stop offset="1" stop-color="#dfc7b0" stop-opacity=".61"/>
+</linearGradient>
+<linearGradient id="rim" x2="0" y2="1">
+ <stop stop-color="#f3dcbd"/><stop offset=".44" stop-color="#dcc1a6"/><stop offset="1" stop-color="#b9987e"/>
+</linearGradient>
+<!-- Grain clipped to the artwork, leaving the background transparent. -->
+<filter id="grain" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency=".31 .48" numOctaves="3" seed="13"/>
+ <feColorMatrix values=".88 .16 .08 0 -.04 .86 .15 .08 0 -.06 .83 .15 .08 0 -.08 0 0 0 0 .115"/>
+ <feComposite in2="SourceAlpha" operator="in"/>
+ <feBlend in2="SourceGraphic" mode="overlay"/>
+</filter>
+
+</defs>
+<g filter="url(#grain)" stroke-linejoin="round" stroke-linecap="round">
+<path d="M13 47H31V105L26 121L25 139Q22 144 19 139L18 121L13 105Z" fill="url(#glass)" stroke="#e4c9a7" stroke-width="3"/>
+<path d="M17 62H26V104L24 117H20L17 104Z" fill="#f4ddbe" opacity=".42"/>
+<path d="M8 43L6 19C4 -3 39 -3 38 19L36 43Z" fill="#a44836"/>
+<path d="M9 38V19C9 9 18 6 23 6Q32 7 33 16L31 36Z" fill="#bc5942"/>
+<rect x="3" y="38" width="38" height="13" rx="6" fill="#953f32"/>
+<rect x="3" y="37" width="38" height="9" rx="4" fill="#c96c50"/>
+</g>
+</svg>
+

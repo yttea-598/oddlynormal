@@ -89,22 +89,151 @@ window.VisitAppointment=(()=>{
  return {deliver,notify,clear,open};
 })();
 window.PatientEmotion=(()=>{
- function mood(text){if(/不舒服|不太舒服|难受|再次伤到|模糊|不怎么动|看不清|衰退|眼睛.*差/.test(text))return 'sad';if(/小蛇|我的蛇/.test(text))return 'pointing';if(/好的，嘶嘶|好的吧|我明白/.test(text))return 'neutral';if(/太好|好啦|好多了|痊愈|舒服|好控制|好了一些|控制能力了|控制能力|愿意|控制能力了|拥有.*控制/.test(text)&&!/没有|无法|不能/.test(text))return 'happy';if(/疲劳|特别累|模糊|衰退|看不清|不佳|伤口|没有.*能力|不怎么动|眼睛.*差/.test(text))return 'sad';return 'worried'}
+ // 按剧本中两条初诊用药分支、后续问诊和各处方的患者台词顺序排练。
+ // 三段式提示在转折词真正显示时才换表情，快进和手动展开也走同一处。
+ const beats=new Map();
+ function visit(round,arrival,stable,suppress,ordinary=[]){
+  const script=ThirdChapterVisits[round];
+  const record=(lines,faces)=>lines.forEach((text,i)=>beats.set(text,faces[i]));
+  const answers=rows=>(rows||[]).filter(([actor])=>actor===script.name).map(([,text])=>text);
+  record([...script.intro[0],...answers(script.intro.slice(1))],arrival);
+  record(answers(script.stable),stable);record(answers(script.suppress),suppress);record(answers(script.ordinary),ordinary);
+ }
+ visit(3,[['neutral','但我还没有','worried'],['neutral','但感觉','worried'],'sad','worried'],['neutral'],['neutral']);
+ visit(4,[['happy','不过工作','worried'],['neutral','但有时候','worried'],'worried'],['neutral'],['sad']);
+ visit(5,[['happy','但还没有','neutral'],['neutral','可我的蛇','sad'],'worried'],['neutral'],['neutral']);
+ visit(6,[['happy','但是工作','neutral'],['happy','可是我','worried'],'worried','sad'],['happy'],['sad']);
+ visit(7,[['happy','但……','worried'],['neutral','可是我的','sad'],'worried'],['happy'],['worried','neutral','worried','sad'],['neutral']);
+ visit(8,['happy','sad','worried'],['neutral','happy'],['worried','sad','sad'],['worried','neutral']);
+ // 第二章的治疗和复诊之外的独立对白。
+ function cue(text){
+  if(beats.has(text))return beats.get(text);
+  if(text.startsWith('身体没有刚才'))return ['neutral','不过','worried'];
+  if(text.startsWith('好像感觉又拥有')||text.startsWith('太好了，这样'))return 'happy';
+  if(/^(我其实不害怕|对呀！我上次|对了，药剂师|希望至少|好的吧)/.test(text))return 'worried';
+  return 'neutral';
+ }
+ function mood(text=''){const face=cue(text);return Array.isArray(face)?face[0]:face}
  const sprites=new WeakMap(),readySprites=new Map();
  function readySprite(source){
   if(!readySprites.has(source)){const asset=new Image();asset.src=source;readySprites.set(source,asset.decode().then(()=>asset.src).catch(error=>{readySprites.delete(source);throw error}))}
   return readySprites.get(source);
  }
- async function nox(img,text){
-  if(!img)return;
-  let sprite=sprites.get(img);
-  if(!sprite){sprite={source:img.src,version:0};sprites.set(img,sprite)}
-  const version=++sprite.version,face=mood(text);img.dataset.mood=face;
-  if(face!=='happy'){img.src=sprite.source;return}
-  const asset=sprite.source.includes('nox-wound')?'chapter2-art/nox-wound-smiling-full.png':'chapter2-art/nox-smiling-full.png';
-  try{const source=await readySprite(asset);if(sprite.version===version&&img.isConnected)img.src=source}
-  catch{if(sprite.version===version)img.src=sprite.source}
+ function wounded(alt){
+  const slot=document.createElement('span'),body=new Image(),tie=new Image();
+  body.src=tie.src='chapter2-art/nox-wound.png';
+  body.alt=alt;tie.alt='';body.className='nox-body';tie.className='nox-tie';
+  slot.className='nox-wound-pose';slot.append(body,tie);return slot;
  }
- return {mood,nox};
+ // 白边和点击区改用人物自己的坐标。只有一份悬浮动画，暂停和换步骤都不脱节。
+ function bindWound(slot,button,svg){
+  if(!slot)return;
+  const [x,y,w,h]=SceneTrace.extras.wound.rect;
+  const left=1672*.437,top=941*.372,width=1672*.153,height=941*.28;
+  svg.setAttribute('viewBox',[left,top,width,height].join(' '));
+  Object.assign(button.style,{left:(x+w/2-left)*100/width+'%',top:(y+h/2-top)*100/height+'%',width:w*100/width+'%',height:h*100/height+'%'});
+  slot.append(svg,button);
+ }
+ async function nox(slot,text,override){
+  if(!slot||slot.matches('.at-door'))return;
+  if(slot.matches('.through-wall')){
+   // 穿墙镜头一直保持侧面。道歉时微微低头，询问隔间时抬头。
+   slot.dataset.mood=text.startsWith('题外话')?'curious':'worried';return;
+  }
+  const img=slot.querySelector('.nox-body')||slot,tie=slot.querySelector('.nox-tie');
+  let sprite=sprites.get(img);
+  if(!sprite){sprite={version:0};sprites.set(img,sprite);slot.style.visibility='hidden'}
+  const version=++sprite.version,face=override||mood(text),wound=!!tie;
+  const asset=face==='happy'?(wound?'chapter2-art/nox-wound-smiling-full.png':'chapter2-art/nox-smiling-full.png')
+   :['sad','worried'].includes(face)?(wound?'seaside/nox-wound-worried.png':'seaside/nox-worried.png')
+   :wound?'chapter2-art/nox-wound.png':'assets/chapter2/nox.png';
+  try{
+   const source=await readySprite(asset);
+   if(sprite.version!==version||!img.isConnected)return;
+   slot.dataset.mood=face;
+   if(img.src!==source){img.src=source;if(tie)tie.src=source}
+  }catch{ /* 缺图时保留上一个完整姿态。 */ }
+  finally{if(sprite.version===version)slot.style.removeProperty('visibility')}
+ }
+ // 保留原挂号单的一色印章轮廓，眉眼、嘴角跟随当前立绘。
+ const seals={
+  Nox:{
+   body:'M41 5q4-3 2-5 6 6 0 10 16 7 12 26l7 4q-10 7-22 4C11 44 10 30 15 19Q21 6 41 5Z',
+   tie:'M26 37q9 4 16 0l-6 4 2 6-4 2-4-2 2-6Z',
+   neutral:'M27 20v5m14-5v5M30 30q2 4 4 0q2 4 4 0',
+   happy:'M23 24q4-8 8 0M37 24q4-8 8 0M29 29q5 8 10 0',
+   curious:'M27 21v5m14-5v5M24 17l5-2M32 31h4',
+   worried:'M27 22v5m14-5v5M31 33q3-5 6 0M23 18l5-2m11 0 5 2',
+   sad:'M23 23q4 5 8 0M37 23q4 5 8 0M30 33q4-6 8 0M22 19l6-3M40 16l6 3'
+  },
+  Vitra:{
+   body:'M15 43q8-12 14-6 8 8 14 1 4-5-5-6C10 31 16 6 35 6q15-8 23 6c8 14-12 19-16 13q-5-5-10 1m11 3q20 2 12 12-7 8-27 4',
+   neutral:'M39 11v5m11-5v5M43 20q2 2 5 0',
+   happy:'M35 15q3-6 6 0M48 15q3-6 6 0M41 19q4 6 8 0M16 10Q9 8 9 4m6 15-9 1',
+   worried:'M38 14v3M51 14v3M42 22q3-4 6 0M35 11l5-2M49 9l5 2',
+   sad:'M35 14q3 5 7 0M47 14q4 5 7 0M42 22q3-4 6 0M35 11l5-2M49 9l5 2',
+   pointing:'M39 11v5m11-5v5M45 23q2 3 8 3m-2-2 3 4M16 10Q9 8 9 4m6 15-9 1'
+  }
+ };
+ function stamp(role){
+  const speaker=document.querySelector('#conversation-speaker'),data=seals[role];
+  if(!speaker||!data||document.querySelector('#dialogue').dataset.voice!==role)return;
+  const actor=document.querySelector(role==='Nox'?'.ch3-nox,.ch2-ghost':'#vitra-seated');
+  const face=actor?.dataset.mood||(actor?.matches('.at-door')?'worried':'neutral');
+  let mark=speaker.querySelector('.cast-stamp');
+  if(!mark){
+   speaker.insertAdjacentHTML('afterbegin','<svg class="cast-stamp" viewBox="0 0 74 50" fill="none" stroke="#ad4934" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+data.body+'"/>'+(data.tie?'<path fill="#ad4934" stroke="none" d="'+data.tie+'"/>':'')+'<path/></svg>');
+   mark=speaker.querySelector('.cast-stamp');
+  }
+  mark.lastElementChild.setAttribute('d',data[face]||data.neutral);
+  mark.dataset.mood=face;
+ }
+ let turn;
+ window.addEventListener('narrative:line',({detail})=>{
+  turn?.disconnect();
+  if(!['Vitra','Nox'].includes(detail.role))return;
+  stamp(detail.role);
+  const beat=cue(detail.text);
+  if(!Array.isArray(beat))return;
+  const [,word,after]=beat,line=document.querySelector('#conversation-line');
+  if(detail.role==='Vitra')Encounter.warmPose(after);
+  turn=new MutationObserver(async ()=>{
+   if(!line.textContent.includes(word))return;
+   turn.disconnect();
+   if(!NarrativeDialogue.active||document.querySelector('#dialogue').dataset.entry!==detail.id)return;
+   if(detail.role==='Vitra')await Encounter.pose(after);
+   else await nox(document.querySelector('.ch3-nox,.ch2-ghost.seated'),detail.text,after);
+   if(document.querySelector('#dialogue').dataset.entry===detail.id)stamp(detail.role);
+  });
+  turn.observe(line,{childList:true});
+ });
+ return {mood,nox,wounded,bindWound};
 })();
-window.WoundView={open(done){const d=document.createElement('dialog');d.className='wound-closeup';d.innerHTML='<div class="wound-camera"><img src="chapter2-art/nox-wound.png" alt="Nox 身体轮廓上的伤口，放大查看"></div><button class="ch2-button">返回诊疗室</button>';document.body.append(d);const close=()=>{d.close();d.remove();done()};d.querySelector('button').onclick=close;d.oncancel=e=>{e.preventDefault();close()};SceneTask.hide();d.showModal()}};
+window.WoundView={open(done){
+ const dialog=document.createElement('dialog');
+ dialog.className='wound-closeup wound-loupe';dialog.setAttribute('aria-label','放大查看 Nox 的伤口');
+ dialog.innerHTML='<div class="nox-glass"><div><img alt="Nox 身体右侧的伤口"></div></div><button class="ch2-button">返回诊疗室</button>';
+ const lens=dialog.querySelector('.nox-glass'),close=dialog.querySelector('button');
+ let patient=document.querySelector('#chapter-three .nox-wound-pose');
+ if(!patient){patient=PatientEmotion.wounded('Nox');patient.classList.add('loupe-preview');dialog.prepend(patient)}
+ const body=patient.querySelector('.nox-body'),sample=lens.querySelector('img');
+ sample.src=body.src;
+ function position(){
+  const box=body.getBoundingClientRect(),frame=dialog.getBoundingClientRect();
+  const ratio=(body.naturalWidth||324)/(body.naturalHeight||357);
+  const w=Math.min(box.width,box.height*ratio),h=w/ratio;
+  // 原图的伤处在左侧，诊室内水平翻转。取 contain 后的有效图框，不包含空白。
+  const x=box.left-frame.left+box.width/2+w*.265,y=box.top-frame.top+box.height/2+h*.135;
+  const size=Math.min(Math.max(90,h*.63),frame.height*.31,frame.width*.34);
+  const offset=Math.max(size*.12,(size-h*.65)*.52);
+  Object.assign(lens.style,{left:x+offset+'px',top:y+offset*.75+'px',width:size+'px',height:size+'px'});
+ }
+ function finish(){
+  if(!dialog.isConnected)return;
+  resize.disconnect();window.removeEventListener('resize',position);dialog.close();dialog.remove();done();
+ }
+ const resize=new ResizeObserver(position);
+ close.onclick=finish;dialog.oncancel=e=>{e.preventDefault();finish()};
+ document.body.append(dialog);SceneTask.hide();dialog.showModal();position();
+ resize.observe(dialog);resize.observe(body);window.addEventListener('resize',position);sample.onload=position;
+}};

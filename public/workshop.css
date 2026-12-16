@@ -1,0 +1,168 @@
+/* 场景的整个操作层与木柜共用坐标。台面、架板与药瓶之间没有界面底板。 */
+#dispensary{
+ --brown:#603423;--buff:#ffedc6;--card:#fff2d6;--red:#a43d2c;--u:min(1vw,1.77778dvh);
+ background:#4f2d21;isolation:isolate
+}
+#dispensary .bench-layout{width:100vw;height:100dvh;position:relative;display:block;overflow:hidden;container-type:normal}
+#dispensary .bench-layout .bench-art{position:absolute;inset:0;width:100%;height:100%;background:url('seaside/A.png') center/100% 100% no-repeat!important;filter:none;transform:none}
+#dispensary[data-phase=stock]:has(.stock-body) .bench-art{background-image:url('seaside/shelves.png')!important}
+#dispensary .bench-panel,#dispensary.has-patient-note .bench-layout .bench-panel{
+ position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+ padding:0!important;margin:0!important;overflow:visible!important;container-type:normal;transform:none;pointer-events:none
+}
+#dispensary .bench-panel,#dispensary :is(.bench-panel header,.bench-body,.reagent-rack,.mixing,.dose-controls,button.dose-apparatus,.dose-art,.heat-zone,.heat-apparatus,.heat-controls,.drain-station,.cork-station,.label-station,.process-actions,.drawer-label,.drawer-meta,.seal-bench){
+ border:0!important;border-image:none!important;box-shadow:none!important;background:none!important;outline:0!important;filter:none!important;clip-path:none!important;color:var(--buff)
+}
+#dispensary .bench-panel :is(button,.pipe-grid,.drain-station,.cork-station,.heat-controls,.label-station,.dose-controls,.reagent-rack){pointer-events:auto}
+#dispensary .bench-panel>header{position:absolute;inset:1.1% auto auto 37.5%;height:7.7%;width:50%;margin:0;padding:0;display:flex;align-items:center;overflow:visible}
+#dispensary .bench-panel>header h1{font:normal calc(1.72 * var(--u))/1.2 var(--round);letter-spacing:.065em;color:#813d27;margin:0;text-shadow:none}
+#dispensary .bench-panel>header h1:before,#dispensary .bench-panel>header small{display:none}
+#dispensary .bench-panel .bench-body{position:absolute;inset:0;width:100%!important;height:100%!important;max-height:none;overflow:visible!important;display:block;min-height:0;container-type:normal;margin:0!important;padding:0!important}
+#dispensary .bench-panel .bench-body.stock-body{display:block!important}
+#dispensary .bench-panel .bench-body.stock-body>nav{display:flex;position:absolute;left:49.5%;top:1.1%;width:32.4%;height:7.7%;gap:1vw;margin:0;padding:0;align-items:center;justify-content:flex-end;color:var(--brown);border:0;background:none}
+#dispensary .stock-body .stock-count{font-size:calc(var(--u)*1.2);color:var(--brown);margin:0 auto 0 0}
+html[data-art] body #dispensary .bench-body button:not(.pipe-cell,.dose-apparatus,.specimen-tag,[data-act=pick]){
+ min-height:0!important;min-width:0;border:1.6px solid #8c492d!important;background:var(--card)!important;border-image:none!important;box-shadow:0 .17em 0 #5d301e66,inset 0 -.17em #df9f5536!important;
+ color:#67321e!important;border-radius:.6em!important;line-height:1.18;white-space:nowrap;font-size:max(12px,calc(1.24 * var(--u)))!important;padding:.56em .92em!important;outline:none;text-shadow:none!important;clip-path:none!important;filter:none;transition:background .12s,translate .12s
+}
+html[data-art] body #dispensary .bench-body button:is(.accent,.start-work,[data-act=take]){color:#fff4d4!important;background:#a43f2e!important;border-color:#6f3023!important;box-shadow:inset 0 -3px #843021,0 2px 0 #502b1866!important}
+html[data-art] body #dispensary .bench-body button:enabled:not(.pipe-cell,.dose-apparatus,.specimen-tag,[data-act=pick]):hover{background:#ffdf99!important;color:#70371d!important;translate:0 -2px}
+html[data-art] body #dispensary .bench-body button.craft-help{position:absolute!important;inset:2.05dvh auto auto 83.7vw!important;display:grid;place-items:center;padding:0!important;width:calc(3.2 * var(--u))!important;height:calc(3.2 * var(--u))!important;border-radius:100%!important;font-size:calc(1.55 * var(--u))!important}
+#dispensary .bench-status{position:absolute;inset:auto auto 2.15% 36.7%;display:flex;justify-content:center;align-items:center;min-height:0;height:5.4%;width:61.7%;text-align:center;margin:0;padding:.16em .6em;color:#fff6df;background:none;border:0;font-size:max(12px,calc(1.15 * var(--u)));line-height:1.25;text-shadow:0 1px 2px #70331d,0 1px 5px #783420;overflow:visible}
+#dispensary .bench-status:empty{display:none}
+#dispensary .bench-layout .patient-order-note{
+ position:absolute;inset:18.6% auto auto 4.25%!important;transform:rotate(-1.25deg)!important;width:26.5%!important;height:54.3%!important;
+ display:flex;flex-direction:column;gap:0;padding:calc(var(--u)*1.75)!important;overflow:visible!important;font-size:max(11px,calc(var(--u)*1.21));
+ background:#ffedc5 url('seaside/ledger.png') 50% 68%/220% 197% no-repeat!important;box-shadow:0 .39em .65em #632d2154!important;filter:none!important;outline:none!important;
+ border-radius:4px 6px 3px 5px!important;border:none!important;border-image:none!important;color:var(--brown)
+}
+#dispensary .bench-layout .patient-order-note[hidden]{display:none}
+#dispensary .patient-order-note:before{display:block;content:'';position:absolute;inset:-.48em auto auto 36%;height:1.32em;width:28%;background:#b9412cbd;border:0;box-shadow:none;transform:rotate(3deg);border-inline:2px dashed #fac79791;clip-path:none}
+#dispensary .patient-order-note small,#dispensary .patient-order-note p{color:#8a5037;font-size:.88em;line-height:1.35;margin:0}
+#dispensary .patient-order-note h2{margin:.15em 0 0;line-height:1.24;color:#923826;font-size:1.7em}
+#dispensary .patient-order-note h3{margin:.6em 0 .42em;padding:.4em 0;color:#75341e;border-color:#ae6e4855;font-size:1em;line-height:1.2}
+#dispensary .patient-order-note ul{margin:0;padding-left:1.28em;flex:1;min-height:0;overflow:auto}
+#dispensary .patient-order-note li{margin:.19em 0;font-size:1em;line-height:1.43}
+#dispensary .patient-order-note li::marker{color:#ab452b}
+#dispensary .patient-order-note .patient-order-reminder{margin-top:.5em;padding:.55em 0 0;border-color:#be753b6b;font-size:.8em}
+#dispensary .bench-body .reagent-rack{position:absolute;inset:17.3% auto auto 38.1%;width:58.6%;height:56.3%;display:grid!important;grid-template-columns:repeat(3,1fr)!important;grid-template-rows:repeat(3,1fr)!important;gap:0!important;padding:0!important;margin:0!important;flex:none;overflow:visible!important;max-height:none;min-height:0}
+#dispensary .bench-body .reagent-rack button[data-act=pick]{
+ position:relative!important;display:grid!important;grid-template-columns:45% 55%!important;grid-template-rows:1fr 1fr;align-items:end;justify-content:start;gap:0!important;
+ height:100%!important;width:100%;min-width:0!important;min-height:0!important;max-height:none!important;
+ border:0!important;outline:0!important;box-shadow:none!important;background:none!important;filter:none!important;padding:0!important;margin:0!important;transform:none!important;clip-path:none!important;overflow:visible;text-align:left;opacity:1!important
+}
+#dispensary .reagent-rack button[data-act=pick]:before,#dispensary .reagent-rack button[data-act=pick]:after{display:none!important}
+#dispensary .reagent-rack button[data-act=pick] img.stock-bottle{
+ grid-area:1/1/3/2;justify-self:center;align-self:end;object-position:center bottom;object-fit:contain;width:89%!important;height:88%!important;
+ max-width:none!important;max-height:none!important;transform:none;translate:0 0;filter:drop-shadow(2px 3px 2px #4c200e80);margin:0;transition:translate .17s ease
+}
+#dispensary .reagent-rack button[data-act=pick]:nth-child(-n+3) img{translate:0 -.3dvh}
+#dispensary .reagent-rack button[data-act=pick] .drawer-label{display:block;align-self:end;grid-area:1/2/2/3;justify-self:start;margin:0;padding:0 0 .18em .25em;color:#fff1cd;line-height:1.3}
+#dispensary .drawer-label strong{font-size:max(12px,calc(1.52 * var(--u)))!important;font-weight:400;white-space:nowrap;line-height:1.22;color:inherit}
+#dispensary .reagent-rack button[data-act=pick] .drawer-meta{align-self:start;grid-area:2/2/3/3;display:flex;gap:.6em;align-items:center;justify-content:flex-start;padding:.3em 0 .2em .35em;line-height:1.25;margin:0;white-space:nowrap;font-size:max(10px,calc(1.01 * var(--u)))!important;color:#ffdaab}
+#dispensary .drawer-meta :is(small,span){font:inherit;color:inherit}
+#dispensary .reagent-rack button[data-act=pick].unknown img{opacity:.55;filter:saturate(.6) drop-shadow(0 3px 2px #602e2077)}
+#dispensary .reagent-rack button[data-act=pick]:is(:hover,:focus-visible,.chosen) img.stock-bottle{translate:0 -.8dvh;filter:drop-shadow(0 0 .42em #ffda90) drop-shadow(0 .5em .3em #57221799)}
+#dispensary .reagent-rack button[data-act=pick].chosen .drawer-label{background:#fff0cc!important;color:#853525;border-radius:6px;padding:.2em .45em}
+#dispensary .stock-body .final-direction{position:absolute;inset:75% auto auto 39%;font-size:max(11px,calc(1.03 * var(--u)));padding:0;margin:0;color:#fff2cd;text-shadow:0 1px 2px #733614}
+#dispensary .stock-body .mixing,#dispensary .stock-body .mixing.has-apparatus{
+ position:absolute;inset:79.3% auto auto 37.2%;width:60.5%;height:13.7%;min-height:0;max-height:none;overflow:visible;display:flex!important;flex-flow:row nowrap;align-items:center;justify-content:center;gap:2.4vw;margin:0;padding:0!important
+}
+#dispensary .mixing>p{margin:0;color:#fff1d0;font-size:max(13px,calc(1.52 * var(--u)));text-shadow:0 1px 2px #743518}
+#dispensary .mixing:not(.has-apparatus):before{content:'';display:block;width:4vw;height:13vw;max-height:17dvh;background:url('seaside/pipette.png') center/contain no-repeat;transform:rotate(71deg);margin:0 3vw 0 0}
+#dispensary .mixing.has-apparatus .dose-controls{display:grid!important;grid-template-columns:auto 1fr;grid-template-rows:1fr 1fr;column-gap:2vw;padding:0!important;align-items:center;justify-items:start}
+#dispensary .mixing .dose-controls p.dose-reading{color:#fff6e6;margin:0;padding:0;text-align:left;font-size:calc(1.68 * var(--u));line-height:1.3;text-shadow:0 1px 2px #592511}
+#dispensary .mixing .dose-controls>small{grid-area:2/1;font-size:max(11px,calc(1.04 * var(--u)));color:#ffedbf;text-shadow:0 1px 2px #693515}
+#dispensary .mixing .dose-controls>div{grid-area:1/2/3/3;display:flex!important;gap:.85vw;margin:0}
+#dispensary .stock-body .mixing.has-apparatus button.dose-apparatus{
+ display:block;position:absolute;left:-19%;bottom:14%;height:34dvh!important;width:10vw;min-height:0!important;max-height:none;padding:0!important;overflow:visible;cursor:pointer
+}
+#dispensary .mixing .dose-art{position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0;padding:0}
+#dispensary .mixing .dose-art .pipette-art{background:url('seaside/pipette.png') center/contain no-repeat;position:absolute;inset:0 35% auto;width:30%;height:45%;transform:none;filter:drop-shadow(1px 2px 1px #73361977)}
+#dispensary .mixing .dose-art .dose-vial{position:absolute;inset:auto auto 0 50%;transform:translateX(-50%);translate:none;display:block;aspect-ratio:.496;height:47%;width:auto;background:url('seaside/glass.png') center/100% 100%;border:0;border-radius:0;box-shadow:none;isolation:isolate;filter:drop-shadow(1px 3px 2px #63291877)}
+#dispensary .dose-vial .vial-liquid{position:absolute;inset:auto auto 11.8% 28%;width:44%;height:calc(.59 * var(--level,0%));background:var(--ink);border:0;border-radius:10% 10% 30% 30%/3% 3% 7% 7%;mix-blend-mode:multiply;transition:height .15s ease-out}
+#dispensary .vial-ticks,#dispensary .dose-vial:before,#dispensary .dose-vial:after,#dispensary .vial-liquid:before{display:none}
+#dispensary .mixing .dose-art .vial-max{position:absolute;inset:63% auto auto 78%;color:#fff2cf;white-space:nowrap;text-shadow:0 1px 2px #602812}
+#dispensary .mixing .falling-drop{left:49%;top:44%}
+#dispensary .bench-layout:has(.has-apparatus) .patient-order-note{left:2.3%!important;width:23%!important}
+#dispensary .stock-body .start-work{position:absolute;inset:83% auto auto 63%}
+#dispensary .bench-body:not(.stock-body,.process-body){display:flex!important;align-items:center;justify-content:center;width:55%!important;height:58%!important;inset:16% auto auto 40%;gap:2vw}
+#dispensary .bench-body:has(.dose-bottle){flex-direction:column}
+#dispensary .bench-body .dose-bottle{max-height:36dvh;width:auto;object-fit:contain;filter:drop-shadow(0 4px 3px #431b12aa)}
+#dispensary .bench-body .compound-label{color:var(--buff)}
+
+/* 工序：按画稿里工作位的尺寸布置每件器具。 */
+#dispensary .bench-panel>header{left:44.6%}
+#dispensary .stock-body .stock-count{margin-left:3.2vw}
+#dispensary .bench-body.stock-body .reagent-rack button[data-act=pick].unknown .drawer-label strong{color:#f4d2ac!important}
+#dispensary .reagent-rack button[data-act=pick].chosen .drawer-label strong{color:#853525!important}
+#dispensary .bench-panel .stock-body .mixing{height:13.1%!important;min-height:0!important;max-height:13.1%!important;margin:0!important;top:79.5%!important;padding:0!important}
+#dispensary .bench-panel .bench-status{height:5.6%!important;min-height:0!important;max-height:5.6%!important;font-size:max(12px,calc(1.17 * var(--u)))!important;padding:0!important;margin:0!important;bottom:1.45%!important}
+#dispensary .bench-body.process-body{position:absolute!important;display:block!important;container-type:normal!important}
+#dispensary .bench-body.process-body .process-actions{
+ position:absolute!important;inset:80.6% auto auto 53.7%!important;display:flex;align-items:center;justify-content:center;gap:1.1vw;flex-direction:row;
+ height:11%;width:36%;padding:0;margin:0;overflow:visible;container-type:normal
+}
+html[data-art] body #dispensary .bench-body .process-actions button.craft-help{position:fixed!important}
+#dispensary .bench-body.process-body>.pipe-grid{position:absolute;top:12%;left:67.35%;translate:-50% 0;display:grid;
+ width:min(56vw,65.5dvh)!important;height:auto!important;max-height:none;max-width:none;aspect-ratio:1;gap:0!important;
+ background:#e4b076 url('seaside/ledger.png') 50% 68%/220% 197% no-repeat!important;margin:0!important;padding:.4vw!important;
+ border:3px solid #87512f!important;border-radius:2.6%;outline:.2vw solid #e4a65f;box-shadow:0 .65em .8em #5a240e80!important;overflow:visible
+}
+#dispensary .bench-panel .pipe-grid .pipe-cell{
+ background:#f8d29944!important;box-shadow:none!important;border:0!important;outline:1px solid #b05e3029;outline-offset:-1px;clip-path:none;border-radius:0;
+ padding:0!important;transition:background .12s;overflow:visible;min-height:0;min-width:0
+}
+#dispensary .pipe-grid button.pipe-cell:hover{background:#fff3b6ba!important}
+#dispensary .pipe-grid .pipe-cell.void{background:#bd7c4a46!important}
+#dispensary .pipe-grid .pipe-cell.device{background:#f4cc8a!important}
+#dispensary .pipe-grid .pipe-cell.outlet{background:#f0bb81!important}
+#dispensary .pipe-grid .pipe-cell.inlet{background:#e3c379!important;box-shadow:inset 0 0 0 .24vw #b6472e!important}
+#dispensary .pipe-grid .device-icon{background:none!important;inset:9%!important}
+#dispensary .pipe-grid .pipe-art{inset:0;width:100%!important;height:100%!important;shape-rendering:geometricPrecision;filter:drop-shadow(0 1.2px .4px #a964434d)}
+#dispensary .pipe-grid .port-arrow{background:#8a3729}
+#dispensary .pipe-grid .inlet .port-arrow{background:#bd3524}
+#dispensary .pipe-grid .device-tip{color:#582a18;background:#ffe9bc;border:1px solid #9b5934;border-radius:6px;box-shadow:0 3px 6px #67312544}
+#dispensary .bench-body.process-body>:is(.heat-zone,.drain-station,.cork-station,.label-station){position:absolute!important;inset:17% auto auto 39%!important;width:56.6%!important;height:59.6%!important;max-height:none!important;min-height:0!important;min-width:0;padding:0!important;margin:0!important;overflow:visible!important}
+#dispensary .bench-body .heat-zone{display:grid;grid-template-columns:57% 43%;align-items:center}
+#dispensary .heat-zone .heat-apparatus{height:100%;width:100%;display:flex;align-items:flex-end;justify-content:center}
+#dispensary .heat-zone .heater-illustration{position:relative!important;inset:auto!important;height:96%!important;width:auto!important;max-height:100%;max-width:100%;transform:none!important;translate:none!important;filter:drop-shadow(.3vw .45vw .35vw #58240980)}
+#dispensary .heat-zone .heater-illustration>img{width:100%;height:100%;display:block;object-fit:contain}
+#dispensary .heat-zone .heat-controls{height:82%;width:100%;gap:1.4dvh;align-items:center}
+#dispensary .heat-zone .thermometer{height:auto;flex:1;min-height:0;width:5.6vw;max-height:none;min-width:0;border:4px solid #f6ce95;border-radius:1.2vw;background:linear-gradient(#ca5140,#f1ad73 45%,#84afbb);box-shadow:inset 1px 2px 6px #65371366,1px 3px 1px #602e1088}
+#dispensary .heat-zone .thermometer .safe-band{background:#8dc685;border:solid #e2ffc7;border-width:2px 0;box-shadow:none}
+#dispensary .heat-zone .thermometer .heat-needle{border:1px solid #694128;box-shadow:0 1px 4px #6f371d88;background:#fff3cf;border-radius:10px}
+#dispensary .heat-zone .heat-controls small{font-size:max(12px,calc(1.25 * var(--u)));color:#fff1c9}
+#dispensary .process-body progress{position:absolute;inset:75% auto auto 72%;width:20%;height:1.5%;border:1px solid #f1c68e;background:#7e4326;border-radius:9px;overflow:hidden}
+#dispensary progress::-webkit-progress-bar{background:#793c29}#dispensary progress::-webkit-progress-value{background:#f6d288}
+#dispensary .bench-body .drain-station{display:flex;flex-flow:column nowrap;gap:0}
+#dispensary .drain-station .drain-readout{position:absolute;inset:12% 0 auto 1%;color:#ffe5c4;border:0;padding:0;font-size:max(12px,calc(1.24 * var(--u)))}
+#dispensary .drain-readout span{display:flex;flex-direction:column;gap:.25em;align-items:center}
+#dispensary .drain-readout :is(output,b){font-size:1.4em;color:#fff6d3}
+#dispensary .drain-station svg.drain-glass{width:100%;height:100%;filter:drop-shadow(1px 3px 3px #5c2a1166)}
+#dispensary .bench-body .cork-station,#dispensary .bench-body .label-station{display:flex;flex-direction:column;justify-content:center;gap:3.2dvh;align-items:center}
+#dispensary .cork-station .seal-bench{width:100%;height:27dvh;min-height:0;gap:2vw;justify-content:center;padding:0}
+#dispensary .seal-bench output{font-size:calc(1.67 * var(--u));color:#ffeac3}
+#dispensary .seal-bench .seal-bottle{height:100%;width:auto;aspect-ratio:235/381;filter:drop-shadow(1px 3px 2px #662d1688)}
+#dispensary .seal-bottle .seal-neck{display:none}
+#dispensary .seal-bottle :is(.seal-stopper,.seal-glass){position:absolute;inset:0;translate:none;border-radius:0;width:100%;height:100%;border:0;background:transparent url('seaside/cork.png') center/contain no-repeat;box-shadow:none}
+#dispensary .seal-bottle .seal-stopper{clip-path:inset(0 0 78%);transform:translateY(calc(var(--pressed,0px) * .7));z-index:0}
+#dispensary .seal-bottle .seal-glass{clip-path:inset(22% 0 0)}
+#dispensary .cork-station .seal-track{width:95%;background:#65341e;border:2px solid #eab983;border-radius:16px;height:9dvh;min-height:0;box-shadow:inset 1px 3px 8px #411e147a}
+#dispensary .seal-track .seal-zone{background:#7f9e67;border-color:#d2e9ae}
+#dispensary .seal-note{background:#ffeabc;color:#764021;border:1px solid #ae6231;border-radius:5px}
+#dispensary .seal-keys{display:flex;gap:1vw;justify-content:center}
+html[data-art] body #dispensary .seal-keys button[aria-pressed=true]{background:#efba6e!important;translate:0 3px}
+#dispensary .bench-body .label-station{gap:4dvh}
+#dispensary .label-station .label-reference{border:0;width:100%;padding:0;gap:1.2vw;justify-content:center}
+#dispensary .label-reference>small{font-size:max(12px,calc(var(--u)*1.34));color:#fff0cc}
+#dispensary .label-station .label-tray{width:100%;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:1.5dvh .76vw;justify-content:center;padding:0;margin:0}
+#dispensary .bench-body .label-station .specimen-tag{
+ border-image:none!important;background:#ffe9bf!important;color:#573121!important;min-width:0;min-height:0;height:calc(4.95 * var(--u));box-shadow:0 3px 1px #58220e80!important;border-radius:7px;clip-path:none!important;
+ border:calc(.24 * var(--u)) var(--border) var(--tint)!important;padding:.2em .28em!important;justify-content:space-evenly;align-items:center
+}
+#dispensary .label-station .label-reference .specimen-tag{width:11vw}
+#dispensary .label-station .specimen-tag :is(b,strong){font-size:calc(1.84 * var(--u))}
+#dispensary .label-station .specimen-tag span{font-size:max(11px,calc(1.1 * var(--u)))}
+#dispensary .label-station .label-tray button.specimen-tag:hover{translate:0 -.3em;outline:2px solid #fef3ba;outline-offset:2px}
+

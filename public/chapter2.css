@@ -1,16 +1,16 @@
 .history-frame{isolation:isolate;overflow:hidden;background:#090808}
-.history-frame .history-art{animation:gate-weave 1.38s steps(1,end) infinite;image-rendering:pixelated}
+.history-frame .history-art{animation:gate-weave 1.38s steps(1,end) infinite;image-rendering:auto;filter:grayscale(1) contrast(1.06)}
 .history-caption{font-family:IPix,monospace;font-weight:400;letter-spacing:.04em;color:#fff3d9;text-shadow:1px 2px #151213,-1px 0 #211d1b;z-index:3}
 .film-transcript{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
-.film-grain,.film-scratch{position:absolute;inset:-2%;pointer-events:none}
+.film-grain,.film-scratch{position:absolute;inset:0;pointer-events:none}
 .film-grain{background:repeating-linear-gradient(0deg,#c9c0b4 0 1px,transparent 1px 4px);opacity:.034;animation:gate-grain .49s steps(1) infinite}
 .film-scratch{background:linear-gradient(90deg,transparent 16%,#e9e4d670 16.1%,transparent 16.21%,transparent 80.5%,#e9e4d650 80.56%,transparent 80.72%);animation:film-dust 3.8s steps(1) infinite}
-.film-splice::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#070707 0 40%,#817b6c 42%,#0b0909 44% 81%,#272623 96%);animation:film-gate-cut .37s steps(7,end) both;z-index:4}
+.history-frame.film-splice::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#070707 0 40%,#817b6c 42%,#0b0909 44% 81%,#272623 96%);animation:film-gate-cut .37s steps(7,end) both;z-index:4}
 @keyframes gate-weave{0%,100%{transform:translate(0,0) scale(1.009)}19%{transform:translate(.1%,-.18%) scale(1.009)}39%{transform:translate(-.14%,.16%) scale(1.009)}56%{transform:translate(.05%,.25%) scale(1.009)}79%{transform:translate(-.07%,-.1%) scale(1.009)}}
 @keyframes gate-grain{0%,100%{opacity:.022;transform:translateY(0)}36%{opacity:.064;transform:translateY(1px)}70%{opacity:.035;transform:translateY(2px)}}
 @keyframes film-dust{0%,9%,46%,50%,100%{opacity:0}7%,48%{opacity:.22;transform:translateX(4%)}78%{opacity:.07;transform:translateX(-2%)}}
 @keyframes film-gate-cut{0%{transform:translateY(-94%);opacity:.55}30%{transform:translateY(0);opacity:.89}65%{transform:translateY(48%);opacity:.5}100%{transform:translateY(106%);opacity:0}}
-@media(prefers-reduced-motion:reduce){.history-frame .history-art,.film-grain,.film-scratch{animation:none}.film-scratch,.film-splice::after{display:none}}
+@media(prefers-reduced-motion:reduce){.history-frame .history-art,.film-grain,.film-scratch{animation:none}.film-scratch,.history-frame.film-splice::after{display:none}}
 #chapter-two{position:absolute;inset:0;z-index:15;background-size:100% 100%;background-position:center;container-type:inline-size;font-family:IPix,monospace;color:#f7e0b8;isolation:isolate;line-height:1.45}
 #chapter-two button,.lab-paper,.painting-detail,.ch2-button{font-family:IPix,monospace}
 .in-chapter-two #hotspots,.in-chapter-two #vitra-seated{visibility:hidden}

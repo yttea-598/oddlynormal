@@ -2,13 +2,13 @@
 window.Chapter4Endings=(()=>{
  const storageKey='crock.endings.v1';
  const entries=[
-  ['vitra-good','Vitra','完好无损','assets/pixel-unified-v1/vitra-happy.png'],
-  ['vitra-bad','Vitra','最安全的员工','assets/pixel-unified-v1/vitra-neutral.png'],
-  ['nox-good','Nox','自由穿行','chapter2-art/nox-smiling-full.png'],
-  ['nox-bad','Nox','请走正门','assets/chapter2/nox.png'],
-  ['career-good','药剂师','新的开始','chapter2-art/independent-clinic.png'],
-  ['career-bad','药剂师','零号的继承者','chapter2-art/basement-archive-center.png'],
-  ['career-trial','特殊结局','试营业','chapter2-art/title-town-matte.png']
+  ['vitra-good','Vitra','完好无损'],
+  ['vitra-bad','Vitra','最安全的员工'],
+  ['nox-good','Nox','自由穿行'],
+  ['nox-bad','Nox','请走正门'],
+  ['career-good','药剂师','新的开始'],
+  ['career-bad','药剂师','零号的继承者'],
+  ['career-trial','特殊结局','试营业']
  ];
  const achievement='医者自医',description='没能治好患者，但成功改变了自己的命运。';
  function goodCount(end){return Number(end.vitra==='recovered')+Number(end.nox==='recovered')}
@@ -72,28 +72,41 @@ window.Chapter4Endings=(()=>{
   const at={stage:'chapter3',flags,three:{round:8,step,chapter4:true,line:0,records:e.records.filter(r=>r.round!==1),first,intakes:[3,4,5,6,7,8],extended:true,permission:true,dialogueMoved:true,endings:e.result,replayEnding:who,legacyCareer:id==='career-good'&&!goodCount(e.result),evidence:['zero','staff'],name:e.name,flags}};
   JournalReplay.open([{id:'ending-'+id,text:title,kind:'checkpoint',at}],0,e.name,{sample:first,endingReplay:true});
  }
+ // Preserve old save keys, but keep the register code out of the player's catalog.
+ function emblem(index){
+  const icon=document.createElement('i');icon.className='ending-emblem';icon.setAttribute('aria-hidden','true');
+  icon.style.backgroundPosition=(index%3*50)+'% '+Math.floor(index/3)*50+'%';
+  return icon;
+ }
+ function markLocked(el){
+  const label=document.createElement('span');label.className='ending-seal';label.setAttribute('aria-label','未解锁');
+  label.append(emblem(8),'？？？');el.append(label);
+ }
  function open(){
   const bank=read(),page=document.createElement('article');page.className='c4-ending-book';
   const button=(label,onClick)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=onClick;return b};
   function catalog(){
-   page.replaceChildren();
+   page.classList.add("catalog");page.replaceChildren();
    const h=document.createElement('h1');
    h.textContent='结局回顾　'+entries.filter(([id])=>Object.keys(variants(bank[id],id)).length).length+' / 7';page.append(h);
    let category;
-   for(const [id,who,title,cover] of entries){
+   for(const [index,[id,who,title]] of entries.entries()){
     if(category!==who){const heading=document.createElement('h2');heading.textContent=category=who;page.append(heading)}
-    const saved=Object.entries(variants(bank[id],id)),b=button(saved.length?title:'🔒　？？？',()=>{
+    const saved=Object.entries(variants(bank[id],id)),b=button(saved.length?title:'',()=>{
      if(saved.length===1){play(id,title,saved[0][1]);return}
-     page.replaceChildren();const h=document.createElement('h2');h.textContent=title;page.append(h);
-     for(const [label,item] of saved)page.append(button(label,()=>play(id,title,item)));
+     page.classList.remove("catalog");page.replaceChildren();const h=document.createElement('h2');h.textContent=title;page.append(h);
+     for(const [label,item] of saved)page.append(button(label.replace('使用 239','使用永久调适').replace('239 永久调适','永久调适'),()=>play(id,title,item)));
      page.append(button('返回',catalog));
     });
     b.disabled=!saved.length;
-    if(saved.length){const img=new Image();img.alt='';img.src=cover;b.prepend(img)}
+    if(saved.length)b.prepend(emblem(index));
+    else markLocked(b);
     page.append(b);
    }
    const h2=document.createElement('h2'),reward=document.createElement('p');h2.textContent='隐藏成就';
-   reward.textContent=bank.achievements?.selfHealer?achievement+'　'+description:'🔒　？？？';page.append(h2,reward);
+   if(bank.achievements?.selfHealer)reward.append(emblem(7),achievement+'　'+description);
+   else markLocked(reward);
+   page.append(h2,reward);
   }
   catalog();InventoryUI.read('结局回顾',page);
  }

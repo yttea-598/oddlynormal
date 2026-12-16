@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="286" height="292" viewBox="0 0 286 292">
+<defs>
+<linearGradient id="glass">
+ <stop stop-color="#e6c4ab" stop-opacity=".66"/><stop offset=".16" stop-color="#efd6ba" stop-opacity=".47"/>
+ <stop offset=".5" stop-color="#e3d1b9" stop-opacity=".31"/><stop offset=".87" stop-color="#c6b9aa" stop-opacity=".37"/>
+ <stop offset="1" stop-color="#dfc7b0" stop-opacity=".61"/>
+</linearGradient>
+<linearGradient id="rim" x2="0" y2="1">
+ <stop stop-color="#f3dcbd"/><stop offset=".44" stop-color="#dcc1a6"/><stop offset="1" stop-color="#b9987e"/>
+</linearGradient>
+<linearGradient id="brass">
+ <stop stop-color="#865738"/><stop offset=".18" stop-color="#bf8c56"/>
+ <stop offset=".45" stop-color="#cf9e64"/><stop offset=".85" stop-color="#a97247"/><stop offset="1" stop-color="#805037"/>
+</linearGradient>
+<linearGradient id="flat" x2="0" y2="1">
+ <stop stop-color="#cc9d68"/><stop offset=".19" stop-color="#c28a56"/>
+ <stop offset=".88" stop-color="#a76d43"/><stop offset="1" stop-color="#855238"/>
+</linearGradient>
+<linearGradient id="enamel" x2="0" y2="1">
+ <stop stop-color="#e6cfae"/><stop offset=".1" stop-color="#dcc09f"/><stop offset=".85" stop-color="#c8a27c"/><stop offset=".95" stop-color="#b38560"/><stop offset="1" stop-color="#8d5c43"/>
+</linearGradient>
+<linearGradient id="liquid" x1="0" y1="0" x2=".25" y2="1">
+ <stop stop-color="#e7b273"/><stop offset=".55" stop-color="#ce8c50"/><stop offset="1" stop-color="#b77041"/>
+</linearGradient>
+<!-- Grain clipped to the artwork, leaving the background transparent. -->
+<filter id="grain" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency=".31 .48" numOctaves="3" seed="13"/>
+ <feColorMatrix values=".88 .16 .08 0 -.04 .86 .15 .08 0 -.06 .83 .15 .08 0 -.08 0 0 0 0 .115"/>
+ <feComposite in2="SourceAlpha" operator="in"/>
+ <feBlend in2="SourceGraphic" mode="overlay"/>
+</filter>
+
+</defs>
+<g filter="url(#grain)" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="143" cy="273" rx="136" ry="12" fill="#503425" opacity=".46"/>
+<path d="M39 46Q39 21 68 21H215Q246 21 246 46V247H225V55Q225 42 204 42H81Q60 42 60 55V247H39Z" fill="url(#enamel)"/>
+<rect x="35" y="66" width="30" height="189" rx="6" fill="url(#brass)"/>
+<rect x="220" y="66" width="30" height="189" rx="6" fill="url(#brass)"/>
+<path d="M14 239Q14 232 26 232H260Q272 232 272 239V267Q272 275 261 275H25Q14 275 14 267Z" fill="url(#enamel)"/>
+<rect x="15" y="232" width="256" height="19" rx="8" fill="#e5c4a0"/>
+<rect x="30" y="216" width="40" height="25" rx="4" fill="url(#brass)"/>
+<rect x="215" y="216" width="40" height="25" rx="4" fill="url(#brass)"/>
+<rect x="111" y="9" width="64" height="35" rx="8" fill="url(#brass)"/>
+<rect x="133" y="42" width="20" height="42" rx="4" fill="url(#brass)"/>
+<circle cx="143" cy="26" r="11" fill="#955349"/>
+<path d="M143 20v12M137 26h12" stroke="#e8ccac" stroke-width="4"/>
+<ellipse cx="143" cy="240" rx="73" ry="8" fill="#95634b"/>
+</g>
+</svg>
+

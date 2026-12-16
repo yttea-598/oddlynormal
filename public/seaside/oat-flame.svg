@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="52" height="72" viewBox="0 0 52 72">
+<defs>
+<!-- Grain clipped to the artwork, leaving the background transparent. -->
+<filter id="grain" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency=".31 .48" numOctaves="3" seed="13"/>
+ <feColorMatrix values=".88 .16 .08 0 -.04 .86 .15 .08 0 -.06 .83 .15 .08 0 -.08 0 0 0 0 .115"/>
+ <feComposite in2="SourceAlpha" operator="in"/>
+ <feBlend in2="SourceGraphic" mode="overlay"/>
+</filter>
+
+</defs>
+<g filter="url(#grain)" stroke-linejoin="round" stroke-linecap="round">
+<path fill="#d97435" d="M29 2C33 28 50 31 47 51C43 75 9 73 4 52C-1 32 19 24 29 2Z"/>
+<path fill="#f3b969" d="M24 20C26 34 43 43 38 56C32 70 13 66 11 53C7 42 20 34 24 20Z"/>
+<path fill="#ffe1a6" d="M26 42C27 48 35 54 32 60C30 65 22 66 19 60C16 54 22 51 26 42Z"/>
+</g>
+</svg>
+

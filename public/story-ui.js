@@ -1,24 +1,14 @@
-// 连续提示使用原烟雾轮廓，只切换正文；常驻 HUD 独立于提示定位。
+// 黑板首帧直接显示。连续提示只切换正文，保持物品入包顺序。
 window.StoryPrompt = (() => {
  const dialog=document.createElement('dialog');dialog.id='story-prompt';
- dialog.innerHTML='<button class="smoke-card" type="button" aria-label="继续"><span class="smoke-copy" aria-live="polite"></span><small>点击继续 ▸</small></button>';
+ dialog.innerHTML='<button class="smoke-card" type="button" aria-label="继续"><span class="smoke-copy" aria-live="polite"></span><small>轻点任意处继续 <span aria-hidden="true">▸</span></small></button>';
  document.body.append(dialog);
  const card=dialog.querySelector('button'),copy=dialog.querySelector('.smoke-copy');
- let pages=[],index=0,busy=false,done=null,previousFocus=null,anchor=null;
+ let pages=[],index=0,busy=false,done=null,previousFocus=null;
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
- function size(){
-  const css=getComputedStyle(card),small=card.querySelector('small');
-  const contentHeight=copy.scrollHeight+small.offsetHeight+parseFloat(css.rowGap);
-  const byPatient=dialog.dataset.placement==='patient';
-  const padding=innerHeight<600?28:38;
-  card.style.paddingBlock=padding+'px';
-  card.style.height=Math.ceil(contentHeight+padding*2+parseFloat(css.borderTopWidth)+parseFloat(css.borderBottomWidth))+'px';
-  if(anchor){const target=document.querySelector(anchor);if(target){const r=target.getBoundingClientRect();dialog.style.top=Math.max(4,r.top-card.offsetHeight-(byPatient?5:18))+'px'}}
- }
  async function display(first=false){
-  busy=true;card.disabled=true;const page=pages[index];HintText.render(copy,page.text,page.emphasis);dialog.dataset.page=String(index);dialog.dataset.kind=/已解锁|已收入|已放入|获得|已收好/.test(page.text)?'reward':/失败|错误|不符|不能/.test(page.text)?'error':'instruction';size();
+  busy=true;card.disabled=true;const page=pages[index];HintText.render(copy,page.text,page.emphasis);dialog.dataset.page=String(index);dialog.dataset.kind=/已解锁|已收录|已收入|已放入|获得|已收好/.test(page.text)?'reward':/失败|错误|不符|不能/.test(page.text)?'error':'instruction';card.scrollTop=0;
   window.dispatchEvent(new CustomEvent('story:prompt',{detail:{text:page.text,index}}));page.onEnter?.();
-  if(first&&!reduced())await GameClock.animate(card,[{opacity:0},{opacity:1}],{duration:140,easing:'ease-in-out'}).finished;
   // 连续正文切换不动画，但仍确保获得提示已绘制后再发放物品。
   await GameClock.wait(first?10:80);page.onShown?.();busy=false;card.disabled=false;
   if(!GameClock.paused)card.focus({preventScroll:true});
@@ -27,7 +17,7 @@ window.StoryPrompt = (() => {
   if(dialog.open)throw Error('系统提示不可重叠');
   pages=entries.map(p=>typeof p==='string'?{text:p}:p);index=0;previousFocus=document.activeElement;
   const patient=document.querySelector('#vitra-seated');
-  anchor=null;
+
   const visiblePatient=[patient,document.querySelector('.ch2-ghost')].some(el=>el&&!el.hidden&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
   dialog.dataset.placement=options.placement==='top'?'top':visiblePatient&&!options.center?'patient':'center';dialog.style.removeProperty('top');
   dialog.showModal();window.GameMenu?.sync();window.dispatchEvent(new Event('statechange'));display(true);
@@ -44,7 +34,6 @@ window.StoryPrompt = (() => {
   if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});window.dispatchEvent(new Event('statechange'));resolve?.();
  }
  card.onclick=next;dialog.addEventListener('cancel',e=>e.preventDefault());
- new ResizeObserver(size).observe(copy);window.addEventListener('resize',size);
  return {show,next,get active(){return dialog.open},get busy(){return busy},get text(){return copy.textContent}};
 })();
 

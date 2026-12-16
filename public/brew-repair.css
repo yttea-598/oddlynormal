@@ -1,0 +1,216 @@
+/* Keep the workbench behind the stock shelves in memory during the first stage change. */
+#dispensary[data-phase=stock]:has(.stock-body) .bench-layout .bench-art{
+ background-image:url("seaside/shelves.png"),url("seaside/A.png")!important
+}
+#dispensary.has-patient-note .bench-layout .patient-order-note{left:2.3%!important;width:23%!important}
+#dispensary .bench-panel .bench-body.stock-body .final-direction{top:74%;left:3.3%;width:21%;margin:0}
+#dispensary .bench-panel .bench-body.stock-body .mixing .dose-art .vial-max{left:73%}
+@media(prefers-reduced-motion:no-preference){
+ #dispensary .mixing .dispensing .falling-drop{animation-name:brew-to-meniscus}
+ #dispensary .mixing .dispensing .vial-liquid{transition-delay:.13s}
+ #dispensary .drain-station[data-flow=good] .filter-drop{animation-name:brew-drip}
+ #craft-tutorial .tutorial-demo[data-demo=drain] .demo-drain{animation-name:brew-rod}
+}
+@keyframes brew-to-meniscus{
+ 0%{opacity:0;top:45%}
+ 10%,92%{opacity:1}
+ 100%{opacity:0;top:calc(86% - .315 * var(--level,0%))}
+}
+@keyframes brew-drip{to{transform:translateY(var(--drip-travel))}}
+#craft-tutorial .tutorial-demo[data-demo=drain] .demo-drain{cx:211px;cy:124px}
+@keyframes brew-rod{0%,14%{transform:translate(0,0)}86%,100%{transform:translate(35px,94px)}}
+#dispensary .bench-panel .drain-station svg.drain-glass{
+ position:absolute;bottom:-3%;height:auto;max-height:100%;width:100%;aspect-ratio:533/640;margin:0;
+}
+#dispensary .bench-panel .drain-station .drain-readout{z-index:1;pointer-events:none}
+#dispensary .bench-panel .heat-zone .heat-apparatus{align-items:flex-end}
+#dispensary .bench-panel .seal-bench .seal-bottle{flex-shrink:0}
+#dispensary .bench-panel .cork-station .seal-keys button[data-key]{flex-shrink:1;min-width:0;padding-inline:.18em!important}
+#dispensary .bench-panel .seal-bench output{white-space:nowrap}
+
+/* Keep a single, pinned paper layer independent of animated instrument layers. */
+#dispensary .bench-layout .patient-order-note{
+ transform:translateZ(0)!important;
+ isolation:isolate;contain:layout style;backface-visibility:hidden;
+}
+#dispensary .bench-layout .patient-order-note[hidden]{display:none!important}
+/* Keep the stage name accessible without the wooden title plaques. */
+#dispensary .bench-panel>header>div{
+ position:absolute;width:1px;min-width:0;height:1px;overflow:hidden;padding:0;border:0;clip-path:inset(50%);white-space:nowrap
+}
+/* The success counter must never push the press away from the centre. */
+#dispensary .bench-panel .cork-station .seal-bench output{
+ position:absolute;left:68%;top:50%;translate:0 -50%;width:7.3em;
+ text-align:center;box-sizing:border-box;padding-inline:.2em;
+}
+@media(max-width:720px){
+ #dispensary .bench-panel .cork-station .seal-bench output{left:auto;right:0;width:6.6em;font-size:11px}
+}
+
+/* The sample in the centre is the actual bottle. Candidate sheets sit alongside it.
+   At narrow widths the rows move below the sample, without shrinking the print. */
+#dispensary .bench-panel .bench-body .label-station{container:label-bay / size}
+#dispensary .bench-panel .bench-body .label-station .label-reference{
+ position:absolute;top:1%;left:35%;width:30%;height:27%;
+ flex-direction:column;gap:2cqh;justify-content:center
+}
+#dispensary .bench-panel .label-station .label-reference>small{padding:.25em .8em;font-size:clamp(11px,2.35cqw,22px)}
+#dispensary .bench-panel .bench-body .label-station .label-reference .specimen-tag{
+ width:min(83%,36cqh);height:52%;min-width:89px;min-height:34px
+}
+#dispensary .bench-panel .bench-body .label-station .label-tray{
+ position:absolute;inset:0;display:grid;align-content:center;align-items:center;
+ grid-template-columns:repeat(var(--side-cols),minmax(0,1fr)) 28% repeat(var(--side-cols),minmax(0,1fr));
+ grid-template-rows:repeat(var(--rows),minmax(0,1fr));
+ height:100%;gap:min(1.12cqw,1.95cqh)
+}
+#dispensary .bench-panel .label-station .label-tray::before{
+ content:"";grid-column:calc(var(--side-cols) + 1);grid-row:1/-1;pointer-events:none
+}
+html[data-art] body #dispensary .bench-panel .bench-body .label-station .label-tray .specimen-tag{
+ width:100%;height:min(100%,9.6cqw);min-height:0;gap:0;padding:0 .15em!important
+}
+#dispensary .bench-panel .bench-body .label-station .specimen-tag[hidden],
+#dispensary .bench-panel .bench-body .label-station .label-pages[hidden]{display:none!important}
+#dispensary .bench-panel .bench-body .label-station .specimen-tag span{font-size:clamp(10px,min(2cqw,3.3cqh),18px)}
+#dispensary .bench-panel .bench-body .label-station .specimen-tag :is(strong,b){font-size:clamp(14px,min(3.3cqw,5cqh),32px)}
+#dispensary .bench-panel .bench-body .label-station .label-pages{
+ display:flex;position:absolute;left:35%;top:30%;width:30%;height:10%;justify-content:center;
+ align-items:center;gap:.42em;font-size:clamp(11px,2.2cqw,16px);white-space:nowrap;color:#ffebcb
+}
+html[data-art] body #dispensary .bench-panel .bench-body .label-station .label-pages button:not(.specimen-tag){
+ font:normal clamp(18px,3cqw,24px)/1 system-ui,sans-serif!important;
+ width:1.46em;height:1.46em;padding:0!important;border-radius:50%!important
+}
+#dispensary .bench-panel .bench-body.process-body .compound-label{
+ position:absolute;left:67.3%;top:29%;translate:-50% -50%;margin:0;white-space:nowrap
+}
+#dispensary .bench-panel .label-station .label-bottle,.label-bottle.dose-icon{
+ display:block;position:absolute;left:50%;bottom:2%;translate:-50% 0;
+ width:min(26%,44cqh);height:auto;aspect-ratio:277/351;
+ container-type:inline-size;isolation:isolate;pointer-events:none
+}
+#dispensary .bench-panel .label-station .label-bottle img,
+:is(#inventory,#dose-decision,#chapter-three) .label-bottle.dose-icon img.dose-bottle{
+ display:block;position:absolute;inset:0;width:100%;height:100%;max-height:100%;max-width:100%;object-fit:contain;
+ padding:0;margin:0;image-rendering:auto;filter:drop-shadow(0 .28em .18em #3f251b66)
+}
+html[data-art] body #dispensary .bench-panel .bench-body .label-station .label-bottle .specimen-tag,
+:is(#inventory,#dose-decision,#chapter-three) .label-bottle.dose-icon .specimen-tag{
+ display:flex;justify-content:space-evenly;align-items:center;box-sizing:border-box;
+ position:absolute;top:68.2%;left:50.5%;translate:-50% -50%;scale:1;
+ width:59%;height:23.5%;min-height:0;padding:0!important;gap:0;
+ border:max(1px,1.5cqw) var(--border) var(--tint)!important;border-radius:4cqw!important;
+ color:#493327!important;box-shadow:none!important;background:transparent!important;
+}
+#dispensary .bench-panel .bench-body .label-station .label-bottle .specimen-tag span{font-size:7.2cqw}
+#dispensary .bench-panel .bench-body .label-station .label-bottle .specimen-tag :is(b,strong){font-size:10.8cqw}
+:is(#inventory,#dose-decision,#chapter-three) .label-bottle.dose-icon{
+ display:inline-block;position:relative;left:auto;bottom:auto;translate:none;vertical-align:middle;width:44px;flex:none
+}
+:is(#inventory,#dose-decision,#chapter-three) .label-bottle.dose-icon .specimen-tag span{display:none}
+:is(#inventory,#dose-decision,#chapter-three) .label-bottle.dose-icon .specimen-tag :is(b,strong){
+ font:700 18cqw/1 system-ui,sans-serif;color:var(--tint)
+}
+#dose-decision .label-bottle.dose-icon{width:1.6em;margin-right:.35em}
+#chapter-three .old-analyzer .sample-chamber .label-bottle.dose-icon{height:min(82%,96px);width:auto}
+#chapter-three .sample-chamber .label-bottle.dose-icon .specimen-tag :is(b,strong){font-size:11cqw}
+#chapter-three .sample-chamber .label-bottle.dose-icon .specimen-tag span{display:block;font-size:7.2cqw;line-height:1.1}
+@container label-bay (width < 345px) and (height > 255px){
+ #dispensary .bench-panel .bench-body .label-station .label-reference{left:0;top:0;width:52%;height:25%;gap:7px}
+ #dispensary .bench-panel .bench-body .label-station .label-tray{
+  inset:27% 0 auto;height:59%;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px
+ }
+ #dispensary .bench-panel .label-station .label-tray::before{display:none}
+ html[data-art] body #dispensary .bench-panel .bench-body .label-station .label-tray .specimen-tag{height:100%}
+ #dispensary .bench-panel .bench-body .label-station .label-pages{top:89%;width:100%;left:0}
+ #dispensary .bench-panel .label-station .label-bottle:not(:only-child){
+  left:76%;bottom:74%;width:min(40%,21cqh)
+ }
+ #dispensary .bench-panel .label-station .label-bottle:only-child{width:min(80%,44cqh)}
+}
+@media(max-width:720px){
+ #dispensary .bench-panel .bench-body.stock-body .final-direction{left:1.85%;width:24%;padding:.24em}
+ #dispensary .bench-panel .bench-body.stock-body .mixing .dose-art .vial-max{left:71%;font-size:9px}
+ #dispensary .bench-panel .cork-station .seal-bench{height:min(26dvh,29vw);gap:1vw}
+ #dispensary .bench-panel .cork-station .seal-bench output{font-size:12px}
+ #dispensary .bench-panel .cork-station .seal-track{width:100%}
+ #dispensary .bench-panel .cork-station .seal-track .seal-note{font-size:11px;padding:.25em .3em}
+ #dispensary .bench-panel .bench-body.process-body .compound-label{font-size:12px}
+}
+@media(max-width:520px) and (orientation:portrait){
+ #dispensary .bench-panel .bench-body.stock-body .reagent-rack button[data-act=pick]{
+  grid-template-columns:36% 63% 1%!important
+ }
+ #dispensary .bench-panel .bench-body.stock-body .reagent-rack button[data-act=pick]::before{inset:25% 1% 16% 35%}
+ #dispensary .bench-panel .bench-body.stock-body .reagent-rack button[data-act=pick] .drawer-meta{margin-inline:0!important}
+ #dispensary .bench-panel .bench-body.stock-body .reagent-rack button[data-act=pick] .drawer-label strong{display:block;scale:.9 1}
+ #dispensary .bench-panel .bench-body.stock-body .mixing .dose-art .vial-max{inset:40% auto auto -12%;font-size:9px}
+}
+@media(min-width:721px) and (max-width:1000px){
+ #dispensary .bench-panel:has(.mixing.has-apparatus){--board-w:36%}
+ #dispensary .bench-panel .bench-body.stock-body .mixing.has-apparatus .dose-controls{grid-template-columns:60.5% 39.5%}
+ #dispensary .bench-panel .bench-body.stock-body .mixing.has-apparatus .dose-controls p.dose-reading{margin-left:5%}
+ #dispensary .bench-panel .bench-body.stock-body .mixing.has-apparatus .dose-controls>small{margin-right:5%}
+ #dispensary .bench-panel:has(.mixing.has-apparatus) .bench-status{padding-top:2.5em!important}
+}
+/* Fix the press to one board above the rhythm rail. Its base used to hang in the bay. */
+#dispensary .bench-panel .cork-station .seal-bench{position:relative;isolation:isolate}
+#dispensary .bench-panel .cork-station .seal-bench::before{
+ content:"";position:absolute;inset:auto 0 -1.4%;height:4.2%;z-index:-1;
+ background:linear-gradient(#c89165 0 37%,#a66542 38% 76%,#78412c 77%);
+ box-shadow:0 .24em .29em #44211666;border-radius:.15em;
+}
+#inventory-reader .assay>p:first-of-type{text-wrap:balance}
+/* Keep the temporary inventory receipt to the left of the active pipette. */
+@layer chalk {
+ @media(min-width:520px) and (max-width:1100px){
+  body:has(#dispensary:not([hidden]) .has-apparatus) #inventory-hud #item-notice:not([data-mail=true]){
+   max-width:17vw!important;font-size:12px!important;padding:.45em .6em!important;
+  }
+ }
+}
+/* On phones the scenery is letterboxed. Measure the report against usable screen height. */
+@media(max-aspect-ratio:6/5){
+ #chapter-three .c4-reading:has(.assay-result){
+  top:50%;width:min(88vw,720px);max-height:none;gap:12px;
+ }
+ #chapter-three .c4-reading:has(.assay-result)>.c4-reading-scroll{
+  max-height:calc(78svh - 100px);padding-block:22px
+ }
+ #chapter-three .c4-reading:has(.assay-result) .c4-page-actions{width:100%;max-width:100%;gap:.38em}
+ #chapter-three .c4-reading:has(.assay-result) .c4-page-actions button{font-size:14px;padding:.35em .6em}
+ #dose-decision:not([hidden]){
+  bottom:max(11%,86px);padding:14px 16px;width:min(500px,83vw)
+ }
+}
+@media(max-height:540px) and (orientation:landscape){
+ #chapter-three .c4-reading:has(.assay-result)>.c4-reading-scroll{max-height:calc(75dvh - 52px)}
+ #chapter-three .c4-reading:has(.assay-result){top:47%;max-height:none}
+ #dose-decision:not([hidden]){bottom:16%;padding-block:10px}
+}
+/* A scanning sample stays in the same socket when navigation buttons disappear. */
+#chapter-three .old-analyzer:is([data-view=oldSelect],[data-view=oldTesting]) .old-analyzer-heading{
+ min-height:calc(3em + 14px);
+}
+#chapter-three .old-analyzer .sample-chamber img{image-rendering:auto;object-fit:contain}
+@media(max-width:650px) and (orientation:portrait){
+ #chapter-three .old-analyzer:is([data-view=oldSelect],[data-view=oldTesting]) .old-analyzer-heading{min-height:96px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #chapter-three .old-analyzer:is([data-view=oldSelect],[data-view=oldTesting]){padding:8px 14px}
+ #chapter-three .old-analyzer:is([data-view=oldSelect],[data-view=oldTesting]) .terminal-body{
+  display:grid;grid-template-columns:37% 1fr;grid-template-rows:minmax(65px,1fr) auto;
+  gap:.4em 1.1em;align-items:center;padding:.45em 0;
+ }
+ #chapter-three .old-analyzer .sample-chamber{grid-row:1/3;height:min(33dvh,126px)}
+ #chapter-three .old-analyzer .sample-chamber img{height:min(26dvh,96px)}
+ #chapter-three .old-analyzer .terminal-body:has(.sample-chamber) :is(p,h2){margin:0;line-height:1.4}
+ #chapter-three .c4-reading:has(.assay-result) .c4-reading-scroll{padding-block:16px}
+ #chapter-three .c4-reading .c4-document.assay-result :is(p,h1,h2){margin-block:.12em;line-height:1.3}
+ #chapter-three .c4-reading .c4-document.assay-result h1{font-size:1.25em}
+}
+#dispensary .bench-layout .bench-panel:has(.label-bottle) .bench-status{left:var(--bay-x)!important}
+@media(max-width:570px) and (orientation:portrait){
+ #dispensary .bench-panel .cork-station .seal-bench output{top:auto;bottom:calc(100% + 6px);left:50%;right:auto;translate:-50% 0}
+}

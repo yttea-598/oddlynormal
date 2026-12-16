@@ -14,7 +14,6 @@
 #chapter-three[data-step=floor] .floor-clutter::after{display:none}
 #dialogue[data-floor-puzzle]{pointer-events:auto;touch-action:none;user-select:none}
 #dialogue[data-floor-puzzle] #conversation-next{pointer-events:none}
-#dialogue[data-floor-puzzle][data-movable=true]:active{cursor:grabbing}
 .filter-tile.liquid.purified{background:#78617e;color:#f0dfbf;box-shadow:inset 0 0 0 2px #bc9fcd}.filter-tile[data-type=E]{color:#efcb90}
 @media(max-width:650px){.old-analyzer{width:94vw;padding:12px;height:82dvh}.old-analyzer nav{flex-direction:column;gap:4px;font-size:12px}.instrument-modules{gap:10px}.old-analyzer .instrument-module{min-height:110px;padding:.4em}.instrument-module svg{width:32px;height:32px}}
 

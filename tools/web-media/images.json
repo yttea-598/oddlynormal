@@ -1,0 +1,542 @@
+{
+  "seaside/A.png": {
+    "source": "7123f44b3963048765f7cd8c27df96a129a6c850708b07215da7cbb2fbe1f1e4",
+    "file": "A.webp",
+    "sha256": "3eb9a2403a1339c069bfcf5d556b8d60bb0ea575210aa9d473147e693a74e927"
+  },
+  "seaside/adapt.png": {
+    "source": "68b0dcd6d2e2c62cdbf152d372587fd8e221c4c666e460343f39f98ea3f5ff98",
+    "file": "adapt.webp",
+    "sha256": "04248d00c81e5116e147705047314c6c9a0762439fa4b136b9f6b446771ad46c"
+  },
+  "seaside/analyzer.png": {
+    "source": "5c8fcefb2d47ab622cdb0c7139912e48606b7f12384d015f8245b3adf8c951a6",
+    "file": "analyzer.webp",
+    "sha256": "ecde268008a512f071a3da4d07e8eeeed27d486b964b692c33700c7811ce0682"
+  },
+  "seaside/archive.png": {
+    "source": "2aa76834a86301d0feab9cbbd5cbc48f9ab69bb8301b3e5b4127c3fe42b00f32",
+    "file": "archive.webp",
+    "sha256": "bb01e2701743561f728652168ca31465fa57628b4a2e4acecf9e07e3aaa89889"
+  },
+  "seaside/archive2.png": {
+    "source": "e13a2bcfc9b45f33e289e7d6e331654a0ed3fbe479eddf3feb02d4a6a8c95830",
+    "file": "archive2.webp",
+    "sha256": "a4c2fd35e028d8ccff590484fe82aac41efb470e52902266907205fc77cf0d29"
+  },
+  "seaside/art-1.png": {
+    "source": "9d94b7275e4124a907fbac052c934327f4c61aa8d4a22fd6d45c610caa3d3588",
+    "file": "art-1.webp",
+    "sha256": "2a3ace00e24e09e3d6cb704aee071de5b228f711ec2bfb349944dd510551a807"
+  },
+  "seaside/art-2.png": {
+    "source": "a43eddb89a712bb8f7fe1801f2b050c8e095e7f3c6f247239ccf5e41630eafda",
+    "file": "art-2.webp",
+    "sha256": "ff961c2a33f4f85d360ed9cdbf7df0d68be9fe2a2392e9df70893acce7045829"
+  },
+  "seaside/art-3.png": {
+    "source": "a7b70b405ba7dc7471f68421d39744481a0be1c2a0201a10fcb00ac652a036e1",
+    "file": "art-3.webp",
+    "sha256": "f6a988cc538d8a4b795af71fdd7d7d97a34d38a927dc789dedaf4dcd0b1636ae"
+  },
+  "seaside/art-4.png": {
+    "source": "1a8ed4554f615ba2a14981ec9f756e414b08f310f5b2eb6a0d646b809b85b7aa",
+    "file": "art-4.webp",
+    "sha256": "9b2433b2eaddb8cb59b59f1bc51ed4d6cbdd49faaae75a26555e2f5db6afba7b"
+  },
+  "seaside/badge.png": {
+    "source": "2cfc8df4ae2cdb6eab5f20fac84c3318463e085d3bd5988b79d78cfdaa264f33",
+    "file": "badge.webp",
+    "sha256": "8188b6e8c16f452c6888fb81c0e880e20533621f2836d2f1e422cb083b5f8a23"
+  },
+  "seaside/bag.png": {
+    "source": "8a2d99be018d0d58221b966ce75b91e48aa10acc5351b39d863a632d8fd10871",
+    "file": "bag.webp",
+    "sha256": "d193206cf6c87caee4f0c568deab85dc3e577cf6c4314e4aeccb101422c5f83e"
+  },
+  "seaside/blue-folder.png": {
+    "source": "950ade6c615408a97b19c7dc98881f9c934b6180c687a49b898f645fb4ba2e6e",
+    "file": "blue-folder.webp",
+    "sha256": "71ddab1564769be4668c7ff6d510c561b38602d8e562b553042530cb2285cd5f"
+  },
+  "seaside/blue.png": {
+    "source": "6c8e0124bafcb91e355dfdda09420b34356be48b8587794a45bbd9a999d4a0d7",
+    "file": "blue.webp",
+    "sha256": "fcb35c8f6470bb38d665d61ce2c5a28e9a33f87cb78b97d96f2fe6e9e4f0b696"
+  },
+  "seaside/book.png": {
+    "source": "9b60824abbbebc918e5ca8b288da008301f73bb153f673609690e694936de57c",
+    "file": "book.webp",
+    "sha256": "364fbe11bca57a666c138fbfd48ec977e250ffa04a72927672ccd16cbac6a9c0"
+  },
+  "seaside/cabinet-closed.png": {
+    "source": "3cd77ca7497454477dc1a5fa8c7768dd9fee1f427e91aacf204f5683dd2534a5",
+    "file": "cabinet-closed.webp",
+    "sha256": "faf8faba016a3b885f958257dc6b5404464c9a15eeefc8775df0dbf82ba0af6c"
+  },
+  "seaside/cabinet-open.png": {
+    "source": "c7ed4feb7d3db285967b7a842df913c2c0b9500f86e3f631890365622a5dc835",
+    "file": "cabinet-open.webp",
+    "sha256": "905b6191126ae3a7ad3cf4ce608fc77424bb7c21a335fd03cae6a11a7e7edbb4"
+  },
+  "seaside/cabinet.png": {
+    "source": "7fd5365ad76e1b4dd2e6c76624501925a30da7eed1eb759d3fdba90ac3aa8f68",
+    "file": "cabinet.webp",
+    "sha256": "2f3342a44e0c5155ef4a78c2934c332669bd5945858346895495a5c373487f64"
+  },
+  "seaside/child-f.png": {
+    "source": "9c72db17bd5be77a99e197ada5d432a228823352951aff2bac62017757a0417c",
+    "file": "child-f.webp",
+    "sha256": "447ea8112e730f579cc0f01877c8a0bd40989561ba27791af36daba32557cd0f"
+  },
+  "seaside/child-m.png": {
+    "source": "6af71748c90cd9904457ec6f590498a7b04ea666602d2bafe336a745b6716366",
+    "file": "child-m.webp",
+    "sha256": "a26adea6f15073aa65130f8dade3598024963c6a0ec652883e9ccd8cdef9cbf7"
+  },
+  "seaside/clinic.png": {
+    "source": "fd502b3e14fc0fc9f394ed63b48f91dab48aa838273b42e695dd22776d4448f6",
+    "file": "clinic.webp",
+    "sha256": "1a70c48f20542b05973e00d1a291940bc0bbde61b73422b5e6a129cbe7a05891"
+  },
+  "seaside/clinic2.png": {
+    "source": "efa5e1a1f6f83af3765e42026b96bd181a7787984fefac7390f05ba1861aa512",
+    "file": "clinic2.webp",
+    "sha256": "1049fe4736ec6cfe8865b954208a20e81010b8fc94e1f434ddc5583e7ce3808d"
+  },
+  "seaside/clipboard.png": {
+    "source": "4f9af1518d749144a5248c553c2d2d1dd7ebf82562a4365660b81aa5b8cb410c",
+    "file": "clipboard.webp",
+    "sha256": "b6609bbf971cc9945577578c8ab6829fcd0c423c5939f43b18b4525f90cbff87"
+  },
+  "seaside/clutter-basket.png": {
+    "source": "d3cdcea3b937981d71966a7cd60de793779f4255ae3bf3dab10874cbb7cbd559",
+    "file": "clutter-basket.webp",
+    "sha256": "8d9549a39ca916abcdcfd90ff3b2b8e27a2b0c5b7d4f491b6201849006a1d768"
+  },
+  "seaside/clutter-book.png": {
+    "source": "48dedb97132eaa94bec09afbef97ceae7545525974521f762eac0be18351aae6",
+    "file": "clutter-book.webp",
+    "sha256": "495ce47c21e3259a26dda42ee4d4ae5c9a710306272af08139d672d494a7c68f"
+  },
+  "seaside/clutter-box.png": {
+    "source": "31ab1c719c2c06d0cb3fe9709afa89b6392511fa19177bc6d1bbbfab7fc98c25",
+    "file": "clutter-box.webp",
+    "sha256": "f4175bcf77bc4614d72e34f160e2a7fd250667fa37dfecaf0979ced61b6418fb"
+  },
+  "seaside/clutter-crate.png": {
+    "source": "1ae05724f24c125eeb99ce5f0effcb65779b6fa0a8376fde6b71036d6d7b5d65",
+    "file": "clutter-crate.webp",
+    "sha256": "306d4be76f4d97fc743081987b2b4bae07c28ac2b7f0d8403518e19ce7b33518"
+  },
+  "seaside/clutter-scroll.png": {
+    "source": "a1502867e1066b1643eb15683bf8897fdaea6005dc02c49da95a77e955238f6b",
+    "file": "clutter-scroll.webp",
+    "sha256": "68743122933c107afd6c8cd29182fe8c654cc2b06a48cfa17925d64cafca75ce"
+  },
+  "seaside/compound-teal.png": {
+    "source": "4f3aca7fc818b91278938e8f607182330ebb60b631a2b838f67cd90a4d917eea",
+    "file": "compound-teal.webp",
+    "sha256": "65cee68eeb7c618ce0d5643f73057b666542e7466df5d37a7ba111e4ebeac00f"
+  },
+  "seaside/compound.png": {
+    "source": "4688f96ca504f6308a2d5dd157a6217065401a2b8abf0125d7ca9c34296c03f4",
+    "file": "compound.webp",
+    "sha256": "71de820ddb8c029f9467bdce2cde1db6ca33a362a0f2d269c5bca8b1aeb92fcc"
+  },
+  "seaside/cool.png": {
+    "source": "5077acbc991eefbc14865684d7a7b619c11e6149f27e2bc322a496fd0c3983a9",
+    "file": "cool.webp",
+    "sha256": "b733759f4071fffe65bb17d9db280266546fc8e8b232e4c46a232bc08fa7e2fc"
+  },
+  "seaside/cork.png": {
+    "source": "b12826b85b81a1ad8d00e44696afc4ba7f3130863777d1c78297b85b400ea49e",
+    "file": "cork.webp",
+    "sha256": "5d0d2e26af91b76a9b59e42dc8309c45daee53481cc79bda6d6e18591a86d6d1"
+  },
+  "seaside/cover-a.png": {
+    "source": "375200a0af1113412c504362b0c00055c6d864c26af7c9a7657748a27ef0e72a",
+    "file": "cover-a.webp",
+    "sha256": "f5abcb109450f0d6cabc32a8f105cece154f28c387955574fe91bacc7f5c1e02"
+  },
+  "seaside/cover-b.png": {
+    "source": "c926aa81968ca8b98b79baa6761b55c114a4c5551450cb5e49d75147d9b00afa",
+    "file": "cover-b.webp",
+    "sha256": "18f8a3113785e1a7678769ac9baffff5401e2f0660171d88873fb8a504f029fe"
+  },
+  "seaside/cover-c.png": {
+    "source": "fc323a22e4817168d9f14a727b9d200c5ada81855e2a7c601667c223e47b42e0",
+    "file": "cover-c.webp",
+    "sha256": "61a7ab2c344b69315cfd04f13d425aebf2482936f0846bb3514390d64f9ea3b2"
+  },
+  "seaside/cover-journal.png": {
+    "source": "a4cca0d4fcd13ac7e8262ff50aa02bbda7b4900ce279198277e0cdae2eb0c321",
+    "file": "cover-journal.webp",
+    "sha256": "b4084efe532d9116286f4e1975f3c3b693a1564f4c692d198cc04d1a0ee471c8"
+  },
+  "seaside/desk-clear.png": {
+    "source": "7beb81dbbbd8d289a30611c2100340b33045b7d1658de9e31d0907404d1bf145",
+    "file": "desk-clear.webp",
+    "sha256": "839357e3737176d67fa19bf3b9fdc85f70ef6cb03d44c08c0763a2af159e5fc3"
+  },
+  "seaside/desk-docs.png": {
+    "source": "35fb9b42d97dbb54cd4f1a8528eb19de01f032dbf775589bc20082391ba9bc5f",
+    "file": "desk-docs.webp",
+    "sha256": "58073e8c25d28f953216fd4044d93b9889d655402f89e26c84262fe3a8292950"
+  },
+  "seaside/device-cool.png": {
+    "source": "fa6daa075b1a45d820e8b44a3bb0898b92e34c38037d94076b6122721b5b5623",
+    "file": "device-cool.webp",
+    "sha256": "2318979776f7842caa7e3b9f8aedd5232efb89c7c9c7b8428ff28ab1c1c52e52"
+  },
+  "seaside/door.png": {
+    "source": "aa62d947d6e09f871d95aa50b011dba178f1ddbf67d08a26f9bf30070d4ee442",
+    "file": "door.webp",
+    "sha256": "8a14adcfaa8235d826973fc7e554c2cedd3c8a60943b381dd4cf1c4f82769f85"
+  },
+  "seaside/ease.png": {
+    "source": "8479f255990041fcf63c3e35b1caa17f39e17a8d8d69ddb1974df8d017f7d9b5",
+    "file": "ease.webp",
+    "sha256": "acb2ebc3c777951076adf970e44f8bff77d5683118ab3649fef72f06c69f3f05"
+  },
+  "seaside/ending-stamps.png": {
+    "source": "4f55686c59f996c3b62507b46d85727ec866659272f1d3b8eb4a1417bf555374",
+    "file": "ending-stamps.webp",
+    "sha256": "bf3a36975a4a51e7fd8d15d4e84de1e0d7d90715e37aae6b9cee88532b836b6d"
+  },
+  "seaside/folio.png": {
+    "source": "a968f5d28c8158df2cdb1c16e630de91d53f23f7b6396a2ac5f6380187fa1128",
+    "file": "folio.webp",
+    "sha256": "6d4dcb39d09fe5c7eaf76b373c43e394a01a64b530e1609e00d2a0cccdea58b5"
+  },
+  "seaside/gallery-wall.png": {
+    "source": "7803d452003f81bcaadb960a20bc84e40adf0b96f6470bfe5be7db67f941b07c",
+    "file": "gallery-wall.webp",
+    "sha256": "690de09c0368fe6a17aa488a207ab2073c0d57f83a7d01ca69e86f1b980ee753"
+  },
+  "seaside/glass.png": {
+    "source": "cc7df8d6016c6b0967600df7f74104127394807bd6b614e62c2daca62e8d24ba",
+    "file": "glass.webp",
+    "sha256": "dd0e9738f60702147ebbccb3004162a2e786f4b0b4f86a6a13adac2ea8d1ce45"
+  },
+  "seaside/goggles.png": {
+    "source": "7b8413e003a4d48f8724d05db167809866b7d248d2979396c9b678e007e5b194",
+    "file": "goggles.webp",
+    "sha256": "fb303b53d165e9cfd0cac0234e6b6037a461b69bed244f9a795a8950dfaefe58"
+  },
+  "seaside/green.png": {
+    "source": "3c5d8fdcd97383540ed3c44365ef060c046720b4b45e8360eba94a4d5443126e",
+    "file": "green.webp",
+    "sha256": "16c737acb4007af4f81326f3fb9410b9cd26cb5fb7da6a5281a4afa337221646"
+  },
+  "seaside/guide.png": {
+    "source": "7599dda4324980d5f3d950a39a3697489bb86759af30693919964e3597e22131",
+    "file": "guide.webp",
+    "sha256": "c6dee7949db21bd8fcac80e0a91cfeaec9fe2bcdeb4cedc57529e498db38bae0"
+  },
+  "seaside/h1.png": {
+    "source": "94e7fb6b009912e4daa2ab4b9f440ac7e2f47f52f4508c639dfe95157818f132",
+    "file": "h1.webp",
+    "sha256": "7b16e7cb267e539f8443e68a6a55a6c7fa29958ca8eafef8ff2dec69ac1bf14f"
+  },
+  "seaside/h2.png": {
+    "source": "13c5bf887c92610dea3196efaee22eefe59e520040a19e62ca58da72fbfd7339",
+    "file": "h2.webp",
+    "sha256": "88f76308385716e4674b033dbbc8e49ef7d7a09d6638c6534b52e0c7c99ade11"
+  },
+  "seaside/h3.png": {
+    "source": "844f5d9e1c50bab7f77f15d9f34bced8c3102b0d208f24b5ce0ea415dae844d8",
+    "file": "h3.webp",
+    "sha256": "d8fb519dea98cddf17244c0befca737b405dbdb1eedc94cffcd0d62a919573fd"
+  },
+  "seaside/h4.png": {
+    "source": "20b2ef09178d82c47d2e4144c3a459677735ca25a59796581cec1e41bf04c502",
+    "file": "h4.webp",
+    "sha256": "75362af68c708d4931eee855e77463c2cd379a129ea79f82e0dd2b52f1ceb612"
+  },
+  "seaside/h5.png": {
+    "source": "193dc440b67f3477ade9348480fb53e06f5eab6fc00ce8cd9e47e67975fc5871",
+    "file": "h5.webp",
+    "sha256": "dc48f9462960de561e27a140d9d5865fb014e9ad9b5bf19c81cfda2c728905e0"
+  },
+  "seaside/h6.png": {
+    "source": "58c259fbae8b9ebd5193da8bdb59c78ffe991444aace4051abd56944b7195656",
+    "file": "h6.webp",
+    "sha256": "d36220a986c59e18e55937d26eaa58be391fd5c92d831f98cc98b980be18c65d"
+  },
+  "seaside/h7.png": {
+    "source": "c489dec7eeed074ed44af626656cc8818081e92b25b768fb8e25977ecc9423f0",
+    "file": "h7.webp",
+    "sha256": "bb2ab10334d1f7bc558a97b3d8e55b66770452f1ea52be2358b615bd0b4a4999"
+  },
+  "seaside/h8.png": {
+    "source": "53e23a66f3c866281698f5b0f3baa330a425dca53c451c7a287935251048cbef",
+    "file": "h8.webp",
+    "sha256": "6a775efb326ae7ba93172de095acc53e1c18657220af5140c75cf774644421f0"
+  },
+  "seaside/hatch.png": {
+    "source": "4e168bf18e226ddc53213b75b3c762d5318c6889f331ccd78f0fd18fc9f80251",
+    "file": "hatch.webp",
+    "sha256": "25a94f854ddc47256bcdd1fdfc3bbd0191604282a37977306561401a70f3afc7"
+  },
+  "seaside/heal.png": {
+    "source": "60c1fdd6cd3b0620609d797b8b3ea3a03308da2e0d6b3822a37989ed7e22ed6e",
+    "file": "heal.webp",
+    "sha256": "7f3fc5a43a1a38ff30bf692fd4384fecc666b2454b037f94b75f9d64997e8604"
+  },
+  "seaside/independent-home.png": {
+    "source": "a962c52bde6c4a90ca6696ed748ddcbbab2a2f3281551413c344f2f76ef3b69b",
+    "file": "independent-home.webp",
+    "sha256": "60e2be9071b48be20aa4115786f58380dd81036be6e145111849b8a3c2acc203"
+  },
+  "seaside/independent.png": {
+    "source": "7f149433bce41281806ce0437a5ca37ed5b02c5087e1074b3cd4c74166a01f83",
+    "file": "independent.webp",
+    "sha256": "037e7c314bb45b86a19f19d08813b7c14686da32dc51acdbb7c1d6b5bcf81567"
+  },
+  "seaside/lab-dark-full.png": {
+    "source": "ffbc814d3d7610e8f86a3c227c18854cdf12ca4ec987b589628ede8555f9c456",
+    "file": "lab-dark-full.webp",
+    "sha256": "7e01703a90158585a1b973ba269280f09c381538d53b8e0576c0ebb079d1ef6f"
+  },
+  "seaside/lab-full.png": {
+    "source": "ffbc814d3d7610e8f86a3c227c18854cdf12ca4ec987b589628ede8555f9c456",
+    "file": "lab-full.webp",
+    "sha256": "7e01703a90158585a1b973ba269280f09c381538d53b8e0576c0ebb079d1ef6f"
+  },
+  "seaside/lab.png": {
+    "source": "6da512e82e61aecc74b9c4e38f2ba59e3c73cd5e6deb057fef4dbcba951d82a0",
+    "file": "lab.webp",
+    "sha256": "c47dbdeb552f48dbf0efaae193e651284020083a5c33925407a2752667107066"
+  },
+  "seaside/ledger.png": {
+    "source": "fd73898302650592724d603f92bb4a51d0f7753c9bb1a917432f0e052290ec3e",
+    "file": "ledger.webp",
+    "sha256": "a05c0c2dc1be2b043e36fe3f370ecee6b42c9a9869e03393a8e4740ce4cd4158"
+  },
+  "seaside/letter.png": {
+    "source": "13216e20c7cdda6b772ef5e485732935e7f50026ce327876b6b1dd8e84251e7b",
+    "file": "letter.webp",
+    "sha256": "4e18587eadc311432f4677bb057c81ca8553fe3a9a07fee9e11f56a7383d1939"
+  },
+  "seaside/lock.png": {
+    "source": "357bb8943c68f018d420634e468bcc893f65b16d4d5ffc1edb4639581458dcbe",
+    "file": "lock.webp",
+    "sha256": "fc3a898bf3a330bf625272bf0e9cce8750bde4eb21af663034021c38ee6417f3"
+  },
+  "seaside/memory-1.png": {
+    "source": "cf2bdf2a6334328c72458bf5f35113b639566f829e95a39aaddad13c32514c5e",
+    "file": "memory-1.webp",
+    "sha256": "13e445dfc87d88e5d898abf3880f4af2633fbc8c3e4823d84b3a8bb39d53e8bf"
+  },
+  "seaside/memory-2.png": {
+    "source": "c29792cc7e6d52263f6433a599132207399195b354fff84783bd091631acebc2",
+    "file": "memory-2.webp",
+    "sha256": "fd7bbe367f5d45fd150a215c679ae295f8289c1af30b56387ad98b7385f30e21"
+  },
+  "seaside/memory-3.png": {
+    "source": "5c2d0edea604dd76c40ad1de01dc2264123b2803661c15bc3a12e5928ae94c0d",
+    "file": "memory-3.webp",
+    "sha256": "7931f18be2cc09e88aef9e33993d930d122a17982fac01658bc0055f97ff57e4"
+  },
+  "seaside/memory-4.png": {
+    "source": "243fb9f144527b24884b944666beca9f3266f174aae172d3f6b9a5abaca26c06",
+    "file": "memory-4.webp",
+    "sha256": "e4a4390f0e2bea8ed9865fb5d6d394951a4683c9f983863361710359877033ed"
+  },
+  "seaside/memory-5.png": {
+    "source": "9c8903b87110c029223389116a14cdc2d8efb3a1845d48623ab6b3cba8b19ded",
+    "file": "memory-5.webp",
+    "sha256": "be1a6e561047ec957af002c20317dc356aae5dae51ab39beef3203a103fe33c6"
+  },
+  "seaside/memory-6.png": {
+    "source": "595885e6cd2715398aa875458b55499b434b84873d113687233167db00c6c940",
+    "file": "memory-6.webp",
+    "sha256": "7f6d86dbf1c6b9c10633f133b262effa175053fa10ad8642122f4b2a323312bf"
+  },
+  "seaside/memory-7.png": {
+    "source": "bd56f67f6c5d50ca295311f88fadd21a2e9fc14698fe6decd1a7a610146d7b4a",
+    "file": "memory-7.webp",
+    "sha256": "e14645cd82a94a9d1dc5109b73583a570368644bb03ecb7e92e775198c66f436"
+  },
+  "seaside/monitor.png": {
+    "source": "f7bb890d98c75d57e8a6ce4667797fc6c8a1640958dda50e3bdfc13b77723267",
+    "file": "monitor.webp",
+    "sha256": "41fcc837f9006712e0aef9970d0ce7b7695b0525728d22dca91d9cdfff45f173"
+  },
+  "seaside/nox-left.png": {
+    "source": "eba0a6b5f5b3d9d0a2f2766fc47627c51d7aa4bf4bf45c1530a11d338a38e099",
+    "file": "nox-left.webp",
+    "sha256": "9c7c47d45d7a8082c727fb5b79b95b8ce9ee44ef8eafd6c5dab2580b177be5c3"
+  },
+  "seaside/nox-right.png": {
+    "source": "450a7b36b94ce5ada368f5e123ef252f5802c1f4d3759f4ad79073204fa0786a",
+    "file": "nox-right.webp",
+    "sha256": "32d694557ad5802611a6056c3184efc2f86e96ba0fd196601ac7b38967d42c44"
+  },
+  "seaside/nox-side.png": {
+    "source": "c08c57e120c84ddcdd9e3e5d7c3ecdeb80e3ba1d97973200151a1814fd6756fa",
+    "file": "nox-side.webp",
+    "sha256": "a005e0c93fc4068f4bda180b6c452d963eb7de442342b0397c7b38be61e4dde9"
+  },
+  "seaside/nox-smile.png": {
+    "source": "48732776e15c2b9688600d4587a3c48f6aa79177e4a3435d03e6cadef03db00b",
+    "file": "nox-smile.webp",
+    "sha256": "c430bfbe0d52d0087ca633f5ce6c454618aebdc81114773df30b7967385d7d2b"
+  },
+  "seaside/nox-worried.png": {
+    "source": "75aafc2ca498cdd3b80001f1de1983d0aca8f13142bb6bd405d9f1d859960a1c",
+    "file": "nox-worried.webp",
+    "sha256": "5ae360a7f30e2824d77124a2bf807655a8fa4265c9d514614c0109bffb6fddbb"
+  },
+  "seaside/nox-wound-left.png": {
+    "source": "cc0d2ec3da5b9ffca306ee94d37d2cb95a7c1570420abfc7c2013016caa072f1",
+    "file": "nox-wound-left.webp",
+    "sha256": "18cd28cf1901f055776dbf485897707a938a12a29a2e427696418c79bd84b977"
+  },
+  "seaside/nox-wound-right.png": {
+    "source": "526eadf3ef32084768e7bb55fc9dd6656f572582c7c277df1fe57c3b12238f2a",
+    "file": "nox-wound-right.webp",
+    "sha256": "08af71fee3ef4f0b932bcae8fa455befff444dd852265913d549191bb4b78b6a"
+  },
+  "seaside/nox-wound-side.png": {
+    "source": "ac4a47bfd653bfbde28606cef84e677e04f7cb51310740ded4c0dc172697fdf8",
+    "file": "nox-wound-side.webp",
+    "sha256": "59dfa6809f9aa3a6df9d576098852834a5836ff248116c9d14e2ad5220c21f5e"
+  },
+  "seaside/nox-wound-smiling-full.png": {
+    "source": "8a96298a0b859b0ddcf7cf15df5a77759d33747952d2ff83e965bab68a3828ef",
+    "file": "nox-wound-smiling-full.webp",
+    "sha256": "c03edb6b7fdf9530d591e05ce97cbb04eb79a407dd04651629635fd37238a29d"
+  },
+  "seaside/nox-wound-worried.png": {
+    "source": "e7741410326f42ddd54047bc8fc1712aba645d3d8ebbbc4f1b9e8969e262eda3",
+    "file": "nox-wound-worried.webp",
+    "sha256": "3860e4f8f1c582044c723e87255704d57f853fed9cdb32b13878431f2768f65b"
+  },
+  "seaside/nox-wound.png": {
+    "source": "a375c8c2056c425e2020b4c313756297985c3eff831003b9c4e0f7a0ca029636",
+    "file": "nox-wound.webp",
+    "sha256": "3ac0474e10ed260ff11fd347206032deb0b970767a84357d28b24d9e867e9426"
+  },
+  "seaside/nox.png": {
+    "source": "393ca4eacf3eb2781bbe17700afe34af4618a979b9db59570b6e0f0831dbcaba",
+    "file": "nox.webp",
+    "sha256": "d10c7c1d6f13bac54c37f98507069d4eaceac184d4beb6d73faaba362632f815"
+  },
+  "seaside/page.png": {
+    "source": "5672ebe4a9e1233e29272bf78348c1443f41b7d90b5e4597ba0025ef214004d2",
+    "file": "page.webp",
+    "sha256": "2da0667306737bf86ab86e2b3b79ecafe6cdead9ea4d4a0c54ef196e4f47e117"
+  },
+  "seaside/paper.png": {
+    "source": "026185ce009aeb7f0ede4130e537b17fa661fcbdefe4a4b2bccafd98ba6d20a8",
+    "file": "paper.webp",
+    "sha256": "a3304284baa6c863d43644b2811c0ddba2c6230a5842747de00938eee733c6aa"
+  },
+  "seaside/pc.png": {
+    "source": "2f3b0a3cf83cd226397b91ff67c4a3c0990b3527f4e82fb52c05100b554da044",
+    "file": "pc.webp",
+    "sha256": "270887e9d4cb435152dbecd3b7d0118bc28378649cee8c462c78b356f9035119"
+  },
+  "seaside/pharmacist-female.png": {
+    "source": "66c5313d0cb90c89b1718961ba9de8d10d821d3d1fd1c02609500b4267f3e450",
+    "file": "pharmacist-female.webp",
+    "sha256": "628d073fb1cf83abda4cd1cb3afa9490f131875e1859e115f039c97d864ef5a0"
+  },
+  "seaside/pharmacist-male.png": {
+    "source": "7631b429e0766e30603bbb02fc608739272d32c821fd610d510ba4a115edc5fc",
+    "file": "pharmacist-male.webp",
+    "sha256": "77c7d0d9ee27392ab395624c9d8a603941ef1f3a7c83313792a51e8fb5f3dbae"
+  },
+  "seaside/pipette.png": {
+    "source": "fa526c8ff3598def646a38ce66a6af0218b751f7b2271cdde43ced08f39d2697",
+    "file": "pipette.webp",
+    "sha256": "71466c2a3bfd4594cba991375c58f90292f27874cace1a197b6a58f788deffdb"
+  },
+  "seaside/printer.png": {
+    "source": "5e412345bcc42b1a8703f089ab0ca86d34740eb64fdf000ffab8e0e20c556977",
+    "file": "printer.webp",
+    "sha256": "1bfe57d6a79416d57d27178c369cdfa86bd8baeb9527d4bb0a4f4ce7d868c529"
+  },
+  "seaside/report.png": {
+    "source": "36dead845046518e221789948b4599bda7a713cd45e9c4a633ef1042571e551a",
+    "file": "report.webp",
+    "sha256": "949d9a894721092355c353ce2b54a5a8bdbe19f45d991f26bd4e44f7e0097272"
+  },
+  "seaside/restore.png": {
+    "source": "135ca23e7561641ed48ff5522073691ba5869f1aaaa16945c3fe930724f042e4",
+    "file": "restore.webp",
+    "sha256": "51404fbd41ce8d1e9d16a9d11d48a3b99cae5f036f6c445628e59dab97019bce"
+  },
+  "seaside/senses.png": {
+    "source": "71e467d6f56e00d52ee93f1b7d8a0c8459e092b0c46f7c3fedeca4246770e842",
+    "file": "senses.webp",
+    "sha256": "1bcec720dbbddc3ee7adbec0a093fcbd5a1de0935b08f3ed0b65057349546e50"
+  },
+  "seaside/shelves.png": {
+    "source": "11655ed63614d2e5dc633754ab37436faac5ece2ab65866b3122447a8ce0dfb8",
+    "file": "shelves.webp",
+    "sha256": "10589fa414b5403d321958fd1c3cf6852f41660821f2b50232e6c332942f594f"
+  },
+  "seaside/shoes.png": {
+    "source": "e6fb4bedc5522eca8b34028eeae01aad1f421f1f9522e6f89a64f04e143b2402",
+    "file": "shoes.webp",
+    "sha256": "7f73a9dad082e2aa4f2b6b423cd433e0e26d1f6ed55c20abe5181e6a4fef1d3b"
+  },
+  "seaside/side-door.png": {
+    "source": "d9f19ac2faf48ed26bad80862333eeb4ccc8f54f720056728b0f2c5636d95687",
+    "file": "side-door.webp",
+    "sha256": "ee44bf8224258fb0578631fe81853ae6246a4aa4f712640bf901fef108c1cdde"
+  },
+  "seaside/smoke.png": {
+    "source": "a18688dae3c2f391c4371750fe8b8bd8e61a45bfe4b36dfdd2fb08583dc2bbd7",
+    "file": "smoke.webp",
+    "sha256": "7296a1a48fe6e9b7c39fd56fd886e9598147fdf19d134d52784a510a15467742"
+  },
+  "seaside/staff.png": {
+    "source": "cc971fed8f90ab672378c12aec46342ece7845db0853d28b1332ca718d7578e8",
+    "file": "staff.webp",
+    "sha256": "8bcfee962be315d4145f4023d6a7d58d30706845ac2b9dd148d57784fb4ec927"
+  },
+  "seaside/town.png": {
+    "source": "05e16caea459f027524093944d438f556b051365e677e037112e96eb0168b91a",
+    "file": "town.webp",
+    "sha256": "1f9383ef44d9328c5aef3aa93eb2f3d56c7fcb2bf174a84e70effe90d1e18372"
+  },
+  "seaside/vitality.png": {
+    "source": "c154de8bd2f7dc2ba91b7fc21616a9f6941cf197725fc767f878d17eaaa4e08c",
+    "file": "vitality.webp",
+    "sha256": "ae9e352517a5fa1d953ecddb023b98ce94d5d7afb110d387f3bc1eab01316e7d"
+  },
+  "seaside/vitra-spec-happy.png": {
+    "source": "5a73989f43332bd98c125611e671c712bb29880e6f99051e26edb5b1870731f1",
+    "file": "vitra-spec-happy.webp",
+    "sha256": "046cc7bf25599855a59592032d9f7d387f5f3fe0ef6335dc4e4b6492d677e556"
+  },
+  "seaside/vitra-spec-neutral.png": {
+    "source": "ad8e2cffed50063bef5a288f2f5fae03ed983ada6f0dac814f5809bd37f7f252",
+    "file": "vitra-spec-neutral.webp",
+    "sha256": "fd0390905ebce1f105818fd735b85793cc74990feb857cbebe7056898bb53171"
+  },
+  "seaside/vitra-spec-pointing.png": {
+    "source": "eea7a8b737e9dc5ef41e2841e1105493f7709cb9359b2c7cb9d27fe1af69985f",
+    "file": "vitra-spec-pointing.webp",
+    "sha256": "0918595f322059d2d6ef66033ed0a647c77f74be1d3656d79a1d189c4a2ee8fa"
+  },
+  "seaside/vitra-spec-sad.png": {
+    "source": "a8c40e01f6cdf380bf9c914458446324195d2d748a7f07321344ae9838089dd2",
+    "file": "vitra-spec-sad.webp",
+    "sha256": "e905b70f5e7b3d09dda058b9bbcdac25efacef0864367229cd3a6dbd04837f91"
+  },
+  "seaside/vitra-spec-worried.png": {
+    "source": "9334797366ad134eee1d5c6c487a600860743b9af6879377d486ed6940a7267f",
+    "file": "vitra-spec-worried.webp",
+    "sha256": "39e5b71fc8ce023cddf6c55481bd28427363c3f8efcc6dd3a7d4a5e6d63d4776"
+  },
+  "seaside/zero.png": {
+    "source": "ca26f58a38a0f23ea0af7531c84a998ed80f350f1733ff22b759931c3598c63d",
+    "file": "zero.webp",
+    "sha256": "4970492a81b6a989630bd13324ae6d9cdc4c4543dfa5e6ce22f4af8a7a53ff0f"
+  }
+}

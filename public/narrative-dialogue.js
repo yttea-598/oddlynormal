@@ -1,6 +1,6 @@
 // 玩家点击可先展开整句，再次点击继续。连续台词不反复淡入/淡出框体。
 window.NarrativeDialogue=(()=>{
- const box=document.querySelector('#dialogue');document.body.append(box);box.innerHTML='<button id="conversation-next" type="button"><span id="conversation-speaker"></span><span class="conversation-text"><span id="conversation-measure" aria-hidden="true"></span><span id="conversation-line" aria-hidden="true"></span></span><small id="conversation-continue">点击继续 ▸</small></button>';
+ const box=document.querySelector('#dialogue');document.body.append(box);box.innerHTML='<button id="conversation-next" type="button"><span id="conversation-speaker"></span><span class="conversation-text"><span id="conversation-measure" aria-hidden="true"></span><span id="conversation-line" aria-hidden="true"></span></span><small id="conversation-continue">轻点任意处继续 ▸</small></button>';
  const button=box.querySelector('button'),speaker=box.querySelector('#conversation-speaker'),line=box.querySelector('#conversation-line'),more=box.querySelector('small');
  let text='',characters=[],cursor=0,timer=null,resolveLine=null,opening=false,typing=false,visibilityAnimation=null,visibilityVersion=0;
  let endOnReveal=false;
@@ -13,7 +13,7 @@ window.NarrativeDialogue=(()=>{
  function reveal(){
   GameClock.clearTimeout(timer);timer=null;cursor=characters.length;line.textContent=text;typing=false;
   if(endOnReveal){more.hidden=true;finishPage();return}
-  more.textContent='点击继续 ▸';more.hidden=false;
+  more.textContent='轻点任意处继续 ▸';more.hidden=false;
  }
  function tick(){if(cursor>=characters.length){reveal();return}line.textContent+=characters[cursor++];if(endOnReveal&&cursor===characters.length){reveal();return}timer=GameClock.setTimeout(tick,26)}
  async function showPage(entry,{host=document.body,advanceOnReveal=false}={}){
@@ -28,7 +28,7 @@ window.NarrativeDialogue=(()=>{
   box.dataset.kind=entry.speaker==='player'&&entry.text.startsWith('（')?'thought':'speech';
   endOnReveal=advanceOnReveal;
   const wasHidden=box.hidden;opening=wasHidden;button.disabled=false;text=entry.text;characters=Array.from(text);cursor=1;typing=true;line.textContent=characters[0];box.querySelector('#conversation-measure').textContent=text;
-  speaker.textContent=speakerName(entry);
+  box.dataset.voice=entry.speaker;speaker.textContent=speakerName(entry);
   speaker.style.fontSize=Array.from(speaker.textContent).length>8?'clamp(17px,1.7vw,23px)':'';
   button.setAttribute('aria-label',speaker.textContent+'：'+text+(endOnReveal?'':'。点击继续'));more.textContent='';more.hidden=true;
   const completed=new Promise(resolve=>resolveLine=resolve);
@@ -82,7 +82,7 @@ window.NarrativeDialogue=(()=>{
   GameClock.clearTimeout(timer);timer=null;opening=false;typing=false;
   text=format(entry);characters=Array.from(text);cursor=characters.length;
   box.dataset.entry=entry.id||'';box.dataset.kind='thought';box.dataset.passive='true';
-  speaker.textContent=speakerName(entry);
+  box.dataset.voice=entry.speaker;speaker.textContent=speakerName(entry);
   line.textContent=text;box.querySelector('#conversation-measure').textContent=text;
   more.hidden=true;button.disabled=true;button.setAttribute('aria-label',speaker.textContent+'：'+text);
   if(box.parentNode!==document.body)document.body.append(box);box.hidden=false;

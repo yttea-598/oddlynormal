@@ -1,0 +1,171 @@
+/* The five workstations keep their existing controls, hit areas, timings and live text. */
+#dispensary .stock-body .mixing.has-apparatus button.dose-apparatus{
+ pointer-events:auto;
+}
+#dispensary .mixing .dose-apparatus .dose-art{
+ width:auto; height:100%; aspect-ratio:174/310; inset:0 auto 0 50%; translate:-50% 0;
+ background:url('seaside/oat-dose.svg') center/contain no-repeat!important;
+}
+#dispensary .mixing .dose-art .pipette-art{
+ position:absolute;inset:0 37.356% auto;width:25.288%;height:47.097%;transform-origin:50% 45%;filter:none;
+ background:url('seaside/oat-pipette.svg') center/contain no-repeat;
+}
+#dispensary .mixing .dose-apparatus .dose-art::after{
+ content:'';display:block;position:absolute;left:37.9%;top:19.6%;width:24%;height:3.5%;border-radius:40%;
+ background:linear-gradient(#dbaa77,#a87548 70%,#875335);
+}
+#dispensary .mixing .dose-art .dose-vial{
+ position:absolute;inset:auto auto 10.15% 29.4%;transform:none;translate:none;width:41.2%;height:31.5%;
+ background:none;filter:none; border-radius:0 0 34% 35%/0 0 6% 6%;
+}
+#dispensary .mixing .dose-vial .vial-liquid{
+ inset:auto 0 0 0; width:100%;height:var(--level);border-radius:20% 20% 0 0/3px 3px 0 0;
+ background:color-mix(in srgb,var(--ink) 79%,#957052);mix-blend-mode:normal;box-shadow:inset 0 3px 0 #fff0cd50;
+}
+#dispensary .mixing .dose-vial .vial-ticks{
+ display:block; inset:0 4% 0 auto;width:31%;
+ background:repeating-linear-gradient(to bottom,#fff0d8 0 max(1px,.26dvh),transparent max(1px,.26dvh) 20%);
+ filter:drop-shadow(0 1px .7px #5e3b30);
+}
+#dispensary .mixing .dose-art .vial-max{inset:56% auto auto 74%;font-size:max(11px,calc(var(--u)*.95));}
+#dispensary .mixing .falling-drop{left:50%;translate:-50% 0;top:45%;width:4.6%;height:4%}
+@media(prefers-reduced-motion:no-preference){
+ #dispensary .mixing .dispensing .pipette-art{animation:oat-squeeze .27s ease-out}
+ #dispensary .mixing .dispensing .falling-drop{animation:oat-drop .28s ease-in}
+}
+@keyframes oat-squeeze{45%{transform:scale(.94,.955)}}
+@keyframes oat-drop{0%{opacity:0}12%,84%{opacity:1}100%{opacity:0;transform:translateY(370%)}}
+
+/* Matte brass spirit lamp. The flame is attached to the wick at (220,410). */
+#dispensary .bench-body .heat-zone{pointer-events:auto;cursor:pointer}
+#dispensary .heat-zone .heater-illustration{aspect-ratio:440/600;max-width:100%;max-height:100%;width:auto;
+ filter:drop-shadow(.12vw .2vw .2vw #48292142)}
+#dispensary .heat-zone .heater-illustration>img{image-rendering:auto;object-fit:fill}
+#dispensary .heat-zone .heater-illustration>.burner-flame{
+ position:absolute;inset:57% auto auto 44.09%;width:11.82%;height:12%;clip-path:none;
+ transform-origin:50% 94%;transform:scale(.76,.67);animation:none;image-rendering:auto;
+ background:url('seaside/oat-flame.svg') center/100% 100% no-repeat;transition:transform .16s;
+}
+#dispensary .heat-zone.burning .heater-illustration>.burner-flame{transform:scale(1)}
+@media(prefers-reduced-motion:no-preference){
+ #dispensary .heat-zone.burning .heater-illustration>.burner-flame{animation:oat-burn .46s ease-in-out infinite alternate}
+}
+@keyframes oat-burn{from{transform:scale(.96,.93) rotate(3deg)}to{transform:scale(1.06,1.03) rotate(-2deg)}}
+#dispensary .heat-zone .thermometer{
+ margin-left:0;width:calc(5.55 * var(--u));border-radius:calc(1.2 * var(--u));
+ border:solid calc(.36 * var(--u)) #dfc09d;outline:1px solid #946347;
+ background:linear-gradient(#af5545,#d39572 39%,#c4a38b 57%,#81979c 85%,#607d8a);
+ box-shadow:inset 0 2px 5px #613a3e66,0 .26vw .2vw #401e1966
+}
+#dispensary .heat-zone .thermometer:focus-visible{outline:2px dashed #fff1d4;outline-offset:.3vw}
+#dispensary .thermometer .thermo-rail{
+ display:block;width:22%;right:6%;background:repeating-linear-gradient(to top,transparent 0 calc(10% - 2px),#f6e4c6bf calc(10% - 2px) 10%);
+}
+#dispensary .heat-zone .thermometer .safe-band{
+ border-radius:.35vw;background:#77a875!important;border:2px solid #c2d3a2!important;
+}
+#dispensary .heat-zone .thermometer .heat-needle{
+ height:max(4px,.76dvh); left:-19%;width:138%;background:#fff5df;translate:0 50%;border-color:#69412c
+}
+#dispensary .heat-zone .heat-needle::before{display:none}
+#dispensary .process-body progress{
+ margin:0;border-color:#e4c4a0;appearance:none;box-shadow:0 .14vw .2vw #4727184a;
+}
+#dispensary .process-body progress::-webkit-progress-bar{background:#58362b}
+#dispensary .process-body progress::-webkit-progress-value{background:#e9c695}
+#dispensary .process-body .temperature-safe+progress::-webkit-progress-value{background:#a5c18c}
+
+/* Existing SVG viewBox, animated path and liquid mask in brew-finish.js are intentional. */
+#dispensary .drain-station svg.drain-glass{filter:drop-shadow(.11vw .19vw .12vw #4e291933);image-rendering:auto}
+#dispensary .drain-station svg.drain-glass image{image-rendering:auto}
+#dispensary .drain-glass .drain-pool{fill:#ce8652;opacity:.94}
+#dispensary .drain-glass .filter-drop{fill:#efb572}
+#dispensary .drain-glass .drain-target{filter:drop-shadow(0 1px 1.6px #423b29)}
+#dispensary .drain-glass .drain-target circle:first-child{stroke:#beedaa;stroke-width:5;fill:#79b67452}
+#dispensary .drain-station[data-flow=warn] .drain-target circle:first-child{stroke:#ffc39d;fill:#ce634846}
+#craft-tutorial .tutorial-demo[data-demo=drain] .demo-drain{cx:211px;cy:68px}
+@media(prefers-reduced-motion:no-preference){
+ #craft-tutorial .tutorial-demo[data-demo=drain] .demo-drain{animation-name:oat-demo-drain}
+}
+@keyframes oat-demo-drain{0%,14%{transform:translate(0,0)}86%,100%{transform:translate(85px,180px)}}
+
+/* The plunger advances with the original note counter. The cork starts seated on the rim. */
+#dispensary .seal-bench .seal-bottle{
+ aspect-ratio:286/292;position:relative;background:url('seaside/oat-cork-press.svg') center/contain no-repeat;
+ filter:drop-shadow(.1vw .14vw .13vw #522a1d55);
+}
+#dispensary .seal-bottle .seal-stopper{
+ background-image:url('seaside/oat-cork-ram.svg'); clip-path:none;transform:translateY(calc(.74 * var(--pressed,0px)));
+ transition:transform .17s ease-out;
+}
+@supports (transform:translateY(calc(1% * tan(atan2(1px,2px))))) {
+ #dispensary .seal-bottle .seal-stopper{transform:translateY(calc(6.85% * tan(atan2(var(--pressed,0px),18px))))}
+}
+#dispensary .seal-bottle .seal-neck{
+ display:block;position:absolute;inset:55.7% auto auto 25.62%;translate:none;width:48.75%;height:26.2%;border:0;
+ border-radius:45% 45% 14% 14%/7% 7% 20% 20%;background:linear-gradient(#e4af68,#c18345 50%,#b7753f);
+ box-shadow:inset 0 .42dvh #f8ca85;
+}
+#dispensary.oat-teal-liquid .seal-bottle .seal-neck{background:linear-gradient(#719991,#517e75,#406961);box-shadow:inset 0 .42dvh #a3bcb0}
+#dispensary .seal-bottle .seal-glass{background-image:url('seaside/oat-cork-glass.svg');clip-path:none}
+#dispensary .cork-station .seal-track{
+ background:linear-gradient(#543329,#654137);border-color:#d3a67f;border-radius:.8vw;
+ box-shadow:inset 0 .3vw .55vw #3e291e56,0 2px 3px #43241e5e
+}
+#dispensary .seal-track .seal-zone{background:#7f9e77;border-color:#bece9e}
+#dispensary .seal-note{background:#f8e3c2;color:#60372b;border:1px solid #a46b47;
+ box-shadow:0 .17vw #9d6947,0 .24vw .16vw #432c2377;border-radius:.32vw;font-size:max(12px,calc(1.25 * var(--u)));padding:.32em .58em}
+#dispensary .seal-track .seal-sustain{background:#ddb388;height:max(6px,1.14dvh);border-radius:5px}
+html[data-art] body #dispensary .bench-body .seal-keys button[aria-pressed=true]:not(.pipe-cell,.dose-apparatus,.specimen-tag,[data-act=pick]){
+ background:#cfb78c!important;translate:0 3px;box-shadow:inset 0 2px #ad875f!important
+}
+
+/* Paper labels retain the exact ink, border style, symbol, number and orientation. */
+html[data-art] body #dispensary .bench-body .label-station .specimen-tag{
+ border-width:clamp(3px,.29vw,5px)!important;border-style:var(--border)!important;border-color:var(--tint)!important;
+ background:#efdab7 url('seaside/ledger.png') 50% 68%/240% 420% no-repeat!important;
+ color:#493327!important;box-shadow:0 .16vw #b58a63,0 .28vw .27vw #4427195c!important;
+ border-radius:.32vw!important;outline-offset:3px;gap:.14vw;transition:translate .13s;
+}
+#dispensary .bench-body .label-station .specimen-tag>small,
+#dispensary .bench-body .label-station .specimen-tag span{line-height:1.16}
+#dispensary .bench-body .label-station .specimen-tag small{color:#5e4235}
+#dispensary .bench-body .label-station .specimen-tag :is(strong,b){color:var(--tint);line-height:1}
+#dispensary .bench-body .label-station .label-reference .specimen-tag{width:clamp(91px,12vw,210px)}
+#dispensary .bench-body .label-station .specimen-tag:focus-visible{outline:2px solid #fff2dc}
+#dispensary .bench-body .label-station .label-packed img{image-rendering:auto}
+@media(max-height:530px){
+ #dispensary .bench-body .label-station .specimen-tag{padding:.1em .15em!important;min-height:35px}
+ #dispensary .bench-body .cork-station .seal-keys{padding-top:.15em}
+}
+@media(prefers-reduced-motion:reduce){
+ #dispensary .seal-bottle .seal-stopper,#dispensary .heat-zone .heater-illustration>.burner-flame{transition:none}
+}
+#dispensary .cork-station .seal-keys{width:100%;padding-top:.2em}
+#dispensary .cork-station .seal-keys button[data-key]{flex:0 0 3.8em}
+#dispensary .cork-station .seal-keys button[data-key=Space]{flex-basis:6em}
+#dispensary .label-station .label-reference .specimen-tag::after{
+ content:'';display:block;position:absolute;inset:-14% auto auto 32%;width:36%;height:19%;pointer-events:none;
+ background:#a05145eb;transform:rotate(-2.5deg);border-inline:2px dashed #ecc2a5aa;
+}
+#dispensary .label-station .label-tray .specimen-tag span{min-width:0}
+@media(max-width:930px){
+ html[data-art] body #dispensary .bench-body .label-station .specimen-tag{padding:.08em .14em!important;gap:0}
+ #dispensary .bench-body .label-station .specimen-tag span{font-size:clamp(9px,1.22vw,11px)}
+}
+
+/* Keep the wick, moving liquid and pressure plate registered in narrower game windows. */
+@media(max-aspect-ratio:8/5) {
+ #dispensary .mixing .dose-apparatus .dose-art{height:min(100%,20.2vw);top:auto;bottom:0}
+ #dispensary .heat-zone .heater-illustration{height:min(96%,43vw)!important}
+}
+@media(max-aspect-ratio:6/5){
+ #dispensary .heat-zone .heat-apparatus{align-items:center}
+ #dispensary .bench-panel .stock-body .mixing.has-apparatus .dose-controls{column-gap:.8vw}
+ #dispensary .bench-panel .stock-body .mixing.has-apparatus .dose-controls>div{gap:.45vw}
+ html[data-art] body #dispensary .bench-body.stock-body .mixing .dose-controls button:not(.pipe-cell,.dose-apparatus,.specimen-tag,[data-act=pick]){
+  padding-inline:.6em!important;
+ }
+ #dispensary .drain-station .drain-readout{top:0}
+ #dispensary .drain-station svg.drain-glass{margin-top:5%;height:95%}
+}

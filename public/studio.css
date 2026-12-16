@@ -1,0 +1,134 @@
+/* 海风药局，全章共用的印刷件和随身物品。 */
+:root[data-art=gouache]{
+ --clinic-paper:url('seaside/frame-paper.png');--clinic-ink:#56332b;--ui-ink:#56332b;
+ --button-paper:#fff0cf;--button-rim:#965838;--button-ink:#68382b;--ink-blue:#34455a;
+ --hud-size:clamp(36px,5.9dvh,64px)
+}
+html[data-art=gouache] body :is(.pixel-button,.title-panel button,#resume-game,#dose-decision button,.item-paper button,#work-guide button,.scene-back,.corner-back,.item-reader-close,#cabinet-unlock,.inventory-close,#close-modal,.game-skip,.ch2-button,.map-close,button[data-scene-back],#register-back,#computer-back,#dispensary [data-act=close],#menu-actions button,.tutorial-paper button,.dialogue-choice,.mail-controls button,#pause-screen button,#dialogue-journal header button,#history-player header button,.name-fields button,.story-button,.menu-button,.inventory-tab,[data-return],#inventory-panel header button,.guide-book button,#pixel-settings button,#modal button,#close-modal,.ch3-button){
+ border-image:none!important;border:1.8px solid var(--button-rim)!important;border-radius:.58rem!important;outline:0;
+ box-shadow:0 2px 0 #65351f8c,inset 0 -3px #e7bd7c55!important;background:var(--button-paper)!important;color:var(--button-ink)!important;clip-path:none!important;text-shadow:none!important;filter:none!important;
+}
+html[data-art=gouache] body :is(.pixel-button,.game-skip,.ch2-button,.scene-back,.title-panel button,.corner-back,#menu-actions button,.tutorial-paper button,.mail-controls button,[data-scene-back],#register-back,#computer-back,#dispensary [data-act=close]):enabled:hover{background:#ffdc9b!important}
+body :is(#dispensary [data-act=close],#computer-back,#register-back,.scene-back,[data-scene-back],.corner-back){padding:7px 15px!important}
+body :is(#dispensary [data-act=close],#computer-back,#register-back,.scene-back,[data-scene-back],.corner-back)::before{color:var(--button-ink)!important;text-shadow:none!important;background:none!important;border:0!important;box-shadow:none!important}
+html[data-art] body button:focus-visible{outline:2px solid #e3a44e!important;outline-offset:2px}
+html[data-art] body button{caret-color:transparent}
+html[data-art=gouache] body :is(.title-actions,.title-links) button{border-radius:14px!important}
+#game-menu .menu-heading{display:flex;align-items:center;gap:clamp(8px,.95vw,18px);padding:0;background:none;box-shadow:none}
+html[data-art=gouache] body :is(#game-menu #journal-open,#game-menu #menu-toggle,#clinic-map-button,.map-room-visit button[data-open-map],#inventory-hud #inventory-bag,#inventory-hud #clinic-mail){
+ min-width:0!important;min-height:0!important;height:var(--hud-size)!important;width:var(--hud-size)!important;padding:0!important;margin:0!important;font-size:0!important;color:transparent!important;
+ background:transparent var(--drawing) center/contain no-repeat!important;border:0!important;border-image:none!important;clip-path:none!important;box-shadow:none!important;outline:0;border-radius:9px!important;
+ filter:drop-shadow(1px 2px 1px #4f28184d)!important;transition:scale .16s ease;cursor:pointer
+}
+#game-menu #journal-open{--drawing:url('seaside/hud-journal.svg');transform:rotate(-5deg)}
+#game-menu #menu-toggle{--drawing:url('seaside/hud-menu.svg')}
+#clinic-map-button,.map-room-visit [data-open-map]{--drawing:url('seaside/hud-map.svg');transform:rotate(-4deg)}
+#inventory-hud #inventory-bag{--drawing:url('seaside/hud-bag.svg')}
+#inventory-hud #clinic-mail{--drawing:url('seaside/hud-mail.svg')}
+#inventory-bag img,#menu-toggle svg,#inventory-bag>svg{display:none!important}
+#inventory-hud #clinic-mail{left:0!important;bottom:calc(100% + 6px)!important}
+#inventory-hud:popover-open{width:var(--hud-size)!important;height:var(--hud-size)!important}
+#inventory-hud #clinic-mail.unread:after{font-size:14px!important}
+html[data-art] body :is(#journal-open,#menu-toggle,#clinic-map-button,#clinic-mail,#inventory-bag,[data-open-map]):hover{scale:1.09}
+#game-menu #menu-actions{background:#ffedcc;border:1px solid #8c4a35;box-shadow:0 4px 12px #52261744;border-radius:14px;padding:5px}
+html[data-art] body #game-menu #menu-actions button{box-shadow:none!important;border:0!important}
+body #clinic-map{border:3px solid #9b5c3f;border-radius:16px;background:#fff0cf;box-shadow:0 3px 18px #55332066}
+body #clinic-map .map-corner{display:none}
+#game-menu svg,#resume-game svg,.medicine-symbol{shape-rendering:geometricPrecision;stroke-linejoin:round;stroke-linecap:round}
+html[data-art] body :is(.journal-page,.pause-message,#inventory-reader .recipe-book,.tutorial-paper,#pixel-settings,#modal,.title-subpage .title-panel){border-image:none!important;border:2px solid #aa7047!important;background:#fff0cf!important;box-shadow:0 4px 12px #69311942!important;border-radius:14px!important}
+#inventory-panel:popover-open{background:#fff0cf;border:2px solid #a56041;color:#5d3327;border-radius:12px;box-shadow:0 5px 9px #47271242}
+#inventory-panel header,#inventory-panel header h2{color:#5d3327}
+/* 监视器与桌面共享同一块显示范围。以屏幕宽度为容器缩放原邮文。 */
+#computer-scene{overflow:hidden}
+#computer-scene .computer-frame{position:absolute!important;inset:50% auto auto 50%!important;width:min(205vw,224dvh)!important;height:auto!important;aspect-ratio:1672/941!important;margin:0!important;transform:translate(-50%,-40.3%)!important;container-type:inline-size}
+#computer-scene .computer-base,.c4-mail-memory .computer-base{display:block;width:100%!important;height:100%!important;object-fit:fill}
+#computer-scene :is(#computer-home,#computer-report,#computer-mail-text),.c4-mail-memory .memory-mail{
+ position:absolute!important;inset:11.6% auto auto 30.4%!important;width:38.7%!important;height:53.1%!important;border-radius:7.6%/9.4%!important;
+ background:#314358!important;overflow:hidden;container-type:inline-size;color:#ffedcf
+}
+#computer-scene #computer-home{background:transparent!important;padding:3.8% 2.6% 2%!important}
+#computer-home .desktop-apps{display:flex;flex-flow:row wrap;gap:2.4cqw}
+#computer-home .desktop-apps button{background:#ffffff0a!important;padding:1.2cqw 2.3cqw;border:1px solid #eed59d55!important;border-radius:1.2cqw;font-size:3cqw!important;min-width:16cqw}
+#computer-home .desktop-apps .desktop-folder-icon{width:10cqw;height:9cqw}
+#computer-home h1{font-size:4cqw!important;color:#ffe4ae}
+:is(#computer-scene,.c4-mail-memory) .mail-sidebar{position:absolute;inset:0 auto 0 0!important;width:23%!important;height:100%;padding:10% 1% 8%;display:flex;flex-direction:column;gap:5.3%;align-items:center}
+:is(#computer-scene,.c4-mail-memory) .mail-sidebar :is(h2,span){position:static!important;width:100%!important;display:block;height:auto;font-size:2.35cqw!important;padding:.25em 0;line-height:1.5;text-align:center}
+:is(#computer-scene,.c4-mail-memory) .mail-copy{position:absolute!important;inset:0 0 0 auto!important;width:77%!important;height:100%!important;padding:4.9cqw 3.6cqw 3.5cqw 3.2cqw!important;background:#ffedcf;overflow:hidden;display:flex;flex-direction:column;box-shadow:none}
+:is(#computer-scene,.c4-mail-memory) .mail-copy .mail-heading{padding-right:4.6cqw!important;min-height:0;flex:none}
+:is(#computer-scene,.c4-mail-memory) .mail-heading h2{font-size:3.16cqw!important;white-space:normal;line-height:1.32}
+:is(#computer-scene,.c4-mail-memory) .mail-heading svg{width:3.2cqw!important;height:3.2cqw!important}
+:is(#computer-scene,.c4-mail-memory) .mail-meta{flex:none;font-size:2.35cqw!important;line-height:1.48!important}
+:is(#computer-scene,.c4-mail-memory) .mail-letter{font-size:2.85cqw!important;min-height:0;overflow-y:auto;line-height:1.55;flex:1;scrollbar-width:thin}
+#computer-scene #mail-attachment{font-size:2.5cqw;padding:1.3cqw;border:1px solid #ba8b6b!important;background:#f4d9ab;border-radius:5px;box-shadow:none;flex-shrink:0}
+#computer-scene #mail-attachment .attachment-label{font-size:2.42cqw;line-height:1.3}
+#computer-scene #attachment-hint{font-size:2.25cqw}
+#computer-scene #mail-close{position:absolute;inset:14.3% auto auto 65%!important;font-size:1.75cqw!important;line-height:1;display:grid;place-items:center;width:1.85cqw!important;height:1.85cqw!important;background:none!important;color:#964939!important}
+#computer-scene #mail-close[hidden]{display:none}
+#computer-scene #mail-close:before{content:'×'}
+#computer-scene #computer-document{clip-path:none!important;position:absolute;inset:11.6% auto auto 39.3%!important;width:29.8%!important;height:53.1%!important;background:#ffedcf;border-radius:0 10% 10% 0/0 9.4% 9.4% 0!important;overflow:hidden;container-type:inline-size}
+#computer-document>img{display:none}
+#computer-scene #computer-document .document-bar{inset:5% 10% auto 5%;width:auto;height:10%;background:none;color:var(--ink)}
+#computer-scene #computer-document h1{font-size:4.2cqw}
+#computer-scene #computer-document #work-guide{inset:17% 3% 5% 5%!important;width:auto;height:auto;padding:.5cqw 1.2cqw 1cqw 0;background:none;font-size:3.55cqw!important;line-height:1.55;overflow:auto;color:var(--ink)}
+#computer-report .computer-report-content{width:100%;height:100%;background:#63524a}
+.c4-mail-memory .computer-frame{left:-45%;top:0;width:191%;height:191%;transform:translateY(-11.5%)}
+.c4-mail-memory{aspect-ratio:1.32!important;max-width:75dvh;container-type:inline-size;background:#2a3441}
+#register-scene .register-frame,.register-frame{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(182vw,184dvh);height:auto;aspect-ratio:1672/941}
+.register-paper{outline:0!important;border:0!important;box-shadow:none!important;padding-inline:0}
+.register-paper :is(th,td){line-height:1.28!important}
+.register-paper h1{margin:0 0 .36em}
+#scene::after{content:'';position:absolute;left:16.54%;top:61.4%;width:15.6%;height:16.9%;pointer-events:none;background:url('seaside/desk-logo.svg') center/100% 100% no-repeat;transform:rotate(-2.1deg);border-radius:9%/14%}
+
+/* 不改病历各栏的文案或读写顺序。 */
+#computer-report .computer-report-content:has(.visit-note){padding:2.25cqw 2.4cqw;background:#34455a}
+#computer-report .computer-report-content>.visit-note{font-size:clamp(13px,2.62cqw,30px);padding:2cqw 3.25cqw 1.6cqw;line-height:1.45;color:#57382f;background:#ffedcf;border-radius:6%/8%;border:0}
+#computer-report .visit-sign .record-nav{font-size:.96em}
+#computer-report .visit-heading{padding:0 .35em .5em}
+#computer-report .visit-details{padding-left:1em}
+#computer-scene .mail-letter:not(.department-letter){font-size:3.04cqw!important}
+#computer-scene .mail-letter p{margin-bottom:.72em}
+#computer-scene .mail-copy .mail-meta{padding:.7em 0}
+#computer-scene .mail-heading h2{font-size:3.38cqw!important}
+#computer-scene .mail-controls{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.6em;font-size:2.25cqw}
+#computer-scene .mail-controls[hidden]{display:none}
+#computer-scene .mail-controls button{font-size:2.56cqw}
+#computer-scene .mail-formula img{max-width:100%;max-height:4em}
+#computer-scene .mail-formula{gap:.3em}
+.c4-mail-memory .computer-frame{width:242%;height:179%;left:-70.5%;top:-18.8%;transform:none}
+.c4-mail-memory .memory-mail{container-type:inline-size}
+.c4-mail-memory .memory-mail .mail-letter{font-size:2.6cqw!important}
+.c4-mail-memory .memory-mail .mail-formula{gap:.3em}
+#computer-scene .computer-frame .mail-letter,.register-paper,#computer-scene .computer-frame #work-guide{scrollbar-color:#d2ab7c transparent}
+#inventory-reader .assay{width:min(84vw,700px);border:2px solid #90503b;background:#ffedcc!important;border-radius:11px;border-image:none!important;box-shadow:0 4px 15px #4b271c42}
+#inventory-reader .assay::before{content:'';display:block;float:right;width:27%;aspect-ratio:1.45;margin:1em 0 .6em 1.8em;background:url('seaside/analyzer.png') center/contain no-repeat}
+#inventory-reader .assay .assay-samples{clear:both}
+#inventory-reader .recipe-book{color:#5f392c;background:#fff0d1!important}
+#inventory-reader .recipe-book .recipe-rule{background:#f2d8aa;border:0;border-radius:8px}
+#inventory-reader .recipe-book :is(h1,h2,h3){color:#843e2b}
+#inventory-reader .recipe-book .recipe-base{background:#ffe8bf;border-radius:7px;border-color:#dfb883}
+#inventory-reader .recipe-book img{object-fit:contain;filter:none}
+#inventory-reader .recipe-book .recipe-aux li{background:none}
+#inventory-reader .recipe-book .recipe-heading{border-color:#bc8e6b}
+#inventory-reader .item-paper .recipe-aux-bottle{filter:none}
+html[data-art] body :is(#inventory-panel .inventory-card,#inventory-reader .item-paper button,.ch3-paper button,.old-analyzer button,.c4-actions button,.title-bottom button,.save-slot-actions button,.save-confirm button,#craft-tutorial button,.ch2-paper button,.ch2-controls button,.story-prompt button,.title-subpage button:not(.hit)){
+ border-image:none!important;outline:0;border:1.7px solid #ad6e4a!important;background:#ffedc9!important;border-radius:8px!important;box-shadow:0 2px 1px #6c311e55!important;color:#633423!important;clip-path:none!important
+}
+html[data-art] #inventory-panel .inventory-card:hover,html[data-art] #craft-tutorial button:hover{background:#ffdda6!important}
+#inventory-panel .inventory-card :is(strong,small,span){color:#623b2b}
+#inventory-panel .inventory-card img{filter:none}
+#inventory-panel .inventory-empty{color:#754931}
+body :is(#dialogue-journal,#inventory-panel,#inventory-reader,.title-subpage,.ch3-paper,.ch2-paper,.old-analyzer,.old-analyzer-heading,.instrument-module) button:not(.hit):not(.pixel-lock){border-image:none!important}
+body #dialogue-journal .journal-page{color:#573228}
+body #dialogue-journal .journal-page header{border-color:#af744c}
+body .journal-page :is(h1,h2){color:#7a3c28}
+body .journal-page :is(.journal-line,.journal-entry){text-shadow:none}
+#clinic-map .map-room svg,#clinic-map .clinic-floorplan svg,.instrument-module svg{shape-rendering:geometricPrecision;stroke-linejoin:round}
+#clinic-map .map-plaque text{fill:#683522}
+@media(max-aspect-ratio: 1/1){
+ #computer-scene .computer-frame{width:243vw!important;transform:translate(-50%,-39%)!important}
+ #computer-scene #computer-mail-text .mail-letter{font-size:clamp(13px,3cqw,24px)!important}
+ #computer-scene .mail-meta{font-size:clamp(11px,2.4cqw,22px)!important}
+ #computer-scene #computer-mail-text .mail-sidebar :is(h2,span){font-size:clamp(10px,2.3cqw,20px)!important}
+
+}
+

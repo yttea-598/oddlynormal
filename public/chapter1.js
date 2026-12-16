@@ -69,12 +69,12 @@ window.Chapter1 = (() => {
    case 'filing_cabinet':CabinetScene.open();break;
   }
  }
- async function newGame(from='intro'){
+ async function newGame(from='intro',onCovered=()=>{}){
   Clinic.prepare();
   Clinic.warmFor('intro');
   flags.introComplete=true;collectHistory();
   if(from==='intro'){
-  await SceneCurtain.title('第一章');
+  await SceneCurtain.title('第一章',onCovered);
   await StoryPrompt.show([ClinicHistory.title+'已收录至背包，可随时查看。']);
   }
   if(['intro','name'].includes(from)){await NameEntry.open();
@@ -83,7 +83,11 @@ window.Chapter1 = (() => {
   if(['intro','name'].includes(from))window.GameSaves?.chapterEntry(1);
   if(from!=='arrival')await new Promise(resolve=>badge(resolve));
   await NarrativeDialogue.say({id:'clinic-arrival',speaker:'player',text:'这就是我要负责的诊所？看起来已经很久没有人来过了。'});await NarrativeDialogue.hide();
-  ClinicAudio.mail();GameState.setStage('email');await StoryPrompt.show(['你收到一封新邮件。点击背包上方的信封查看。']);document.querySelector('main').inert=false;
+  ClinicAudio.mail();GameState.setStage('email');
+  await StoryPrompt.show(['你收到一封新邮件。点击桌上的电脑查看。']);
+  document.querySelector('main').inert=false;
+  ClinicMap.sync();
+  if(!inHistoryReplay)HudTour.show();
  }
  async function restore(s,{handoff=false}={}){
   Clinic.prepare();

@@ -1,0 +1,128 @@
+/* 本地水粉版。全屏画稿共用浏览器原生取样，保留剧情动画。 */
+@font-face{font-family:Qiu16;src:url('seaside/qiu.woff2') format('woff2');font-display:swap}
+@font-face{font-family:QiuFull;src:url('seaside/qiu.ttf') format('truetype');font-display:swap}
+:root{--paper:#fff0cf;--seal:#ad4934;--ink:#502e26;--round:Qiu16,QiuFull,"PingFang SC",sans-serif}
+html[data-art=gouache] body,html[data-art=gouache] body *{font-family:var(--round)!important;image-rendering:auto!important;font-synthesis:none}
+#clinic-foreground,#register-clip-foreground,#room-antique-cabinet,#mug-handle-fix,.computer-lock-fix{display:none!important}
+#background,.computer-base,.register-backdrop,#cabinet-view,.ch2-scenery,#vitra-seated .vitra-body,.encounter-background{filter:none!important}
+#scene #vitra-seated{translate:none!important;inset:26.2% auto auto 37.5%!important;width:27.4%!important;height:54.3%!important;clip-path:inset(0 0 3.1% 0);filter:none}
+#scene #vitra-seated canvas.vitra-body{position:absolute;inset:0!important;width:100%!important;height:100%!important;transform:none}
+#scene #register-clip-foreground{display:block!important;clip-path:inset(76.9% 45% 18% 48.7%)!important}
+#chapter-two .ch2-ghost,#chapter-three .ch3-nox,#scene .ch3-nox{left:43.7%;width:15.3%;height:28%;bottom:34.8%;object-fit:contain;filter:none}
+#chapter-two .ch2-ghost.at-door{left:42%;width:18%;bottom:35%;height:32%}
+#chapter-two .ch2-ghost.through-wall{left:67%;bottom:37%}
+/* Match the original clue direction in both normal and closeup views. */
+#chapter-three .ch3-nox[src*="nox-wound"]{scale:-1 1}
+body .wound-camera img{width:auto!important;height:155dvh!important;position:absolute;top:-53dvh!important;left:50%!important;transform:translateX(-81%) scaleX(-1)!important;filter:none!important}
+#scene #room-unified-lock{left:85.35%!important;top:36%!important;width:5.9%!important;transform:none;aspect-ratio:1.82}
+#cabinet-scene .cabinet-mounted-lock,#cabinet-scene #lock-wheels.pixel-lock{left:44.5%;top:41.4%;width:10.4%;height:auto;aspect-ratio:1.82}
+#cabinet-scene .cabinet-plane{transform-origin:49.7% 45.9%}
+#cabinet-scene .cabinet-plane.interior{transform:none}
+#cabinet-scene .cabinet-door-hit{top:5%;height:64%;width:9%}
+#cabinet-scene .cabinet-door-hit[data-side=left]{left:27.6%}
+#cabinet-scene .cabinet-door-hit[data-side=right]{right:27.6%}
+#cabinet-scene #cabinet-old-guide{left:49%;top:28%;width:5%;height:16%}
+#cabinet-scene #cabinet-old-guide::before{clip-path:none;border-radius:5px}
+#cabinet-scene #cabinet-file-dropzone{left:36.2%;top:17.2%;width:27.5%;height:47.2%}
+#cabinet-scene :is(#cabinet-file-target,#cabinet-filed-report){left:50.58%;top:48.9%;height:14.57%;width:2.65%}
+body .pixel-lock>.lock-symbols,body #lock-wheels.pixel-lock>.lock-symbols{left:21.7%;width:56.5%;top:21%;height:11%}
+body .pixel-lock>.unified-wheels,body #lock-wheels.pixel-lock>.unified-wheels{left:22.9%;width:54.2%;top:33%;height:40%;gap:6.8%}
+body .pixel-lock .unified-roller{background:none;box-shadow:none}
+body .pixel-lock .unified-roller:after{background:none}
+body .pixel-lock .number-strip span{min-height:0;line-height:1;font-size:6.7cqw}
+#chapter-two .secret-recess{box-shadow:none!important}
+#chapter-two .secret-recess::after{content:none!important}
+/* 选定的挂号单对白、来信气泡、中上方的黑板提示 */
+body #dialogue{width:min(78vw,1060px);bottom:2.6dvh;left:50%;right:auto;transform:translateX(-50%);height:auto;max-height:60dvh;overflow:visible}
+body #dialogue #conversation-next:is(:enabled,:disabled){background:transparent url('seaside/ticket.svg') no-repeat center/100% 100%!important;color:var(--ink)!important;box-shadow:none!important;border:0!important;border-radius:0!important;outline:none!important;padding:4% 5.3% 3% 20.6%;text-align:left;min-height:clamp(111px,11.3vw,158px);text-shadow:none}
+#dialogue #conversation-next::before,#dialogue #conversation-next::after{content:none}
+#dialogue #conversation-speaker{display:flex;flex-direction:column;align-items:center;justify-content:center;left:1.1%;width:15.4%;min-width:0;top:54%;transform:translateY(-50%);padding:0;background:transparent!important;border:0;box-shadow:none;color:var(--seal)!important;font-size:clamp(15px,1.9vw,29px)!important;white-space:normal;text-align:center;line-height:1.08;overflow-wrap:anywhere}
+#dialogue #conversation-speaker:before{content:"";display:block;width:58%;height:clamp(28px,3.8vw,53px);background:url('seaside/stampV.svg') center/contain no-repeat}
+#dialogue[data-voice=Nox] #conversation-speaker:before{background-image:url('seaside/stampN.svg')}
+#dialogue:not([data-voice=Vitra],[data-voice=Nox]) #conversation-speaker:before{content:'✚';width:auto;height:auto;text-align:center;font-size:1.1em;line-height:1.3;background:none}
+#dialogue #conversation-line,#dialogue #conversation-measure{font-size:clamp(16px,1.76vw,26px);color:var(--ink)!important;line-height:1.58;letter-spacing:.012em}
+#dialogue #conversation-continue{font-size:0;color:var(--seal);right:3.1%;bottom:15%}
+#dialogue #conversation-continue:after{content:"▼";font-size:clamp(12px,1.17vw,18px)}
+body #inventory-hud #item-notice[data-mail=true]{bottom:calc(100% + .65rem);left:calc(100% + 8px);height:auto;pointer-events:auto;cursor:pointer;color:var(--ink);border:0;background:transparent url('seaside/mail.svg') center/100% 100% no-repeat;box-shadow:none;padding:.79em 1.38em .79em 1.92em;font-size:clamp(15px,1.36vw,20px)}
+body #scene-task,body #scene-task[data-placement],body #reading-hint[data-scene],body #reading-hint[data-placement],body #story-prompt .smoke-card{background:transparent url('seaside/hint.svg') center/100% 100% no-repeat!important;box-shadow:none!important;border:0!important;color:#fff1cd!important;--smoke-color:#fff1cd;max-width:min(830px,88vw);padding:1em 2.5em;text-shadow:none;font-size:clamp(15px,1.5vw,22px);line-height:1.5}
+body #scene-task,body #reading-hint,body #story-prompt .smoke-card{top:15dvh!important;bottom:auto!important;left:0!important;right:0!important;margin-inline:auto!important;transform:none!important;translate:none!important;width:fit-content}
+body #scene-task:before,body #reading-hint:before,body #story-prompt .smoke-card:before{display:none!important}
+#scene-task .smoke-copy,#reading-hint .smoke-copy{white-space:normal!important}
+#scene-task .hint-emphasis,#reading-hint .hint-emphasis{color:#ffce8e}
+@media(min-width:801px){
+ #computer-scene .computer-frame{position:absolute;left:50%;top:50%;width:min(115vw,195dvh);height:auto;aspect-ratio:1672/941;transform:translate(-50%,-46%);margin:0}
+ #computer-scene :is(#computer-home,#computer-report,#computer-mail-text){position:absolute;inset:9.8% auto auto 19.4%;width:60.9%;height:56.6%;border-radius:3.5%/8%;overflow:hidden}
+ #computer-scene #computer-mail-text{background:#555e54;color:#ffedcf}
+}
+ :is(#computer-scene,.c4-mail-memory) .mail-sidebar{position:absolute;inset:0 auto 0 0;width:23%;padding:6% 1.5%;display:flex;flex-direction:column;gap:6%;align-items:center}
+ :is(#computer-scene,.c4-mail-memory) .mail-sidebar :is(h2,span){position:static;width:100%;height:auto;padding:.15em;display:block;color:#ffedcf;background:none;text-align:center;font-size:1.26cqw}
+ :is(#computer-scene,.c4-mail-memory) .mail-sidebar .side-inbox{background:#af5141;border-radius:.35em}
+ :is(#computer-scene,.c4-mail-memory) .mail-copy{inset:0 0 0 auto;width:77%;height:100%;padding:1.7cqw 2cqw 1.3cqw 1.7cqw;background:#ffedcf;box-shadow:none}
+ :is(#computer-scene,.c4-mail-memory) .mail-copy .mail-heading{padding-right:2.1cqw}
+@media(min-width:801px){
+ #computer-scene #computer-document{clip-path:none;inset:9.8% auto auto 33.4%;width:46.9%;height:56.6%;background:#ffedcf;border-radius:0 4% 4% 0/0 8% 8% 0;overflow:hidden}
+ #computer-document>img{display:none}
+ #computer-scene #computer-document .document-bar{inset:3% 7% auto 5%;width:auto;height:12%;background:none;color:var(--ink)}
+ #computer-scene #work-guide{inset:16% 3% 4% 5%;width:auto;height:auto;padding:.5cqw 1.2cqw 1cqw 0;background:none;font-size:1.46cqw;color:var(--ink)}
+ #computer-scene #mail-close{left:76.5%;top:12.4%;width:2.2cqw;height:2.2cqw;color:var(--seal);background:none;font-size:2cqw;line-height:1}
+ #computer-scene #mail-close:before{content:'×'}
+}
+@media(max-width:800px){
+ body #dialogue{width:95vw;bottom:1.4dvh}
+ #dialogue #conversation-next{padding-block:6% 4%;min-height:93px}
+ #dialogue .conversation-text{max-height:38dvh;overflow:auto}
+ #dialogue #conversation-line,#dialogue #conversation-measure{font-size:clamp(14px,2.4vw,18px);line-height:1.42}
+}
+#story-prompt[open],#story-prompt[data-placement][open]{position:fixed;inset:14dvh 0 auto!important;transform:none!important;margin:0 auto;width:fit-content;max-width:92vw}
+#story-prompt[open] .smoke-card{position:relative;top:0!important;max-width:86vw;min-width:min(370px,80vw)}
+#story-prompt[open] .smoke-card .smoke-copy,#reading-hint .smoke-copy,#scene-task .smoke-copy{color:#fff2d8;text-shadow:none}
+#story-prompt[open] .smoke-card small{color:#ffd19b}
+body #printer-output{left:70.95%;top:87.4%;width:9.64%;height:8.6%;transform:skewX(15deg)}
+#chapter-two .ch2-scenery.clutter-dark-room:after{display:none}
+#chapter-two .ch2-scenery.clutter-dark-room{filter:brightness(.82)!important}
+#chapter-two.research-desk .desk-document:not(.formula-sheet){left:18.3%!important;top:25.3%!important;width:29.5%!important;max-width:29.5%!important;height:67.5%!important;max-height:67.5%!important}
+#chapter-two.research-desk .desk-document.formula-sheet{left:50.4%!important;top:25.3%!important;width:29.8%!important;max-width:29.8%!important;height:67.5%!important;max-height:67.5%!important}
+#chapter-two.research-desk .desk-document{overflow-y:auto!important}
+body #inventory-hud #clinic-mail{background:url('seaside/letter.png') center/contain no-repeat;filter:drop-shadow(1px 2px 1px #51291a4a)}
+#inventory-hud #clinic-mail svg{visibility:hidden}
+#dialogue #conversation-speaker:before{flex:none}
+#dialogue #conversation-next{height:auto}
+#dialogue .conversation-text{height:auto;max-height:40dvh}
+#dialogue #conversation-line{white-space:pre-wrap;word-break:normal}
+#chapter-three .floor-clutter img,#chapter-three .floor-hatch img{object-fit:contain}
+#inventory-hud #item-notice[data-mail=true]:before{content:none}
+
+/* 固定的玻璃棒、火焰、滴管按原画锚定 */
+#dispensary .bench-bubbles{display:none}
+#dispensary .bench-layout .bench-art button.tabletop-dropper[aria-label]{left:34.3%;top:80.8%;width:16.1%;height:9.2%;transform:rotate(-12deg)}
+#dispensary .heater-illustration{aspect-ratio:283/372}
+#dispensary .heater-illustration>.burner-flame{clip-path:polygon(45% 62%,55% 62%,55% 72%,45% 72%);transform-origin:50% 72%}
+#game-menu .menu-heading button,#game-menu #menu-actions button,body #game-menu #journal-open{background:#ffedcd;color:#80402d;box-shadow:inset 0 0 0 2px #ffedcd,inset 0 0 0 3px #d1a473,1px 2px 0 #7740254f;border:2px solid #97583b;border-radius:8px;border-image:none;clip-path:none;text-shadow:none}
+#game-menu .menu-heading button:hover,body #game-menu #journal-open:hover,#game-menu #menu-actions button:hover{background:#ffdfaa}
+#game-menu svg{color:inherit}
+#game-menu .menu-heading button:after,#game-menu .menu-heading button:before{content:none}
+#game-menu .menu-heading button:focus-visible{outline:2px solid #9c4233}
+#game-menu[popover]{overflow:visible}
+#scene:focus,#chapter-two:focus,#chapter-three:focus,.history-advance:focus{outline:none}
+
+/* 开门时沿用原来左边的三个卷宗，玻璃柜的锁扣跟着左门转向。 */
+#cabinet-scene .archive-folder-art{background:url("seaside/cabinet-open.png") 55.40% 57.35%/4104% 692% no-repeat;filter:none}
+#cabinet-scene .cabinet-plane.interior>.cabinet-mounted-lock.pixel-lock{left:24.5%;top:41.6%;transform:perspective(350px) rotateY(67deg) skewY(2deg);transform-origin:center;z-index:2}
+#cabinet-scene .cabinet-image-fade{filter:none}
+#cabinet-scene .cabinet-plane.closeup{transform:scale(3.05)}
+#cabinet-scene .cabinet-previous .filed-copy{left:50.58%;top:48.9%;height:14.57%;width:2.65%}
+#cabinet-scene .pixel-lock>.lock-symbols svg{shape-rendering:geometricPrecision}
+#cabinet-scene .unified-roller .number-strip span:nth-child(3){font-size:7.3cqw;color:#47281b}
+#cabinet-scene .unified-roller .number-strip span{color:#805434}
+#cabinet-scene .cabinet-plane.interior+#cabinet-finish-day{display:none}
+@media(min-aspect-ratio:1/1){
+ #dispensary .bench-layout .bench-panel,#dispensary.has-patient-note .bench-layout .bench-panel{left:48.7%;width:50.4%;top:7.4%;height:89.2%}
+ #dispensary .bench-layout .bench-art button.tabletop-dropper[aria-label]{left:37%;top:82%;width:12.5%;height:8.1%}
+}
+#dispensary .bench-panel,#dispensary .patient-order-note{box-shadow:none;filter:drop-shadow(2px 4px 2px #331f252f);border-image-slice:36 fill;border-image-width:24px}
+body #item-notice:not([data-mail=true]){border:1px solid #ac7750;box-shadow:none;border-radius:7px;background:#5c3c2f;color:#ffeac0}
+body:has(#dialogue:not([hidden])) #item-notice{visibility:hidden}
+
+
+.c4-mail-memory .computer-frame{left:-27.5%;top:-10.5%;width:155%;height:155%}
+.c4-mail-memory .memory-mail{position:absolute;inset:9.8% auto auto 19.4%;width:60.9%;height:56.6%;border-radius:3.5%/8%;overflow:hidden;background:#555e54;color:#ffedcf}

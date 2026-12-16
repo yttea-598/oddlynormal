@@ -1,0 +1,70 @@
+/* 原版底片 1279 × 720 中的有效放映区约 900 × 588。胶片居中，黑边也可点击。 */
+body.history-showing #inventory-hud #item-notice{visibility:hidden}
+#inventory-reader[data-type=history] .item-reader-content{width:100%;height:100%;padding:0;overflow:hidden;grid-template:100% / 100%}
+#inventory-reader[data-type=history] .item-reader-close{z-index:7}
+#title-screen.film-screen{grid-template:100% / 100%;padding:0;overflow:hidden}
+:is(#title-screen.film-screen,#inventory-reader[data-type=history]) .history-stage{
+ --film-width:min(90cqw,128cqh);
+ width:100%;height:100%;min-width:0;min-height:0;aspect-ratio:auto;
+ container-type:size;grid-template:100% / 100%;overflow:hidden;background:#070707;
+ /* 让字幕以整个放映区定位，独立于逐帧滚动的胶片裁切。 */
+ transform:translateZ(0)
+}
+:is(#title-screen.film-screen,#inventory-reader[data-type=history]) .history-frame{
+ width:var(--film-width);height:auto;aspect-ratio:900/588;min-width:0;min-height:0;
+ container-type:normal;overflow:hidden;background:#070707
+}
+:is(#title-screen.film-screen,#inventory-reader[data-type=history]) .history-art{
+ object-fit:cover;object-position:center;
+ mask-image:linear-gradient(90deg,transparent,#000 2.8% 97.2%,transparent),linear-gradient(transparent,#000 3.4% 96.6%,transparent);
+ mask-composite:intersect
+}
+body .history-stage .history-frame::before{
+ content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+ background:radial-gradient(ellipse 69% 69% at center,transparent 52%,#07070736 82%,#070707e0 100%)
+}
+body .history-stage .history-caption{
+ position:fixed;inset:calc(50% + var(--film-width) * 294 / 900 + .7cqh) 5% auto;
+ line-height:1.28;color:#f1efeb;font-size:clamp(14px,min(2.35cqw,3.6cqh),38px);
+ text-wrap:balance;text-shadow:0 1px 2px #080808;pointer-events:none
+}
+body .history-stage .history-advance{z-index:5;width:100%;height:100%;box-shadow:none!important;border:none!important;line-height:1.3;background:none!important;touch-action:manipulation}
+body .history-stage .history-advance span{font-size:clamp(11px,1.04vw,18px);padding:0 .35em;border:0;letter-spacing:.05em;background:none;color:#f8f2e4;text-shadow:0 1px 4px #161212,0 1px 1px #111}
+#title-screen.film-screen>.film-preview-back{z-index:6}
+@media(max-aspect-ratio:13/10){
+ body .history-stage .history-caption{font-size:clamp(15px,min(3.75cqw,3.4cqh),24px);line-height:1.5;top:calc(50% + var(--film-width) * 294 / 900 + min(12px,1.35cqh))}
+}
+@media(max-height:600px) and (min-aspect-ratio:13/10){
+ :is(#title-screen.film-screen,#inventory-reader[data-type=history]) .history-stage{--film-width:min(90cqw,114cqh)}
+ body .history-stage .history-caption{font-size:clamp(13px,3.7cqh,22px)}
+}
+/* 横放的小窗及回放内嵌窗口：把继续提示移到画面上方，给整行字幕留足空间。 */
+@media(max-width:680px) and (max-height:560px){
+ :is(#title-screen.film-screen,#inventory-reader[data-type=history]) .history-stage{--film-width:min(90cqw,114cqh)}
+ body .history-stage .history-caption{top:calc(50% + var(--film-width) * 294 / 900 + 3px);font-size:clamp(12px,min(3.5cqw,3.8cqh),20px);line-height:1.3}
+ body .history-stage .history-advance span{top:3%;bottom:auto;right:50%;transform:translateX(50%);white-space:nowrap}
+}
+
+/* 工作证夹子下方才是纸面，照片保持原比例，不露上下色条。 */
+#inventory-reader .credential-face{inset:30.1% 18% 9%;gap:1.6cqw}
+#inventory-reader .credential-face .badge-clinic{color:#70432e;font-size:4.35cqw;line-height:1.24}
+#inventory-reader .credential-face .badge-photo{height:40cqw;width:40cqw;object-fit:cover!important;outline:0;box-shadow:none;border:1px solid #b88f64}
+#inventory-reader .credential-fields h1{margin-bottom:1.5cqw;font-size:6cqw}
+#inventory-reader .credential-fields dl>div{padding-block:1.6cqw}
+#inventory-reader .credential-fields :is(dt,.badge-number){font-size:3.95cqw}
+/* 窄屏的背包不应盖住对白的姓名和印章。 */
+@media(max-width:700px) and (max-aspect-ratio:6/5){
+ body:has(#inventory-hud:popover-open) #dialogue{bottom:calc(1.8dvh + var(--hud-size) + 9px)}
+}
+@media(max-width:700px) and (aspect-ratio > 6/5){
+ body:has(#inventory-hud:popover-open) #dialogue{width:min(86vw,calc(96vw - 2 * var(--hud-size)))}
+}
+/* 只在底片就绪后显示相应的正文和操作。保留可随时取消的返回键。 */
+[data-loading-art] :is(.computer-frame,.register-frame,.cabinet-frame,.item-reader-content){
+ visibility:hidden!important;pointer-events:none!important
+}
+[data-loading-art] .corner-back:popover-open{visibility:visible!important;pointer-events:auto!important}
+#computer-scene[data-loading-art],#register-scene[data-loading-art],#cabinet-scene[data-loading-art]{background:transparent!important}
+.scene-load-status.detail-wait{position:fixed;z-index:9999;bottom:10%;max-width:90vw}
+/* 关闭后立刻撤销顶层遮罩，避免旧资料仍在下一幕上方淡出。阅读器由 SceneMotion 单独处理。 */
+#inventory-reader,#dialogue-journal:not([open]),#pixel-settings:not([open]),#modal:not([open]),#inventory-panel:not(:popover-open){transition:none}

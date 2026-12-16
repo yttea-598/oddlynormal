@@ -2,7 +2,7 @@
 // Manual slots and chapter openings are independent of the continuing journey.
 window.GameSaves=(()=>{
  const namespace=Chapter2.preview?'crock.saves.preview.v1':'crock.saves.v1';
- const currentKey=namespace+'.current',pendingKey=namespace+'.pending';
+ const currentKey=namespace+'.current',pendingKey=clinicStoragePrefix+namespace+'.pending';
  const chapterNames={1:'第一章',2:'第二章',3:'第三章',4:'第四章'};
  const labels={intro:'药剂师报到',email:'诊所邮件',guide:'调适指南',register:'药剂登记表',prepare:'配药准备',ready:'患者来访',vitra:'Vitra 问诊',diagnosis:'症状记录',brew:'配制药剂',dose:'确认给药',treatment:'治疗反馈',report:'治疗报告',print:'打印病历',printing:'打印病历',collect_report:'收取病历',report_notice:'收取病历',archive:'病历归档',puzzle1:'档案柜',filing:'病历归档',old_guide:'旧指南',scene8_complete:'章节交接',review:'诊疗室',title:'章节开场',arrival:'Nox 来访',observe:'观察 Nox',medical:'Nox 病历',treated:'治疗反馈',missing:'诊所里的异动',crossing:'诊所里的异动',nextRoom:'前往隔壁',galleryArrival:'旧储藏室',frames:'整理画作',secret:'隐藏通道',entrance:'隐藏通道',labArrival:'研究室',darkness:'研究室',lamp:'研究室',papers:'实验记录',ink:'实验记录',discovery:'隐藏字迹',record:'拼合记录',answers:'整理实验记录',solved:'研究目标',research:'旧配方',formula:'旧配方',learned:'收录配方',appointment:'复诊预约邮件',notice:'复诊预约邮件',done:'本章结束'};
  const secondSteps=new Set(['title','arrival','observe','medical','diagnosis','brew','dose','treated','missing','crossing','nextRoom','galleryArrival','frames','secret','entrance','labArrival','darkness','lamp','paperDiscovery','papers','ink','discovery','record','answers','solved','research','formula','learned','appointment','notice','done']);
@@ -51,7 +51,7 @@ window.GameSaves=(()=>{
  function canCapture(){
   if(inHistoryReplay||GameState.mode!=='story'||restoring||GameState.restoring||NameEntry.active||JournalReplay.active||document.querySelector('#dialogue-journal[open]'))return false;
   const title=document.querySelector('#title-screen:not([hidden])');
-  if(title)return title.classList.contains('film-screen')&&!!title.querySelector('.history-stage[data-line]');
+  if(title)return !title.inert&&title.classList.contains('film-screen')&&!!title.querySelector('.history-stage[data-line]');
   if(!GameState.pharmacistName||NarrativeDialogue.busy||StoryPrompt.busy||CabinetPuzzle.busy||FollowupChapter.printing)return false;
   if(Encounter.active&&!NarrativeDialogue.active&&!Encounter.inspectReady)return false;
   if(document.querySelector('main').inert&&!NarrativeDialogue.active&&!StoryPrompt.active&&!InventoryUI.readerActive&&!Dispensary.active&&!Encounter.inspectReady&&!ComputerScene.active&&!RegisterScene.active&&!CabinetScene.active)return false;
@@ -150,7 +150,7 @@ window.GameSaves=(()=>{
   try{sessionStorage.setItem(pendingKey,StoryStorage.pack(JSON.stringify(r)))}
   catch{if(dialog)message('暂时无法读取存档，请保持此页面打开。');else ItemNotice.show('暂时无法读取存档。');return false}
   // A fresh page cancels all old dialogue, animation and puzzle callbacks together.
-  navigating=true;clearTimeout(timer);const url=new URL(location.href);url.searchParams.delete('mode');url.searchParams.delete('sceneReplay');url.hash='';location.replace(url.href);return true;
+  navigating=true;clearTimeout(timer);const url=new URL(location.href);url.searchParams.delete('mode');url.searchParams.delete('demo');url.searchParams.delete('sceneReplay');url.hash='';location.replace(url.href);return true;
  }
  function render(){
   const body=dialog.querySelector('.save-list');body.replaceChildren();dialog.querySelector('.save-confirm').hidden=true;confirmAction=null;
@@ -171,7 +171,7 @@ window.GameSaves=(()=>{
   else chapters.forEach(n=>slot((chapterNames[n]||'第 '+n+' 章')+' · 章节开头',b.chapters[n],null));
  }
  function exportSave(){
-  try{const data={format:'crock-portable-save',version:1,exportedAt:Date.now(),bank:bank(),current:frozen||latest(),endings:JSON.parse(StoryStorage.getItem('crock.endings.v1')||'{}')};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='见怪不怪_存档_'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);message('存档已导出。请将这个 JSON 文件一起复制到另一台电脑。')}catch{message('导出失败，请保留当前浏览器数据。')}
+  try{const data={format:'crock-portable-save',version:1,exportedAt:Date.now(),bank:bank(),current:frozen||latest(),endings:JSON.parse(StoryStorage.getItem('crock.endings.v1')||'{}')};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='oddlynormal·见怪不怪_存档_'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);message('存档已导出。请将这个 JSON 文件一起复制到另一台电脑。')}catch{message('导出失败，请保留当前浏览器数据。')}
  }
  async function importSave(file){
   if(!file)return;
@@ -187,7 +187,7 @@ window.GameSaves=(()=>{
   }catch(e){message(e.message||'无法读取这个文件，原存档未改变。')}
  }
  function open(){
-  if(inHistoryReplay||dialog?.open)return;
+  if(inHistoryReplay||dialog?.open)return;if(new URLSearchParams(location.search).has('demo')){ItemNotice.show('分场试玩不存档。可从试玩入口进入完整游戏。');return;}
   focusBefore=document.activeElement;
   const live=capture();
   playing=!document.querySelector('#title-screen:not([hidden]):not(.film-screen)');

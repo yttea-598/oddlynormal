@@ -1,0 +1,110 @@
+/* 坐标随诊室画幅，窗口和对白高度不改变患者的位置。
+   悬浮只使用 translate，穿墙的 transform 和机械震动的 rotate 可以同时发生。 */
+body #chapter-two .ch2-ghost.seated,#chapter-three .ch3-nox{bottom:34.8%}
+#chapter-two .ch2-ghost,#chapter-three .ch3-nox{image-rendering:auto!important}
+@media(prefers-reduced-motion:no-preference){
+ #chapter-two .ch2-ghost.through-wall{transition:rotate .4s ease-in-out}
+ #chapter-two .ch2-ghost.through-wall[data-mood=worried]{rotate:-5deg}
+ #chapter-two .ch2-ghost.through-wall[data-mood=curious]{rotate:3deg}
+}
+@keyframes nox-float{50%{translate:0 -1.8%}}
+#chapter-two .ch2-ghost:is(.seated,.through-wall),#chapter-three .ch3-nox{animation:nox-float 4s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){
+ #chapter-two .ch2-ghost:is(.seated,.through-wall),#chapter-three .ch3-nox{animation:none}
+}
+#chapter-three .ch3-nox.nox-wound-pose>img,.wound-loupe .loupe-preview>img{
+ position:absolute;inset:0;width:100%;height:100%;margin:0;object-fit:contain;pointer-events:none
+}
+#chapter-three .ch3-nox.nox-wound-pose>.nox-body,.wound-loupe .loupe-preview>.nox-body{transform:scaleX(-1)}
+.nox-wound-pose>.nox-tie{
+ clip-path:inset(49% 40% 29.2%);
+ mask-image:linear-gradient(transparent 49%,#000 55% 68.8%,transparent 70.8%),linear-gradient(90deg,transparent 40%,#000 44% 56%,transparent 60%);
+ mask-composite:intersect
+}
+#chapter-three .nox-wound-pose [data-trace=wound]{
+ pointer-events:auto;translate:-50% -50%;min-height:34px;min-width:34px;cursor:zoom-in
+}
+#chapter-three .nox-wound-pose [data-contour=wound]{animation:none}
+body:has(.wound-loupe[open]) #chapter-three .nox-wound-pose{animation-play-state:paused}
+body:has(.wound-loupe[open]) :is(#chapter-three [data-contour=wound],#scene-task,#inventory-hud #item-notice){visibility:hidden}
+@media(max-aspect-ratio:6/5){.wound-closeup.wound-loupe button{bottom:19%}}
+.wound-closeup.wound-loupe:modal,.wound-closeup.wound-loupe::backdrop{background:transparent}
+.wound-closeup.wound-loupe:modal{inset:0;width:100%;height:100%;border:none;box-shadow:none;cursor:zoom-out}
+.wound-loupe .loupe-preview{
+ position:absolute;top:51%;left:51.35%;height:auto;aspect-ratio:256/264;width:min(15.3%,27dvh);transform:translate(-50%,-50%)
+}
+.wound-loupe .nox-glass{
+ position:absolute;transform:translate(-50%,-50%);filter:drop-shadow(.14em .22em .16em #4922194d);
+ font-size:clamp(10px,1.2vw,22px);pointer-events:none
+}
+.wound-loupe .nox-glass::before{
+ content:"";position:absolute;left:81%;top:81%;width:13%;height:60%;background:#87553e;
+ transform-origin:50% 0;transform:translateX(-50%) rotate(-45deg);
+ border:.18em solid #613a2a;border-radius:.36em .36em 45% 45% / .36em .36em 10% 10%;
+ box-shadow:inset 0 1em #bc8145,inset 0 1.22em #664431,inset .26em 0 #b37551
+}
+.wound-loupe .nox-glass>div{
+ position:absolute;inset:0;border-radius:50%;overflow:hidden;border:.38em solid #ce975c;
+ box-shadow:0 0 0 .14em #593d30;background:#e5d6c9
+}
+.wound-loupe .nox-glass>div::after{
+ content:"";position:absolute;inset:0;border-radius:50%;
+ box-shadow:inset 0 0 0 .13em #815435,inset .3em .43em .65em #74513847
+}
+.wound-loupe .nox-glass img{
+ position:absolute;left:50%;top:50%;width:390%;height:auto;margin:0;max-height:none;max-width:none;
+ transform:translate(-76.5%,-63.5%) scaleX(-1);image-rendering:auto!important
+}
+#scene #vitra-seated:not([data-arriving]){
+ top:22.4%!important;height:58.1%!important;clip-path:inset(0 0 2.9% 0)
+}
+#scene #vitra-seated[data-arriving]{
+ inset:7% auto auto 27.8%!important;width:43.9%!important;height:87%!important;clip-path:inset(0 0 17.4% 0)
+}
+/* 封存记忆保持胶片画幅。给下方对白预留空间，镜头间不再露出诊室。 */
+#chapter-three[data-step=c4-memory]{background:#271f1d!important}
+@media(max-aspect-ratio:6/5){
+ #chapter-three>.c4-faces{left:4%;width:92%;gap:2%;top:50%;transform:translateY(-50%)}
+ #chapter-three>.c4-faces figure{padding:3%;min-width:0}
+ #chapter-three>.c4-faces img{height:auto;aspect-ratio:1;display:block;max-height:36cqw}
+ #chapter-three>.c4-faces figcaption{font-size:clamp(11px,2.8cqw,16px);padding:.5em .1em .2em}
+}
+
+/* 历史留样的托盘与下方按钮沿同一列自然排布，避免窄屏只给场景高度的 85%。 */
+#chapter-three:is([data-step=c4-sampleDetail],[data-step=c4-tests]) .c4-reading:has(.c4-sample){
+ max-height:none;gap:clamp(12px,3dvh,26px)
+}
+#chapter-three .c4-reading:has(.c4-sample) .c4-reading-scroll{flex:none;pointer-events:none}
+#chapter-three .c4-reading:has(.c4-sample) .c4-page-actions{z-index:1}
+@media(max-aspect-ratio:6/5){
+ #chapter-three .c4-reading .c4-sample{--vial-length:min(40dvh,64vw,340px)}
+ #chapter-three .c4-reading:has(.c4-sample) .c4-page-actions{
+  display:grid;width:max-content;max-width:100%;gap:.5em
+ }
+ #chapter-three .c4-reading:has(.c4-sample) .c4-page-actions button{min-width:9em;min-height:42px}
+}
+@media(max-width:660px) and (max-aspect-ratio:6/5){
+ /* 两页都露出纸边，内容在各自的纸内滚动，避免第二张卡在屏幕外。 */
+ #chapter-three:is([data-step=c4-discrepancy],[data-step=c4-resign]):not([hidden]) .c4-reading:has(.c4-compare-leaf){
+  --folio-height:min(62dvh,calc(100dvh - 245px));top:calc(50% - 50dvh + 70px);transform:translateX(-50%)
+ }
+ #chapter-three .c4-comparison:has(.c4-compare-leaf){
+  display:grid;grid-template-columns:1fr;grid-template-rows:auto auto;gap:8px
+ }
+ #chapter-three .c4-compare-leaf{max-height:calc((var(--folio-height) - 8px)/2);padding:12px 7%}
+ #chapter-three .c4-compare-leaf .c4-document{font-size:14px;line-height:1.45;scrollbar-width:thin}
+ #chapter-three .c4-compare-leaf .c4-document h1{font-size:17px}
+}
+@media(max-aspect-ratio:6/5){
+ #chapter-three:is([data-step=c4-testOld],[data-step=c4-testNew]) .c4-reading:has(.c4-analysis){
+  max-height:80dvh
+ }
+ #chapter-three .c4-analysis .analysis-display{height:min(23dvh,40vw)}
+}
+
+
+/* 只替换患者图章的绘制方式。非患者和旁白仍使用原来的票面。 */
+#dialogue #conversation-speaker:has(>.cast-stamp)::before{display:none}
+#dialogue #conversation-speaker>.cast-stamp{
+ display:block;flex:none;width:58%;height:clamp(28px,3.8vw,53px);overflow:visible;pointer-events:none
+}

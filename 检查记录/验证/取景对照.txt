@@ -1,0 +1,25 @@
+《见怪不怪》本地预览取景复查
+
+Chrome、WebKit 分别载入 4 个场景 × 3 种画幅 × 2 种取景。每个浏览器 24 次，未记录到页面错误或资源失败。对照图库使用 Chrome 实机截图，隐藏了操作层。
+
+1470 × 920，诊疗室原图宽约 1634.67，左侧超出视口 82.34。微调后宽约 1486.89，左侧超出 8.45，右侧同等。桌沿和地面取自原场景，用于延展下沿。
+1920 × 1080，诊疗室调整前后主场景尺寸与定位相同。Chrome 在 x615 y445 截取 710 × 389 的椅背、扶手和坐垫区域，PNG 比较一致。另三处场景在该比例的前后截图文件一致。
+1470 × 920，分别悬停并点击配药柜、档案柜，核对光晕和进入状态。
+
+以下为独立进度下的局部流程测试，部分从剧情检查点进入。
+cabinet zoom → rollers → lock → right door → exit OK
+entered frames
+[
+  [ 'nextRoom', 1, true, true ],
+  [ 'galleryArrival', 1, true, false ],
+  [ 'frames', 0, true, true ],
+  [ 'secret', 0, true, true ],
+  [ 'entrance', 0, true, true ],
+  [ 'labArrival', 1, true, false ],
+  [ 'lamp', 0, true, true ]
+]
+side door → 3 drags → 4 frames slide → dark room OK
+map gallery → lab (cleared) → clinic → return OK
+chapter 3 clinic → gallery → oldLab (cluttered) OK
+blue → shoes OK
+PASS 1470 920

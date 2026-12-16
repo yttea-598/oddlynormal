@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>见怪不怪 · 逐图校对册</title>
+<link rel="icon" href="public/seaside/hud-journal.svg">
+<style>
+@font-face{font-family:Qiu;src:url("public/seaside/qiu.woff2");font-display:swap}
+:root{--paper:#f8f3e9;--ink:#3a302e;--rust:#883f38;--gold:#a66a3e;--rule:#d7c5ad;--sea:#304c58;--f:Qiu,"PingFang SC",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,"PingFang SC",sans-serif}body:has(dialog[open]){overflow:hidden}
+header,main,footer,.tabs{width:min(94%,1460px);margin:auto}header,footer,.line,.tools,.tabs,.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap}header{justify-content:space-between;padding:34px 0 24px}.emblem{height:52px;width:52px}.cap{font:16px var(--f);color:var(--rust)}h1,h2,h3,p{margin:0}h1{font:clamp(24px,2.4vw,36px)/1.3 var(--f);letter-spacing:.03em}h2{font:clamp(20px,1.8vw,28px)/1.5 var(--f)}h3{font:19px/1.5 var(--f)}
+button,input,select,a{font:inherit;color:inherit}a{color:var(--rust);text-underline-offset:.25em}button,a{cursor:pointer}button{border:0;background:none;padding:0}button:focus-visible,a:focus-visible{outline:3px solid #c96738;outline-offset:2px}.launch{padding:9px 18px;background:var(--sea);color:white;border-radius:6px;text-decoration:none;font:18px var(--f)}
+nav{background:var(--paper);border-block:1px solid var(--rule);position:sticky;top:0;z-index:3}.tabs{flex-wrap:nowrap;gap:clamp(19px,3vw,54px);overflow-x:auto}.tabs button{font:18px var(--f);white-space:nowrap;padding:15px 0 12px;border-bottom:3px solid transparent}.tabs button.on{color:var(--rust);border-bottom-color:currentColor}.tabs b{font:italic 16px Georgia;color:#96603a;margin-left:7px}.bar{justify-content:space-between;margin:18px 0 26px;color:#705c50;font-size:14px}.bar:empty{display:none}
+input,select{font-size:15px;min-width:0;width:min(100%,260px);padding:8px 12px;border-radius:5px;border:1px solid #c5b29c;background:#fffaf2}select{width:auto}.tools{gap:10px;flex-wrap:nowrap}.tools input{width:225px}.pair{padding:24px 0 34px;border-bottom:1px solid var(--rule)}.pair:first-child{padding-top:0}.num{font:italic 24px Georgia,serif;color:var(--gold);margin-right:14px}.kicker{margin-left:auto;color:var(--rust);font:16px var(--f)}.twins{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:13px}.shot{display:block;width:100%;position:relative;overflow:hidden;background:#dfd8cb;border-radius:6px;aspect-ratio:16 / 9;box-shadow:0 1px 5px #39201116;cursor:zoom-in}.shot img{display:block;object-fit:contain;width:100%;height:100%}.shot:hover{box-shadow:0 0 0 2px #925639}.tall .shot{aspect-ratio:4/3}.pair p{margin-top:13px;display:flex;align-items:baseline;gap:12px;line-height:1.65}.pill{white-space:nowrap;font:15px var(--f);color:var(--rust);border:1px solid #ae706466;padding:4px 8px;border-radius:4px}.pill.ok{color:var(--sea);border-color:#73899277}.pair .line{gap:10px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:28px 20px}.grid .shot{margin-bottom:11px}.grid article{min-width:0}.grid p,.record p{font-size:15px;color:#594e46;margin-top:6px}.grid small{display:block;color:#776357;overflow-wrap:anywhere}.mark{font:14px var(--f);color:var(--rust);padding-left:8px}.rec-title{padding-block:18px 7px;margin-top:16px;color:var(--rust)}.record{max-width:1100px;border-top:1px solid var(--rule);padding:16px 0;display:grid;grid-template-columns:minmax(192px,25%) 1fr;gap:16px}.record p:first-child{margin-top:0}.record .num{font-size:18px}.record b{color:var(--sea);font-weight:600;margin-right:10px}.note{max-width:1080px;margin:10px 0 25px}.subtle{font-size:14px;color:#72594a}.empty{padding:38px 0;text-align:center}main{min-height:65vh}footer{margin-top:50px;justify-content:space-between;border-top:1px solid var(--rule);padding:24px 0 60px;font-size:14px}
+dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;inset:0;padding:12px 2vw;background:#201e20;color:#fff5e4}dialog[open]{display:flex;flex-direction:column;gap:8px}dialog::backdrop{background:#201e20}dialog .line{justify-content:center}dialog button,dialog a{display:inline-block;color:inherit;font-size:15px;padding:5px 12px;border:1px solid #d7c5ad55;border-radius:5px;text-decoration:none}#stage{display:flex;align-items:center;justify-content:center;flex:1;min-height:0;overflow:auto}#stage img{background:#c7bdaf;max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in}#stage.zoom img{max-width:none;max-height:none;cursor:zoom-out;margin:auto}#stage.zoom{display:block}#desc{text-align:center;font-size:14px;max-width:900px;margin:0 auto}.bar a{white-space:nowrap}
+@media(max-width:720px){header,main,footer,.tabs{width:92%}header{padding:20px 0 15px;gap:10px}.emblem{height:40px;width:40px}header .line{gap:10px}.launch{font-size:16px;padding:8px 12px}.tabs button{font-size:16px}.twins{grid-template-columns:1fr;gap:15px}.pair p{font-size:14px;margin-top:7px;gap:8px}.record{grid-template-columns:1fr;gap:6px}.kicker{display:none}.bar{margin:15px 0;gap:8px}.bar input{width:100%;flex:1}.bar select{max-width:48%}.pair{padding:20px 0}.tools{width:100%}dialog .line{gap:6px}dialog button,dialog a{font-size:14px;padding:5px 9px}dialog #desc{font-size:13px}h2 .num{font-size:18px}}
+</style></head>
+<body><header><div class="line"><img class="emblem" src="public/seaside/hud-journal.svg" alt=""><div><div class="cap">见怪不怪　/　水粉版</div><h1>逐图校对册</h1></div></div><a href="public/index.html" class="launch">进入游戏　›</a></header>
+<nav><div class="tabs" id="tabs"></div></nav>
+<main><section id="bar" class="bar"></section><section id="content"></section></main>
+<footer><div class="line"><a href="封面与菜单.html">封面与菜单</a><a href="检查记录/逐项修复.md">文字清单</a><a href="绘图提示词.txt">绘图记录</a></div><button id="top" type="button">回到页首 ↑</button></footer>
+<dialog id="viewer" aria-label="放大查看"><div class="line"><button id="prev">← 上一张</button><button id="next">下一张 →</button><a href="#" id="original" target="_blank" rel="noopener">原尺寸</a><button id="dismiss">关闭 ×</button></div><div id="stage"><img id="big" alt=""></div><p id="desc"></p></dialog>
+<script src="检查记录/图册数据.js"></script>
+<script>
+const $=s=>document.getElementById(s),D=window.REVIEW,content=$('content'),bar=$('bar'),tabs=$('tabs'),viewer=$('viewer'),stage=$('stage');
+const labels={pairs:'前后对照',issues:'逐项修正',catalog:'素材清单',gallery:'实机画面',tests:'验证范围'};
+let current='',images=[],pointer=0;
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'),num=i=>'<span class="num">'+String(i+1).padStart(2,'0')+'</span>';
+function shot(src,name,text=''){
+ const index=images.push({src,name,text})-1;
+ return '<button class="shot" data-pic="'+index+'" aria-label="查看'+esc(name)+'"><img loading="lazy" alt="'+esc(name)+'" src="'+esc(src)+'"></button>';
+}
+function display(i){
+ pointer=(i+images.length)%images.length;const o=images[pointer];stage.classList.remove('zoom');$('big').src=o.src;$('big').alt=o.name;$('original').href=o.src;$('desc').textContent=(pointer+1)+' / '+images.length+'　'+o.name+(o.text?'　'+o.text:'');
+ if(!viewer.open)viewer.showModal();
+}
+$('prev').onclick=()=>display(pointer-1);$('next').onclick=()=>display(pointer+1);$('dismiss').onclick=()=>viewer.close();$('big').onclick=()=>stage.classList.toggle('zoom');viewer.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();display(pointer+(e.key==='ArrowLeft'?-1:1))}};
+$('top').onclick=()=>scrollTo(0,0);
+content.onclick=e=>{const b=e.target.closest('[data-pic]');if(b)display(+b.dataset.pic)};
+function render(){
+ images=[];content.className='';
+ const search=($('search')?.value||'').trim().toLowerCase(),key=$('filter')?.value||'';
+ const filter=(o,g)=> (!key||key===o[g])&&(!search||Object.values(o).join(' ').toLowerCase().includes(search));
+ let html='';
+ if(current==='pairs'){
+ D.pairs.forEach((o,i)=>{if(!filter(o,'kind'))return;
+ const col=(src,t,txt,cls)=>'<div>'+shot(src,o.title+' · '+t,txt)+'<p><span class="pill '+cls+'">'+t+'</span>'+esc(txt)+'</p></div>';
+ html+='<article class="pair'+(o.title==='第四章小屏'?' tall':'')+'"><div class="line"><h2>'+num(i)+esc(o.title)+'</h2><span class="kicker">'+o.kind+'</span></div><div class="twins">'+col(o.a,'原先',o.old,'')+col(o.b,'校正后',o.fix,'ok')+'</div></article>';
+ });
+ }else if(current==='issues'){
+ let group='';D.issues.forEach((o,i)=>{if(!filter(o,'area'))return;if(group!==o.area){group=o.area;html+='<h2 class="rec-title">'+group+'</h2>'}
+ html+='<div class="record"><h3>'+num(i)+esc(o.title)+'</h3><div><p>'+esc(o.old)+'</p><p><b>已修正</b>'+esc(o.fix)+'</p></div></div>'});
+ }else if(current==='tests'){
+ html='<p class="note">'+esc(D.intro)+'</p><p class="note">'+esc(D.scope)+'</p>'+D.tests.map(([t,s,f],i)=>'<div class="record"><h3>'+num(i)+esc(t)+'</h3><div><p>'+esc(s)+'</p><a class="subtle" href="检查记录/验证/'+esc(f)+'">查看记录 ↗</a></div></div>').join('');
+ }else{
+ content.className='grid';
+ D[current].forEach((o,i)=>{if(!filter(o,'group'))return;
+ html+='<article>'+shot(o.src,o.name,o.note||'')+'<h3>'+esc(o.name)+(o.changed?'<span class="mark">已改图</span>':'')+'</h3>'+(o.file?'<small>'+esc(o.file)+'　·　'+esc(o.size)+'</small><p>'+esc(o.note)+'</p>':'')+'</article>';
+ });
+ }
+ content.innerHTML=html||'<p class="empty">未找到匹配内容，试试其他关键词。</p>';
+}
+function nav(){
+ current=Object.hasOwn(labels,location.hash.slice(1))?location.hash.slice(1):'pairs';
+ if(viewer.open)viewer.close();
+ tabs.querySelectorAll('button').forEach(el=>{const active=el.dataset.key===current;el.classList.toggle('on',active);el.setAttribute('aria-pressed',active);if(active&&el.offsetLeft+el.offsetWidth>tabs.clientWidth+tabs.scrollLeft)tabs.scrollLeft=el.offsetLeft-12});
+ const group={pairs:'kind',catalog:'group',issues:'area'}[current];
+ const select=group?'<select id="filter" aria-label="分类"><option value="">全部分类</option>'+[...new Set(D[current].map(o=>o[group]))].map(g=>'<option>'+esc(g)+'</option>').join('')+'</select>':'';
+ const hint={pairs:'点图放大，左右键对照。后续内容含剧情线索。',issues:'同一处问题涉及原图和交互时，分开记录。',catalog:'包含当前使用的素材与保留的旧图。点击可放大。',gallery:'含四章剧情、不同设备尺寸与加载测试画面。',tests:'各项验证均在本地独立副本中完成。'}[current];
+ bar.innerHTML='<div>'+hint+'</div>'+(current==='tests'?'':'<div class="tools">'+select+'<input type="search" id="search" placeholder="搜索'+labels[current]+'" aria-label="搜索'+labels[current]+'"></div>');
+ if($('search'))$('search').oninput=render;if($('filter'))$('filter').onchange=render;render();scrollTo(0,0);
+}
+tabs.innerHTML=Object.entries(labels).map(([k,t])=>'<button data-key="'+k+'">'+t+'<b>'+D[k].length+'</b></button>').join('');
+tabs.onclick=e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.key};
+window.onhashchange=nav;nav();
+</script></body></html>

@@ -36,12 +36,12 @@ window.ClinicHistory = (() => {
   id:'opening-'+(sceneIndex+1)+'-'+(lineIndex+1),sceneIndex,speaker:title,text
  })));
 
- function create(done,{replay=false,log=true,startIndex=0}={}){
+ function create(done,{replay=false,log=true,startIndex=0,onFirstFrame=null}={}){
   const stage=document.createElement('section');
   stage.className='history-stage';
   stage.setAttribute('aria-label',title);
   stage.innerHTML='<div class="history-frame"><img class="history-art" alt=""><i class="film-grain" aria-hidden="true"></i><i class="film-scratch" aria-hidden="true"></i><p class="history-caption" aria-hidden="true"></p><span class="film-transcript" aria-live="polite"></span></div><button class="history-advance"><span></span></button>';
-  const art=stage.querySelector('img');
+  let art=stage.querySelector('img'),loading=false,failed=false,waiting,retry=0;
   const caption=stage.querySelector('.history-caption');
   const advance=stage.querySelector('button');
   const hint=advance.querySelector('span');
@@ -53,7 +53,7 @@ window.ClinicHistory = (() => {
   const stopReel=ClinicFoley.play('reel',.26,true),frame=stage.querySelector('.history-frame');
   function tick(){
    if(disposed)return;
-   if(!document.hidden&&!DialogueJournal.active){
+   if(!document.hidden&&!DialogueJournal.active&&!GameClock.paused){
     const glyph=letters[cursor++];caption.textContent+=glyph;
     if(!/[\s，。；、——《》]/u.test(glyph))ClinicFoley.play(cursor%3?'key':'returnKey',.31);
    }
@@ -66,15 +66,39 @@ window.ClinicHistory = (() => {
    if(disposed||document.hidden||GameClock.paused){music.pause();return}
    if(music.paused)music.play().catch(()=>{});
   }
-  function show(){
-   const current=captions[index],scene=scenes[current.sceneIndex];frame.style.setProperty('--film-art','url("'+scene.art+'")');
+  async function show(){
+   const current=captions[index],scene=scenes[current.sceneIndex];
    if(stage.dataset.scene!==String(current.sceneIndex+1)){
-    frame.classList.remove('film-splice');void frame.offsetWidth;frame.classList.add('film-splice');
-    ClinicFoley.play('splice',.70);art.src=scene.art;art.alt=scene.name;stage.dataset.scene=String(current.sceneIndex+1);
+    // 不改动屏幕上的图片、字幕和回放位置，直到下一张可绘制。
+    loading=true;failed=false;
+    const next=new Image();
+    next.className='history-art';next.alt=scene.name;next.fetchPriority='high';
+    next.src=scene.art+(retry?'?retry='+retry:'');
+    const status=text=>{hint.textContent=text;advance.setAttribute('aria-label',text)};
+    waiting=setTimeout(()=>status('画面载入中…'),600);
+    try{await next.decode()}catch{
+     clearTimeout(waiting);if(disposed)return;
+     loading=false;failed=true;retry++;
+     status('画面未载入 · 点击重试');
+     onFirstFrame?.(stage);onFirstFrame=null;
+     return;
+    }
+    clearTimeout(waiting);if(disposed)return;
+    loading=false;retry=0;art.replaceWith(next);art=next;
+    frame.style.setProperty('--film-art','url("'+scene.art+'")');
+    stage.dataset.scene=String(current.sceneIndex+1);
+    onFirstFrame?.(stage);onFirstFrame=null;
+    // 放映机只在换底片时走片一次。新图已经解码，文字和读档进度与该帧一起更新。
+    stage.style.setProperty("--film-art",frame.style.getPropertyValue("--film-art"));
+    frame.classList.remove("film-splice");
+    void frame.offsetWidth;
+    frame.classList.add("film-splice");
+    ClinicFoley.play("splice",.70);
     // Give the large clinic layers several lines of lead time, behind the next slide.
     const remaining=scenes.length-1-current.sceneIndex;
     if(!replay&&!remaining){
      Clinic.prepare();
+     NameEntry.prepare();
      PixelArt.warm('art-revision/staff-credential.png');
     }else{
      const clinicSoon=!replay&&remaining<=3;
@@ -83,14 +107,14 @@ window.ClinicHistory = (() => {
    }
    GameClock.clearTimeout(timer);cursor=0;letters=Array.from(current.text);caption.textContent='';
    stage.querySelector('.film-transcript').textContent=current.text;tick();stage.dataset.line=String(index+1);
-   hint.textContent='点击继续　▸';
+   hint.textContent='轻点任意处继续　▸';
    advance.setAttribute('aria-label',hint.textContent.trim());
    if(!log)return;
    if(!replay)DialogueJournal.record(current);
    else if(index>0)DialogueJournal.action('重温'+title+' · '+scene.name+'：'+current.text);
   }
   function cleanup(){
-   if(disposed)return;disposed=true;GameClock.clearTimeout(timer);stopReel?.();
+   if(disposed)return;disposed=true;clearTimeout(waiting);GameClock.clearTimeout(timer);stopReel?.();
    music.pause();music.removeAttribute('src');music.load();
    document.removeEventListener('visibilitychange',syncPlayback);
    window.removeEventListener('game:pause',syncPlayback);
@@ -99,7 +123,8 @@ window.ClinicHistory = (() => {
    window.dispatchEvent(new Event('history:sound'));
   }
   advance.onclick=()=>{
-   if(disposed||GameClock.paused||DialogueJournal.active)return;
+   if(disposed||loading||GameClock.paused||DialogueJournal.active)return;
+   if(failed){show();return}
    if(cursor<letters.length){finishLine();return}
    if(index===captions.length-1){cleanup();done();return}
    index++;show();

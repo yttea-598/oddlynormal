@@ -18,11 +18,16 @@ window.InventoryUI=(()=>{
  function render(){
   const list=panel.querySelector('#inventory');list.replaceChildren();
   const items=GameState.inventory.slice();
-  if(AnalyzerScene.hasSamples())items.push({id:'sample-collection',name:'留样',icon:'assets/chapter2/compound-bottle.png'});
+  if(AnalyzerScene.hasSamples()){
+   const latest=VisitRecords.samples().at(-1);
+   items.push({id:'sample-collection',name:'留样',renderIcon:()=>BrewFinish.doseIcon(latest)});
+  }
   if(!items.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='物品栏为空';list.append(empty)}
   for(const item of items){
    const card=document.createElement('div');card.className='inventory-card';card.dataset.itemId=item.id;
-   const b=document.createElement('button');b.className='inventory-item';b.dataset.itemId=item.id;const img=new Image();img.loading='lazy';img.src=item.icon||'assets/guide-icon.svg';img.alt='';img.draggable=false;const label=document.createElement('span');label.textContent=item.name;b.append(img,label);b.onclick=()=>inspect(item);card.append(b);
+   const b=document.createElement('button');b.className='inventory-item';b.dataset.itemId=item.id;const img=item.renderIcon?.()||new Image();
+   if(img instanceof HTMLImageElement){img.loading='lazy';img.src=item.icon||'assets/guide-icon.svg';img.alt='';img.draggable=false}
+   const label=document.createElement('span');label.textContent=item.name;b.append(img,label);b.onclick=()=>inspect(item);card.append(b);
    if(item.id==='vitra_report'){
     card.draggable=true;card.addEventListener('dragstart',e=>{if(GameClock.paused){e.preventDefault();return}dragged=item.id;e.dataTransfer.setData('application/x-clinic-item',item.id);e.dataTransfer.setData('text/plain',item.id);e.dataTransfer.effectAllowed='move';e.dataTransfer.setDragImage(img,img.width/2,img.height/2);card.classList.add('dragging');window.CabinetPuzzle?.selectReport(true)});
     card.addEventListener('dragend',()=>{dragged=null;card.classList.remove('dragging');window.CabinetPuzzle?.selectReport(false)});
@@ -35,10 +40,16 @@ window.InventoryUI=(()=>{
   // the recipe book immediately. Reopen its return button in the new layer.
   reader.querySelector('.item-reader-close:popover-open')?.hidePopover();
   const closeButton=reader.querySelector('.item-reader-close');if(closeButton.parentElement!==reader)reader.append(closeButton);
-  reader.close();
+  SceneMotion.cancel(reader);reader.close();
  }
  function read(title,node,{type='paper',afterClose=null,cleanup=null}={}){
-  if(GameClock.paused)return;const priorClose=onReadClose;onReadClose=null;if(reader.open){dismissReader();priorClose?.()}previousFocus=document.activeElement;returnToBag=opened;close();dispose?.();dispose=cleanup;onReadClose=afterClose;reader.dataset.type=type;reader.setAttribute('aria-label',title);DialogueJournal.action('查看了「'+(type==='staff-badge'?'药剂师工作证':title)+'」。');content.replaceChildren(node);if(type==='recipe')node.append(reader.querySelector('.item-reader-close'));reader.showModal();window.dispatchEvent(new CustomEvent('inventory:read',{detail:{title,type}}));sync();GameMenu.sync();SceneMotion.enter(reader);reader.querySelector('.item-reader-close').focus({preventScroll:true});
+  if(GameClock.paused)return;const priorClose=onReadClose;onReadClose=null;if(reader.open){dismissReader();priorClose?.()}previousFocus=document.activeElement;returnToBag=opened;close();dispose?.();dispose=cleanup;onReadClose=afterClose;reader.dataset.type=type;reader.setAttribute('aria-label',title);DialogueJournal.action('查看了「'+(type==='staff-badge'?'药剂师工作证':title)+'」。');content.replaceChildren(node);if(type==='recipe')node.append(reader.querySelector('.item-reader-close'));reader.showModal();window.dispatchEvent(new CustomEvent('inventory:read',{detail:{title,type}}));sync();GameMenu.sync();
+  if(type==='staff-badge'){
+   const card=new Image();card.src='art-revision/staff-credential.png';
+   SceneMotion.reveal(reader,card,node.querySelector('.badge-photo'));
+  }else if(type==='register')SceneMotion.reveal(reader,node.querySelector('.register-backdrop'));
+  else SceneMotion.enter(reader);
+  reader.querySelector('.item-reader-close').focus({preventScroll:true});
  }
  function closeReader(){if(!reader.open||GameClock.paused||reader.querySelector('#dialogue:not([hidden])'))return;DialogueJournal.action('收起了「'+(reader.dataset.type==='staff-badge'?'药剂师工作证':reader.getAttribute('aria-label'))+'」。');const callback=onReadClose;onReadClose=null;dismissReader();dispose?.();dispose=null;content.replaceChildren();sync();GameMenu.sync();callback?.();if(returnToBag)open();else if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true})}
  function readReport(){read('Vitra 的诊疗记录',PatientReport.create())}

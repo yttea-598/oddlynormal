@@ -1,0 +1,1 @@
+本版字体为秋叶圆体 16，字体和许可位于 public/seaside/qiu.woff2、qiu.ttf、qiu.txt。界面原有 IPix 名称在样式表内作为兼容别名，指向同一份秋叶圆体。

@@ -17,7 +17,7 @@ window.JournalReplay=(()=>{
   else if(Encounter.inspecting)at.line='goggles';
   const guide=document.querySelector('#inventory-reader[open] .archive-book');if(guide)at.guidePage=Number(guide.dataset.page);
   const film=document.querySelector('.history-stage');
-  if(film)at.film=Number(film.dataset.line)-1;
+  if(film?.dataset.line)at.film=Number(film.dataset.line)-1;
   return at;
  }
 

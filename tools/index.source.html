@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="UTF-8"><meta name="referrer" content="no-referrer"><script>if(new URLSearchParams(location.search).get("mode")!=="explore")document.documentElement.classList.add("story-loading")</script><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+ // 正式站沿用旧存档。独立试玩版继续使用自己的进度和音量设置。
+ const clinicStoragePrefix=['oddlynormal.fun','www.oddlynormal.fun'].includes(location.hostname)?'':'seaside.';
+ // Skip the menu image for restores, replay frames and direct chapter previews.
+ (()=>{const query=new URLSearchParams(location.search);
+ const selection=query.get('cover');document.documentElement.dataset.cover=['a','b','c'].includes(selection)?selection:'journal';
+ if(query.get('mode')==='explore'||query.get('chapter')==='2'||query.has('sceneReplay')||window.self!==window.top)return;
+ try{if(sessionStorage.getItem(clinicStoragePrefix+'crock.saves.v1.pending'))return}catch{}
+ const link=document.createElement('link');link.rel='preload';link.as='image';link.type='image/png';link.fetchPriority='high';link.href='seaside/cover-'+document.documentElement.dataset.cover+'.png';document.head.append(link);
+ })();
+ </script><title>oddlynormal·见怪不怪</title><link rel="icon" type="image/png" href="assets/register-icon.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="computer.css">
+<link rel="stylesheet" href="lock.css">
+<link rel="stylesheet" href="register.css">
+<link rel="stylesheet" href="story.css">
+<link rel="stylesheet" href="game-menu.css">
+<link rel="stylesheet" href="encounter.css">
+<link rel="stylesheet" href="followup.css">
+<link rel="stylesheet" href="refinements.css">
+<link rel="stylesheet" href="first-visit.css">
+<link rel="stylesheet" href="chapter2.css">
+<link rel="stylesheet" href="visual-polish.css">
+<link rel="stylesheet" href="chapter2-refined.css">
+<link rel="stylesheet" href="ui-refinement.css">
+<link rel="stylesheet" href="research-refinement.css">
+<link rel="stylesheet" href="pixel-ui.css">
+<link rel="stylesheet" href="clinic-ui.css">
+<link rel="stylesheet" href="game-saves.css">
+<link rel="stylesheet" href="evening-refinement.css">
+<link rel="stylesheet" href="scene-colour.css">
+<link rel="stylesheet" href="chapter3-revision.css">
+<link rel="stylesheet" href="shared-ui.css">
+<link rel="stylesheet" href="clinic-map.css">
+<link rel="stylesheet" href="clinic-updates.css">
+<link rel="stylesheet" href="review-1212.css">
+<link rel="stylesheet" href="chapter4.css">
+<link rel="stylesheet" href="brew-finish.css">
+<link rel="stylesheet" href="review-1214.css">
+<link rel="stylesheet" href="pixel-finish.css"><link rel="stylesheet" href="seaside.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="workshop.css">
+<link rel="stylesheet" href="oat-hidden.css">
+<link rel="stylesheet" href="oat-tools.css">
+<link rel="stylesheet" href="oat.css">
+<link rel="stylesheet" href="smooth.css">
+<link rel="stylesheet" href="trace.css">
+<link rel="stylesheet" href="bench-refine.css">
+<link rel="stylesheet" href="refine.css">
+<link rel="stylesheet" href="cover.css">
+<link rel="stylesheet" href="gallery-open.css">
+<link rel="stylesheet" href="lamplight.css">
+<link rel="stylesheet" href="room-repair.css">
+<link rel="stylesheet" href="brew-repair.css">
+<link rel="stylesheet" href="cast-repair.css">
+<link rel="stylesheet" href="scene-repair.css">
+<link rel="stylesheet" href="reception.css">
+<link rel="stylesheet" href="casebook.css">
+<!-- 置于合并样式之后。保留与 viewport.css 一致的实际视口单位，在首帧前完成取景。 -->
+<link id="scene-framing" rel="stylesheet" href="framing-preview.css?v=1216-3">
+<script>
+ if(new URLSearchParams(location.search).get('framing')==='original'){
+  document.documentElement.dataset.framing='original';
+  document.getElementById('scene-framing').disabled=true;
+ }
+</script>
+<body>
+<script src="scene-colour.js"></script><main>
+<section id="stage" aria-label="门诊场景"><div id="scene"><img id="background" alt="门诊全景" draggable="false"><img id="mug-handle-fix" data-clinic="assets/clinic-single-handle-source.png" alt="" aria-hidden="true" draggable="false"><svg id="hotspots" viewBox="0 0 1672 941" preserveAspectRatio="none" aria-label="可互动物品"></svg><span id="tooltip" hidden></span><button id="inventory-bag" aria-label="打开帆布包 · 随身物品"><img data-clinic="assets/canvas-bag.png" alt="帆布包" draggable="false"></button></div></section>
+<section id="dialogue" hidden><div id="portrait"></div><button id="dialogue-next"><b id="speaker"></b><span id="line"></span><small>点击继续 ▸</small></button></section>
+
+<aside id="debug" hidden><h2>交互区域校准</h2><p>拖动范围移动；拖动右下角方块缩放。数值使用原图像素。</p><select id="object-select"></select><div id="fields"></div><div class="actions"><button id="save">保存配置</button><button id="export">导出 JSON</button><button id="copy">复制 JSON</button><label class="button">导入 JSON<input id="import" type="file" accept=".json" hidden></label><button id="reset">恢复默认</button><button id="story-test">切换剧情门控测试</button></div><p id="save-status" role="status"></p></aside>
+<dialog id="modal"><article><header><h2 id="modal-title"></h2><button id="close-modal" aria-label="关闭弹窗">关闭 ×</button></header><div id="modal-body"></div></article></dialog></main>
+<script src="scene-config.js"></script>
+<script src="game-clock.js"></script>
+<script src="pixel-art.js"></script>
+<script src="state.js"></script>
+<script src="followup-data.js"></script>
+<script src="patient-report.js"></script>
+<script src="ui.js"></script>
+<script src="motion.js"></script>
+<script src="audio-settings.js"></script>
+<script src="hint-text.js"></script>
+<script src="sound-design.js"></script>
+<script src="story-ui.js"></script>
+<script src="chapter-music.js"></script>
+<script src="pixel-ui.js"></script>
+<script src="craft-tutorial.js"></script>
+<script src="game-menu.js"></script>
+<script src="reading-hint.js"></script>
+<script src="cabinet.js"></script>
+<script src="guide.js"></script>
+<script src="computer.js"></script>
+<script src="register-data.js"></script>
+<script src="register.js"></script>
+<script src="encounter-data.js"></script>
+<script src="name-entry.js"></script>
+<script src="narrative-dialogue.js"></script>
+<script src="encounter.js"></script>
+<script src="analyzer.js"></script>
+<script src="interaction-guidance.js"></script>
+<script src="chapter1.js"></script>
+<script src="game.js"></script>
+<script src="inventory.js"></script>
+<script src="followup.js"></script>
+<script src="cabinet-puzzle.js"></script>
+<script src="ambient.js"></script>
+<script src="pipe-board.js"></script>
+<script src="alchemy-art.js"></script>
+<script src="chapter3-config.js"></script>
+<script src="brew-finish.js"></script>
+<script src="dispensary.js"></script>
+<script src="film-sound.js"></script>
+<script src="history.js"></script>
+<script src="journal-replay.js"></script>
+<script src="dialogue-journal.js"></script>
+<script src="chapter2.js"></script>
+<script src="chapter3-data.js"></script>
+<script src="clinic-map-art.js"></script>
+<script src="clinic-map.js"></script>
+<script src="old-analyzer-ui.js"></script>
+<script src="chapter4-config.js"></script>
+<script src="chapter4-data.js"></script>
+<script src="chapter4-endings.js"></script>
+<script src="chapter4.js"></script>
+<script src="chapter3.js"></script>
+<script src="clinic-updates.js"></script>
+<script src="title-screen.js"></script>
+<script src="game-saves.js"></script>
+<script src="scene-navigation.js"></script>
+<script src="clinic-ui.js"></script>
+<script src="oat-tools.js"></script>
+<script src="seaside.js"></script>
+<script src="advance-anywhere.js"></script>
+<script src="hud-tour.js"></script>
+<script>Chapter1.start();</script></body></html>

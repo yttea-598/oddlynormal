@@ -1,0 +1,299 @@
+{
+  "at": "2026-12-15T12:04:24.506Z",
+  "long": true,
+  "results": [
+    {
+      "name": "r1",
+      "ok": true,
+      "seconds": 18.3,
+      "details": {
+        "turns": [
+          14,
+          3,
+          9
+        ],
+        "heat": "完成",
+        "filtered": false,
+        "formula": [
+          {
+            "id": 1,
+            "ml": 3
+          },
+          {
+            "id": 3,
+            "ml": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2",
+      "ok": true,
+      "seconds": 19.4,
+      "details": {
+        "turns": [
+          17,
+          8,
+          11
+        ],
+        "heat": "完成",
+        "filtered": false,
+        "formula": [
+          {
+            "id": 1,
+            "ml": 3
+          },
+          {
+            "id": 8,
+            "ml": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "r3",
+      "ok": true,
+      "seconds": 21.1,
+      "details": {
+        "turns": [
+          16,
+          4,
+          14
+        ],
+        "heat": "完成",
+        "filtered": false,
+        "formula": [
+          {
+            "id": 1,
+            "ml": 3
+          },
+          {
+            "id": 4,
+            "ml": 1
+          },
+          {
+            "id": 6,
+            "ml": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "r4",
+      "ok": true,
+      "seconds": 23.1,
+      "details": {
+        "turns": [
+          21,
+          10,
+          10
+        ],
+        "heat": "完成",
+        "filtered": false,
+        "formula": [
+          {
+            "id": 1,
+            "ml": 3
+          },
+          {
+            "id": 5,
+            "ml": 3
+          },
+          {
+            "id": 7,
+            "ml": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "r5",
+      "ok": true,
+      "seconds": 32.5,
+      "details": {
+        "turns": [
+          10,
+          3,
+          8,
+          8
+        ],
+        "heat": "完成",
+        "filtered": true,
+        "formula": [
+          {
+            "id": 1,
+            "ml": 3
+          },
+          {
+            "id": 3,
+            "ml": 2
+          },
+          {
+            "id": 6,
+            "ml": 4
+          },
+          {
+            "id": 8,
+            "ml": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "r6",
+      "ok": true,
+      "seconds": 34.5,
+      "details": {
+        "turns": [
+          14,
+          5,
+          9,
+          18
+        ],
+        "heat": "完成",
+        "filtered": true,
+        "formula": [
+          {
+            "id": 1,
+            "ml": 3
+          },
+          {
+            "id": 4,
+            "ml": 1
+          },
+          {
+            "id": 5,
+            "ml": 3
+          },
+          {
+            "id": 8,
+            "ml": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "r7",
+      "ok": true,
+      "seconds": 36,
+      "details": {
+        "turns": [
+          37,
+          7,
+          10,
+          19
+        ],
+        "heat": "完成",
+        "filtered": true,
+        "formula": [
+          {
+            "id": 1,
+            "ml": 3
+          },
+          {
+            "id": 6,
+            "ml": 4
+          },
+          {
+            "id": 7,
+            "ml": 2
+          },
+          {
+            "id": 8,
+            "ml": 2
+          },
+          {
+            "id": 9,
+            "ml": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "r8",
+      "ok": true,
+      "seconds": 38.9,
+      "details": {
+        "turns": [
+          24,
+          8,
+          9,
+          23
+        ],
+        "heat": "完成",
+        "filtered": true,
+        "formula": [
+          {
+            "id": 1,
+            "ml": 3
+          },
+          {
+            "id": 5,
+            "ml": 3
+          },
+          {
+            "id": 6,
+            "ml": 4
+          },
+          {
+            "id": 8,
+            "ml": 2
+          },
+          {
+            "id": 9,
+            "ml": 1
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [],
+  "media": [
+    "seaside/A.png",
+    "seaside/adapt.png",
+    "seaside/bag.png",
+    "seaside/blue.png",
+    "seaside/clinic.png",
+    "seaside/clipboard.png",
+    "seaside/compound-teal.png",
+    "seaside/compound.png",
+    "seaside/cool.png",
+    "seaside/cover-a.png",
+    "seaside/desk-logo.svg",
+    "seaside/ease.png",
+    "seaside/green.png",
+    "seaside/heal.png",
+    "seaside/hint.svg",
+    "seaside/hud-bag.svg",
+    "seaside/hud-journal.svg",
+    "seaside/hud-mail.svg",
+    "seaside/hud-map.svg",
+    "seaside/hud-menu.svg",
+    "seaside/ledger.png",
+    "seaside/lock.png",
+    "seaside/monitor.png",
+    "seaside/nox-wound.png",
+    "seaside/nox.png",
+    "seaside/oat-cork-glass.svg",
+    "seaside/oat-cork-press.svg",
+    "seaside/oat-cork-ram.svg",
+    "seaside/oat-dose.svg",
+    "seaside/oat-filter.svg",
+    "seaside/oat-flame.svg",
+    "seaside/oat-heater.svg",
+    "seaside/oat-pipe-mixer.svg",
+    "seaside/oat-pipette.svg",
+    "seaside/pipette.png",
+    "seaside/qiu.ttf",
+    "seaside/qiu.woff2",
+    "seaside/restore.png",
+    "seaside/senses.png",
+    "seaside/shelves.png",
+    "seaside/sign.svg",
+    "seaside/ticket.svg",
+    "seaside/vitality.png",
+    "seaside/vitra-spec-neutral.png",
+    "seaside/vitra-spec-worried.png",
+    "seaside/wordmark.svg"
+  ]
+}

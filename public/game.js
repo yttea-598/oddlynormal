@@ -1,9 +1,9 @@
 (()=>{
-const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg',KEY='waiwai.scene.v1';
+const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg',KEY='waiwai.gouache.scene.contours.v2';
 let config=structuredClone(SCENE_DEFAULTS),debug=false,selected=config.objects[0].id,drag=null;
 function validate(c){if(c.version!==1||c.width!==1672||c.height!==941||![5,6].includes(c.objects?.length))throw Error('配置版本或尺寸不匹配');const ids=new Set();for(const o of c.objects){if(!SCENE_DEFAULTS.objects.some(d=>d.id===o.id)||ids.has(o.id)||!Array.isArray(o.rect)||o.rect.length!==4||!o.rect.every(Number.isFinite))throw Error('物品配置无效');ids.add(o.id);const [x,y,w,h]=o.rect;if(x<0||y<0||w<10||h<10||x+w>1672||y+h>941)throw Error('区域超出画面');if(!Array.isArray(o.polygon)||o.polygon.length<3||!o.polygon.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)))throw Error('轮廓无效')}return c}
 // 导入只接受位置与轮廓；素材和文字仍以项目文件为准。
-function load(c){validate(c);config=structuredClone(SCENE_DEFAULTS);for(const o of config.objects){const saved=c.objects.find(x=>x.id===o.id);if(saved){o.rect=saved.rect;o.polygon=saved.polygon}}}
+function load(c){validate(c);config=structuredClone(SCENE_DEFAULTS);for(const o of config.objects){const saved=c.objects.find(x=>x.id===o.id);if(saved){o.rect=saved.rect;if(JSON.stringify(o.polygon)!==JSON.stringify(saved.polygon)){o.polygon=saved.polygon;delete o.path}}}}
 try{const s=localStorage.getItem(KEY);if(s)load(JSON.parse(s))}catch(e){console.warn('忽略无法读取的本机配置',e)}
 // Backdrops, inventory and hotspot masks are unnecessary while the menu is open.
 let clinicReady=false;
@@ -47,17 +47,13 @@ function outline(points){
  const trim=9;const segments=points.map((b,i)=>{const a=points[(i+points.length-1)%points.length],c=points[(i+1)%points.length];const toward=(p)=>{const length=Math.hypot(p[0]-b[0],p[1]-b[1]);const t=Math.min(trim/length,.24);return [b[0]+(p[0]-b[0])*t,b[1]+(p[1]-b[1])*t]};return {b,in:toward(a),out:toward(c)}});
  return 'M'+segments[0].in.join(',')+segments.map((s,i)=>(i?' L'+s.in.join(','):'')+' Q'+s.b.join(',')+' '+s.out.join(',')).join('')+' Z';
 }
-const computerParts=[[[27,23],[353,0],[372,225],[245,245],[251,259],[304,261],[302,278],[93,280],[89,264],[142,260],[143,250],[41,253]],[[37,280],[340,280],[333,356],[0,356]],[[380,276],[398,277],[414,286],[429,306],[427,328],[407,333],[382,331],[365,317],[363,298],[369,284]]];
-// 裁切素材在 1672×941 原背景中的位置；点击范围和发光素材分别配置。
-const spritePlacement={computer:[217,533,441,371],printer:[1130,665,304,229],medicine_analyzer:[336,291,341,145],medicine_register:[759,718,257,188],filing_cabinet:[1338,0,334,722]};
-function render(){const root=$('#hotspots');root.replaceChildren();const defs=svg('defs',{});defs.innerHTML='<filter id="pixel-aura" x="-35%" y="-35%" width="170%" height="170%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="13" result="outer"/><feGaussianBlur in="SourceAlpha" stdDeviation="5" result="inner"/><feComposite in="outer" in2="inner" operator="out" result="softEdge"/><feGaussianBlur in="softEdge" stdDeviation="3" result="softHalo"/><feComponentTransfer in="softHalo" result="brightHalo"><feFuncA type="linear" slope="2.2"/></feComponentTransfer><feFlood flood-color="#fffaf0"/><feComposite in2="brightHalo" operator="in"/></filter>';root.append(defs);for(const o of config.objects){const [x,y,w,h]=o.rect,base=SCENE_DEFAULTS.objects.find(d=>d.id===o.id).rect;const points=o.polygon.map(([px,py])=>`${x+px*w/base[2]},${y+py*h/base[3]}`).join(' ');const hit=svg('path',{d:(o.id==='computer'?computerParts: [o.polygon]).map(part=>outline(part.map(([px,py])=>[x+px*w/base[2],y+py*h/base[3]]))).join(' '),class:'hit',tabindex:debug||!GameState.canInteract(o.id)?-1:0,'aria-disabled':String(!GameState.canInteract(o.id)),role:'button','aria-label':o.name,'data-id':o.id});hit.addEventListener('click',()=>{if(debug)return;if(!GameState.canInteract(o.id))return;Chapter1.interact(o)});hit.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hit.dispatchEvent(new MouseEvent('click'))}});const aura=svg('g',{class:'object-aura','aria-hidden':'true'});
-// 使用用户原图的真实透明像素轮廓，过滤掉原图颜色，只显示向外扩散的柔光。
-const sprite=spritePlacement[o.id];
-if(o.id==='dispensary'){aura.append(svg('path',{d:hit.getAttribute('d'),fill:'white',filter:'url(#pixel-aura)'}))}else if(o.id==='filing_cabinet'){
-// 新背景的玻璃柜外形已改变，不沿用旧木柜透明素材的形状。
-const shape=[[1337,164],[1605,116],[1637,693],[1607,718],[1337,647]];
-aura.append(svg('path',{d:outline(shape),fill:'white',stroke:'none',filter:'url(#pixel-aura)'}));
-}else aura.append(svg('image',{href:o.asset,x:x+(sprite[0]-base[0])*w/base[2],y:y+(sprite[1]-base[1])*h/base[3],width:sprite[2]*w/base[2],height:sprite[3]*h/base[3],filter:'url(#pixel-aura)',preserveAspectRatio:'none'}));
+function render(){const root=$('#hotspots');root.replaceChildren();const defs=svg('defs',{});SceneTrace.build(defs);root.append(defs);
+ for(const o of config.objects){
+ const [x,y,w,h]=o.rect,base=SCENE_DEFAULTS.objects.find(d=>d.id===o.id).rect;
+ const geometry=o.path?{d:o.path,transform:'translate('+x+' '+y+') scale('+(w/base[2])+' '+(h/base[3])+') translate('+(-base[0])+' '+(-base[1])+')'}
+  :{d:outline(o.polygon.map(([px,py])=>[x+px*w/base[2],y+py*h/base[3]]))};
+ const hit=svg('path',{...geometry,class:'hit',tabindex:debug||!GameState.canInteract(o.id)?-1:0,'aria-disabled':String(!GameState.canInteract(o.id)),role:'button','aria-label':o.name,'data-id':o.id});hit.addEventListener('click',()=>{if(debug)return;if(!GameState.canInteract(o.id))return;Chapter1.interact(o)});hit.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hit.dispatchEvent(new MouseEvent('click'))}});const aura=svg('g',{class:'object-aura','aria-hidden':'true'});
+aura.append(svg('path',{...geometry,fill:'white',filter:'url(#pixel-aura)'}));
 const activate=()=>{if(!debug&&GameState.canInteract(o.id)&&(GameState.mode==='explore'||guidedTarget()===o.id))aura.classList.add('is-active')};
 const deactivate=()=>aura.classList.remove('is-active');
 hit.addEventListener('pointerenter',activate);hit.addEventListener('pointerleave',deactivate);hit.addEventListener('focus',activate);hit.addEventListener('blur',deactivate);hit.addEventListener('click',deactivate);
