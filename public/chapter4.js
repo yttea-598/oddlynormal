@@ -161,7 +161,8 @@ window.Chapter4=(()=>{
    OldAnalyzerUI.readPaper(root,sheet(key),[],turn);
   }
   const clinic=['arrivalThought','personnel','visitsComplete','doseReport','tomorrow','returnAppointment','lastAppointment','endVitra','vitraCard','endNox','noxCard','career','careerMail','resign','inherit','investigation','revoked','final'].includes(s);bg(clinic?null:art);ClinicMap.hide();
-  if(['case','experiment','samplePickup'].includes(s))ClinicMap.show({current:clinic?'clinic':'basement',discovered:{clinic:true,gallery:true,lab:true,basement:true},stairs:true});
+  if(['case','experiment','samplePickup','returnAppointment','lastAppointment','careerMail','investigation'].includes(s))ClinicMap.show({current:clinic?'clinic':'basement',discovered:{clinic:true,gallery:true,lab:true,basement:true},stairs:true});
+  if(['returnAppointment','lastAppointment','careerMail','investigation'].includes(s))RoomExplore.clinic(root);
   warmNext(s);
   switch(s){
    case 'title':root.classList.add('c4-black-end');SceneCurtain.title('第四章',()=>{}).then(()=>to('enter'));break;
@@ -170,6 +171,7 @@ window.Chapter4=(()=>{
     const report=s==='experiment';
     point(report?'翻开 000 号病历本中的实验报告':'查看 000 号早期病历',
      'record',()=>to(report?'experimentPage':'earlyPage'));
+    RoomExplore.basement(root);
     a.idle(5000,()=>hint(report?'翻开桌上的「000」病历本，查看实验报告。':'点击桌上标注“000”的旧病历。'));
     break;
    }
@@ -194,6 +196,7 @@ window.Chapter4=(()=>{
    }
    case 'samplePickup':
     point('查看桌上的历史留样','sample',()=>to('sampleDetail'));
+    RoomExplore.basement(root);
     a.idle(5000,()=>hint('查看病历旁横放的旧药瓶。'));break;
    case 'sampleDetail':showPage(sampleCard(),button('收起',()=>{state.sampleCollected=true;to('tests')}));break;
    case 'tests':{

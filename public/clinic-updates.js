@@ -55,7 +55,10 @@ window.VisitAppointment=(()=>{
    const previous=lastLetter&&lastLetter.id===id?lastLetter:
     /^visit-[3-8]$/.test(id)?appointment(Number(id.slice(6))):id==='permanent'?Chapter3.permanentMail():null;
    if(previous)ComputerScene.openLetter({...previous,action:'返回'});
-   else if(GameState.flags.guideCollected)ComputerScene.open('mail');
+   else if(GameState.flags.guideCollected){
+    if(Chapter2.active||Chapter3.active)ComputerScene.browse('mail');
+    else ComputerScene.open('mail');
+   }
    else ItemNotice.show('暂时没有新邮件。');
    return;
   }

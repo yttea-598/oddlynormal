@@ -1,12 +1,12 @@
 /* 台灯与纸面光斑在同一帧绘制。灯泡仅露出灯罩内侧的半圆，俯视图只能看到罩背。 */
-:is(#chapter-two .ch2-scenery.research-lamp-on,#chapter-three.research-lamp-on,.map-visit-frame.map-lab)::after{
+:is(#chapter-two .ch2-scenery.research-lamp-on,#chapter-three.research-lamp-on:not(.revisit-dark),.map-visit-frame.map-lab:not(.revisit-dark))::after{
  content:"";position:absolute;pointer-events:none;
  left:33.074%;top:40.234%;width:5.45%;height:2.19%;
  border-radius:50%;transform:rotate(-21deg);
  background:radial-gradient(ellipse 15% 63% at 47% 4%,#fff1c6 80%,#ffdc9f 96%,transparent),
             radial-gradient(ellipse 56% 65% at 48% 40%,#ffcf80d1,#e6a25e52 85%,transparent);
 }
-:is(#chapter-two .ch2-scenery.research-lamp-on,#chapter-three.research-lamp-on,.map-visit-frame.map-lab)::before{
+:is(#chapter-two .ch2-scenery.research-lamp-on,#chapter-three.research-lamp-on:not(.revisit-dark),.map-visit-frame.map-lab:not(.revisit-dark))::before{
  content:"";position:absolute;inset:0;pointer-events:none;
  background:radial-gradient(ellipse 14% 5.1% at 42% 53.5%,#ffdb922e,transparent);
 }

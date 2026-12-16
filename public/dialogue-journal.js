@@ -17,7 +17,7 @@ window.DialogueJournal = (() => {
   if(kind==='line'||id==='named'){
    seen.add(key);entries.push({id:key,speaker,text,kind,at:JournalReplay.capture()});
   }
-  window.dispatchEvent(new Event('journal:record'));
+  window.dispatchEvent(new CustomEvent('journal:record',{detail:{changed:kind==='line'||id==='named'}}));
  }
  function eventId(){return 'event-'+(++serial)}
  function action(text,id){record({id:id||eventId(),speaker:'player',text,kind:'action'})}

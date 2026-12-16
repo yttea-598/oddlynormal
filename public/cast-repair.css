@@ -55,11 +55,8 @@ body:has(.wound-loupe[open]) :is(#chapter-three [data-contour=wound],#scene-task
  position:absolute;left:50%;top:50%;width:390%;height:auto;margin:0;max-height:none;max-width:none;
  transform:translate(-76.5%,-63.5%) scaleX(-1);image-rendering:auto!important
 }
-#scene #vitra-seated:not([data-arriving]){
+#scene #vitra-seated{
  top:22.4%!important;height:58.1%!important;clip-path:inset(0 0 2.9% 0)
-}
-#scene #vitra-seated[data-arriving]{
- inset:7% auto auto 27.8%!important;width:43.9%!important;height:87%!important;clip-path:inset(0 0 17.4% 0)
 }
 /* 封存记忆保持胶片画幅。给下方对白预留空间，镜头间不再露出诊室。 */
 #chapter-three[data-step=c4-memory]{background:#271f1d!important}

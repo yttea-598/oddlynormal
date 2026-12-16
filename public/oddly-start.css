@@ -4236,14 +4236,14 @@ html[data-art] body #dispensary .bench-panel .bench-body button.start-work.accen
 #chapter-two .painting-rail:has(.frame-spacer){pointer-events:none}
 /* lamplight.css */
 /* 台灯与纸面光斑在同一帧绘制。灯泡仅露出灯罩内侧的半圆，俯视图只能看到罩背。 */
-:is(#chapter-two .ch2-scenery.research-lamp-on,#chapter-three.research-lamp-on,.map-visit-frame.map-lab)::after{
+:is(#chapter-two .ch2-scenery.research-lamp-on,#chapter-three.research-lamp-on:not(.revisit-dark),.map-visit-frame.map-lab:not(.revisit-dark))::after{
  content:"";position:absolute;pointer-events:none;
  left:33.074%;top:40.234%;width:5.45%;height:2.19%;
  border-radius:50%;transform:rotate(-21deg);
  background:radial-gradient(ellipse 15% 63% at 47% 4%,#fff1c6 80%,#ffdc9f 96%,transparent),
             radial-gradient(ellipse 56% 65% at 48% 40%,#ffcf80d1,#e6a25e52 85%,transparent);
 }
-:is(#chapter-two .ch2-scenery.research-lamp-on,#chapter-three.research-lamp-on,.map-visit-frame.map-lab)::before{
+:is(#chapter-two .ch2-scenery.research-lamp-on,#chapter-three.research-lamp-on:not(.revisit-dark),.map-visit-frame.map-lab:not(.revisit-dark))::before{
  content:"";position:absolute;inset:0;pointer-events:none;
  background:radial-gradient(ellipse 14% 5.1% at 42% 53.5%,#ffdb922e,transparent);
 }
@@ -4706,11 +4706,8 @@ body:has(.wound-loupe[open]) :is(#chapter-three [data-contour=wound],#scene-task
  position:absolute;left:50%;top:50%;width:390%;height:auto;margin:0;max-height:none;max-width:none;
  transform:translate(-76.5%,-63.5%) scaleX(-1);image-rendering:auto!important
 }
-#scene #vitra-seated:not([data-arriving]){
+#scene #vitra-seated{
  top:22.4%!important;height:58.1%!important;clip-path:inset(0 0 2.9% 0)
-}
-#scene #vitra-seated[data-arriving]{
- inset:7% auto auto 27.8%!important;width:43.9%!important;height:87%!important;clip-path:inset(0 0 17.4% 0)
 }
 /* 封存记忆保持胶片画幅。给下方对白预留空间，镜头间不再露出诊室。 */
 #chapter-three[data-step=c4-memory]{background:#271f1d!important}
@@ -5304,6 +5301,25 @@ body #clinic-map .map-current i{color:#a34b39}
  #inventory-reader .guide-comparison .guide-binding.original>.ch3-paper{background-size:cover,cover}
  #inventory-reader .guide-binding{padding:.78em .56em .83em .85em}
  #inventory-reader .guide-binding:after{display:none}
+}
+/* room-explore.css */
+button.revisit-point {
+ position:absolute;display:block;z-index:6;border:0;padding:0;margin:0;
+ background:transparent;box-shadow:none;cursor:pointer;touch-action:manipulation;
+}
+button.revisit-point:is(:hover,:active,:focus){background:transparent;transform:none;box-shadow:none}
+.revisit-point + .ch2-aura{z-index:5;pointer-events:none}
+.revisit-point + .ch2-aura[hidden]{display:none!important}
+dialog.revisit-shell[open]{position:fixed;inset:0;width:calc(100 * var(--unitW));height:calc(100 * var(--unitH));max-width:none;max-height:none;padding:0;margin:0;border:0;overflow:hidden;background:transparent}
+dialog.revisit-shell::backdrop{background:transparent}
+#cabinet-scene #cabinet-filed-report[role=button]{pointer-events:auto;cursor:zoom-in}
+#cabinet-scene #cabinet-filed-report[role=button]:is(:focus-visible,:hover){filter:drop-shadow(0 0 5px #fff)}
+#cabinet-scene #cabinet-old-guide.reviewed:not(:hover,:focus-visible)::before{opacity:0;animation:none}
+.secret-recess.opened .secret-panel button.gallery-frame{pointer-events:auto!important;cursor:zoom-in}
+/* 熄灯不改变场景裁切或静物的坐标。 */
+#chapter-three.research-lamp-on.revisit-dark::after,.map-visit-frame.map-lab.revisit-dark::after{
+ content:"";position:absolute;inset:0;width:100%;height:100%;border-radius:0;transform:none;
+ background:#120e18;opacity:.36;z-index:3;pointer-events:none
 }
 
 /* viewport.css */

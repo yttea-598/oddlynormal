@@ -35,6 +35,15 @@ window.Encounter=(()=>{
    // 各立绘裁边不同。按衬衫纽扣中心定位，抬手时身体也留在椅子正中。
    const anchor={neutral:.535,happy:.546,worried:.564,sad:.546,pointing:.517}[mood]??.5;
    ctx.drawImage(img,cached.width*.53-w*anchor,0,w,cached.height);
+   const width=cached.width,h=cached.height,lap=Math.round(h*.77);
+   const lower=document.createElement('canvas');lower.width=width;lower.height=h-lap;
+   lower.getContext('2d').drawImage(cached,0,-lap);
+   ctx.clearRect(0,lap,width,h-lap);
+   ctx.imageSmoothingQuality='low';
+   for(let y=lap;y<h;y++){
+    const t=Math.min(1,(y-lap)/(h*.16)),inset=width*.24*t*t*(3-2*t);
+    ctx.drawImage(lower,0,y-lap,width,1,inset*.53,y,width-inset,1);
+   }
    frames.set(mood,cached);
   }).catch(e=>console.warn('Portrait unavailable',mood,e)).finally(()=>pendingFrames.delete(mood));
   pendingFrames.set(mood,task);return task;
@@ -45,15 +54,9 @@ window.Encounter=(()=>{
  let poseRequest=0,lastMood='neutral',departure=null;
  function makePortrait(target,mood){
   const ready=frames.get(mood);if(!ready)return false;
-  // 近景不变。落座时袖口以下向纽扣中心收拢，膝盖留在两侧扶手之间。
-  // 同一轮绘制完成再显示，不在两张立绘之间插入空帧。
-  const w=surface.width,h=surface.height,lap=target.hasAttribute('data-arriving')?h:Math.round(h*.77);
-  ink.clearRect(0,0,w,h);
-  ink.drawImage(ready,0,0,w,lap,0,0,w,lap);
-  for(let y=lap;y<h;y++){
-   const t=Math.min(1,(y-lap)/(h*.16)),inset=w*.24*t*t*(3-2*t);
-   ink.drawImage(ready,0,y,w,1,inset*.53,y,w-inset,1);
-  }
+  // 所有镜头复用同一张已对齐的坐姿，表情切换只需一次绘制。
+  ink.clearRect(0,0,surface.width,surface.height);
+  ink.drawImage(ready,0,0);
   target.dataset.mood=mood;surface.dataset.artSource=portraits[mood];surface.dataset.ready='true';
   surface.setAttribute('aria-label','Vitra：'+({neutral:'平静',happy:'和小蛇一起开心地微笑',worried:'担忧',sad:'低落',pointing:'指着头发上的小蛇'}[mood])+'，所有小蛇佩戴双镜片护目镜');
   lastMood=mood;GameState.flags.vitraMood=mood;
@@ -75,7 +78,7 @@ window.Encounter=(()=>{
   else if(isPortrait){
    // 人物已在门诊中就位，仅把上一个特写镜头移走。
    makePortrait(portrait,next);portrait.hidden=false;
-   await SceneMotion.exit(visual,()=>{backdrop.hidden=true});
+   if(initial)backdrop.hidden=true;else await SceneMotion.exit(visual,()=>{backdrop.hidden=true});
   }else if(wasPortrait){
    changeBackdrop();SceneMotion.enter(visual);await GameClock.wait(SceneMotion.duration);
    portrait.hidden=true;
@@ -94,8 +97,6 @@ window.Encounter=(()=>{
  async function start(fromId=null){
   if(started||active)return;started=true;active=true;GameState.setStage('vitra');document.querySelector('main').inert=true;
   const first=Math.max(0,EncounterScript.findIndex(e=>e.id===fromId));
-  // 邀请入座前只显示近景。以护目镜镜头为切点，之后才出现坐姿。
-  portrait.toggleAttribute('data-arriving',first<EncounterScript.findIndex(e=>e.insert==='goggles'));
   if(!first){await shot('door');ClinicAudio.knock();
   // 三下敲门与音效同节奏；仅门口镜头轻震，台词与 UI 保持稳定。
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -116,7 +117,7 @@ window.Encounter=(()=>{
    if(future?.insert)PixelArt.warm(images.goggles);
    else if(portraits[future?.shot])warmPose(future.shot);
    else if(images[future?.shot])PixelArt.warm(images[future.shot]);
-   if(entry.insert){await showInsert();portrait.removeAttribute('data-arriving');continue}if(entry.shot){if(entry.shot==='look-down'||(!portraits[current]&&portraits[entry.shot]))await NarrativeDialogue.hide();await shot(entry.shot)}await NarrativeDialogue.say(entry)}
+   if(entry.insert){await showInsert();continue}if(entry.shot){if(entry.shot==='look-down'||(!portraits[current]&&portraits[entry.shot]))await NarrativeDialogue.hide();await shot(entry.shot)}await NarrativeDialogue.say(entry)}
   await NarrativeDialogue.hide();seated.hidden=false;
   layer.hidden=true;active=false;
   GameState.flags.vitraInterviewComplete=true;document.querySelector('main').inert=false;GameState.setStage('diagnosis');
@@ -125,7 +126,6 @@ window.Encounter=(()=>{
  }
  async function pose(mood=lastMood){
   if(!portraits[mood])return;
-  portrait.removeAttribute('data-arriving');
   departure?.cancel();departure=null;portrait.style.removeProperty('opacity');const request=++poseRequest;await prepareFrame(mood);if(request!==poseRequest)return;
   await changePose(mood);if(request!==poseRequest)return;
   if(surface.dataset.ready){portrait.hidden=false;current=portrait.dataset.mood}

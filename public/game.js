@@ -54,7 +54,7 @@ function render(){const root=$('#hotspots');root.replaceChildren();const defs=sv
   :{d:outline(o.polygon.map(([px,py])=>[x+px*w/base[2],y+py*h/base[3]]))};
  const hit=svg('path',{...geometry,class:'hit',tabindex:debug||!GameState.canInteract(o.id)?-1:0,'aria-disabled':String(!GameState.canInteract(o.id)),role:'button','aria-label':o.name,'data-id':o.id});hit.addEventListener('click',()=>{if(debug)return;if(!GameState.canInteract(o.id))return;Chapter1.interact(o)});hit.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hit.dispatchEvent(new MouseEvent('click'))}});const aura=svg('g',{class:'object-aura','aria-hidden':'true'});
 aura.append(svg('path',{...geometry,fill:'white',filter:'url(#pixel-aura)'}));
-const activate=()=>{if(!debug&&GameState.canInteract(o.id)&&(GameState.mode==='explore'||guidedTarget()===o.id))aura.classList.add('is-active')};
+const activate=()=>{if(!debug&&GameState.canInteract(o.id))aura.classList.add('is-active')};
 const deactivate=()=>aura.classList.remove('is-active');
 hit.addEventListener('pointerenter',activate);hit.addEventListener('pointerleave',deactivate);hit.addEventListener('focus',activate);hit.addEventListener('blur',deactivate);hit.addEventListener('click',deactivate);
 aura.setAttribute('data-aura-for',o.id);
@@ -72,7 +72,7 @@ function syncInteraction(){
   hit.setAttribute('aria-disabled',String(!enabled));hit.setAttribute('tabindex',debug||!enabled?'-1':'0');
   const aura=hit.previousElementSibling;
   aura.classList.toggle('next-object',!debug&&(enabled||StoryPrompt.active||GameState.stage==='collect_report')&&target===hit.dataset.id);
-  if(!enabled||(GameState.mode==='story'&&target!==hit.dataset.id))aura.classList.remove('is-active');
+  if(!enabled)aura.classList.remove('is-active');
  }
  const bag=$('#inventory-bag');bag.disabled=GameClock.paused;
 }

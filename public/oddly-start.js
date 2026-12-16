@@ -325,7 +325,7 @@ window.GameState = {
  mode: new URLSearchParams(location.search).get('mode') === 'explore' ? 'explore' : 'story',
  sample:null, treatmentRecords:{Vitra:[]}, stage: 'intro', flags: {}, inventory: [], pharmacistName:'', selectedMedicine:null,
  stages:['chapter3','chapter2','review','intro','email','guide','register','prepare','ready','vitra','diagnosis','brew','dose','treatment','report','print','printing','collect_report','report_notice','archive','puzzle1','filing','old_guide','scene8_complete'],
- allowed:{review:['dispensary','computer','medicine_register'],email:['computer'],guide:['computer'],register:['computer','medicine_register'],prepare:['dispensary','medicine_register','computer'],diagnosis:['computer','medicine_register'],brew:['dispensary','computer','medicine_register'],report:['computer'],print:['computer','printer'],archive:['filing_cabinet','computer'],old_guide:['filing_cabinet'],puzzle1:['filing_cabinet','computer'],old_guide:['filing_cabinet','computer']},
+ allowed:{review:['dispensary','computer','medicine_register'],email:['computer'],guide:['computer'],register:['computer','medicine_register'],prepare:['dispensary','medicine_register','computer'],diagnosis:['computer','medicine_register'],brew:['dispensary','computer','medicine_register'],report:['computer'],print:['computer','printer'],archive:['filing_cabinet','computer'],puzzle1:['filing_cabinet','computer'],old_guide:['filing_cabinet','computer']},
  recordFirstDose(dose){
   if(this.sample)return false;
   const medicine=MedicineChoices.find(item=>item.id===dose.medicine);
@@ -336,7 +336,7 @@ window.GameState = {
   this.treatmentRecords.Vitra=[Object.freeze({round:1,medicine:medicine.id,harmony:medicine.harmony})];
   return true;
  },
- canInteract(id){return !window.GameClock?.paused && !window.NameEntry?.active && !window.NarrativeDialogue?.active && !window.Encounter?.active && !window.StoryPrompt?.active && (this.mode==='explore'||((this.allowed[this.stage]||[]).includes(id)||(id==='medicine_analyzer'&&this.allowed[this.stage])))},
+ canInteract(id){return !window.GameClock?.paused && !window.NameEntry?.active && !window.NarrativeDialogue?.active && !window.Encounter?.active && !window.StoryPrompt?.active && (this.mode==='explore'||((this.allowed[this.stage]||[]).includes(id)||(this.allowed[this.stage]&&(id==='medicine_analyzer'||window.RoomExplore?.known(id)))))},
  setStage(stage){if(!this.stages.includes(stage))throw Error('未知剧情阶段');this.stage=stage;window.dispatchEvent(new CustomEvent('chapter:stage',{detail:stage}));window.dispatchEvent(new Event('statechange'))},
  addItem(item){if(!this.inventory.some(x=>x.id===item.id)){this.inventory.push(item);UI.renderInventory();window.dispatchEvent(new Event('statechange'));window.dispatchEvent(new CustomEvent('inventory:added',{detail:item}))}},
  removeItem(id){this.inventory=this.inventory.filter(x=>x.id!==id);UI.renderInventory();window.dispatchEvent(new Event('statechange'))}
@@ -470,7 +470,7 @@ window.SceneMotion=(()=>{
   const wait=document.createElement('button');
   wait.type='button';wait.className='scene-load-status detail-wait';
   wait.textContent='画面载入中…';wait.disabled=true;
-  const host=element.matches('dialog')?element:document.body;
+  const host=element.closest('dialog')||document.body;
   const timer=setTimeout(()=>host.append(wait),650);
   const key={clear(){
    if(pending.get(element)!==key)return;
@@ -1307,7 +1307,7 @@ ${WorkGuide.html}</article></div>
  </div></section>`;
  document.body.append(layer);
  const $=s=>layer.querySelector(s),guide=$('#work-guide');
- let currentLetter=null;
+ let currentLetter=null,readingArchive=false;
  const controls=document.createElement('div');controls.className='mail-controls';controls.hidden=true;$('.mail-copy').append(controls);
  const firstMail={title:$('.mail-heading h2').textContent,meta:$('.mail-meta').innerHTML,html:$('.mail-letter').innerHTML};
  function renderMail(letter,copy=$('.mail-copy')){
@@ -1336,8 +1336,8 @@ ${WorkGuide.html}</article></div>
  function setView(next){if(!active||closing||StoryPrompt.active||GameClock.paused)return;applyView(next)}
  function applyView(next){
   if(view==='guide'&&next!=='guide')leaveGuide();
-  view=next==='mail'&&window.Chapter3?.active&&Chapter3.round===6&&['mail','mailThought','archiveMap','archiveLab','archives','transferred','transferRecord','permission','floor','passageStatus','complete'].includes(Chapter3.step)?'third-mail':next;
-  if(view!=='letter')DialogueJournal.action({home:'打开了电脑桌面。',mail:'查看了医疗管理部门的邮件。',guide:'打开了附件《现行调适指南》。','third-mail':'查看了永久调适方案通知。',report:window.Chapter3?.active?('查阅了 '+ThirdChapterVisits[Chapter3.round].name+' 的复诊病历。'):window.Chapter2?.active?(Chapter2.dose?'查阅了 Nox 的治疗报告。':'查看并记录了 Nox 的症状。'):GameState.sample?'查看了 Vitra 的治疗报告。':'查看并记录了 Vitra 的症状。'}[view]);
+  view=next==='mail'&&readingArchive&&window.Chapter3?.mailRead?'third-mail':next==='mail'&&!readingArchive&&window.Chapter3?.active&&Chapter3.round===6&&['mail','mailThought','archiveMap','archiveLab','archives','transferred','transferRecord','permission','floor','passageStatus','complete'].includes(Chapter3.step)?'third-mail':next;
+  if(view!=='letter'&&!readingArchive)DialogueJournal.action({home:'打开了电脑桌面。',mail:'查看了医疗管理部门的邮件。',guide:'打开了附件《现行调适指南》。','third-mail':'查看了永久调适方案通知。',report:window.Chapter3?.active?('查阅了 '+ThirdChapterVisits[Chapter3.round].name+' 的复诊病历。'):window.Chapter2?.active?(Chapter2.dose?'查阅了 Nox 的治疗报告。':'查看并记录了 Nox 的症状。'):GameState.sample?'查看了 Vitra 的治疗报告。':'查看并记录了 Vitra 的症状。'}[view]);
   layer.dataset.view=view;
   updateMailGuidance();
   $('#computer-home').hidden=view!=='home';
@@ -1350,6 +1350,7 @@ ${WorkGuide.html}</article></div>
   report.hidden=view!=='report';
   records.querySelector('small').textContent=(window.Chapter2?.active?Chapter2.dose:GameState.sample)?'新病历':'记录症状';
   records.hidden=!window.Chapter3?.active&&!window.Chapter2?.active&&!GameState.flags.reportAvailable&&!GameState.flags.vitraInterviewComplete;
+  if(readingArchive)records.hidden=!VisitRecords.samples().length;
   $('#mail-close').setAttribute('aria-label',view==='guide'?'关闭附件，返回邮件':view==='letter'?'关闭邮件，返回房间':'关闭邮件，返回电脑主页');
   const pendingMail=window.Chapter3?.active&&Chapter3.step==='mail'&&view!=='third-mail';$('#desktop-mail').classList.toggle('unread-mail',pendingMail);$('#desktop-mail').setAttribute('aria-label',pendingMail?'邮件：新的永久调适通知':'邮件');
   if(view==='letter'){
@@ -1359,9 +1360,13 @@ ${WorkGuide.html}</article></div>
    next.onclick=()=>{if(active&&view==='letter'&&!GameClock.paused)close(currentLetter.accept)};
    controls.append(next);
    $('.mail-letter').tabIndex=0;$('.mail-letter').focus({preventScroll:true});
-  }else if(view==='third-mail'){renderMail(Chapter3.mail());$('#mail-close').focus({preventScroll:true})}else if(view==='report'){
+  }else if(view==='third-mail'){renderMail(readingArchive?Chapter3.permanentMail():Chapter3.mail());$('#mail-close').focus({preventScroll:true})}else if(view==='report'){
    const content=report.querySelector('.computer-report-content');
-   if(window.Chapter3?.active){content.replaceChildren(Chapter3.report())}
+   const last=readingArchive&&VisitRecords.samples().at(-1);
+   if(readingArchive){
+    if(!last)return applyView('home');
+    content.replaceChildren(VisitRecords.historical(last.round));
+   }else if(window.Chapter3?.active){content.replaceChildren(Chapter3.report())}
    else if(window.Chapter2?.active){content.replaceChildren(Chapter2.report())}
    else if(GameState.sample){
     content.replaceChildren(PatientReport.create());GameState.flags.reportOpened=true;
@@ -1373,13 +1378,13 @@ ${WorkGuide.html}</article></div>
     }
    }
    else{content.replaceChildren(PatientReport.intake());if(!GameState.flags.symptomsRead)PatientReport.typeSymptoms(content.querySelector('.symptoms-line'));GameState.flags.symptomsRead=true}
-   VisitRecords.attach(content,window.Chapter3?.active?Chapter3.round:window.Chapter2?.active?2:1);
+   VisitRecords.attach(content,readingArchive?last.round:window.Chapter3?.active?Chapter3.round:window.Chapter2?.active?2:1);
    $('#computer-back').focus({preventScroll:true});
   }else if(view==='guide'){
    ReadingHint.stop('computer');
    guide.focus({preventScroll:true});
    guide.scrollTop=scrollPosition;
-   GameState.flags.workGuideOpened=true;
+   if(!readingArchive)GameState.flags.workGuideOpened=true;
    requestAnimationFrame(checkRead);
   }else if(view==='home')$('#desktop-mail').focus({preventScroll:true});
   else if(view==='mail'){renderMail();$('#mail-attachment').focus({preventScroll:true})}
@@ -1388,8 +1393,8 @@ ${WorkGuide.html}</article></div>
   if(active||GameClock.paused)return;
   currentLetter=letter;open('letter');
  }
- function open(initialView){window.SceneTask?.hide();if(active||GameClock.paused)return;
-  if(GameState.stage==='email')PixelArt.warm('seaside/ledger.png');previousFocus=document.activeElement;active=true;document.querySelector('main').inert=true;layer.hidden=false;const next=window.Chapter3?.active||window.Chapter2?.active||GameState.flags.reportAvailable||GameState.flags.vitraInterviewComplete?'home':'mail';const needsRecord=window.Chapter3?.active?['observe','medical','reviewNew'].includes(Chapter3.step):window.Chapter2?.active?Chapter2.step==='medical':!GameState.flags.reportReviewed;records.classList.toggle('unread-report',needsRecord);records.querySelector('small').hidden=!needsRecord;applyView(typeof initialView==='string'?initialView:next);SceneMotion.reveal(layer,$('.computer-base'),...layer.querySelectorAll('#computer-home:not([hidden]) button:not([hidden]) img,#computer-document:not([hidden]) img'));if((initialView||next)==='mail'){GameState.flags.emailOpened=true;window.dispatchEvent(new Event('computer-mail-opened'));if(GameState.flags.workGuideRead)ReadingHint.arm('computer',layer)}}
+ function open(initialView,archive=false){window.SceneTask?.hide();if(active||GameClock.paused)return;readingArchive=archive;
+  if(GameState.stage==='email')PixelArt.warm('seaside/ledger.png');previousFocus=document.activeElement;active=true;document.querySelector('main').inert=true;layer.hidden=false;const next=window.Chapter3?.active||window.Chapter2?.active||GameState.flags.reportAvailable||GameState.flags.vitraInterviewComplete?'home':'mail';const needsRecord=readingArchive?false:window.Chapter3?.active?['observe','medical','reviewNew'].includes(Chapter3.step):window.Chapter2?.active?Chapter2.step==='medical':!GameState.flags.reportReviewed;records.classList.toggle('unread-report',needsRecord);records.querySelector('small').hidden=!needsRecord;applyView(typeof initialView==='string'?initialView:next);SceneMotion.reveal(layer,$('.computer-base'),...layer.querySelectorAll('#computer-home:not([hidden]) button:not([hidden]) img,#computer-document:not([hidden]) img'));if(!readingArchive&&(initialView||next)==='mail'){GameState.flags.emailOpened=true;window.dispatchEvent(new Event('computer-mail-opened'));if(GameState.flags.workGuideRead)ReadingHint.arm('computer',layer)}}
  function close(after){
   if(!active||closing||StoryPrompt.active||GameClock.paused)return;
   closing=true;layer.inert=true;
@@ -1400,6 +1405,7 @@ ${WorkGuide.html}</article></div>
   const leave=()=>{
    active=false;closing=false;layer.hidden=true;layer.inert=false;
    document.querySelector('main').inert=false;previousFocus?.focus({preventScroll:true});
+   if(readingArchive){readingArchive=false;return}
    if(wasLetter){currentLetter=null;$('.mail-letter').removeAttribute('tabindex');return}
    window.dispatchEvent(new Event('computer-closed'));
    if(wasReport)window.dispatchEvent(new Event('patient-report-closed'));
@@ -1418,7 +1424,7 @@ ${WorkGuide.html}</article></div>
  const frame=layer.querySelector('.computer-frame');let press=null;
  frame.addEventListener('pointerdown',e=>press=[e.clientX,e.clientY]);
  frame.addEventListener('click',e=>{if(e.target.closest('button,article,#computer-home'))return;if(press&&Math.hypot(e.clientX-press[0],e.clientY-press[1])>8)return;const r=frame.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;if(x<.095||x>.89||y<.008)close()});
- function checkRead(){
+ function checkRead(){if(readingArchive)return;
   if(!active||view!=='guide'||GameClock.paused||!guide.clientHeight)return;
   const atEnd=guide.scrollHeight-guide.scrollTop-guide.clientHeight<=2;
   if(atEnd)WorkGuide.collect();
@@ -1430,7 +1436,7 @@ ${WorkGuide.html}</article></div>
  window.addEventListener('work-guide-read',()=>{updateMailGuidance();if(active)ReadingHint.arm('computer',layer)});
  window.addEventListener('game:pause',checkRead);guide.addEventListener('scroll',checkRead,{passive:true});new ResizeObserver(checkRead).observe(guide);
  document.addEventListener('keydown',e=>{if(!active||StoryPrompt.active||GameClock.paused)return;if(e.key==='Escape'){e.preventDefault();if(view==='guide')setView('mail');else if(['mail','third-mail'].includes(view))setView('home');else close()}});
- return {open,openLetter,close,setView,mailMemory,get active(){return active},get view(){return view}};
+ return {open,browse:(view='home')=>open(view,true),get readingArchive(){return readingArchive},openLetter,close,setView,mailMemory,get active(){return active},get view(){return view}};
 })();
 ;
 /* register-data.js */
@@ -1797,6 +1803,15 @@ window.Encounter=(()=>{
    // 各立绘裁边不同。按衬衫纽扣中心定位，抬手时身体也留在椅子正中。
    const anchor={neutral:.535,happy:.546,worried:.564,sad:.546,pointing:.517}[mood]??.5;
    ctx.drawImage(img,cached.width*.53-w*anchor,0,w,cached.height);
+   const width=cached.width,h=cached.height,lap=Math.round(h*.77);
+   const lower=document.createElement('canvas');lower.width=width;lower.height=h-lap;
+   lower.getContext('2d').drawImage(cached,0,-lap);
+   ctx.clearRect(0,lap,width,h-lap);
+   ctx.imageSmoothingQuality='low';
+   for(let y=lap;y<h;y++){
+    const t=Math.min(1,(y-lap)/(h*.16)),inset=width*.24*t*t*(3-2*t);
+    ctx.drawImage(lower,0,y-lap,width,1,inset*.53,y,width-inset,1);
+   }
    frames.set(mood,cached);
   }).catch(e=>console.warn('Portrait unavailable',mood,e)).finally(()=>pendingFrames.delete(mood));
   pendingFrames.set(mood,task);return task;
@@ -1807,15 +1822,9 @@ window.Encounter=(()=>{
  let poseRequest=0,lastMood='neutral',departure=null;
  function makePortrait(target,mood){
   const ready=frames.get(mood);if(!ready)return false;
-  // 近景不变。落座时袖口以下向纽扣中心收拢，膝盖留在两侧扶手之间。
-  // 同一轮绘制完成再显示，不在两张立绘之间插入空帧。
-  const w=surface.width,h=surface.height,lap=target.hasAttribute('data-arriving')?h:Math.round(h*.77);
-  ink.clearRect(0,0,w,h);
-  ink.drawImage(ready,0,0,w,lap,0,0,w,lap);
-  for(let y=lap;y<h;y++){
-   const t=Math.min(1,(y-lap)/(h*.16)),inset=w*.24*t*t*(3-2*t);
-   ink.drawImage(ready,0,y,w,1,inset*.53,y,w-inset,1);
-  }
+  // 所有镜头复用同一张已对齐的坐姿，表情切换只需一次绘制。
+  ink.clearRect(0,0,surface.width,surface.height);
+  ink.drawImage(ready,0,0);
   target.dataset.mood=mood;surface.dataset.artSource=portraits[mood];surface.dataset.ready='true';
   surface.setAttribute('aria-label','Vitra：'+({neutral:'平静',happy:'和小蛇一起开心地微笑',worried:'担忧',sad:'低落',pointing:'指着头发上的小蛇'}[mood])+'，所有小蛇佩戴双镜片护目镜');
   lastMood=mood;GameState.flags.vitraMood=mood;
@@ -1837,7 +1846,7 @@ window.Encounter=(()=>{
   else if(isPortrait){
    // 人物已在门诊中就位，仅把上一个特写镜头移走。
    makePortrait(portrait,next);portrait.hidden=false;
-   await SceneMotion.exit(visual,()=>{backdrop.hidden=true});
+   if(initial)backdrop.hidden=true;else await SceneMotion.exit(visual,()=>{backdrop.hidden=true});
   }else if(wasPortrait){
    changeBackdrop();SceneMotion.enter(visual);await GameClock.wait(SceneMotion.duration);
    portrait.hidden=true;
@@ -1856,8 +1865,6 @@ window.Encounter=(()=>{
  async function start(fromId=null){
   if(started||active)return;started=true;active=true;GameState.setStage('vitra');document.querySelector('main').inert=true;
   const first=Math.max(0,EncounterScript.findIndex(e=>e.id===fromId));
-  // 邀请入座前只显示近景。以护目镜镜头为切点，之后才出现坐姿。
-  portrait.toggleAttribute('data-arriving',first<EncounterScript.findIndex(e=>e.insert==='goggles'));
   if(!first){await shot('door');ClinicAudio.knock();
   // 三下敲门与音效同节奏；仅门口镜头轻震，台词与 UI 保持稳定。
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -1878,7 +1885,7 @@ window.Encounter=(()=>{
    if(future?.insert)PixelArt.warm(images.goggles);
    else if(portraits[future?.shot])warmPose(future.shot);
    else if(images[future?.shot])PixelArt.warm(images[future.shot]);
-   if(entry.insert){await showInsert();portrait.removeAttribute('data-arriving');continue}if(entry.shot){if(entry.shot==='look-down'||(!portraits[current]&&portraits[entry.shot]))await NarrativeDialogue.hide();await shot(entry.shot)}await NarrativeDialogue.say(entry)}
+   if(entry.insert){await showInsert();continue}if(entry.shot){if(entry.shot==='look-down'||(!portraits[current]&&portraits[entry.shot]))await NarrativeDialogue.hide();await shot(entry.shot)}await NarrativeDialogue.say(entry)}
   await NarrativeDialogue.hide();seated.hidden=false;
   layer.hidden=true;active=false;
   GameState.flags.vitraInterviewComplete=true;document.querySelector('main').inert=false;GameState.setStage('diagnosis');
@@ -1887,7 +1894,6 @@ window.Encounter=(()=>{
  }
  async function pose(mood=lastMood){
   if(!portraits[mood])return;
-  portrait.removeAttribute('data-arriving');
   departure?.cancel();departure=null;portrait.style.removeProperty('opacity');const request=++poseRequest;await prepareFrame(mood);if(request!==poseRequest)return;
   await changePose(mood);if(request!==poseRequest)return;
   if(surface.dataset.ready){portrait.hidden=false;current=portrait.dataset.mood}
@@ -2019,6 +2025,7 @@ window.Chapter1 = (() => {
  }
  function interact(object){
   if(!GameState.canInteract(object.id))return;
+  if(GameState.mode==='story'&&!GameState.allowed[GameState.stage]?.includes(object.id)&&RoomExplore.known(object.id))return RoomExplore.inspect(object.id);
   switch(object.id){
    case 'computer':ComputerScene.open();break;
    case 'medicine_register':RegisterScene.open();break;
@@ -2069,7 +2076,8 @@ window.Chapter1 = (() => {
  function start(){if(GameState.mode==='explore')Clinic.prepare();document.documentElement.classList.remove('story-loading');if(inHistoryReplay)JournalReplay.listen();else if(!window.GameSaves?.resumePending()&&GameState.mode!=='explore')TitleScreen.open()}
  window.addEventListener('computer-closed',()=>{guideClosed();diagnosed()});window.addEventListener('register-closed',registerClosed);
  // Keep the journal when a cutscene is replayed from its preceding safe checkpoint.
- window.addEventListener('journal:record',()=>{
+ window.addEventListener('journal:record',e=>{
+  if(e.detail?.changed===false)return;
   if(window.Chapter2?.active||window.Chapter3?.active||window.Chapter2?.preview||GameState.restoring||GameState.stage==='intro')return;
   const checkpoint=saved();if(!checkpoint)return;
   checkpoint.journal=DialogueJournal.entries;checkpoint.historyVersion=2;
@@ -2138,7 +2146,7 @@ function render(){const root=$('#hotspots');root.replaceChildren();const defs=sv
   :{d:outline(o.polygon.map(([px,py])=>[x+px*w/base[2],y+py*h/base[3]]))};
  const hit=svg('path',{...geometry,class:'hit',tabindex:debug||!GameState.canInteract(o.id)?-1:0,'aria-disabled':String(!GameState.canInteract(o.id)),role:'button','aria-label':o.name,'data-id':o.id});hit.addEventListener('click',()=>{if(debug)return;if(!GameState.canInteract(o.id))return;Chapter1.interact(o)});hit.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hit.dispatchEvent(new MouseEvent('click'))}});const aura=svg('g',{class:'object-aura','aria-hidden':'true'});
 aura.append(svg('path',{...geometry,fill:'white',filter:'url(#pixel-aura)'}));
-const activate=()=>{if(!debug&&GameState.canInteract(o.id)&&(GameState.mode==='explore'||guidedTarget()===o.id))aura.classList.add('is-active')};
+const activate=()=>{if(!debug&&GameState.canInteract(o.id))aura.classList.add('is-active')};
 const deactivate=()=>aura.classList.remove('is-active');
 hit.addEventListener('pointerenter',activate);hit.addEventListener('pointerleave',deactivate);hit.addEventListener('focus',activate);hit.addEventListener('blur',deactivate);hit.addEventListener('click',deactivate);
 aura.setAttribute('data-aura-for',o.id);
@@ -2156,7 +2164,7 @@ function syncInteraction(){
   hit.setAttribute('aria-disabled',String(!enabled));hit.setAttribute('tabindex',debug||!enabled?'-1':'0');
   const aura=hit.previousElementSibling;
   aura.classList.toggle('next-object',!debug&&(enabled||StoryPrompt.active||GameState.stage==='collect_report')&&target===hit.dataset.id);
-  if(!enabled||(GameState.mode==='story'&&target!==hit.dataset.id))aura.classList.remove('is-active');
+  if(!enabled)aura.classList.remove('is-active');
  }
  const bag=$('#inventory-bag');bag.disabled=GameClock.paused;
 }
@@ -2426,6 +2434,8 @@ window.CabinetPuzzle=(()=>{
  const target=document.createElement('div');target.id='cabinet-file-target';target.hidden=true;target.setAttribute('role','img');target.setAttribute('aria-label','病历归档位置');target.innerHTML=folder;plane.append(target);
  const dropzone=document.createElement('div');dropzone.id='cabinet-file-dropzone';dropzone.hidden=true;dropzone.setAttribute('aria-hidden','true');plane.append(dropzone);
  const filed=document.createElement('div');filed.id='cabinet-filed-report';filed.hidden=true;filed.setAttribute('aria-label','已归档的 Vitra 病历');filed.innerHTML=folder;plane.append(filed);
+ filed.onclick=()=>{if(!busy&&!GameClock.paused&&!NarrativeDialogue.active&&!StoryPrompt.active&&GameState.flags.reportFiled&&GameState.sample)InventoryUI.readReport()};
+ filed.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();filed.click()}};
  const guide=document.createElement('button');guide.id='cabinet-old-guide';guide.hidden=true;guide.setAttribute('aria-label','查看治疗指南');plane.append(guide);
  function canFile(){return CabinetScene.active&&CabinetScene.view==='interior'&&GameState.flags.cabinetUnlocked&&!GameState.flags.reportFiled&&GameState.inventory.some(i=>i.id===PatientReport.id)&&!busy}
  function sync(){
@@ -2433,12 +2443,16 @@ window.CabinetPuzzle=(()=>{
   skip.hidden=submit.hidden;skip.disabled=submit.disabled;
   finish.hidden=true;finish.disabled=busy||CabinetScene.closing;
   const filing=GameState.stage==='filing';
-  target.hidden=!inside||filing||!!GameState.flags.reportFiled;target.classList.toggle('receiving',selected&&canFile());filed.hidden=!inside||(!filing&&!GameState.flags.reportFiled);guide.hidden=!inside||!GameState.flags.reportFiled||GameState.flags.oldGuideCollected;guide.disabled=busy;
+  target.hidden=!inside||filing||!!GameState.flags.reportFiled;target.classList.toggle('receiving',selected&&canFile());filed.hidden=!inside||(!filing&&!GameState.flags.reportFiled);guide.hidden=!inside||!GameState.flags.reportFiled;
+  guide.classList.toggle('reviewed',!!GameState.flags.oldGuideCollected);guide.disabled=busy;
+  const readable=!!GameState.sample&&GameState.flags.reportFiled&&!filing;
+  filed.tabIndex=readable?0:-1;filed.setAttribute('role',readable?'button':'img');
   dropzone.hidden=!canFile();dropzone.classList.toggle('dragging',selected&&canFile());
   layer.querySelector('.scene-back').disabled=busy||CabinetScene.closing;
  }
  function selectReport(value){selected=!!value;sync();if(selected&&canFile())archiveHint()}
  async function enter(){
+  if(window.Chapter2?.active||window.Chapter3?.active){sync();return}
   if(!GameState.flags.reportCollected)return;
   SceneTask.hide();sync();
   if(GameState.flags.reportFiled){GameState.setStage('old_guide');if(GameState.flags.oldGuideCollected)SceneTask.show('请先关好柜门，再返回诊疗室。',['档案柜']);return}
@@ -2507,7 +2521,7 @@ window.CabinetPuzzle=(()=>{
  plane.addEventListener('dragenter',acceptDrag);plane.addEventListener('dragover',acceptDrag);
  plane.addEventListener('dragleave',e=>{if(!plane.contains(e.relatedTarget)){selected=false;sync()}});
  plane.addEventListener('drop',e=>{if(!allowedDrag(e)||!overShelves(e))return;e.preventDefault();e.stopPropagation();const id=e.dataTransfer.getData('application/x-clinic-item')||e.dataTransfer.getData('text/plain');archive(id,e.clientX||e.clientY?{x:e.clientX,y:e.clientY}:null)});
- guide.onclick=()=>{if(busy||GameClock.paused||StoryPrompt.active||NarrativeDialogue.active||!GameState.flags.reportFiled)return;SceneTask.hide();OldGuide.open(true)};
+ guide.onclick=()=>{if(busy||GameClock.paused||StoryPrompt.active||NarrativeDialogue.active||!GameState.flags.reportFiled)return;SceneTask.hide();OldGuide.open(!GameState.flags.oldGuideCollected)};
  submit.onclick=()=>unlock();skip.onclick=()=>unlock(true);
  window.addEventListener('cabinet-opened',enter);window.addEventListener('cabinet:viewchange',lockHint);window.addEventListener('cabinet:codechange',lockHint);window.addEventListener('cabinet:ready',sync);window.addEventListener('statechange',sync);
  window.addEventListener('cabinet-closed',async()=>{cancelHint();SceneTask.hide();sync();if(GameState.flags.oldGuideCollected&&GameState.flags.reportFiled&&!window.Chapter2?.active&&!window.Chapter3?.active){GameState.flags.scenes678Complete=true;GameState.setStage('scene8_complete');window.dispatchEvent(new Event('scenes678-complete'))}});
@@ -3067,14 +3081,18 @@ window.Dispensary = (() => {
  const body=shelf.querySelector('.bench-body'),status=shelf.querySelector('.bench-status'),back=shelf.querySelector('[data-act=close]');
  const room=document.createElement('section');room.id='dose-decision';room.hidden=true;
  room.innerHTML='<strong>药剂已取出</strong><p>Vitra 正等着你的决定。</p><button data-dose>确认给药</button> <button data-remix>重新配药</button>';document.body.append(room);
- let station=null,initialDirection=null;
+ let station=null,initialDirection=null,browsing=false,previousPhase;
+ function browse(){
+  if(!shelf.hidden||GameClock.paused)return;
+  previousPhase=phase;phase='stock';browsing=true;open();
+ }
  let stageStart=[];
  let phase='stock',activeId=null,tubes={},cells=[],step=0,pending=null,timer=null,locked=false;
  let heat=null,animation=0,held=false,fire=null,heatResult='';
 
- function brewing(){return round>=3?Chapter3.step==='brew':round===2?Chapter2.step==='brew':GameState.stage==='brew'}
+ function brewing(){if(browsing)return false;return round>=3?Chapter3.step==='brew':round===2?Chapter2.step==='brew':GameState.stage==='brew'}
  function alreadyGiven(){return round>=3?!!Chapter3.record(round):round===2?!!Chapter2.dose:!!GameState.sample}
- function preparing(){return round===1&&GameState.stage==='prepare'}
+ function preparing(){return !browsing&&round===1&&GameState.stage==='prepare'}
  function preparationReady(){return GameState.flags.basicRead&&(GameState.flags.registerRead||GameState.flags.registerCollected)}
  function preparationMessage(){
   if(preparationReady())return '准备完成。可以继续查看药瓶，或点击“开始接诊”。';
@@ -3126,7 +3144,7 @@ window.Dispensary = (() => {
  }
  function open(savedHeat,savedStation){
   if(GameClock.paused||!shelf.hidden)return;
-  if(!preparing())PixelArt.warm('seaside/oat-dose.svg','seaside/oat-pipette.svg','seaside/oat-pipe-mixer.svg',
+  if(!browsing&&!preparing())PixelArt.warm('seaside/oat-dose.svg','seaside/oat-pipette.svg','seaside/oat-pipe-mixer.svg',
    'seaside/oat-heater.svg','seaside/oat-flame.svg',round>=5&&'seaside/oat-filter.svg',compoundBottle(),
    'seaside/oat-cork-press.svg','seaside/oat-cork-glass.svg','seaside/oat-cork-ram.svg');
   // Pin the chart before revealing the cabinet. Rotating pipes and changing tools never reattach it.
@@ -3141,6 +3159,7 @@ window.Dispensary = (() => {
  function close(afterTake=false){
   if(shelf.hidden||GameClock.paused||(back.hidden&&!afterTake)||StoryPrompt.active||InventoryUI.readerActive)return;
   DialogueJournal.action('关闭了配药柜。');shelf.hidden=true;document.querySelector('main').inert=false;
+  if(browsing){browsing=false;phase=previousPhase;return}
   if(preparing()&&preparationReady()){GameState.setStage('ready');Encounter.start()}
   else if(preparing()&&GameState.mode==='story'&&!inHistoryReplay){StoryPrompt.show(['工作准备还未完成。请打开配药柜，'+(!GameState.flags.basicRead?'查看药方。':'查看药剂登记表。')])}
   else if(phase==='taken'){if(round>=3)Chapter3.awaitDose();else if(round===2)Chapter2.awaitDose();else GameState.setStage('dose');room.hidden=false}
@@ -3180,12 +3199,12 @@ window.Dispensary = (() => {
   return FinalTreatment.names[scheme]+'药剂已制作完成。'+(scheme==='permanent'?'永久调适可能永久改变患者的特殊能力，本次选择将影响最终游戏结局。':'');
  }
  function stockView(){
-  if(round>=7&&!initialDirection){phase='stock';clearBody('治疗方向');body.append(button('direction-stable','对症治疗方案'),button('direction-permanent','永久调适方案'));say('永久调适可能永久改变患者的特殊能力。对症治疗可选稳定或抑制药底。请谨慎选择。');return}
+  if(!browsing&&round>=7&&!initialDirection){phase='stock';clearBody('治疗方向');body.append(button('direction-stable','对症治疗方案'),button('direction-permanent','永久调适方案'));say('永久调适可能永久改变患者的特殊能力。对症治疗可选稳定或抑制药底。请谨慎选择。');return}
   phase='stock';clearBody('配药柜'); const canMeasure=brewing();
   shelf.dataset.recipeCue=String(preparing()&&!GameState.flags.basicRead);
   body.classList.add('stock-body');body.classList.toggle('measuring',canMeasure);
   const toolbar=document.createElement('nav');
-  toolbar.append(button('recipe','药方'),button('register','药剂登记表'));body.append(toolbar);if(round>=7){const note=document.createElement('p');note.className='final-direction';body.append(note);updateDirection()}
+  toolbar.append(button('recipe','药方'),button('register','药剂登记表'));body.append(toolbar);if(!browsing&&round>=7){const note=document.createElement('p');note.className='final-direction';body.append(note);updateDirection()}
   if(preparing()){
    body.classList.add('preparing');
    toolbar.querySelector('[data-act="recipe"]').classList.toggle('preparation-next',!GameState.flags.basicRead);
@@ -3193,8 +3212,8 @@ window.Dispensary = (() => {
   }
   const rack=document.createElement('div');rack.className='reagent-rack';
   for(const item of stock){const b=button('pick','');b.dataset.id=item.number;b.style.setProperty('--ink',colors[item.number-1]);
-   b.classList.toggle('unknown',!unlocked(item.number));b.classList.toggle('chosen',activeId===item.number);
-   const tube=tubes[item.number];
+   b.classList.toggle('unknown',!unlocked(item.number));b.classList.toggle('chosen',!browsing&&activeId===item.number);
+   const tube=!browsing&&tubes[item.number];
    const state=!unlocked(item.number)?'锁定':tube?tube.ml+' mL'+(tube.ok?' ✓':''):'已掌握';
    b.innerHTML=`<img class="stock-bottle" src="${bottles[item.number-1]}" alt=""><span class="drawer-label"><strong>${item.name}</strong></span>
     <span class="drawer-meta"><small>№ ${String(item.number).padStart(2,'0')}</small><span>${state}</span></span>`;
@@ -3531,6 +3550,7 @@ window.Dispensary = (() => {
  function checkpoint(){if(round>=7&&alreadyGiven())return null;if(phase==='taken'&&pending)return {phase,pending};return shelf.hidden?null:{phase:'stock'}}
  window.addEventListener('pagehide',()=>{if(round===2)window.Chapter2?.save()});
  function bookmark(){
+  if(browsing)return null;
   if((shelf.hidden&&room.hidden)||(round>=7&&alreadyGiven()))return null;
   const thermal=phase==='heat'&&heat?{pointer:heat.pointer,center:heat.center,progress:heat.progress,time:heat.time}:null;
   // A save during the short affix animation already owns the completed label.
@@ -3569,7 +3589,7 @@ window.Dispensary = (() => {
   if(phase==='transport'){step=Math.min(step+1,board.routes.length-1);stageStart=cells.slice();phase='pipe'}
   open(b.thermal,b.station);
  }
- return {bookmark,revisit,secondRound,configureRound,checkpoint,open,recipe,setPatientCase,get phase(){return phase},get active(){return !shelf.hidden},clearDraft};
+ return {bookmark,browse,revisit,secondRound,configureRound,checkpoint,open,recipe,setPatientCase,get phase(){return phase},get active(){return !shelf.hidden},clearDraft};
 })();
 ;
 /* film-sound.js */
@@ -3778,6 +3798,8 @@ window.JournalReplay=(()=>{
   const at={stage:GameState.stage,flags:{...GameState.flags}};
   if(Chapter2.active)at.two=Chapter2.bookmark();
   if(window.Chapter3?.active)at.three=Chapter3.bookmark();
+  // 回访不改变剧情。读档回到任务所在房间，避免把只读特写当作任务执行。
+  if(window.ClinicMap?.visiting||window.RoomExplore?.reviewing||ComputerScene.readingArchive)return at;
   if(ComputerScene.active)at.computer=ComputerScene.view;
   if(RegisterScene.active)at.register=true;
   if(CabinetScene.active){at.cabinet=CabinetScene.view;at.digits=CabinetScene.digits}
@@ -4041,7 +4063,7 @@ window.DialogueJournal = (() => {
   if(kind==='line'||id==='named'){
    seen.add(key);entries.push({id:key,speaker,text,kind,at:JournalReplay.capture()});
   }
-  window.dispatchEvent(new Event('journal:record'));
+  window.dispatchEvent(new CustomEvent('journal:record',{detail:{changed:kind==='line'||id==='named'}}));
  }
  function eventId(){return 'event-'+(++serial)}
  function action(text,id){record({id:id||eventId(),speaker:'player',text,kind:'action'})}
@@ -4175,13 +4197,17 @@ window.ResearchRoom=(()=>{
   {id:'scroll',name:'卷纸',x:1442,y:707,w:53,z:8,on:'rearcrate',angle:93,rest:[375,831]},
   {id:'basket',name:'卷纸篮',x:1464,y:663,w:171,z:9,rest:[79,641]}
  ];
- function positions(removed){
+ function positions(removed,raise=0){
   const top=new Map();
   return pieces.map(p=>{
    if(removed.includes(p.id))return {...p,x:p.rest[0],y:p.rest[1]};
-   const lift=top.get(p.on)||0;
-   top.set(p.id,lift+(p.lift||0));
-   return {...p,y:p.y-lift};
+   // 抽走收纳盒时，书应落在仍在场的木箱上。两个支撑物都已移开时，
+   // 让书落到箱子原先占用的地面，避免沉到挂号单后面。
+   const support=p.id==='book'&&!top.has('box')?'crate':p.on;
+   const lift=top.get(support)||0;
+   const ground=(!lift&&({book:76,box:40})[p.id])||0;
+   top.set(p.id,lift+ground+(p.lift||0));
+   return {...p,y:p.y-lift-ground-raise};
   });
  }
  function assets(clear=false){
@@ -4279,7 +4305,7 @@ window.Chapter2=(()=>{
   if(suppressCue||Dispensary.active||StoryPrompt.active)return;
   const step=state.step;
   queueMicrotask(()=>{
-   if(step!==state.step||StoryPrompt.active||InventoryUI.readerActive||Dispensary.active)return;
+   if(ClinicMap.visiting||RoomExplore.reviewing||step!==state.step||StoryPrompt.active||InventoryUI.readerActive||Dispensary.active)return;
    SceneTask.show(text);
   });
  }
@@ -4313,7 +4339,7 @@ window.Chapter2=(()=>{
   // 直接预览已开门的场景也要保持解谜后的顺序，不改存档中的排序。
   const solved=['secret','entrance'].includes(state.step);
   (solved?[0,1,2,3]:state.order).forEach((picture,i)=>{
-   const b=btn('','gallery-frame',()=>{if(suppressClick||state.step!=='frames')return;examine(i)});
+   const b=btn('','gallery-frame',()=>{if(suppressClick)return;if(state.step==='entrance')return viewPainting(picture);if(state.step==='frames')examine(i)});
    b.draggable=state.step==='frames';b.setAttribute('aria-label','查看画框「'+paintingNames[picture]+'」');b.dataset.slot=i;
    const img=new Image();img.src=art[picture];img.alt=paintingNames[picture];img.draggable=false;b.append(img);
    b.ondragstart=e=>{dragFrom=i;e.dataTransfer.setData('text/plain',String(i));e.dataTransfer.effectAllowed='move';b.classList.add('moving')};
@@ -4321,7 +4347,7 @@ window.Chapter2=(()=>{
    b.ondrop=e=>{e.preventDefault();const from=dragFrom;dragFrom=null;if(from!==null)swap(from,i)};
    b.ondragend=()=>{dragFrom=null;b.classList.remove('moving')};
    // Touchscreens can select a frame from its close-up, then choose a destination.
-   if(selected!==null){b.classList.toggle('picked',selected===i);b.onclick=()=>swap(selected,i)}
+   if(!solved&&selected!==null){b.classList.toggle('picked',selected===i);b.onclick=()=>swap(selected,i)}
    rail.append(b);
   });root.append(rail);
   if(solved)rail.before(slidingWall([...rail.children],state.step==='entrance'));
@@ -4336,7 +4362,7 @@ window.Chapter2=(()=>{
     const frame=frames[i];
     if(frame.parentNode){
      const spacer=document.createElement('i');spacer.className='frame-spacer';
-     frame.replaceWith(spacer);frame.disabled=true;
+     frame.replaceWith(spacer);frame.disabled=!opened;
     }
     panel.append(frame);
    }
@@ -4346,7 +4372,7 @@ window.Chapter2=(()=>{
  }
  function galleryRevisit(){
   return slidingWall(art.map((src,i)=>{
-   const frame=document.createElement('div'),img=new Image();frame.className='gallery-frame';
+   const frame=btn('','gallery-frame',()=>viewPainting(i)),img=new Image();frame.setAttribute('aria-label','查看画框「'+paintingNames[i]+'」');
    img.src=src;img.alt=paintingNames[i];frame.append(img);return frame;
   }),true);
  }
@@ -4373,8 +4399,11 @@ window.Chapter2=(()=>{
   ClinicAudio.unlock();action('还原了实验记录。','ch2-zero');recordItem();transition('solved');
  }
  function examine(slot){
-  const id=state.order[slot],page=document.createElement('article');page.className='painting-detail';const img=new Image();img.src=art[id];img.alt=paintingNames[id];page.append(img);
-  page.append(tool('移动这幅画',()=>{InventoryUI.closeReader();selected=slot;render()}));
+  viewPainting(state.order[slot],slot);
+ }
+ function viewPainting(id,slot){
+  const page=document.createElement('article');page.className='painting-detail';const img=new Image();img.src=art[id];img.alt=paintingNames[id];page.append(img);
+  if(slot!==undefined)page.append(tool('移动这幅画',()=>{InventoryUI.closeReader();selected=slot;render()}));
   InventoryUI.read('画框 · '+paintingNames[id],page);
  }
  // Count quiet time in the scene itself. Reading a document or opening the
@@ -4386,7 +4415,7 @@ window.Chapter2=(()=>{
  document.addEventListener('visibilitychange',touched);
  window.addEventListener('game:pause',touched);
  function available(){
-  return !document.hidden&&!GameClock.paused&&!InventoryUI.active&&!InventoryUI.readerActive&&!DialogueJournal.active&&!StoryPrompt.active&&!NarrativeDialogue.active&&!Dispensary.active&&!ComputerScene.active;
+  return !document.hidden&&!ClinicMap.visiting&&!ClinicMap.active&&!RoomExplore.reviewing&&!GameClock.paused&&!InventoryUI.active&&!InventoryUI.readerActive&&!DialogueJournal.active&&!StoryPrompt.active&&!NarrativeDialogue.active&&!Dispensary.active&&!ComputerScene.active;
  }
  function idle(ms,callback,resetOnActivity=true){
   const version=renderVersion;let quiet=0,lastActivity=activity;
@@ -4613,11 +4642,12 @@ window.Chapter2=(()=>{
   const s=state.step;root.dataset.step=s;root.style.backgroundImage='none';
   warmNext(s);
   const gallery=['galleryArrival','frames','secret','entrance'].includes(s);
-  state.mapSeen={clinic:true,...state.mapSeen};
+  // 这条路线单向推进，回放和旧档只按当前剧情可达的最远房间绘图。
+  state.mapSeen={clinic:true};
   if(gallery||lab||s==='done')state.mapSeen.gallery=true;
   if(lab||s==='done')state.mapSeen.lab=true;
-  if(!['observe','medical','brew','nextRoom','entrance','lamp','papers','appointment'].includes(s))window.ClinicMap?.hide();
-  else window.ClinicMap?.show({current:gallery?'gallery':lab?'lab':'clinic',discovered:state.mapSeen});
+  if(!['observe','medical','brew','nextRoom','frames','entrance','lamp','papers','appointment'].includes(s))window.ClinicMap?.hide();
+  else window.ClinicMap?.show({current:gallery?'gallery':lab?'lab':'clinic',door:s==='nextRoom',discovered:state.mapSeen});
   if(gallery)pictureWall();
   else if(lab==='desk'){
    backdrop(overhead);root.classList.toggle('unlit-desk',!state.lit);
@@ -4626,7 +4656,7 @@ window.Chapter2=(()=>{
   if(s==='frames'||(!state.recordDone&&['lamp','papers','record','answers'].includes(s))){
    const skip=tool('跳过小游戏',skipPuzzle);skip.classList.add('game-skip','chapter-puzzle-skip');root.append(skip);
   }
-  if(['labArrival','lamp','appointment'].includes(s))point('旧药剂分析仪','lab',inspectOldAnalyzer,false);
+  if(['labArrival','lamp','papers','appointment'].includes(s))point('旧药剂分析仪','lab',inspectOldAnalyzer,false);
   if(['observe','medical','brew'].includes(s))point('检测治疗留样','medicine_analyzer',()=>AnalyzerScene.open(),false);
   if(sequences[s]||s==='treated'){if(!deferDialogue)playLines(s,sequences[s]||treatmentLines());return}
   switch(s){
@@ -4655,6 +4685,7 @@ window.Chapter2=(()=>{
     point('台灯','lamp',()=>{if(!state.lit)light();transition('paperDiscovery')},false);
     darkReminder();break;
    case 'papers':
+    point('开关台灯','lamp',()=>{light();backdrop(litRoom)},false);
     point('查看桌上的两张纸','papers',async()=>{
      const v=renderVersion;
      await PixelArt.prepare(overhead,'high');
@@ -4676,6 +4707,8 @@ window.Chapter2=(()=>{
     break;
    case 'done':{if(window.Chapter3){active=false;root.hidden=true;document.body.classList.remove('in-chapter-two');Chapter3.start({origin:bookmark()})}break}
   }
+  if(['medical','brew'].includes(s))RoomExplore.clinic(root);
+  if(s==='appointment')RoomExplore.lab(root,state.lit);
  }
  async function start({resume=false,origin=null,checkpoint=null,quietEntry=false,entryTitleShown=false}={}){
   if(active)return;
@@ -4692,7 +4725,8 @@ window.Chapter2=(()=>{
   }
   if(resume&&state.pageId)NarrativeDialogue.resumeAt(state.pageId);
   if(resume)DialogueJournal.restore({...state,flags:GameState.flags,historyVersion:2});
-  GameState.setStage('chapter2');GameState.flags.labRecipes=state.recipes;
+  Object.assign(GameState.flags,{registerCollected:true,registerRead:true,guideCollected:true,basicRead:true,oldGuideCollected:true,cabinetUnlocked:true,reportFiled:true,labRecipes:!!state.recipes});
+  GameState.setStage('chapter2');
   if(state.dose){state.dose=sealDose(state.dose);GameState.treatmentRecords.Nox=[state.dose]}
   GameState.restoring=true;
   try{if(state.recordDone)recordItem();if(state.recipes)recipeItem()}finally{GameState.restoring=false}
@@ -4711,7 +4745,7 @@ window.Chapter2=(()=>{
  window.addEventListener('narrative:line',({detail})=>{
   if(active&&detail.id?.startsWith('ch2-')){state.pageId=detail.id;save()}
  });
- window.addEventListener('journal:record',save);window.addEventListener('pagehide',save);
+ window.addEventListener('journal:record',e=>{if(e.detail?.changed!==false)save()});window.addEventListener('pagehide',save);
  window.addEventListener('computer-closed',()=>{if(active&&state.step==='medical'&&state.recorded)transition('diagnosis')});
  function bookmark(){
   const {step,line,order,lit,seenIntro,seenLit,seenDark,recorded,recordDone,recipes,draftAnswers,dose}=state;
@@ -4731,7 +4765,7 @@ window.Chapter2=(()=>{
   const slot=state.order.indexOf(paintingNames.indexOf(name));if(slot>=0)examine(slot);
  }
  return {labAnalyzer,bookmark,reopenPainting,revisitThought,preview,saved,start,save,report,give,awaitDose:()=>transition('dose'),remix:()=>transition('brew'),
-  galleryRevisit,
+  galleryRevisit,recordItem,readFormula:()=>InventoryUI.read('辅助原料配方',formulary(),{type:'lab-archive'}),
   get galleryArt(){return [galleryRoom,...art]},
   clear:()=>{try{StoryStorage.removeItem(key)}catch{}},stop:()=>{active=false;renderVersion++;GameClock.clearTimeout(hintTimer);root.hidden=true;document.body.classList.remove('in-chapter-two')},get active(){return active},get dose(){return state?.dose},get step(){return state?.step}};
 })();
@@ -4826,10 +4860,10 @@ window.ClinicMap=(()=>{
  const names={clinic:'诊疗室',gallery:'隔壁房间',lab:'隐藏研究室',basement:'地下室'};
  const trigger=document.createElement('button');trigger.id='clinic-map-button';trigger.className='ch2-button';trigger.textContent='地图';trigger.title='地图';trigger.hidden=true;trigger.setAttribute('aria-label','打开诊所地图');document.body.append(trigger);
  const modal=document.createElement('dialog');modal.id='clinic-map';modal.setAttribute('aria-labelledby','clinic-map-title');document.body.append(modal);
- let routes=null,excursion=null,pauseOwned=false,mapFocus=null,travelling=false;
+ let routes=null,excursion=null,mapFocus=null,travelling=false;
  function current(){return excursion?.room||routes?.current||'clinic'}
  function known(){const seen={clinic:true,...routes?.discovered};if(routes?.current)seen[routes.current]=true;return seen}
- function endVisit(){if(!excursion)return;excursion.dialog.close();excursion.dialog.remove();excursion=null;if(pauseOwned){pauseOwned=false;GameClock.resume()}}
+ function endVisit(){if(!excursion)return;excursion.dialog.close();excursion.dialog.remove();excursion=null;}
  function hide(){if(modal.open)modal.close();endVisit();trigger.hidden=true;routes=null}
  function blocked(){
   return !!document.querySelector('main[inert],dialog[open],#inventory-panel:popover-open,#menu-actions:not([hidden]),#title-screen:not([hidden]),#scene-curtain:not([hidden]),#dialogue:not([hidden]),#dispensary:not([hidden]),#dose-decision:not([hidden]),#register-scene:not([hidden]),#computer-scene:not([hidden]),#cabinet-scene:not([hidden]),.corner-back:popover-open');
@@ -4847,7 +4881,7 @@ window.ClinicMap=(()=>{
   return [document.querySelector('#background').getAttribute('src')];
  }
  function visit(room){
-  if(!routes||!known()[room]||room===current())return;
+  if(!routes||!known()[room]||(room===current()&&!routes.door))return;
   endVisit();SceneTask.hide();
   const dialog=document.createElement('dialog');dialog.className='map-room-visit';dialog.setAttribute('aria-label',names[room]);
   const plane=document.createElement('div');plane.className='map-visit-frame map-'+room;dialog.append(plane);
@@ -4859,7 +4893,9 @@ window.ClinicMap=(()=>{
    const lock=document.querySelector('#room-unified-lock').cloneNode(true);
    lock.removeAttribute('id');lock.classList.add('map-cabinet-lock');plane.append(lock);
   }
-  const nav=document.createElement('nav');nav.innerHTML='<button type="button" class="ch2-button" data-open-map aria-label="打开诊所地图">地图</button><span></span><button type="button" class="ch2-button" data-return>返回'+names[routes.current]+'</button>';nav.querySelector('span').textContent=names[room];dialog.append(nav);document.body.append(dialog);
+  // 只在等待玩家操作的节点开放地图。原场景由模态框隔离，回访中的特写仍可播放。
+  RoomExplore.visit(plane,room,known(),travel);
+  const nav=document.createElement('nav');nav.innerHTML='<button type="button" class="ch2-button" data-open-map aria-label="打开诊所地图">地图</button><span></span><button type="button" class="ch2-button" data-return>返回'+names[routes.current]+'</button>';if(routes.door)nav.querySelector('[data-return]').textContent='返回门前';nav.querySelector('span').textContent=names[room];dialog.append(nav);document.body.append(dialog);
   excursion={room,dialog};dialog.showModal();
   nav.querySelector('[data-open-map]').onclick=open;nav.querySelector('[data-return]').onclick=returnVisit;dialog.oncancel=e=>{e.preventDefault();returnVisit()};
  }
@@ -4869,7 +4905,6 @@ window.ClinicMap=(()=>{
   if(travelling)return;
   travelling=true;sync();
   const ready=Promise.all((room?roomArt(room):[]).filter(Boolean).map(src=>PixelArt.prepare(src)));
-  if(pauseOwned){pauseOwned=false;GameClock.resume()}
   const old=excursion?.dialog;
   const outgoing=old&&SceneMotion.exit(old,()=>old.style.opacity='0');
   try{
@@ -4878,20 +4913,19 @@ window.ClinicMap=(()=>{
     if(change)await change();
     else if(room){visit(room);if(excursion)SceneMotion.enter(excursion.dialog)}
    });
-   if(excursion&&!GameClock.paused){pauseOwned=true;GameClock.pause({keepMusic:true})}
   }finally{travelling=false;sync()}
  }
  function returnVisit(){if(!travelling)roomFade().then(()=>trigger.focus({preventScroll:true}))}
  function travel(room){
-  if(travelling||!known()[room])return;
-  const here=current();if(room===here){close();return}
+  if(travelling||!known()[room]||RoomExplore.reviewing||InventoryUI.readerActive)return;
+  const here=current();if(room===here&&(!routes.door||excursion)){close();return}
   const callback=room==='clinic'?routes.back:room==='lab'?routes.travel:room==='gallery'?routes.gallery:routes.underground;
-  close();
-  if(room===routes.current){returnVisit();return}
+  if(modal.open)close();
+  if(room===routes.current&&!routes.door){returnVisit();return}
   roomFade(typeof callback==='function'?callback:null,room);
  }
  function open(){
-  if(!routes||travelling||(!excursion&&(blocked()||GameClock.paused||NarrativeDialogue.active||window.StoryPrompt?.active)))return;
+  if(!routes||travelling||RoomExplore.reviewing||InventoryUI.readerActive||(!excursion&&(blocked()||GameClock.paused||NarrativeDialogue.active||window.StoryPrompt?.active)))return;
   SceneTask.hide();mapFocus=document.activeElement;
   const seen=known(),here=current(),art=ClinicMapArt;
   const level=seen.basement?5:routes.stairs?4:seen.lab?3:seen.gallery?2:1;
@@ -4914,7 +4948,7 @@ window.ClinicMap=(()=>{
  function firstChapter(){if(window.Chapter2?.active||window.Chapter3?.active)return;if(GameState.stage==='intro'||document.querySelector('#title-screen:not([hidden])')){hide();return}show({current:'clinic',discovered:{clinic:true}})}
  window.addEventListener('chapter:stage',firstChapter);window.addEventListener('statechange',()=>{if(!routes)firstChapter()});
  trigger.onclick=open;modal.addEventListener('cancel',e=>{e.preventDefault();close()});
- return {show,hide,open,sync,get active(){return modal.open},get visiting(){return excursion?.room},get discovered(){return {...known()}}};
+ return {show,hide,open,sync,get active(){return modal.open},get travelling(){return travelling},get visiting(){return excursion?.room},get discovered(){return {...known()}}};
 })();
 ;
 /* old-analyzer-ui.js */
@@ -5334,7 +5368,8 @@ window.Chapter4=(()=>{
    OldAnalyzerUI.readPaper(root,sheet(key),[],turn);
   }
   const clinic=['arrivalThought','personnel','visitsComplete','doseReport','tomorrow','returnAppointment','lastAppointment','endVitra','vitraCard','endNox','noxCard','career','careerMail','resign','inherit','investigation','revoked','final'].includes(s);bg(clinic?null:art);ClinicMap.hide();
-  if(['case','experiment','samplePickup'].includes(s))ClinicMap.show({current:clinic?'clinic':'basement',discovered:{clinic:true,gallery:true,lab:true,basement:true},stairs:true});
+  if(['case','experiment','samplePickup','returnAppointment','lastAppointment','careerMail','investigation'].includes(s))ClinicMap.show({current:clinic?'clinic':'basement',discovered:{clinic:true,gallery:true,lab:true,basement:true},stairs:true});
+  if(['returnAppointment','lastAppointment','careerMail','investigation'].includes(s))RoomExplore.clinic(root);
   warmNext(s);
   switch(s){
    case 'title':root.classList.add('c4-black-end');SceneCurtain.title('第四章',()=>{}).then(()=>to('enter'));break;
@@ -5343,6 +5378,7 @@ window.Chapter4=(()=>{
     const report=s==='experiment';
     point(report?'翻开 000 号病历本中的实验报告':'查看 000 号早期病历',
      'record',()=>to(report?'experimentPage':'earlyPage'));
+    RoomExplore.basement(root);
     a.idle(5000,()=>hint(report?'翻开桌上的「000」病历本，查看实验报告。':'点击桌上标注“000”的旧病历。'));
     break;
    }
@@ -5367,6 +5403,7 @@ window.Chapter4=(()=>{
    }
    case 'samplePickup':
     point('查看桌上的历史留样','sample',()=>to('sampleDetail'));
+    RoomExplore.basement(root);
     a.idle(5000,()=>hint('查看病历旁横放的旧药瓶。'));break;
    case 'sampleDetail':showPage(sampleCard(),button('收起',()=>{state.sampleCollected=true;to('tests')}));break;
    case 'tests':{
@@ -5685,7 +5722,7 @@ window.Chapter3=(()=>{
  function save(){if(active&&!GameState.restoring)window.dispatchEvent(new Event('chapter3:checkpoint'))}
  function cancel(){version++;for(const t of timers)GameClock.clearTimeout(t);timers=[];root.querySelectorAll('button').forEach(b=>b.disabled=true)}
  function later(ms,fn){const v=version;const id=GameClock.setTimeout(()=>{timers=timers.filter(t=>t!==id);if(active&&v===version)fn()},ms);timers.push(id)}
- function idle(ms,fn){const v=version;let t=0;const tick=()=>{if(v!==version)return;if(!document.hidden&&!GameClock.paused&&!NarrativeDialogue.active&&!InventoryUI.active&&!InventoryUI.readerActive&&!ComputerScene.active&&!Dispensary.active&&!StoryPrompt.active)t+=250;if(t>=ms)fn();else later(250,tick)};later(250,tick)}
+ function idle(ms,fn){const v=version;let t=0;const tick=()=>{if(v!==version)return;if(!document.hidden&&!ClinicMap.active&&!ClinicMap.visiting&&!RoomExplore.reviewing&&!GameClock.paused&&!NarrativeDialogue.active&&!InventoryUI.active&&!InventoryUI.readerActive&&!ComputerScene.active&&!Dispensary.active&&!StoryPrompt.active)t+=250;if(t>=ms)fn();else later(250,tick)};later(250,tick)}
  function go(step,line=0){cancel();state.step=step;state.line=line;save();render()}
  function button(text,fn,cls='ch2-button'){const b=document.createElement('button');b.type='button';b.textContent=text;b.className=cls;b.onclick=()=>{if(!GameClock.paused&&!busy&&!NarrativeDialogue.active)fn()};return b}
  function point(text,id,fn,glow=true){
@@ -5720,14 +5757,19 @@ window.Chapter3=(()=>{
   }
   if(origin?.dose&&!record(2))state.records.push(origin.dose);
   if(checkpoint?.first&&!GameState.sample)GameState.recordFirstDose(checkpoint.first);
-  Object.assign(GameState.flags,{introComplete:true,basicRead:true,registerRead:true,guideCollected:true,registerCollected:true,oldGuideCollected:true,labRecipes:true,undergroundOpen:!!state.dialogueMoved},checkpoint?.flags||{}, {extendedRecipes:state.extended});
+  // 第三章从完成前两章的节点载入。旧存档可能缺少柜门和登记表的标记。
+  Object.assign(GameState.flags,checkpoint?.flags,{
+   introComplete:true,basicRead:true,registerRead:true,guideCollected:true,registerCollected:true,
+   oldGuideCollected:true,labRecipes:true,cabinetUnlocked:true,reportFiled:true,
+   undergroundOpen:!!(state.dialogueMoved||state.chapter4||state.step.startsWith('c4-')),extendedRecipes:!!state.extended
+  });
   GameState.pharmacistName=GameState.flags.registeredName||checkpoint?.name||GameState.pharmacistName||'药剂师';
   if(state.needsPlayerName){
    await NameEntry.open();
    delete state.needsPlayerName;
   }
   document.querySelector('#title-screen').hidden=true;document.querySelector('#scene-curtain').hidden=true;document.querySelector('main').inert=false;InventoryUI.fade(1,0);
-  document.body.classList.add('in-chapter-three');GameState.setStage('chapter3');Chapter1.collectManual();Chapter1.collectOld();Chapter1.collectGuide();restoreItems();window.Chapter4?.restoreItems(state);
+  document.body.classList.add('in-chapter-three');GameState.setStage('chapter3');Chapter1.collectManual();Chapter1.collectOld();Chapter1.collectGuide();Chapter1.collectRegister();Chapter2.recordItem();restoreItems();window.Chapter4?.restoreItems(state);
   Dispensary.configureRound(state.round,current(),checkpoint?.draft);
   if(state.step==='dose'&&state.round>=7&&record(state.round))state.step='c4-doseReport';
   else if(state.step==='dose'&&!checkpoint?.draft?.pending)state.step='brew';
@@ -5869,11 +5911,11 @@ window.Chapter3=(()=>{
   // 只拆卸上一步的界面。坐标、悬浮进度和表情都留在角色节点里。
   if(existingNox){for(const child of Array.from(root.children))if(child!==existingNox)child.remove()}
   else root.replaceChildren();
-  root.classList.remove('light-reaction','c4-black-end');root.hidden=false;root.dataset.step=state.step;delete root.dataset.memoryFrame;delete root.dataset.treatment;delete root.dataset.stability;busy=false;SceneTask.hide();window.ClinicMap?.hide();bg(null);
+  root.classList.remove('light-reaction','c4-black-end','revisit-dark');root.hidden=false;root.dataset.step=state.step;delete root.dataset.memoryFrame;delete root.dataset.treatment;delete root.dataset.stability;busy=false;SceneTask.hide();window.ClinicMap?.hide();bg(null);
   window.dispatchEvent(new Event('chapter:audio-mode'));
   if(state.step.startsWith('c4-')){Chapter4.render(state,{root,go,bg,button,point,actions,paper,hint,lines,linesInline,later,idle,save,nextVisit,departPatient,showPatient});return}
   const s=state.step,clinic=['title','arrival','observe','medical','brew','dose','treated','question','leave','reviewNew','missingBody','toLab','appointment','vitraAppointment','days','mail','mailThought'].includes(s);
-  if(['observe','medical','brew','reviewNew','mail'].includes(s))ClinicMap.show(mapOptions('clinic'));
+  if(['observe','medical','brew','reviewNew','mail','appointment','vitraAppointment'].includes(s))ClinicMap.show(mapOptions('clinic'));
   const patientReady=clinic&&['arrival','observe','medical','brew','dose','treated','question'].includes(s)
    ?showPatient(existingNox):Encounter.leave();
   warmNext(s);
@@ -5949,6 +5991,11 @@ window.Chapter3=(()=>{
    case 'passageStatus':{const b=computerWindow('通道状态');b.innerHTML='<p>地下通道已开启，通行权限正常。</p>';b.append(button('返回研究室',()=>go('floor')));linesInline([['player','入口已经打开了，通行权限也没有问题……']]);break}
 
   }
+  if(['observe','medical','brew','reviewNew','toLab','archiveMap','mail','appointment','vitraAppointment'].includes(s))RoomExplore.clinic(root);
+  if(['oldLab','archiveLab','compare','returnClinic'].includes(s)){
+   if(['compare','returnClinic'].includes(s))ClinicMap.show(mapOptions('lab'));
+   RoomExplore.lab(root);
+  }
  }
  async function linesInline(rows,after,{keep=false}={}){const v=version;busy=true;for(const [speaker,text] of rows){await NarrativeDialogue.say({id:'ch3-'+state.step+'-note-'+rows.indexOf(rows.find(x=>x[1]===text)),speaker,text});if(v!==version)return}if(!keep)await NarrativeDialogue.hide();busy=false;after?.()}
  function openMail(){state.mailRead=true;save();return permanentMail()}
@@ -5959,7 +6006,7 @@ window.Chapter3=(()=>{
   const floorVersion=version,card=document.querySelector('#dialogue'),hatch=ResearchRoom.hatch;
   if(state.clutterVersion!==6){state.removed=[];state.dialoguePosition=null;state.clutterVersion=6;state.floorIntroduced=false;state.floorThought=null;save()}
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'),nodes=new Map();
-  let ready=false,grabbed=null,origin;
+  let ready=false,grabbed=null,origin,raise=0;
   const cleared=()=>pieces.every(p=>state.removed.includes(p.id));
   const entrance=button('',()=>{
    if(!ready||!cleared()||!state.dialoguePosition||overlap())return;
@@ -5978,8 +6025,8 @@ window.Chapter3=(()=>{
    const x=b.left+.50*b.width,y=b.top+.54*b.height;
    return x>a.left&&x<a.right&&y>a.top&&y<a.bottom;
   }
-  function settle(lifting,carry){
-   const arranged=ResearchRoom.positions(lifting?[...state.removed,lifting]:state.removed);
+  function settle(lifting,carry,snap=false){
+   const arranged=ResearchRoom.positions(lifting?[...state.removed,lifting]:state.removed,raise);
    for(const p of arranged){
     if(lifting===p.id)continue;
     const el=nodes.get(p.id),before={left:el.style.left,top:el.style.top};
@@ -5989,7 +6036,7 @@ window.Chapter3=(()=>{
      el.setAttribute('aria-label','已移开的'+p.name);
     }
     const after={left:el.style.left,top:el.style.top};
-    if(!before.left||reduced.matches||(before.left===after.left&&before.top===after.top))continue;
+    if(snap||!before.left||reduced.matches||(before.left===after.left&&before.top===after.top))continue;
     for(const a of el.getAnimations())a.cancel();
     if(carry===p.id){
      // 搬至左侧空地，落在桌脚或手推车前，不让物件突然消失。
@@ -6023,6 +6070,9 @@ window.Chapter3=(()=>{
    card.style.setProperty('--floor-min',Math.max(0,Math.ceil((edge-view.left-view.width/2)*2))+'px');
    const c=card.getBoundingClientRect();
    origin={view,left:c.left-view.left,top:c.top-view.top,width:c.width,height:c.height};
+   // 矮屏时只给未移走的杂物留抓取空间，入口和对白框仍在原位。
+   const nextRaise=clamp(721-(c.top-r.top)*941/r.height,160);
+   if(!grabbed&&raise!==nextRaise){raise=nextRaise;settle(null,null,true)}
    const saved=state.dialoguePosition;
    if(saved)placeCard(saved[0]*view.width,saved[1]*view.height);
    else placeCard(origin.left,Math.min(origin.top,r.top-view.top+r.height*(hatch.y+hatch.h*.55)/941));
@@ -6098,7 +6148,7 @@ window.Chapter3=(()=>{
  window.addEventListener('computer-closed',()=>{if(!active)return;if(state.step==='c4-doseReport')go('treated');else if(['observe','medical'].includes(state.step)&&state.intakes.includes(state.round))go('brew');else if(state.step==='reviewNew'&&state.newRead)go('missingBody');else if(state.step==='mail'&&state.mailRead)go('mailThought')});
  window.addEventListener('inventory:read',({detail})=>{if(active&&state.step==='c4-badge'&&detail.type==='staff-badge'){state.badgeChecked=true;save();later(0,()=>go('c4-recognition'))}});
  window.addEventListener('pagehide',save);window.addEventListener('narrative:line',({detail})=>{if(active&&detail.id?.startsWith('ch3-'))save()});
- return {start,save,saved,legacySave,bookmark,report,warmVisit,record,allSamples,give,compareGuides,mail:openMail,permanentMail,awaitDose:()=>go('dose'),remix:()=>go('brew'),clear:()=>StoryStorage.removeItem(key),get hasZeroSample(){return !!state?.sampleCollected},get step(){return state?.step},get inFourthChapter(){return active&&(!!state?.chapter4||state?.round>=7||!!state?.step?.startsWith('c4-'))},get round(){return state?.round},get active(){return active}};
+ return {start,save,saved,legacySave,bookmark,report,warmVisit,record,allSamples,give,compareGuides,mail:openMail,permanentMail,awaitDose:()=>go('dose'),remix:()=>go('brew'),clear:()=>StoryStorage.removeItem(key),get mailRead(){return !!state?.mailRead||state?.round>=7},get hasZeroSample(){return !!state?.sampleCollected},get step(){return state?.step},get inFourthChapter(){return active&&(!!state?.chapter4||state?.round>=7||!!state?.step?.startsWith('c4-'))},get round(){return state?.round},get active(){return active}};
 })();
 ;
 /* clinic-updates.js */
@@ -6159,7 +6209,10 @@ window.VisitAppointment=(()=>{
    const previous=lastLetter&&lastLetter.id===id?lastLetter:
     /^visit-[3-8]$/.test(id)?appointment(Number(id.slice(6))):id==='permanent'?Chapter3.permanentMail():null;
    if(previous)ComputerScene.openLetter({...previous,action:'返回'});
-   else if(GameState.flags.guideCollected)ComputerScene.open('mail');
+   else if(GameState.flags.guideCollected){
+    if(Chapter2.active||Chapter3.active)ComputerScene.browse('mail');
+    else ComputerScene.open('mail');
+   }
    else ItemNotice.show('暂时没有新邮件。');
    return;
   }
@@ -6974,6 +7027,122 @@ window.GameSaves=(()=>{
   cancel();
   if(!action.disabled)action.click();
  },true);
+})();
+;
+/* room-explore.js */
+// 任务热点优先。回访只使用本次存档已经取得的物品和记录。
+window.RoomExplore=(()=>{
+ const names={filing_cabinet:'打开档案柜',medicine_register:'查看药剂登记表',dispensary:'查阅配药柜',computer:'查阅电脑',printer:'查看打印的病历',medicine_analyzer:'检测治疗留样'};
+ const layers={computer:'computer-scene',medicine_register:'register-scene',dispensary:'dispensary',filing_cabinet:'cabinet-scene'};
+ const acquired=id=>GameState.inventory.find(item=>item.id===id);
+ function known(id){
+  const f=GameState.flags;
+  switch(id){
+   case 'computer':return f.emailOpened||f.guideCollected;
+   case 'medicine_register':return f.registerCollected||f.registerRead;
+   case 'filing_cabinet':return f.cabinetUnlocked;
+   case 'dispensary':return f.basicRead;
+   case 'printer':return !!GameState.sample&&(f.reportCollected||f.reportFiled);
+   case 'medicine_analyzer':return true;
+   default:return false;
+  }
+ }
+ // 把同一个特写临时放到地图的顶层，保留原位置、监听器和焦点。
+ let review=null;
+ function openLayer(id,open){
+  const layer=document.getElementById(layers[id]);
+  if(!layer.hidden||review)return;
+  const focus=document.activeElement;
+  let shell,anchor;
+  if(ClinicMap.visiting){
+   anchor=document.createComment('revisit');layer.before(anchor);
+   shell=document.createElement('dialog');shell.className='revisit-shell';
+   shell.oncancel=e=>e.preventDefault();document.body.append(shell);shell.append(layer);shell.showModal();
+  }
+  function finish(){
+   if(!layer.hidden)return;
+   observer.disconnect();review=null;
+   if(shell){anchor.replaceWith(layer);shell.close();shell.remove()}
+   if(focus?.isConnected)focus.focus({preventScroll:true});
+  }
+  const observer=new MutationObserver(finish);
+  observer.observe(layer,{attributes:true,attributeFilter:['hidden']});review=id;
+  try{open()}finally{finish()}
+ }
+ function inspect(id){
+  if(!known(id)||GameClock.paused||review)return;
+  SceneTask.hide();
+  switch(id){
+   case 'medicine_register':return openLayer(id,()=>RegisterScene.open());
+   case 'filing_cabinet':return openLayer(id,()=>CabinetScene.open());
+   case 'computer':return openLayer(id,()=>ComputerScene.browse());
+   case 'dispensary':return openLayer(id,()=>Dispensary.browse());
+   case 'printer':return InventoryUI.readReport();
+   case 'medicine_analyzer':return AnalyzerScene.open();
+  }
+ }
+ function point(root,id,label,fn){
+  if(root.querySelector('[data-trace="'+id+'"]'))return;
+  const button=document.createElement('button');
+  button.type='button';button.className='revisit-point';button.setAttribute('aria-label',label);
+  button.onclick=()=>{
+   if(GameClock.paused||ClinicMap.travelling||review||InventoryUI.readerActive||InventoryUI.active||NarrativeDialogue.active||StoryPrompt.active||document.querySelector('#scene-curtain:not([hidden])'))return;
+   SceneTask.hide();fn();
+  };
+  root.append(button);
+  if(id==='hatch')ResearchRoom.place(button,{...ResearchRoom.hatch,z:6});
+  else SceneTrace.light(root,button,id,false);
+ }
+ function clinic(root){
+  for(const [id,label] of Object.entries(names))if(known(id))point(root,id,label,()=>inspect(id));
+ }
+ function files(title,entries){
+  entries=entries.filter(Boolean);
+  if(entries.length===1)return entries[0].inspect();
+  const paper=document.createElement('article');paper.className='item-paper assay';
+  const h=document.createElement('h1');h.textContent=title;paper.append(h);
+  if(!entries.length){
+   const note=document.createElement('p');note.textContent='这台旧药剂分析仪积了好多灰……现在还不知道该怎么用。';paper.append(note);
+  }
+  const controls=document.createElement('div');controls.className='assay-samples';
+  for(const item of entries){
+   const b=document.createElement('button');b.type='button';b.textContent=item.name;
+   b.onclick=()=>{InventoryUI.closeReader();item.inspect()};controls.append(b);
+  }
+  paper.append(controls);InventoryUI.read(title,paper);
+ }
+ function lab(root,lit=true){
+  const scene=root.querySelector('.ch2-scenery');
+  function illuminate(on){
+   if(scene){
+    scene.classList.toggle('clutter-dark-room',!on);
+    scene.classList.toggle('research-lamp-on',on);
+   }else root.classList.toggle('revisit-dark',!on);
+  }
+  illuminate(lit);
+  point(root,'lamp','开关台灯',()=>{lit=!lit;illuminate(lit);ClinicFoley.play('switch',.75)});
+  if(GameState.flags.labRecipes)point(root,'papers','查看桌上的两张纸',()=>files('实验记录与药方',[
+   acquired('zero_record'),{name:'辅助原料配方',inspect:Chapter2.readFormula}
+  ]));
+  point(root,'lab','查看旧药剂分析仪',()=>files('旧药剂分析仪',[
+   acquired('third-old-report'),GameState.flags.extendedRecipes&&{name:'配方资料',inspect:()=>Dispensary.recipe()}
+  ]));
+ }
+ function basement(root){
+  const docs=GameState.inventory.filter(x=>x.id.startsWith('zero-')&&x.inspect);
+  if(docs.length)point(root,'record','查阅 000 号病历本',()=>files('000 号病历本',docs));
+  if(Chapter3.hasZeroSample)point(root,'sample','查看历史留样',()=>InventoryUI.read('零号历史留样',Chapter4.sampleCard(),{type:'zero-sample'}));
+ }
+ function visit(root,room,seen,travel){
+  if(room==='clinic')clinic(root);
+  if(room==='gallery'&&seen.lab)point(root,'entrance','进入隐藏研究室',()=>travel('lab'));
+  if(room==='lab'){
+   lab(root);
+   if(seen.basement)point(root,'hatch','进入地下室',()=>travel('basement'));
+  }
+  if(room==='basement')basement(root);
+ }
+ return {known,inspect,clinic,lab,basement,visit,get reviewing(){return !!review}};
 })();
 ;
 /* hud-tour.js */

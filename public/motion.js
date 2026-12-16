@@ -32,7 +32,7 @@ window.SceneMotion=(()=>{
   const wait=document.createElement('button');
   wait.type='button';wait.className='scene-load-status detail-wait';
   wait.textContent='画面载入中…';wait.disabled=true;
-  const host=element.matches('dialog')?element:document.body;
+  const host=element.closest('dialog')||document.body;
   const timer=setTimeout(()=>host.append(wait),650);
   const key={clear(){
    if(pending.get(element)!==key)return;

@@ -60,6 +60,7 @@ window.Chapter1 = (() => {
  }
  function interact(object){
   if(!GameState.canInteract(object.id))return;
+  if(GameState.mode==='story'&&!GameState.allowed[GameState.stage]?.includes(object.id)&&RoomExplore.known(object.id))return RoomExplore.inspect(object.id);
   switch(object.id){
    case 'computer':ComputerScene.open();break;
    case 'medicine_register':RegisterScene.open();break;
@@ -110,7 +111,8 @@ window.Chapter1 = (() => {
  function start(){if(GameState.mode==='explore')Clinic.prepare();document.documentElement.classList.remove('story-loading');if(inHistoryReplay)JournalReplay.listen();else if(!window.GameSaves?.resumePending()&&GameState.mode!=='explore')TitleScreen.open()}
  window.addEventListener('computer-closed',()=>{guideClosed();diagnosed()});window.addEventListener('register-closed',registerClosed);
  // Keep the journal when a cutscene is replayed from its preceding safe checkpoint.
- window.addEventListener('journal:record',()=>{
+ window.addEventListener('journal:record',e=>{
+  if(e.detail?.changed===false)return;
   if(window.Chapter2?.active||window.Chapter3?.active||window.Chapter2?.preview||GameState.restoring||GameState.stage==='intro')return;
   const checkpoint=saved();if(!checkpoint)return;
   checkpoint.journal=DialogueJournal.entries;checkpoint.historyVersion=2;

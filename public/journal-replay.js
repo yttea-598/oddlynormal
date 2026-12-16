@@ -6,6 +6,8 @@ window.JournalReplay=(()=>{
   const at={stage:GameState.stage,flags:{...GameState.flags}};
   if(Chapter2.active)at.two=Chapter2.bookmark();
   if(window.Chapter3?.active)at.three=Chapter3.bookmark();
+  // 回访不改变剧情。读档回到任务所在房间，避免把只读特写当作任务执行。
+  if(window.ClinicMap?.visiting||window.RoomExplore?.reviewing||ComputerScene.readingArchive)return at;
   if(ComputerScene.active)at.computer=ComputerScene.view;
   if(RegisterScene.active)at.register=true;
   if(CabinetScene.active){at.cabinet=CabinetScene.view;at.digits=CabinetScene.digits}

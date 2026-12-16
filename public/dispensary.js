@@ -16,14 +16,18 @@ window.Dispensary = (() => {
  const body=shelf.querySelector('.bench-body'),status=shelf.querySelector('.bench-status'),back=shelf.querySelector('[data-act=close]');
  const room=document.createElement('section');room.id='dose-decision';room.hidden=true;
  room.innerHTML='<strong>药剂已取出</strong><p>Vitra 正等着你的决定。</p><button data-dose>确认给药</button> <button data-remix>重新配药</button>';document.body.append(room);
- let station=null,initialDirection=null;
+ let station=null,initialDirection=null,browsing=false,previousPhase;
+ function browse(){
+  if(!shelf.hidden||GameClock.paused)return;
+  previousPhase=phase;phase='stock';browsing=true;open();
+ }
  let stageStart=[];
  let phase='stock',activeId=null,tubes={},cells=[],step=0,pending=null,timer=null,locked=false;
  let heat=null,animation=0,held=false,fire=null,heatResult='';
 
- function brewing(){return round>=3?Chapter3.step==='brew':round===2?Chapter2.step==='brew':GameState.stage==='brew'}
+ function brewing(){if(browsing)return false;return round>=3?Chapter3.step==='brew':round===2?Chapter2.step==='brew':GameState.stage==='brew'}
  function alreadyGiven(){return round>=3?!!Chapter3.record(round):round===2?!!Chapter2.dose:!!GameState.sample}
- function preparing(){return round===1&&GameState.stage==='prepare'}
+ function preparing(){return !browsing&&round===1&&GameState.stage==='prepare'}
  function preparationReady(){return GameState.flags.basicRead&&(GameState.flags.registerRead||GameState.flags.registerCollected)}
  function preparationMessage(){
   if(preparationReady())return '准备完成。可以继续查看药瓶，或点击“开始接诊”。';
@@ -75,7 +79,7 @@ window.Dispensary = (() => {
  }
  function open(savedHeat,savedStation){
   if(GameClock.paused||!shelf.hidden)return;
-  if(!preparing())PixelArt.warm('seaside/oat-dose.svg','seaside/oat-pipette.svg','seaside/oat-pipe-mixer.svg',
+  if(!browsing&&!preparing())PixelArt.warm('seaside/oat-dose.svg','seaside/oat-pipette.svg','seaside/oat-pipe-mixer.svg',
    'seaside/oat-heater.svg','seaside/oat-flame.svg',round>=5&&'seaside/oat-filter.svg',compoundBottle(),
    'seaside/oat-cork-press.svg','seaside/oat-cork-glass.svg','seaside/oat-cork-ram.svg');
   // Pin the chart before revealing the cabinet. Rotating pipes and changing tools never reattach it.
@@ -90,6 +94,7 @@ window.Dispensary = (() => {
  function close(afterTake=false){
   if(shelf.hidden||GameClock.paused||(back.hidden&&!afterTake)||StoryPrompt.active||InventoryUI.readerActive)return;
   DialogueJournal.action('关闭了配药柜。');shelf.hidden=true;document.querySelector('main').inert=false;
+  if(browsing){browsing=false;phase=previousPhase;return}
   if(preparing()&&preparationReady()){GameState.setStage('ready');Encounter.start()}
   else if(preparing()&&GameState.mode==='story'&&!inHistoryReplay){StoryPrompt.show(['工作准备还未完成。请打开配药柜，'+(!GameState.flags.basicRead?'查看药方。':'查看药剂登记表。')])}
   else if(phase==='taken'){if(round>=3)Chapter3.awaitDose();else if(round===2)Chapter2.awaitDose();else GameState.setStage('dose');room.hidden=false}
@@ -129,12 +134,12 @@ window.Dispensary = (() => {
   return FinalTreatment.names[scheme]+'药剂已制作完成。'+(scheme==='permanent'?'永久调适可能永久改变患者的特殊能力，本次选择将影响最终游戏结局。':'');
  }
  function stockView(){
-  if(round>=7&&!initialDirection){phase='stock';clearBody('治疗方向');body.append(button('direction-stable','对症治疗方案'),button('direction-permanent','永久调适方案'));say('永久调适可能永久改变患者的特殊能力。对症治疗可选稳定或抑制药底。请谨慎选择。');return}
+  if(!browsing&&round>=7&&!initialDirection){phase='stock';clearBody('治疗方向');body.append(button('direction-stable','对症治疗方案'),button('direction-permanent','永久调适方案'));say('永久调适可能永久改变患者的特殊能力。对症治疗可选稳定或抑制药底。请谨慎选择。');return}
   phase='stock';clearBody('配药柜'); const canMeasure=brewing();
   shelf.dataset.recipeCue=String(preparing()&&!GameState.flags.basicRead);
   body.classList.add('stock-body');body.classList.toggle('measuring',canMeasure);
   const toolbar=document.createElement('nav');
-  toolbar.append(button('recipe','药方'),button('register','药剂登记表'));body.append(toolbar);if(round>=7){const note=document.createElement('p');note.className='final-direction';body.append(note);updateDirection()}
+  toolbar.append(button('recipe','药方'),button('register','药剂登记表'));body.append(toolbar);if(!browsing&&round>=7){const note=document.createElement('p');note.className='final-direction';body.append(note);updateDirection()}
   if(preparing()){
    body.classList.add('preparing');
    toolbar.querySelector('[data-act="recipe"]').classList.toggle('preparation-next',!GameState.flags.basicRead);
@@ -142,8 +147,8 @@ window.Dispensary = (() => {
   }
   const rack=document.createElement('div');rack.className='reagent-rack';
   for(const item of stock){const b=button('pick','');b.dataset.id=item.number;b.style.setProperty('--ink',colors[item.number-1]);
-   b.classList.toggle('unknown',!unlocked(item.number));b.classList.toggle('chosen',activeId===item.number);
-   const tube=tubes[item.number];
+   b.classList.toggle('unknown',!unlocked(item.number));b.classList.toggle('chosen',!browsing&&activeId===item.number);
+   const tube=!browsing&&tubes[item.number];
    const state=!unlocked(item.number)?'锁定':tube?tube.ml+' mL'+(tube.ok?' ✓':''):'已掌握';
    b.innerHTML=`<img class="stock-bottle" src="${bottles[item.number-1]}" alt=""><span class="drawer-label"><strong>${item.name}</strong></span>
     <span class="drawer-meta"><small>№ ${String(item.number).padStart(2,'0')}</small><span>${state}</span></span>`;
@@ -480,6 +485,7 @@ window.Dispensary = (() => {
  function checkpoint(){if(round>=7&&alreadyGiven())return null;if(phase==='taken'&&pending)return {phase,pending};return shelf.hidden?null:{phase:'stock'}}
  window.addEventListener('pagehide',()=>{if(round===2)window.Chapter2?.save()});
  function bookmark(){
+  if(browsing)return null;
   if((shelf.hidden&&room.hidden)||(round>=7&&alreadyGiven()))return null;
   const thermal=phase==='heat'&&heat?{pointer:heat.pointer,center:heat.center,progress:heat.progress,time:heat.time}:null;
   // A save during the short affix animation already owns the completed label.
@@ -518,5 +524,5 @@ window.Dispensary = (() => {
   if(phase==='transport'){step=Math.min(step+1,board.routes.length-1);stageStart=cells.slice();phase='pipe'}
   open(b.thermal,b.station);
  }
- return {bookmark,revisit,secondRound,configureRound,checkpoint,open,recipe,setPatientCase,get phase(){return phase},get active(){return !shelf.hidden},clearDraft};
+ return {bookmark,browse,revisit,secondRound,configureRound,checkpoint,open,recipe,setPatientCase,get phase(){return phase},get active(){return !shelf.hidden},clearDraft};
 })();

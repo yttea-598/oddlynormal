@@ -8,6 +8,8 @@ window.CabinetPuzzle=(()=>{
  const target=document.createElement('div');target.id='cabinet-file-target';target.hidden=true;target.setAttribute('role','img');target.setAttribute('aria-label','病历归档位置');target.innerHTML=folder;plane.append(target);
  const dropzone=document.createElement('div');dropzone.id='cabinet-file-dropzone';dropzone.hidden=true;dropzone.setAttribute('aria-hidden','true');plane.append(dropzone);
  const filed=document.createElement('div');filed.id='cabinet-filed-report';filed.hidden=true;filed.setAttribute('aria-label','已归档的 Vitra 病历');filed.innerHTML=folder;plane.append(filed);
+ filed.onclick=()=>{if(!busy&&!GameClock.paused&&!NarrativeDialogue.active&&!StoryPrompt.active&&GameState.flags.reportFiled&&GameState.sample)InventoryUI.readReport()};
+ filed.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();filed.click()}};
  const guide=document.createElement('button');guide.id='cabinet-old-guide';guide.hidden=true;guide.setAttribute('aria-label','查看治疗指南');plane.append(guide);
  function canFile(){return CabinetScene.active&&CabinetScene.view==='interior'&&GameState.flags.cabinetUnlocked&&!GameState.flags.reportFiled&&GameState.inventory.some(i=>i.id===PatientReport.id)&&!busy}
  function sync(){
@@ -15,12 +17,16 @@ window.CabinetPuzzle=(()=>{
   skip.hidden=submit.hidden;skip.disabled=submit.disabled;
   finish.hidden=true;finish.disabled=busy||CabinetScene.closing;
   const filing=GameState.stage==='filing';
-  target.hidden=!inside||filing||!!GameState.flags.reportFiled;target.classList.toggle('receiving',selected&&canFile());filed.hidden=!inside||(!filing&&!GameState.flags.reportFiled);guide.hidden=!inside||!GameState.flags.reportFiled||GameState.flags.oldGuideCollected;guide.disabled=busy;
+  target.hidden=!inside||filing||!!GameState.flags.reportFiled;target.classList.toggle('receiving',selected&&canFile());filed.hidden=!inside||(!filing&&!GameState.flags.reportFiled);guide.hidden=!inside||!GameState.flags.reportFiled;
+  guide.classList.toggle('reviewed',!!GameState.flags.oldGuideCollected);guide.disabled=busy;
+  const readable=!!GameState.sample&&GameState.flags.reportFiled&&!filing;
+  filed.tabIndex=readable?0:-1;filed.setAttribute('role',readable?'button':'img');
   dropzone.hidden=!canFile();dropzone.classList.toggle('dragging',selected&&canFile());
   layer.querySelector('.scene-back').disabled=busy||CabinetScene.closing;
  }
  function selectReport(value){selected=!!value;sync();if(selected&&canFile())archiveHint()}
  async function enter(){
+  if(window.Chapter2?.active||window.Chapter3?.active){sync();return}
   if(!GameState.flags.reportCollected)return;
   SceneTask.hide();sync();
   if(GameState.flags.reportFiled){GameState.setStage('old_guide');if(GameState.flags.oldGuideCollected)SceneTask.show('请先关好柜门，再返回诊疗室。',['档案柜']);return}
@@ -89,7 +95,7 @@ window.CabinetPuzzle=(()=>{
  plane.addEventListener('dragenter',acceptDrag);plane.addEventListener('dragover',acceptDrag);
  plane.addEventListener('dragleave',e=>{if(!plane.contains(e.relatedTarget)){selected=false;sync()}});
  plane.addEventListener('drop',e=>{if(!allowedDrag(e)||!overShelves(e))return;e.preventDefault();e.stopPropagation();const id=e.dataTransfer.getData('application/x-clinic-item')||e.dataTransfer.getData('text/plain');archive(id,e.clientX||e.clientY?{x:e.clientX,y:e.clientY}:null)});
- guide.onclick=()=>{if(busy||GameClock.paused||StoryPrompt.active||NarrativeDialogue.active||!GameState.flags.reportFiled)return;SceneTask.hide();OldGuide.open(true)};
+ guide.onclick=()=>{if(busy||GameClock.paused||StoryPrompt.active||NarrativeDialogue.active||!GameState.flags.reportFiled)return;SceneTask.hide();OldGuide.open(!GameState.flags.oldGuideCollected)};
  submit.onclick=()=>unlock();skip.onclick=()=>unlock(true);
  window.addEventListener('cabinet-opened',enter);window.addEventListener('cabinet:viewchange',lockHint);window.addEventListener('cabinet:codechange',lockHint);window.addEventListener('cabinet:ready',sync);window.addEventListener('statechange',sync);
  window.addEventListener('cabinet-closed',async()=>{cancelHint();SceneTask.hide();sync();if(GameState.flags.oldGuideCollected&&GameState.flags.reportFiled&&!window.Chapter2?.active&&!window.Chapter3?.active){GameState.flags.scenes678Complete=true;GameState.setStage('scene8_complete');window.dispatchEvent(new Event('scenes678-complete'))}});

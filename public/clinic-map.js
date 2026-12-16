@@ -3,10 +3,10 @@ window.ClinicMap=(()=>{
  const names={clinic:'诊疗室',gallery:'隔壁房间',lab:'隐藏研究室',basement:'地下室'};
  const trigger=document.createElement('button');trigger.id='clinic-map-button';trigger.className='ch2-button';trigger.textContent='地图';trigger.title='地图';trigger.hidden=true;trigger.setAttribute('aria-label','打开诊所地图');document.body.append(trigger);
  const modal=document.createElement('dialog');modal.id='clinic-map';modal.setAttribute('aria-labelledby','clinic-map-title');document.body.append(modal);
- let routes=null,excursion=null,pauseOwned=false,mapFocus=null,travelling=false;
+ let routes=null,excursion=null,mapFocus=null,travelling=false;
  function current(){return excursion?.room||routes?.current||'clinic'}
  function known(){const seen={clinic:true,...routes?.discovered};if(routes?.current)seen[routes.current]=true;return seen}
- function endVisit(){if(!excursion)return;excursion.dialog.close();excursion.dialog.remove();excursion=null;if(pauseOwned){pauseOwned=false;GameClock.resume()}}
+ function endVisit(){if(!excursion)return;excursion.dialog.close();excursion.dialog.remove();excursion=null;}
  function hide(){if(modal.open)modal.close();endVisit();trigger.hidden=true;routes=null}
  function blocked(){
   return !!document.querySelector('main[inert],dialog[open],#inventory-panel:popover-open,#menu-actions:not([hidden]),#title-screen:not([hidden]),#scene-curtain:not([hidden]),#dialogue:not([hidden]),#dispensary:not([hidden]),#dose-decision:not([hidden]),#register-scene:not([hidden]),#computer-scene:not([hidden]),#cabinet-scene:not([hidden]),.corner-back:popover-open');
@@ -24,7 +24,7 @@ window.ClinicMap=(()=>{
   return [document.querySelector('#background').getAttribute('src')];
  }
  function visit(room){
-  if(!routes||!known()[room]||room===current())return;
+  if(!routes||!known()[room]||(room===current()&&!routes.door))return;
   endVisit();SceneTask.hide();
   const dialog=document.createElement('dialog');dialog.className='map-room-visit';dialog.setAttribute('aria-label',names[room]);
   const plane=document.createElement('div');plane.className='map-visit-frame map-'+room;dialog.append(plane);
@@ -36,7 +36,9 @@ window.ClinicMap=(()=>{
    const lock=document.querySelector('#room-unified-lock').cloneNode(true);
    lock.removeAttribute('id');lock.classList.add('map-cabinet-lock');plane.append(lock);
   }
-  const nav=document.createElement('nav');nav.innerHTML='<button type="button" class="ch2-button" data-open-map aria-label="打开诊所地图">地图</button><span></span><button type="button" class="ch2-button" data-return>返回'+names[routes.current]+'</button>';nav.querySelector('span').textContent=names[room];dialog.append(nav);document.body.append(dialog);
+  // 只在等待玩家操作的节点开放地图。原场景由模态框隔离，回访中的特写仍可播放。
+  RoomExplore.visit(plane,room,known(),travel);
+  const nav=document.createElement('nav');nav.innerHTML='<button type="button" class="ch2-button" data-open-map aria-label="打开诊所地图">地图</button><span></span><button type="button" class="ch2-button" data-return>返回'+names[routes.current]+'</button>';if(routes.door)nav.querySelector('[data-return]').textContent='返回门前';nav.querySelector('span').textContent=names[room];dialog.append(nav);document.body.append(dialog);
   excursion={room,dialog};dialog.showModal();
   nav.querySelector('[data-open-map]').onclick=open;nav.querySelector('[data-return]').onclick=returnVisit;dialog.oncancel=e=>{e.preventDefault();returnVisit()};
  }
@@ -46,7 +48,6 @@ window.ClinicMap=(()=>{
   if(travelling)return;
   travelling=true;sync();
   const ready=Promise.all((room?roomArt(room):[]).filter(Boolean).map(src=>PixelArt.prepare(src)));
-  if(pauseOwned){pauseOwned=false;GameClock.resume()}
   const old=excursion?.dialog;
   const outgoing=old&&SceneMotion.exit(old,()=>old.style.opacity='0');
   try{
@@ -55,20 +56,19 @@ window.ClinicMap=(()=>{
     if(change)await change();
     else if(room){visit(room);if(excursion)SceneMotion.enter(excursion.dialog)}
    });
-   if(excursion&&!GameClock.paused){pauseOwned=true;GameClock.pause({keepMusic:true})}
   }finally{travelling=false;sync()}
  }
  function returnVisit(){if(!travelling)roomFade().then(()=>trigger.focus({preventScroll:true}))}
  function travel(room){
-  if(travelling||!known()[room])return;
-  const here=current();if(room===here){close();return}
+  if(travelling||!known()[room]||RoomExplore.reviewing||InventoryUI.readerActive)return;
+  const here=current();if(room===here&&(!routes.door||excursion)){close();return}
   const callback=room==='clinic'?routes.back:room==='lab'?routes.travel:room==='gallery'?routes.gallery:routes.underground;
-  close();
-  if(room===routes.current){returnVisit();return}
+  if(modal.open)close();
+  if(room===routes.current&&!routes.door){returnVisit();return}
   roomFade(typeof callback==='function'?callback:null,room);
  }
  function open(){
-  if(!routes||travelling||(!excursion&&(blocked()||GameClock.paused||NarrativeDialogue.active||window.StoryPrompt?.active)))return;
+  if(!routes||travelling||RoomExplore.reviewing||InventoryUI.readerActive||(!excursion&&(blocked()||GameClock.paused||NarrativeDialogue.active||window.StoryPrompt?.active)))return;
   SceneTask.hide();mapFocus=document.activeElement;
   const seen=known(),here=current(),art=ClinicMapArt;
   const level=seen.basement?5:routes.stairs?4:seen.lab?3:seen.gallery?2:1;
@@ -91,5 +91,5 @@ window.ClinicMap=(()=>{
  function firstChapter(){if(window.Chapter2?.active||window.Chapter3?.active)return;if(GameState.stage==='intro'||document.querySelector('#title-screen:not([hidden])')){hide();return}show({current:'clinic',discovered:{clinic:true}})}
  window.addEventListener('chapter:stage',firstChapter);window.addEventListener('statechange',()=>{if(!routes)firstChapter()});
  trigger.onclick=open;modal.addEventListener('cancel',e=>{e.preventDefault();close()});
- return {show,hide,open,sync,get active(){return modal.open},get visiting(){return excursion?.room},get discovered(){return {...known()}}};
+ return {show,hide,open,sync,get active(){return modal.open},get travelling(){return travelling},get visiting(){return excursion?.room},get discovered(){return {...known()}}};
 })();
