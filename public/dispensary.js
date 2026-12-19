@@ -79,9 +79,13 @@ window.Dispensary = (() => {
  }
  function open(savedHeat,savedStation){
   if(GameClock.paused||!shelf.hidden)return;
-  if(!browsing&&!preparing())PixelArt.warm('seaside/oat-dose.svg','seaside/oat-pipette.svg','seaside/oat-pipe-mixer.svg',
-   'seaside/oat-heater.svg','seaside/oat-flame.svg',round>=5&&'seaside/oat-filter.svg',compoundBottle(),
-   'seaside/oat-cork-press.svg','seaside/oat-cork-glass.svg','seaside/oat-cork-ram.svg');
+  // Prepare audio before the first timed input, including direct game previews.
+  if(!browsing&&!preparing()&&!ClinicAudio.context)ClinicAudio.start();
+  if(!browsing&&!preparing()){
+   if(phase==='stock')PixelArt.warm('seaside/oat-dose.svg','seaside/oat-pipette.svg','seaside/A.png','seaside/oat-pipe-mixer.svg');
+   if(phase==='heat')PixelArt.warm('seaside/oat-pipe-mixer.svg',compoundBottle());
+   if(phase==='cork')PixelArt.warm(compoundBottle());
+  }
   // Pin the chart before revealing the cabinet. Rotating pipes and changing tools never reattach it.
   renderCaseNote();DialogueJournal.action('打开了配药柜。');shelf.hidden=false;document.querySelector('main').inert=true;back.hidden=false;
   if(phase==='stock')stockView();
@@ -112,10 +116,14 @@ window.Dispensary = (() => {
    <div class="recipe-bases">${baseOption(1,bottles[0],'稳定魔力波动')}${baseOption(2,bottles[1],'降低能力强度')}</div>
    <section class="recipe-aux"><h2>辅助原料 <small>按本轮症状选择</small></h2>
     <ul>${auxRow(3,'缓解焦虑与不适')}${auxRow(6,'恢复受损机能')}${supplement?auxRow(8,'提高环境耐受'):''}${GameState.flags.labRecipes?auxRow(5,'改善疲劳')+auxRow(4,'加强感官辨识'):''}${GameState.flags.extendedRecipes?auxRow(7,'促进局部损伤恢复')+auxRow(9,'降低异常体温，缓解魔力过热'):''}</ul></section>
-   <section class="recipe-method"><h2>配制方法</h2><p>本轮需 ${auxiliary().length+1} 种不同原料：1 种药底 ＋ ${auxiliary().length} 种辅助原料。</p><p>选用三种及以下原料时：融合 → 加热 → 装瓶 → 封装。</p>${GameState.flags.extendedRecipes?'<p>四种及以上原料时：融合 → 过滤 → 加热 → 装瓶 → 封装。</p>':''}</section><div class="recipe-steps"><b>本轮顺序</b><ol><li>融合</li>${round>=5?'<li>过滤</li>':''}<li>加热</li><li>装瓶</li><li>塞瓶塞</li><li>贴标签</li></ol></div>`;
+   <section class="recipe-method"><h2>配制方法</h2><p>本轮需 ${auxiliary().length+1} 种不同原料：1 种药底 ＋ ${auxiliary().length} 种辅助原料。</p><p>选用三种及以下原料时：烧杯混合 → 加热 → 装瓶 → 封装。</p>${GameState.flags.extendedRecipes?'<p>四种及以上原料时：烧杯混合 → 过滤 → 加热 → 装瓶 → 封装。</p>':''}</section><div class="recipe-steps"><b>本轮顺序</b><ol><li>烧杯混合</li>${round>=5?'<li>过滤</li>':''}<li>加热</li><li>装瓶</li><li>塞瓶塞</li><li>贴标签</li></ol></div>`;
   InventoryUI.read('药方',page,{type:'recipe',afterClose:()=>{
    if(preparing()){GameState.flags.basicRead=true;Chapter1.collectManual();refreshPreparation()}
   }});
+ }
+ // Selection is UI state. Only liquid remaining in a cup belongs to the recipe.
+ function filledTubes(draft){
+  return Object.fromEntries(Object.entries(draft||{}).filter(([,t])=>t.ml>0));
  }
  function finalDirection(){return FinalTreatment.direction(Object.keys(tubes).map(Number))}
  function finalFormula(){return Object.entries(tubes).map(([id,t])=>({id:+id,ml:t.ml}))}
@@ -246,6 +254,7 @@ window.Dispensary = (() => {
    body.querySelector('.dose-apparatus').classList.remove('dispensing');
    delete tubes[activeId];message='当前量杯已清空。';DialogueJournal.action('清空了'+name+'量杯。');
   }else{
+   if(!t.ml){say('量杯为空，不计入配方。');return}
    t.ok=t.ml===doses[activeId];message=t.ok?'当前原料取量已确认。':'剂量不符，请核对药方。';
    DialogueJournal.action('核对'+name+'取量 '+t.ml+' mL。'+message);
   }
@@ -254,6 +263,7 @@ window.Dispensary = (() => {
  }
  function auxiliary(){return round>=3?ThirdChapterConfig[round].aux:[round===2?8:3]}
  async function mix(){
+  tubes=filledTubes(tubes);
   const base=tubes[1]?1:tubes[2]?2:0;
   if(!base){DialogueJournal.action('尝试制备药剂，尚未选择药底。');say('必须实际取量稳定或抑制中的一种作为药底。');return}
   const aux=auxiliary();
@@ -268,7 +278,7 @@ window.Dispensary = (() => {
  function startBoard(){
   GameClock.clearTimeout(timer);stopHeat();cells=board.layout.slice();stageStart=cells.slice();step=0;heatResult='';locked=false;pending=null;phase='pipe';back.hidden=true;pipeView();
  }
- const devices={M:'融合',F:'过滤',H:'加热',P:'成品瓶'};
+ const devices={M:'烧杯',F:'过滤',H:'加热',P:'成品瓶'};
  function guideKey(){
   if(phase==='cork')return round>=7?'corkCombo':round>=5?'corkPair':round>=3?'corkHold':'cork';
   return phase==='stock'?(activeId?'measure':'stock'):phase==='filter'?'filterFlow':phase;
@@ -277,17 +287,13 @@ window.Dispensary = (() => {
   if(shelf.hidden||StoryPrompt.active||InventoryUI.readerActive)return;
   if(phase==='stock'&&(!brewing()||(!activeId&&automatic)))return;
   if(automatic&&phase==='pipe'&&step!==0)return;
-  const canSkip=['pipe','filter','heat','cork','labels'].includes(phase)&&!locked;
-  release();CraftTutorial.show(guideKey(),{automatic,round,onSkip:canSkip?skipCurrentGame:null});
+  if(phase==='pipe'&&locked)return;
+  const pipe=phase==='pipe'?{board,step,cells:cells.slice(),grid:body.querySelector('.pipe-grid'),names:devices,side}:null;
+  const canSkip=['filter','heat','cork','labels'].includes(phase)&&!locked;
+  release();CraftTutorial.show(guideKey(),{automatic,round,pipe,onSkip:canSkip?skipCurrentGame:null});
  }
  // Choosing and measuring ingredients always remains the player's decision.
  function skipCurrentGame(){
-  if(phase==='pipe'){
-   if(locked)return;
-   const target=board.routes[step][1];
-   DialogueJournal.action('跳过了通往'+devices[target]+'的管道连接。');
-   finishPipe(target);return;
-  }
   if(phase==='heat'){completeHeat(true);return}
   station?.skip();
  }
@@ -334,7 +340,7 @@ window.Dispensary = (() => {
     }
    }
    if(fixed){if(refresh)return;cell.classList.add('device');cell.classList.toggle('tip-right',i%board.size>=Math.floor(board.size/2));const tag=document.createElement('span');const id=src.startsWith('R')?ingredients[Number(src.slice(1))-1]:null;
-    tag.className='device-icon';
+    tag.className='device-icon';tag.dataset.kind=id?'reagent':src;
     if(src==='P'){const bottle=new Image();bottle.src=compoundBottle();bottle.alt='';tag.append(bottle)}
     else if(id){const bottle=new Image();bottle.className='source-bottle';bottle.src=bottles[id-1];bottle.alt='';tag.append(bottle)}
     else tag.innerHTML=AlchemyArt.device(src);
@@ -347,11 +353,15 @@ window.Dispensary = (() => {
     if(src===net.target)cell.classList.add('goal');cell.setAttribute('role','img');cell.setAttribute('aria-label',id?stock[id-1].symbol+' '+stock[id-1].name:devices[src]);
     const name=(id?stock[id-1].name+'药剂 · '+tubes[id].ml+' mL':devices[src])+(dirs?' · '+side[dirs]+'方'+(src===net.target?'入口':'出口'):'');
     cell.tabIndex=0;cell.setAttribute('aria-label',name);const tip=document.createElement('span');tip.className='device-tip';tip.setAttribute('role','tooltip');tip.textContent=name;cell.append(tip);
-   }else{cell.setAttribute('aria-label','第'+(Math.floor(i/board.size)+1)+'行第'+(i%board.size+1)+'列管道，端口 '+v);cell.disabled=locked}
+   }else{const label='第'+(Math.floor(i/board.size)+1)+'行第'+(i%board.size+1)+'列管道，端口 '+v;if(cell.getAttribute('aria-label')!==label)cell.setAttribute('aria-label',label);if(cell.disabled!==locked)cell.disabled=locked}
   });
   if(!refresh){const actions=document.createElement('div');actions.className='process-actions';actions.append(button('reset-board','重置本段管道'),helpButton());body.append(grid,actions);queueBrewingHelp()}
+  if(!refresh){
+   if(net.target==='H')PixelArt.warm('display-art/heater-16bit.png','seaside/oat-flame.svg');
+   if(net.target==='P')PixelArt.warm('seaside/oat-cork-press.svg','seaside/oat-cork-glass.svg','seaside/oat-cork-ram.svg',compoundBottle());
+  }
   const inlet=side[board.devices[net.target].in];
-  if(!refresh||reset)say(step===0?'原料向下流出。用三通合成一路，从'+inlet+'方接入融合瓶。':devices[net.sources[0]]+'从'+side[board.devices[net.sources[0]].out]+'方流出，接入'+devices[net.target]+'的'+inlet+'方入口。');
+  if(!refresh||reset)say(step===0?'原料向下流出。用三通合成一路，从'+inlet+'方接入烧杯。':devices[net.sources[0]]+'从'+side[board.devices[net.sources[0]].out]+'方流出，接入'+devices[net.target]+'的'+inlet+'方入口。');
   if(net.success&&!locked){
    DialogueJournal.action('接通了'+devices[net.target]+'。');locked=true;say('管道连通，正在输送药液……');ClinicAudio.flow();
    timer=GameClock.setTimeout(()=>finishPipe(net.target),550);
@@ -361,18 +371,32 @@ window.Dispensary = (() => {
   const second=round===2,config=round>=3?ThirdChapterConfig[round].heat:{need:second?8:7.2,width:second?20:22,speed:second?.78:.72,amp:second?16:14,skew:second?-.14:.10}, {need,width}=config;
   stopHeat();phase='heat';clearBody(round>=3?({3:'加热 · 中幅往返',4:'加热 · 缓升快降',5:'加热 · 连续变向',6:'加热 · 大幅快降',7:'加热 · 双向追踪',8:'加热 · 最终调配'})[round]:second?'加热 · 反向节奏':'加热 · 基础跟随');back.hidden=true;
   heat={pointer:32,center:50,progress:0,time:0,started:false,last:0,inside:false,...savedHeat};
-  body.innerHTML='<div class="heat-zone"><div class="heat-apparatus"><div class="heater-illustration"><img src="display-art/heater-16bit.png" alt="玻璃药瓶与黄铜酒精灯"><span class="burner-flame" aria-hidden="true"></span></div></div><div class="heat-controls"><div class="thermometer" tabindex="0" role="button" aria-label="长按温度计升温，松开回落"><i class="safe-band"></i><b class="heat-needle"></b><span class="thermo-rail" aria-hidden="true"></span></div><small>按住升温 · 松开回落</small></div></div><progress max="7.2" value="0" aria-label="加热进度"></progress><div class="process-actions"></div>';
+  body.innerHTML='<div class="heat-zone"><div class="heat-apparatus"><div class="heater-illustration"><img src="display-art/heater-16bit.png" alt="玻璃药瓶与黄铜酒精灯"><span class="burner-flame" aria-hidden="true"></span></div></div><div class="heat-controls"><div class="thermometer" tabindex="0" role="button" aria-label="长按温度计升温，松开回落"><span class="heat-slide"><i class="safe-band"></i></span><span class="heat-slide"><b class="heat-needle"></b></span><span class="thermo-rail" aria-hidden="true"></span></div><small>按住升温 · 松开回落</small></div></div><div class="heat-meter" role="progressbar" aria-label="加热进度" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="process-actions"></div>';
   body.querySelector('.process-actions').append(button('reset-heat','重置本关'),button('skip','跳过本轮'),helpButton());queueBrewingHelp();
-  const area=body.querySelector('.heat-zone'),control=area.querySelector('.thermometer'),band=area.querySelector('.safe-band'),needle=area.querySelector('.heat-needle'),gauge=body.querySelector('progress');
-  gauge.max=need;band.style.height=width+'%';
-  function paint(){area.style.setProperty('--heat',heat.pointer/100);band.style.bottom=(heat.center-width/2)+'%';needle.style.bottom=heat.pointer+'%';gauge.value=heat.progress;area.classList.toggle('burning',held);area.classList.toggle('temperature-safe',heat.inside);control.setAttribute('aria-pressed',String(held))}
+  const area=body.querySelector('.heat-zone'),control=area.querySelector('.thermometer'),band=area.querySelector('.safe-band'),needle=area.querySelector('.heat-needle'),gauge=body.querySelector('.heat-meter'),fill=gauge.firstElementChild,heater=area.querySelector('.heater-illustration');
+  band.style.height=width+'%';
+  // The two slides match the thermometer height even after resizing.
+  let lastHeld,lastSafe,lastProgress=-1,lastCue=-Infinity;
+  function paint(){
+   band.parentElement.style.transform='translate3d(0,'+(width/2-heat.center)+'%,0)';
+   needle.parentElement.style.transform='translate3d(0,'+(-heat.pointer)+'%,0)';
+   const progress=Math.floor(heat.progress/need*100);
+   fill.style.transform='scaleX('+heat.progress/need+')';
+   if(progress!==lastProgress){lastProgress=progress;gauge.setAttribute('aria-valuenow',progress)}
+   if(lastHeld!==held){lastHeld=held;area.classList.toggle('burning',held);control.setAttribute('aria-pressed',String(held))}
+   if(lastSafe!==heat.inside){lastSafe=heat.inside;area.classList.toggle('temperature-safe',heat.inside)}
+  }
   paint();say('按住加热区升温，松开回落；也可用空格键。在绿色区域累计 '+need.toFixed(1)+' 秒。');
   function frame(now){
    if(phase!=='heat')return;
-   const dt=GameClock.paused||document.hidden||StoryPrompt.active?0:Math.min(.08,(now-heat.last)/1000);heat.last=now;
+   const dt=GameClock.paused||document.hidden||StoryPrompt.active?0:Math.max(0,Math.min(.08,(now-heat.last)/1000));heat.last=now;
+   if(!dt){animation=requestAnimationFrame(frame);return}
    heat.time+=dt;const {skew,speed,amp}=config,angle=heat.time*speed,target=Math.max(20,Math.min(80,50+amp*(Math.sin(angle)+skew*Math.sin(2*angle))/(1+Math.abs(skew))));
    heat.center=Math.max(target,heat.center-26*dt);heat.pointer=Math.min(100,Math.max(0,heat.pointer+(held?30:-34)*dt));
-   const inside=Math.abs(heat.pointer-heat.center)<=width/2;if(inside&&!heat.inside)ClinicAudio.crystal();heat.inside=inside;
+   const inside=Math.abs(heat.pointer-heat.center)<=width/2;if(inside&&!heat.inside&&now-lastCue>420){
+    lastCue=now;BrewFinish.confirmStrike(band,heater,0);
+   }
+   heat.inside=inside;
    heat.progress=Math.max(0,Math.min(need,heat.progress+(inside?1:-.60)*dt));paint();
    say(inside?'温度适宜 · 加热进度增加':'偏离绿色区域 · 加热进度下降');
    if(heat.progress>=need){completeHeat();return}animation=requestAnimationFrame(frame);
@@ -385,7 +409,7 @@ window.Dispensary = (() => {
  function release(){if(held)DialogueJournal.action('松开了加热器。');held=false;if(fire){fire.stop();fire=null}}
  window.addEventListener('blur',release);window.addEventListener('game:pause',release);document.addEventListener('visibilitychange',release);
  function completeHeat(skipped=false){
-  if(phase!=='heat')return;DialogueJournal.action(skipped?'跳过了本轮加热。':'完成了加热。');stopHeat();heatResult=skipped?'跳':'完成';say(skipped?'本轮加热已跳过。':'加热完成。');transport(step+1);
+  if(phase!=='heat')return;DialogueJournal.action(skipped?'跳过了本轮加热。':'完成了加热。');stopHeat();if(!skipped)HorrorScore.cue('clue');heatResult=skipped?'跳':'完成';say(skipped?'本轮加热已跳过。':'加热完成。');transport(step+1);
  }
  function transport(next){stopStation();phase='transport';body.querySelectorAll('button').forEach(b=>b.disabled=true);ClinicAudio.flow();
   timer=GameClock.setTimeout(()=>enterPipeStage(next),550)}
@@ -496,7 +520,7 @@ window.Dispensary = (() => {
   if(round>=7&&alreadyGiven())return;
   clearDraft();shelf.hidden=true;room.hidden=true;
   ({phase,activeId,tubes,cells,step,heatResult,pending,initialDirection}=structuredClone(b));
-  tubes=Object.fromEntries(Object.entries(tubes||{}).filter(([,t])=>t.ml>0));
+  tubes=filledTubes(tubes);
   if(b.brewingVersion!==2){
    if(phase==='choose-base')phase='stock';
    if(phase==='cool'){phase='pipe';step=board.routes.length-1}

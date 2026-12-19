@@ -82,20 +82,52 @@ window.Chapter4Endings=(()=>{
   const label=document.createElement('span');label.className='ending-seal';label.setAttribute('aria-label','未解锁');
   label.append(emblem(8),'？？？');el.append(label);
  }
- function open(){
-  const bank=read(),page=document.createElement('article');page.className='c4-ending-book';
+ // Preview variants use the same treatment rules as a completed game.
+ function previewBank(){
+  const bank={achievements:{selfHealer:true}};
+  // Number of stable doses, or -1 for a final permanent treatment.
+  for(const [v,n] of [[4,4],[2,2],[0,4],[4,0],[0,0],[-1,4],[4,-1],[-1,-1]]){
+   const records=Array.from({length:8},(_,i)=>{
+    const round=i+1,count=round%2?v:n,stable=Math.ceil(round/2)<=count;
+    const ids=round>=7?FinalTreatment.sets[round][count<0?2:stable?0:1]:
+     [stable?1:2,...(round<3?[round===1?3:8]:ThirdChapterConfig[round].aux)];
+    const formula=ids.map(id=>({id,ml:FinalTreatment.doses[id]}));
+    return {round,patient:round%2?'Vitra':'Nox',medicine:stable?'stabilizer':'suppressant',formula};
+   });
+   const result=FinalTreatment.endings(records),entry={records,result};
+   for(const who of ['vitra','nox','career']){
+    const id=idFor(who,result);
+    (bank[id]??={versions:{}}).versions[version(id,entry)]??=entry;
+   }
+  }
+  return bank;
+ }
+ function preview(){
+  const bank=previewBank(),query=new URLSearchParams(location.search),id=query.get('ending');
+  if(!entries.some(e=>e[0]===id))return open(bank);
+  const options=Object.values(bank[id].versions);
+  const entry=options[Number(query.get('variant'))]||options[0];
+  const step=id.startsWith('vitra')?'endVitra':id.startsWith('nox')?'endNox':id==='career-bad'?'inherit':'newClinic';
+  return Chapter3.start({checkpoint:{step:'c4-'+step,chapter4:true,round:8,extended:true,dialogueMoved:true,previewEnding:true,records:entry.records,endings:entry.result}});
+ }
+ function open(previews=null){
+  const bank=previews||read(),page=document.createElement('article');page.className='c4-ending-book';
   const button=(label,onClick)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=onClick;return b};
   function catalog(){
    page.classList.add("catalog");page.replaceChildren();
    const h=document.createElement('h1');
-   h.textContent='结局回顾　'+entries.filter(([id])=>Object.keys(variants(bank[id],id)).length).length+' / 7';page.append(h);
+   h.textContent=previews?'结局预览':'结局回顾　'+entries.filter(([id])=>Object.keys(variants(bank[id],id)).length).length+' / 7';page.append(h);
    let category;
    for(const [index,[id,who,title]] of entries.entries()){
     if(category!==who){const heading=document.createElement('h2');heading.textContent=category=who;page.append(heading)}
+    const launch=(index,item)=>{
+     if(!previews)return play(id,title,item);
+     location.assign('?mode=explore&demo=endings&ending='+id+'&variant='+index);
+    };
     const saved=Object.entries(variants(bank[id],id)),b=button(saved.length?title:'',()=>{
-     if(saved.length===1){play(id,title,saved[0][1]);return}
+     if(saved.length===1){launch(0,saved[0][1]);return}
      page.classList.remove("catalog");page.replaceChildren();const h=document.createElement('h2');h.textContent=title;page.append(h);
-     for(const [label,item] of saved)page.append(button(label.replace('使用 239','使用永久调适').replace('239 永久调适','永久调适'),()=>play(id,title,item)));
+     for(const [index,[label,item]] of saved.entries())page.append(button(label.replace('使用 239','使用永久调适').replace('239 永久调适','永久调适'),()=>launch(index,item)));
      page.append(button('返回',catalog));
     });
     b.disabled=!saved.length;
@@ -110,5 +142,5 @@ window.Chapter4Endings=(()=>{
   }
   catalog();InventoryUI.read('结局回顾',page);
  }
- return {open,record,merge,achieved,goodCount,achievement,description};
+ return {open:()=>open(),preview,record,merge,achieved,goodCount,achievement,description};
 })();

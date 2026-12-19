@@ -5,7 +5,7 @@ window.ResearchRoom=(()=>{
  const clutterArt=p=>'seaside/clutter-'+(p.art||p.id)+'.png';
  const hatch={x:1190,y:763,w:276,h:123};
  // y 是摆在地面时的上缘。叠在木箱上的物品只抬高箱身的高度，保留箱盖的透视深度。
- // 移到左侧的物件各有固定落点。只需保存已经搬过的 id 即可还原两侧的摆放。
+ // 读档和回访时只画未移走的物品。
  const pieces=[
   {id:'rearcrate',art:'crate',name:'后排木箱',x:1378,y:606,w:179,z:3,lift:143,rest:[188,620]},
   {id:'crate',name:'大木箱',x:1191,y:629,w:210,z:5,lift:165,rest:[402,581]},
@@ -37,7 +37,7 @@ window.ResearchRoom=(()=>{
  }
  function decorate(root,clear=false,removed=[]){
   const layer=document.createElement('div');layer.className='still-props';layer.setAttribute('aria-hidden','true');
-  const props=positions(clear?pieces.map(p=>p.id):removed);
+  const props=clear?[]:positions(removed).filter(p=>!removed.includes(p.id));
   if(clear||pieces.every(p=>removed.includes(p.id)))props.push(hatch);
   for(const p of props){
    const el=new Image();el.src=p===hatch?hatchArt:clutterArt(p);el.alt='';el.draggable=false;
@@ -67,7 +67,7 @@ window.Chapter2=(()=>{
   diagnosis:[['player','机器在运转时身体就会不稳定，可 Nox 并不害怕。这和 Vitra 的情况不太一样。']],
   missing:[['player','……Nox 去哪里了？','vanish']],
   crossing:[['Nox','抱歉，我又没控制好自己，我又不小心穿墙了……','return'],['Nox','题外话，你们里边那个房间多久没打扫了？全是灰，还有台特别旧的机器。'],['player','啊？我昨天才打扫了啊！'],['Nox','那里特别窄，而且好黑呀！'],['player','现在不是白天吗？怎么会黑，先去隔壁看看吧。']],
-  galleryArrival:[['player','这不是很亮吗？'],['player','难不成是传说中的密室。'],['player','奇怪……这几幅画好像在哪里见过。']],
+  galleryArrival:[['player','这不是很亮吗？'],['player','这几幅画好像可以动……'],['player','难不成是传说中的密室。'],['player','奇怪……这几幅画好像在哪里见过。']],
   labArrival:[['player','这里落了好多灰……桌上放着文件，旁边那台旧机器，好像是药剂分析仪。'],['player','那里有个台灯，说不定还能用。']],
   paperDiscovery:[['player','这两张纸上好像写着些什么东西。']],
   secret:[['player','原来这里真的还有一个房间。']],
@@ -95,12 +95,16 @@ window.Chapter2=(()=>{
  async function roomTravel(step){
   if(root.dataset.travelling)return;
   root.dataset.travelling='true';
+  SceneTask.hide();
+  await NarrativeDialogue.hide();
   const artSet=step==='galleryArrival'?[galleryRoom,...art]:ResearchRoom.assets();
   const ready=Promise.all(artSet.map(src=>PixelArt.prepare(src)));
   try{
    await SceneCurtain.cover(async()=>{
     await ready;if(!active)return;
     state.step=step;state.line=0;state.pageId=null;save();render(null,{deferDialogue:true});
+    // Keep the transition opaque until the incoming scene has painted.
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    });
   }finally{delete root.dataset.travelling}
   if(active&&state.step===step)playLines(step,sequences[step]);
@@ -123,7 +127,7 @@ window.Chapter2=(()=>{
   const step=state.step;
   queueMicrotask(()=>{
    if(ClinicMap.visiting||RoomExplore.reviewing||step!==state.step||StoryPrompt.active||InventoryUI.readerActive||Dispensary.active)return;
-   SceneTask.show(text);
+   SceneTask.show(text,[],text.includes('打开病历')?{persistent:true,placement:'top'}:{});
   });
  }
  function backdrop(image){
@@ -151,6 +155,23 @@ window.Chapter2=(()=>{
   const flight=GameClock.animate(img,frames,{duration,easing:'ease-in-out',fill:'forwards'});
   await flight.finished;img.style.opacity=frames.at(-1).opacity;flight.cancel();
  }
+ // The second thought is unlocked by an intentional interaction, not a timer.
+ function noticeFrames(){
+  const rail=root.querySelector('.painting-rail');
+  rail.classList.add('awaiting-frame');
+  return new Promise(resolve=>{
+   function notice(event){
+    const frame=event.target.closest('.gallery-frame');
+    if(!frame||GameClock.paused||InventoryUI.readerActive||StoryPrompt.active)return;
+    rail.classList.remove('awaiting-frame');
+    frame.classList.add('noticed');
+    for(const type of events)rail.removeEventListener(type,notice);
+    state.noticedFrames=true;save();resolve();
+   }
+   const events=['pointermove','pointerdown','focusin','click'];
+   for(const type of events)rail.addEventListener(type,notice);
+  });
+ }
  function pictureWall(){
   backdrop(galleryRoom);const rail=document.createElement('div');rail.className='painting-rail';
   // 直接预览已开门的场景也要保持解谜后的顺序，不改存档中的排序。
@@ -172,6 +193,13 @@ window.Chapter2=(()=>{
  function slidingWall(frames,opened){
   const recess=document.createElement('div');recess.className='secret-recess';
   if(opened)recess.classList.add('opened');
+  recess.innerHTML=`<div class="short-hall" aria-hidden="true"><div class="hall-space">
+    <div class="hall-left"></div><div class="hall-right"></div>
+    <div class="hall-ceiling"></div><div class="hall-floor"></div>
+    <div class="hall-end"><div class="hall-jamb"><div class="lab-door"><i></i></div></div></div>
+   </div></div>`;
+  const glimpse=new Image();glimpse.alt="";glimpse.src=ResearchRoom.assets()[0];
+  recess.querySelector(".hall-jamb").prepend(glimpse);
   for(const column of [0,1]){
    const panel=document.createElement('div');
    panel.className='secret-panel '+(column===0?'hinge-left':'hinge-right');
@@ -186,6 +214,20 @@ window.Chapter2=(()=>{
    recess.append(panel);
   }
   return recess;
+ }
+ async function openLabDoor(scene,enter){
+  const door=scene.querySelector('.lab-door');
+  if(!door||matchMedia('(prefers-reduced-motion: reduce)').matches)return enter();
+  if(door.dataset.opening)return;
+  door.dataset.opening='true';
+  const swing=GameClock.animate(door,[{transform:'rotateY(0deg)'},{transform:'rotateY(78deg)'}],
+   {duration:510,easing:'cubic-bezier(.36,.07,.36,1)',fill:'forwards'});
+  try{
+   await swing.finished;
+   if(door.isConnected)enter();
+  }finally{
+   if(door.isConnected)GameClock.setTimeout(()=>{swing.cancel();delete door.dataset.opening},800);
+  }
  }
  function galleryRevisit(){
   return slidingWall(art.map((src,i)=>{
@@ -206,9 +248,6 @@ window.Chapter2=(()=>{
   if(GameClock.paused||StoryPrompt.active||NarrativeDialogue.active)return;
   if(state.step==='frames'){
    action('跳过了画框排序小游戏。');state.order=[0,1,2,3];openPassage();
-  }else if(['lamp','papers','record','answers'].includes(state.step)&&!state.recordDone){
-   action('跳过了实验记录辨读小游戏。');
-   state.seenIntro=state.seenLit=state.seenDark=true;state.lit=false;finishRecord();
   }
  }
  function finishRecord(){
@@ -249,34 +288,30 @@ window.Chapter2=(()=>{
   await NarrativeDialogue.say({id:'ch2-hint-'+id,speaker:'player',text});
   await NarrativeDialogue.hide();
  }
- function startHints(entries){
-  const version=renderVersion;
-  function arm(i){
-   const [time,text,mental]=entries[i],previous=i?entries[i-1][0]:0;
-   idle((time-previous)*1000,async()=>{
-    if(mental)await thought(state.step+'-'+time,text);else cue(text);
-    if(version===renderVersion&&i+1<entries.length)arm(i+1);
-   });
-  }
-  arm(0);
- }
- function darkReminder(){idle(5000,()=>cue('请尝试打开台灯。'))}
- async function flickerInk(){
-  const ink=root.querySelector('.ink-glyphs');if(!ink)return;
-  ClinicFoley.play('ink-static',.4);
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-   const desk=root.querySelector('.ch2-scenery');
-   if(desk){
-    const base=getComputedStyle(desk).filter;
-    const dim=(base==='none'?'':base+' ')+'brightness(.46)';
-    GameClock.animate(desk,[{filter:base},{filter:dim,offset:.25},{filter:base,offset:.45},{filter:dim,offset:.65},{filter:base}],{duration:440});
+ // A single local ink hint. The room and actual lamp state stay unchanged.
+ async function revealInk(){
+  const sheet=root.querySelector('.desk-document.ink-lit');
+  if(!sheet||state.inkHintShown)return;
+  state.inkHintShown=true;save();
+  const hint=recordPaper('dark');
+  hint.classList.add('desk-document','ink-hint');
+  hint.setAttribute('aria-hidden','true');
+  sheet.after(hint);hint.scrollTop=sheet.scrollTop;
+  const follow=()=>hint.scrollTop=sheet.scrollTop;
+  sheet.addEventListener('scroll',follow);
+  try{
+   const rows=sheet.querySelectorAll('.project-id,.ink-glyphs');
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+    rows.forEach(row=>row.style.opacity='0');
+    await GameClock.wait(1800);
+    rows.forEach(row=>row.style.removeProperty('opacity'));
+   }else{
+    const timing={duration:2450,easing:'ease-in-out'};
+    const fades=[...rows].map(row=>GameClock.animate(row,[{opacity:1},{opacity:0,offset:.14},{opacity:0,offset:.86},{opacity:1}],timing));
+    fades.push(GameClock.animate(hint,[{opacity:0},{opacity:0,offset:.14},{opacity:1,offset:.29},{opacity:1,offset:.71},{opacity:0,offset:.86},{opacity:0}],timing));
+    await Promise.allSettled(fades.map(a=>a.finished));
    }
-  }
-  await GameClock.animate(ink,[{textShadow:'none'},{textShadow:'0 0 .08em #d4d693',color:'#9b9359',offset:.25},{textShadow:'none',offset:.45},{textShadow:'0 0 .06em #c9c289',offset:.65},{textShadow:'none'}],{duration:440}).finished;
- }
- function repeatInk(){
-  const version=renderVersion;if(state.seenDark||!state.lit)return;
-  idle(10000,async()=>{if(version!==renderVersion)return;await flickerInk();await thought('ink-repeat','刚才纸上是不是有什么东西亮了一下？');if(version===renderVersion)repeatInk()},false);
+  }finally{sheet.removeEventListener('scroll',follow);hint.remove()}
  }
  function recordPaper(mode){
   const paper=document.createElement('article');paper.className='lab-paper ink-'+mode;
@@ -367,7 +402,7 @@ window.Chapter2=(()=>{
    const duration=2750;
    ClinicFoley.play('wood-door',.82);
    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    const panels=[...door.children];
+    const panels=[...door.querySelectorAll('.secret-panel')];
     // 两块墙板连画在同一条水平轨道上滑动。终点与读档、回看共用。
     await Promise.all(panels.map(panel=>GameClock.animate(panel,[
      {transform:'translateX(0)'},{transform:'translateX(var(--gallery-travel))'}
@@ -378,7 +413,12 @@ window.Chapter2=(()=>{
   }
   if(['ink','discovery','solved','galleryArrival','learned'].includes(stage))await GameClock.wait(1850);
   for(;state.line<lines.length;state.line++){
-   const [speaker,text,effect]=lines[state.line];save();if(stage==='galleryArrival'&&state.line===1){await NarrativeDialogue.hide();await GameClock.wait(3000)}
+   const [speaker,text,effect]=lines[state.line];save();
+   if(stage==='galleryArrival'&&state.line===1&&!state.noticedFrames){
+    await NarrativeDialogue.hide();
+    await noticeFrames();
+    if(!active||state.step!==stage)return;
+   }
    if(effect==='sit'){
     const entering=root.querySelector('.ch2-ghost.at-door');
     if(entering)await drift([{opacity:1},{opacity:0,transform:'translate(-8%,2%)'}],360);
@@ -386,6 +426,7 @@ window.Chapter2=(()=>{
     await PatientEmotion.nox(seated,text);if(!seated.isConnected)return;
     backdrop(null);
     if(entering)await drift([{opacity:0,transform:'translate(5%,1%)'},{opacity:1,transform:'none'}],480);
+    await machineReaction();
    }
    if(speaker==='Nox'&&effect!=='sit')await PatientEmotion.nox(root.querySelector('.ch2-ghost'),text);
    if(effect==='vanish'){
@@ -405,11 +446,11 @@ window.Chapter2=(()=>{
     ClinicFoley.play('sneeze');
    }
 
-   if(effect==='flicker'){await NarrativeDialogue.hide();await GameClock.wait(1200);await flickerInk();await GameClock.wait(650)}
+   if(effect==='flicker'){await NarrativeDialogue.hide();await GameClock.wait(1200);await revealInk();if(!active||state.step!==stage)return;await GameClock.wait(220)}
    await NarrativeDialogue.say({id:'ch2-'+stage+'-'+state.line,speaker,text});
   }
   if(stage==='crossing')await drift([{opacity:1},{opacity:0,transform:'translate(14%,-5%)'}],650);
-  await NarrativeDialogue.hide();if(stage==='arrival')await machineReaction();
+  await NarrativeDialogue.hide();
   if(stage==='treated')action('已保存 Nox 的病历和官方和谐指数。','ch2-nox-filed');
   if(stage==='treated')await GameClock.wait(700);
   if(stage==='solved'&&!state.lit)light();
@@ -447,8 +488,11 @@ window.Chapter2=(()=>{
   const seated=['diagnosis','observe','medical','brew','dose','treated','missing'].includes(state.step)&&root.querySelector('.ch2-ghost.seated');
   VisitAppointment.clear();renderVersion++;GameClock.clearTimeout(hintTimer);SceneTask.hide();
   // 对话时保留幽灵节点。开关灯时保留已解码的同一张画和静物，不先闪出空场景。
+  // Keep the open wall and its textures mounted while the last line fades out.
+  const keepWall=state.step==='entrance'&&root.dataset.step==='secret'&&root.querySelector('.secret-recess.opened');
   const lab=roomFor(state.step),keep=seated||(lab&&root.querySelector('.ch2-scenery[data-room="'+lab+'"]'));
-  if(keep){for(const child of Array.from(root.children))if(child!==keep)child.remove()}
+  if(keepWall){keepWall.querySelectorAll("button").forEach(b=>b.disabled=false)}
+  else if(keep){for(const child of Array.from(root.children))if(child!==keep)child.remove()}
   else root.replaceChildren();
   root.className='';root.hidden=false;
   if(state.step==='darkness')state.step='lamp';
@@ -465,12 +509,12 @@ window.Chapter2=(()=>{
   if(lab||s==='done')state.mapSeen.lab=true;
   if(!['observe','medical','brew','nextRoom','frames','entrance','lamp','papers','appointment'].includes(s))window.ClinicMap?.hide();
   else window.ClinicMap?.show({current:gallery?'gallery':lab?'lab':'clinic',door:s==='nextRoom',discovered:state.mapSeen});
-  if(gallery)pictureWall();
+  if(gallery){if(!keepWall)pictureWall()}
   else if(lab==='desk'){
    backdrop(overhead);root.classList.toggle('unlit-desk',!state.lit);
   }else if(lab)backdrop(litRoom);else clinicNode(s);
   if(lab==='desk'&&s!=='answers')deskView();
-  if(s==='frames'||(!state.recordDone&&['lamp','papers','record','answers'].includes(s))){
+  if(s==='frames'){
    const skip=tool('跳过小游戏',skipPuzzle);skip.classList.add('game-skip','chapter-puzzle-skip');root.append(skip);
   }
   if(['labArrival','lamp','papers','appointment'].includes(s))point('旧药剂分析仪','lab',inspectOldAnalyzer,false);
@@ -484,7 +528,7 @@ window.Chapter2=(()=>{
    },{delayBefore:2400,reveal:'fade'}).then(()=>{if(active&&state.step==='arrival')playLines('arrival',sequences.arrival)});break;
    case 'observe':transition('medical');break;
    case 'medical':
-    idle(2000,()=>cue('点击电脑打开病历，记录本次症状。'));point('打开电脑','computer',()=>ComputerScene.open());break;
+    cue('点击电脑打开病历，记录本次症状。');point('打开电脑','computer',()=>ComputerScene.open());break;
    case 'brew':
     idle(2000,()=>cue('根据本次症状，在配药柜中配制药剂。'));point('打开配药柜','dispensary',()=>Dispensary.open());break;
    case 'dose':break;
@@ -493,29 +537,25 @@ window.Chapter2=(()=>{
     idle(8000,()=>cue('前往隔壁房间。'));break;
    case 'frames':
     if(message)ItemNotice.show(message);
-    if(selected!==null)idle(6000,()=>cue('选择想与它交换位置的画作。'));
-    else startHints([[8,'这些画的顺序……好像和诊所历史记录里不太一样。',true],[19,'拖动两幅画可以交换位置。']]);break;
+    break;
    case 'entrance':
-    point('进入隐藏研究室','entrance',()=>{action('穿过画后的暗道，走进了隐藏研究室。');roomTravel('labArrival')},false);
+    point('进入隐藏研究室','entrance',()=>openLabDoor(root,()=>{action('穿过画后的暗道，走进了隐藏研究室。');roomTravel('labArrival')}),false);
     idle(9000,()=>cue('画后露出了一条通道。'));break;
    case 'lamp':
     point('台灯','lamp',()=>{if(!state.lit)light();transition('paperDiscovery')},false);
-    darkReminder();break;
+    break;
    case 'papers':
     point('开关台灯','lamp',()=>{light();backdrop(litRoom)},false);
     point('查看桌上的两张纸','papers',async()=>{
      const v=renderVersion;
      await PixelArt.prepare(overhead,'high');
      if(v!==renderVersion||!active||GameClock.paused)return;
-     state.seenIntro=true;observeInk();action('查看了桌上的实验记录。');transition('ink');
-    },true);idle(5000,()=>cue('点击桌上的纸张，看看上面写了什么。'));break;
+     state.seenIntro=true;observeInk();action('查看了桌上的实验记录。');transition(state.lit?'ink':'discovery');
+    },true);break;
    case 'research':
     idle(2000,()=>thought('research-2','记录旁边还压着一份辅助原料配方。'));
     break;
-   case 'record':
-    if(state.lit&&!state.seenDark)repeatInk();
-    if(state.seenDark&&state.seenLit)startHints([[10,'把明暗两种光线下看到的字迹拼起来，或许就能读懂了。',true]]);
-    break;
+   case 'record':break;
    case 'answers':answers();break;
    case 'formula':break;
    case 'appointment':case 'notice':
@@ -565,8 +605,8 @@ window.Chapter2=(()=>{
  window.addEventListener('journal:record',e=>{if(e.detail?.changed!==false)save()});window.addEventListener('pagehide',save);
  window.addEventListener('computer-closed',()=>{if(active&&state.step==='medical'&&state.recorded)transition('diagnosis')});
  function bookmark(){
-  const {step,line,order,lit,seenIntro,seenLit,seenDark,recorded,recordDone,recipes,draftAnswers,dose}=state;
-  return {step,line,order:[...order],lit,seenIntro,seenLit,seenDark,recorded,recordDone,recipes,draftAnswers:[...draftAnswers],dose,mapSeen:{...state.mapSeen}};
+  const {step,line,order,lit,seenIntro,seenLit,seenDark,inkHintShown,recorded,recordDone,recipes,draftAnswers,dose}=state;
+  return {step,line,order:[...order],lit,seenIntro,seenLit,seenDark,inkHintShown,recorded,recordDone,recipes,draftAnswers:[...draftAnswers],dose,mapSeen:{...state.mapSeen}};
  }
  async function revisitThought(row){
   if(NarrativeDialogue.active)return;
@@ -575,14 +615,17 @@ window.Chapter2=(()=>{
   await NarrativeDialogue.hide();
   if(state.step==='research'){
    idle(10000,()=>cue('也许该翻看另一张纸了。'));
-  }else if(state.step==='lamp')darkReminder();
+  }
   else if(state.step==='record')render();
  }
  function reopenPainting(name){
   const slot=state.order.indexOf(paintingNames.indexOf(name));if(slot>=0)examine(slot);
  }
  return {labAnalyzer,bookmark,reopenPainting,revisitThought,preview,saved,start,save,report,give,awaitDose:()=>transition('dose'),remix:()=>transition('brew'),
-  galleryRevisit,recordItem,readFormula:()=>InventoryUI.read('辅助原料配方',formulary(),{type:'lab-archive'}),
+  galleryRevisit,openLabDoor,recordItem,readFormula:()=>InventoryUI.read('辅助原料配方',formulary(),{type:'lab-archive'}),
+  get paintings(){return art.map((src,i)=>({src,name:paintingNames[i]}))},
+  get recordAnswers(){return ['Project Zero',fullGoal]},
+  get recordDone(){return state?.recordDone},
   get galleryArt(){return [galleryRoom,...art]},
   clear:()=>{try{StoryStorage.removeItem(key)}catch{}},stop:()=>{active=false;renderVersion++;GameClock.clearTimeout(hintTimer);root.hidden=true;document.body.classList.remove('in-chapter-two')},get active(){return active},get dose(){return state?.dose},get step(){return state?.step}};
 })();

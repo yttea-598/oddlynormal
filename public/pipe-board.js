@@ -5,6 +5,11 @@ function makePipeBoard(layout,devices){
  const routes=devices.F?[[sources,'M'],[['M'],'F'],[['F'],'H'],[['H'],'P']]:[[sources,'M'],[['M'],'H'],[['H'],'P']];
  const compass='NESW';
  function rotate(ports){return Array.from(ports,p=>compass[(compass.indexOf(p)+1)%4]).join('')}
+ const dr=[-1,0,1,0],dc=[0,1,0,-1];
+ function neighbor(i,d){
+  const r=Math.floor(i/size)+dr[d],c=i%size+dc[d];
+  return r<0||r>=size||c<0||c>=size?-1:r*size+c;
+ }
  function inspect(cells,stage){
   const [sources,target]=routes[stage];
   function ports(i){const k=layout[i];if(!devices[k])return cells[i]==='-'?'':cells[i];
@@ -12,17 +17,78 @@ function makePipeBoard(layout,devices){
   function connected(source){
    const queue=[layout.indexOf(source)],seen=new Set(queue);
    for(const i of queue){for(const dir of ports(i)){
-    const d=compass.indexOf(dir),r=Math.floor(i/size)+[-1,0,1,0][d],c=i%size+[0,1,0,-1][d],j=r*size+c;
-    if(r<0||r>=size||c<0||c>=size||seen.has(j)||!ports(j).includes(compass[(d+2)%4]))continue;
+    const d=compass.indexOf(dir),j=neighbor(i,d);
+    if(j<0||seen.has(j)||!ports(j).includes(compass[(d+2)%4]))continue;
     seen.add(j);queue.push(j);
    }}return seen;
   }
   const networks=sources.map(connected);
   return {networks,success:networks.every(net=>net.has(layout.indexOf(target))),target,sources};
  }
- return {layout,devices,rotate,inspect,size,routes};
+ // 只用实际旋转能得到的朝向。直管只需 0 或 1 次，弯管和三通最多 3 次。
+ // 一条路径对每格提出进、出两个端口要求。多瓶合流时取可行朝向的交集，
+ // 不能把同一个三通按不同的朝向分别接通后就判为成功。
+ function solve(cells,stage){
+  const [starts,goal]=routes[stage],end=layout.indexOf(goal);
+  const rotations=cells.map((piece,i)=>{
+   if(devices[layout[i]]||piece==='-')return [];
+   const list=[piece];
+   while(list.length<4)list.push(rotate(list[list.length-1]));
+   return list;
+  });
+  const entries=rotations.map(list=>compass.split('').map((a,j)=>
+   compass.split('').map((b,k)=>j===k?0:list.reduce((mask,ports,t)=>
+    ports.includes(a)&&ports.includes(b)?mask|(1<<t):mask,0))));
+  function paths(key){
+   const path=[],found=[],visited=new Set();
+   function follow(i,d){
+    const j=neighbor(i,d),back=(d+2)%4;
+    if(j<0||visited.has(j))return;
+    if(j===end){
+     if(devices[goal].in===compass[back])found.push(path.slice());
+     return;
+    }
+    if(!rotations[j].length)return;
+    visited.add(j);
+    entries[j][back].forEach((allowed,out)=>{
+     if(!allowed)return;
+     path.push([j,allowed]);follow(j,out);path.pop();
+    });
+    visited.delete(j);
+   }
+   follow(layout.indexOf(key),compass.indexOf(devices[key].out));
+   return found;
+  }
+  const options=starts.map(paths).sort((a,b)=>a.length-b.length);
+  const firstTurn=mask=>31-Math.clz32(mask&-mask);
+  let best=null,limit=Infinity;
+  function combine(k,choices,cost){
+   if(k===options.length){
+    best=choices;limit=cost;return;
+   }
+   for(const path of options[k]){
+    const next=new Map(choices);
+    let total=cost;
+    for(const [i,mask] of path){
+     const old=next.get(i)??15,allowed=old&mask;
+     if(!allowed){total=Infinity;break}
+     total+=firstTurn(allowed)-firstTurn(old);
+     next.set(i,allowed);
+    }
+    if(total<limit)combine(k+1,next,total);
+   }
+  }
+  combine(0,new Map(),0);
+  if(!best)return null;
+  const turns=cells.map((_,i)=>best.has(i)?firstTurn(best.get(i)):0);
+  const solved=cells.map((piece,i)=>turns[i]?rotations[i][turns[i]]:piece);
+  // 和实玩共用最终判定，校验失败时不展示错误答案。
+  if(!inspect(solved,stage).success)return null;
+  return {solved,turns,route:new Set(best.keys())};
+ }
+ return {layout,devices,rotate,inspect,solve,size,routes};
 }
-// 融合瓶仅有一个入口。第 4、5、6、8 轮补上合流所需的三通。
+// 烧杯仅有一个入口。第 4、5、6、8 轮补上合流所需的三通。
 window.BrewBoards=[null,
  makePipeBoard([
   'R1 NSW ESW NSW NE R2',

@@ -10,18 +10,18 @@ async function check(page){
  page.on('response',r=>{if(r.status()>=400)errors.push([r.status(),r.url()])});
  await page.goto(url.href);
  await page.waitForFunction(()=>!!window.JournalReplay);
- const frame=page.frameLocator('#history-player iframe');
+ const frame=page;
  for(const id of ['safe','introduce','medicine-question','cost','assessment']){
-  await page.evaluate(id=>JournalReplay.open([{
+  await Promise.all([page.waitForNavigation(),page.evaluate(id=>JournalReplay.open([{
    ...EncounterScript.find(e=>e.id===id),kind:'line',at:{stage:'vitra',line:id,flags:{introComplete:true}}
-  }],0,'小秋'),id);
+  }],0,'小秋'),id)]);
   await frame.locator('#dialogue:not([hidden])').waitFor();
   const size=await frame.locator('#vitra-seated:visible').evaluate(el=>{
    const a=el.getBoundingClientRect(),r=el.parentNode.getBoundingClientRect();
    return [a.width/r.width,a.height/r.height,(a.y-r.y)/r.height].map(x=>Math.round(x*1000)/10);
   });
   assert.deepEqual(size,[27.4,58.1,22.4],id);
-  await page.locator('#history-player header button').click();
+  assert.equal(await page.locator('#history-player,iframe').count(),0);
  }
  const click=selector=>page.locator(selector).click();
  const back=()=>click('.corner-back:popover-open');

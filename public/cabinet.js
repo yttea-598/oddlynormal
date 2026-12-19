@@ -17,13 +17,14 @@ window.CabinetScene=(()=>{
    event.preventDefault();event.stopPropagation();
    const now=event.timeStamp,delta=event.deltaY*(event.deltaMode===1?18:event.deltaMode===2?160:1);
    if(!delta)return;
-   if(now-wheelGesture.lastEvent>220||wheelGesture.roller!==i||Math.sign(delta)!==Math.sign(wheelGesture.travel))wheelGesture.travel=0;
-   wheelGesture.lastEvent=now;wheelGesture.roller=i;
-   if(pending[i]&&Math.sign(delta)!==pending[i])pending[i]=0;
-   wheelGesture.travel+=Math.sign(delta)*Math.min(Math.abs(delta),60);
-   if(Math.abs(wheelGesture.travel)<40)return;
-   const direction=Math.sign(wheelGesture.travel);wheelGesture.travel-=direction*40;
-   wheelGesture.travel=direction*Math.min(Math.abs(wheelGesture.travel),39);
+   const direction=Math.sign(delta);
+   const fresh=wheelGesture.roller!==i||now-wheelGesture.lastEvent>155||direction!==wheelGesture.direction;
+   wheelGesture.lastEvent=now;wheelGesture.roller=i;wheelGesture.direction=direction;
+   if(fresh){wheelGesture.travel=0;wheelGesture.consumed=false}
+   if(wheelGesture.consumed)return;
+   wheelGesture.travel+=Math.abs(delta);
+   if(wheelGesture.travel<12&&event.deltaMode===0)return;
+   wheelGesture.consumed=true;
    if(busy[i])pending[i]=direction;else step(i,direction);
   },{passive:false});
  }

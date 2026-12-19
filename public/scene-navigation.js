@@ -63,7 +63,7 @@
   const back=target();if(!back||back.disabled||back.hidden)return;
   let blank=false;
   if($('#register-scene:not([hidden])'))blank=!!e.target.closest('#register-scene')&&!e.target.closest('.register-paper');
-  else if($('#dispensary:not([hidden])'))blank=e.target.matches('#dispensary,.bench-layout');
+  else if($('#dispensary:not([hidden])'))return; // 配药柜只能主动返回，空白处不触发退出。
   else if($('#cabinet-scene:not([hidden])')){const r=$('.cabinet-frame').getBoundingClientRect(),x=(e.clientX-r.left)/r.width;blank=e.target.matches('#cabinet-scene,.cabinet-frame,#cabinet-view')&&(x<.18||x>.84)}
   else if($('#chapter-two:not([hidden])'))blank=e.target.matches('#chapter-two,.ch2-overlay,.ch2-paper-overlay');
   else blank=e.target.matches('#modal[open],#dialogue-journal[open],#history-player[open],#title-screen.title-subpage');

@@ -38,13 +38,21 @@ window.Chapter4=(()=>{
  function memoryShot(root){
   const shot=document.createElement('div');shot.className='c4-memory-shot';
   const frame=document.createElement('div');frame.className='c4-memory-frame';frame.setAttribute('aria-hidden','true');
+  // One tiny, repeating emulsion layer for the whole reel, independent of the stills.
+  const tile=document.createElement('canvas');tile.width=192;tile.height=144;
+  const grain=tile.getContext('2d');
+  for(let i=0;i<2800;i++){
+   grain.fillStyle=i%2?'#fff1':'#0002';
+   grain.fillRect(Math.random()*192,Math.random()*144,i%63?1:3,1);
+  }
+  const dust=document.createElement('i');dust.style.backgroundImage='url('+tile.toDataURL()+')';
+  frame.append(dust);
   root.append(shot,frame);return shot;
  }
- function memoryCut(shot){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  // The next shot appears beneath a fading curtain. Let the gate shift as the picture becomes visible.
-  const delay=document.querySelector('#scene-curtain').hidden?0:420;
-  GameClock.animate(shot,[{translate:'0 0'},{translate:'-3px 2px',offset:.2},{translate:'2px -1px',offset:.48},{translate:'0 0'}],{duration:240,delay,easing:'ease-out'});
+ function memoryCut(shot,duration=175){
+  HorrorScore.cue('reel');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return Promise.resolve();
+  return GameClock.animate(shot,[{opacity:0},{opacity:1}],{duration,easing:'ease-out'}).finished.catch(()=>{});
  }
  function compareSheets(left,right){
   const spread=document.createElement('div');spread.className='c4-comparison';
@@ -59,7 +67,7 @@ window.Chapter4=(()=>{
  function labelSymbols(){return [2,3,9].map(n=>RegisterScene.symbolMarkup(MedicineRegisterData.rows[n-1])).join('')}
  function sampleCard(){
   const card=document.createElement('figure');card.className='c4-sample';
-  const bottle=new Image();bottle.src=bottleArt;bottle.alt='零号历史留样，竖立的琥珀色短玻璃瓶，瓶口塞着软木塞，瓶身裹着微微落灰的旧纸签';const label=document.createElement('span');label.className='case-marks';
+  const bottle=new Image();bottle.fetchPriority='high';bottle.decoding='sync';bottle.src=bottleArt;bottle.alt='零号历史留样，直立的琥珀色玻璃瓶，瓶口塞着软木塞，瓶身横贴着微微落灰的旧纸签';const label=document.createElement('span');label.className='case-marks';
   label.innerHTML=labelSymbols();
   card.append(bottle,label);
   return card;
@@ -88,34 +96,204 @@ window.Chapter4=(()=>{
   const lens=document.createElement('div');
   lens.className='terminal-approach';lens.dataset.distance=distance;
   lens.classList.toggle('terminal-powered',powered);
-  lens.setAttribute('aria-hidden','true');root.prepend(lens);
+  lens.setAttribute('aria-hidden' ,'true');root.prepend(lens);
   return lens;
  }
- function welcomeScreen(root,later,finish){
-  const screen=document.createElement('div');screen.className='c4-welcome';
-  screen.innerHTML='<svg viewBox="0 0 1000 400" preserveAspectRatio="none" role="img" aria-label="欢迎回家"><text x="500" y="341" text-anchor="middle" textLength="950" lengthAdjust="spacingAndGlyphs"></text></svg>';
-  const text=screen.querySelector('text');
-  const letters=Array.from('欢迎回家',letter=>{
-   const span=document.createElementNS(text.namespaceURI,'tspan');
-   span.textContent=letter;span.style.opacity='0';text.append(span);return span;
-  });
-  root.append(screen);
-  // Syllable onsets in terminal-welcome.wav, following the introductory “通过验证”.
-  const cues=[1.28,1.49,1.70,1.94],duration=3.51;
-  const voice=TerminalVoice.play('welcome');
-  let shown=0;
-  function sync(){
-   const time=voice.currentTime;
-   while(shown<cues.length&&time>=cues[shown])letters[shown++].style.opacity='1';
-   if(voice.ended){finish();return}
-   if(voice.error||voice.paused){
-    // Keep the same cutscene timing when the browser cannot play the recording.
-    for(let i=shown;i<cues.length;i++)later((cues[i]-time)*1000,()=>{letters[i].style.opacity='1'});
-    later(Math.max(0,duration-time)*1000,finish);return;
-   }
-   later(25,sync);
+ // Synthesized in the existing audio graph. No permission or media input.
+ function terminalHit(kind){
+  if(kind!=='memory')HorrorScore.cue('impact');
+  const ctx=ClinicAudio.context,level=ChapterAudio.level('sfx');
+  if(!ctx||ctx.state!=='running'||!level)return;
+  const sharp=kind==='red',echo=kind==='memory',rate=ctx.sampleRate;
+  const buffer=ctx.createBuffer(1,rate*(sharp?.42:.86),rate),data=buffer.getChannelData(0);
+  let phase=0,noise=0;
+  for(let i=0;i<data.length;i++){
+   const t=i/rate,r=Math.random()*2-1;
+   noise+=.18*(r-noise);
+   phase+=2*Math.PI*(sharp?730+1520*Math.exp(-20*t)+90*Math.sin(97*t):46+175*Math.exp(-30*t))/rate;
+   const metal=Math.sin(phase)+.42*Math.sin(phase*1.519)+.24*Math.sin(phase*3.11);
+   data[i]=Math.min(1,t*700)*(.62*Math.tanh(metal*(sharp?1:2.7))*Math.exp(-(sharp?15:7)*t)
+     +.36*r*Math.exp(-58*t)+noise*Math.exp(-6*t));
   }
-  later(25,sync);
+  const src=ctx.createBufferSource(),gain=ctx.createGain();
+  src.buffer=buffer;src.playbackRate.value=echo?.72:1;
+  gain.gain.value=level*(echo?.34:sharp?.43:.66);
+  src.connect(gain).connect(ctx.destination);src.start();
+ }
+ // Count visible frames, not wall time. A blocked frame must not consume the
+ // rest of the buildup, and a hidden tab must never advance to the reveal.
+ function terminalTimeline(root,element,initial,paint,done){
+  let last=null,time=initial,frame,stopped=false;
+  function resume(){last=null}
+  function cleanup(){
+   if(stopped)return;
+   stopped=true;cancelAnimationFrame(frame);observer.disconnect();
+   document.removeEventListener('visibilitychange',resume);
+   window.removeEventListener('game:pause',resume);
+   element.removeEventListener('close',cleanup);
+   if(element.classList.contains('c4-signal'))ChapterMusic.terminalCut(false);
+  }
+  function detached(){
+   if(root.hidden||!element.isConnected||!element.open){cleanup();return true}
+   return false;
+  }
+  function tick(now){
+   if(stopped||detached())return;
+   if(document.hidden||GameClock.paused)last=null;
+   else{
+    if(last!==null)time+=Math.min(50,Math.max(0,now-last));
+    last=now;
+    if(paint(time)){cleanup();done();return}
+   }
+   frame=requestAnimationFrame(tick);
+  }
+  const observer=new MutationObserver(detached);
+  observer.observe(root,{childList:true,attributes:true,attributeFilter:['hidden']});
+  document.addEventListener('visibilitychange',resume);
+  window.addEventListener('game:pause',resume);
+  element.addEventListener('close',cleanup,{once:true});
+  frame=requestAnimationFrame(tick);
+ }
+ const refusalStall=1750;
+ function welcomeScreen(root,finish,refused){
+  const dialog=document.createElement('dialog'),canvas=document.createElement('canvas');
+  dialog.className='c4-signal';dialog.setAttribute('aria-label','身份验证');
+  dialog.oncancel=e=>e.preventDefault();
+  dialog.append(canvas);root.append(dialog);dialog.showModal();
+  ChapterMusic.terminalCut(true);
+  const c=canvas.getContext('2d',{alpha:false}),random=Math.random;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // All offsets include the time spent in the unresponsive dialog.
+  const wallStart=refusalStall+950,wallEnd=wallStart+3000;
+  const gateAt=wallEnd+450,welcomeDuration=3000;
+  let hit=refused?Infinity:1800,confirmed=false;
+  function showConsent(){
+   const gate=document.createElement('button');
+   gate.type='button';gate.className='c4-force-consent';
+   gate.innerHTML='<span>同意</span>'+
+    '<svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">'+
+    '<path d="M10 7V3M5 9L2 6M15 9L18 6"/>'+
+    '<path fill="#240003" d="M8 21V10h4v4h4v1h4v2h4v9l-3 4H11l-8-9 2-2 3 2zM12 14v4m4-3v4m4-2v3"/></svg>';
+   gate.onkeydown=e=>{if(e.repeat)e.preventDefault()};
+   gate.onclick=()=>{
+    if(GameClock.paused||confirmed||!dialog.open)return;
+    confirmed=true;gate.remove();draw(0);
+   };
+   dialog.append(gate);gate.focus({preventScroll:true});
+   terminalHit('consent');
+  }
+  const initial=refused?refusalStall:0;
+  let struck=false,rising=false;
+  let w,h,wall,signal,hero,count;
+  const consent='同意';
+  const moving=[];
+  const typeface='"Songti SC","STSong","SimSun",serif';
+  const layer=()=>{const a=document.createElement('canvas');a.width=w;a.height=h;return a.getContext('2d')};
+  function compose(){
+   const scale=Math.min(1.5,1440/Math.max(innerWidth,innerHeight));
+   w=canvas.width=Math.round(innerWidth*scale);h=canvas.height=Math.round(innerHeight*scale);
+   signal=layer();hero=layer();
+   if(refused){wall=layer();count=0;moving.length=0}
+   const rows=w<h?['欢迎','回家']:['欢迎回家'];
+   hero.font='900 200px '+typeface;
+   const m=hero.measureText(rows[0]),height=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;
+   const gap=height*1.03;
+   hero.translate(w/2,h/2);
+   hero.scale(w*.946/m.width,Math.min(h*.84,w*(rows.length===1?.47:1.75))/(height+gap*(rows.length-1)));
+   hero.fillStyle=hero.strokeStyle='#ff151d';hero.lineWidth=2;hero.lineJoin='round';
+   hero.shadowColor='#ff0015';hero.shadowBlur=13;
+   rows.forEach((text,i)=>{
+    const y=m.actualBoundingBoxAscent-height/2+(i-(rows.length-1)/2)*gap;
+    hero.strokeText(text,-m.width/2,y);hero.fillText(text,-m.width/2,y);
+   });
+  }
+  function stamp(ctx,word,jump){
+   const {x,y,size,angle,color,vertical}=word;
+   ctx.save();ctx.translate(x+jump*size,y);ctx.rotate(angle);
+   ctx.font='bold '+size+'px '+typeface;
+   ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';
+   for(let i=0;i<consent.length;i++){
+    const d=(i-.5)*size*.98;
+    const slip=size*(word.slips[i]+(word.split===i?jump*.78:0));
+    ctx.fillText(consent[i],vertical?slip:d,vertical?d:slip);
+   }
+   ctx.restore();
+  }
+  function infect(t){
+   const word={
+    x:count<=3?w*(.22+.56*random()):random()*w,
+    y:count<=3?h*(.20+.6*random()):random()*h,
+    size:Math.round(Math.min(w,h)*(count<=6?.083+.036*random():.034+.105*random()**2)),
+    vertical:random()<.26,angle:(random()-.5)*(random()<.74?.68:2.25),
+    color:['#980109','#f61213','#c50913','#ff2821','#71000a'][Math.floor(random()*5)],
+    slips:Array.from({length:consent.length},()=>random()*.15-.075),next:t+random()*140,jump:0
+   };
+   // Bake the older impressions into the wall. Only the newest clusters twitch.
+   if(reduced||random()<.52)stamp(wall,word,0);
+   else{
+    if(moving.length>=46)stamp(wall,moving.shift(),0);
+    moving.push(word);
+   }
+  }
+  function letterWall(t){
+   const progress=Math.min(1,(t-wallStart)/(wallEnd-wallStart));
+   const density=Math.min(2,Math.max(1,Math.max(w/h,h/w)/1.78));
+   const target=Math.ceil((1+22*progress+470*progress**2.4)*density);
+   while(count<target){infect(t);count++}
+   signal.drawImage(wall.canvas,0,0);
+   for(const word of moving){
+    if(progress>.23&&t>=word.next){
+     word.jump=word.jump?0:(random()-.5)*(1.1+progress);
+     word.split=Math.floor(random()*consent.length);
+     word.next=t+(word.jump?23+random()*55:50+random()*210);
+    }
+    stamp(signal,word,word.jump);
+   }
+  }
+  function draw(t){
+   c.fillStyle='#000';c.fillRect(0,0,w,h);
+   const impact=t>=hit&&t<hit+welcomeDuration,age=t-hit;
+   const wallVisible=refused&&!confirmed&&t>=wallStart&&t<gateAt;
+   if(wallVisible&&!rising){rising=true;HorrorScore.cue('rise')}
+   if(!wallVisible&&!impact)return;
+   signal.fillStyle='#000';signal.fillRect(0,0,w,h);
+   if(wallVisible)letterWall(t);
+   else{
+    const zoom=reduced?1:age<20?.56:age<47?.88:age<92?1.055:1;
+    const kick=reduced?0:Math.max(0,1-age/240);
+    signal.save();signal.translate(w*(.5+kick*(random()-.5)*.052),h*(.5+kick*(random()-.5)*.055));
+    signal.scale(zoom,zoom);
+    if(!reduced&&age<135){
+     signal.shadowColor='#823259';signal.shadowOffsetX=w*.009*kick;
+    }
+    signal.globalAlpha=1;signal.drawImage(hero.canvas,-w/2,-h/2);signal.restore();
+   }
+   c.drawImage(signal.canvas,0,0);
+   if(!reduced&&(impact?age<210:t>wallStart+700)){
+    for(let i=0;i<(impact?6:15);i++){
+     const y=random()*h,bh=1+random()*h*.023,dx=(random()-.5)*w*(impact?.055:.13);
+     c.drawImage(signal.canvas,0,y,w,bh,dx,y,w,bh);
+    }
+   }
+   c.fillStyle='#0002';for(let y=0;y<h;y+=4)c.fillRect(0,y,w,1);
+  }
+  let vw=innerWidth,vh=innerHeight;
+  compose();draw(initial);
+  terminalTimeline(root,dialog,initial,t=>{
+   if(vw!==innerWidth||vh!==innerHeight){vw=innerWidth;vh=innerHeight;compose()}
+   // Continue jitter and tearing at full density right up to the forced choice.
+   if(refused&&t>=gateAt&&!confirmed){
+    if(!dialog.querySelector('.c4-force-consent'))showConsent();
+    return false;
+   }
+   if(confirmed&&hit===Infinity)hit=t+1050;
+   const onset=!struck&&t>=hit;
+   if(onset){
+    struck=true;dialog.setAttribute('aria-label','欢迎回家');terminalHit('red');
+   }
+   draw(onset?hit:t);
+   return t>=hit+welcomeDuration+1750;
+  },finish);
  }
  const frames=[
   ['memory-000-street.png','我曾经也住在歪歪镇。那时候，我每天和街上的怪物们一起玩。'],
@@ -126,13 +304,13 @@ window.Chapter4=(()=>{
   ['memory-000-mirror.png','他们把我带进地下实验室，反复检查我的能力有没有恢复。后来我在镜子里，已经看不到原来那对尖牙了。'],
   ['memory-000-terminal.png','能力永久抑制成功。人类化改造完成。开始清除原始记忆。']
  ];
- const newClinic='chapter2-art/independent-clinic.png',trialTown='chapter2-art/title-town-matte.png';
+ const newClinic='chapter2-art/independent-clinic.png',trialTown='seaside/trial-town.png';
  const childPhoto=()=>GameState.flags.pharmacistGender==='female'?'chapter2-art/zero-child-female.png':'chapter2-art/zero-child-male.png';
  const adultPhoto=()=>GameState.flags.pharmacistGender==='female'?'ui-assets/pharmacist-female.png':'ui-assets/pharmacist-male.png';
  function warmNext(s){
   switch(s){
-   case 'title':case 'enter':case 'case':PixelArt.warm('seaside/folio.png');break;
-   case 'earlyPage':case 'sample':case 'samplePickup':PixelArt.warm(bottleArt);break;
+   case 'title':case 'enter':case 'case':PixelArt.warm('seaside/folio.png',bottleArt);break;
+   case 'earlyPage':case 'sample':case 'samplePickup':PixelArt.prepare(bottleArt,'high');break;
    case 'identityForm':case 'badge':PixelArt.warm('art-revision/staff-credential.png',adultPhoto());break;
    case 'welcome':case 'desktop':PixelArt.warm(childPhoto(),adultPhoto(),'art-revision/guide-page.png');break;
    case 'faces':PixelArt.warm('art-revision/guide-page.png',frames[0][0]);break;
@@ -208,7 +386,7 @@ window.Chapter4=(()=>{
    case 'testOld':case 'testNew':{
     const key=s==='testOld'?'old':'modern';
     const pending=showPage(analysisPanel(key));
-    later(2500,()=>{pending.remove();showPage(sheet(key),button('收起',()=>{
+    later(2500,()=>{HorrorScore.cue('clue');pending.remove();showPage(sheet(key),button('收起',()=>{
      if(!state.zeroTests.includes(key))state.zeroTests.push(key);
      keep(key,'tests');
     }))});break;
@@ -242,6 +420,7 @@ window.Chapter4=(()=>{
     dossier(root,sheet('identity'));
     const thought={id:'ch3-'+state.round+'-c4-badge-0',speaker:'player',text:'（这不是我们诊所的工作人员编号吗？）'};
     NarrativeDialogue.hold(thought,{repeat:true});
+    HorrorScore.react(thought.id);
     DialogueJournal.record(thought);
     break;
    }
@@ -288,34 +467,46 @@ window.Chapter4=(()=>{
    }
    case 'permission':{
     terminalView(root,'near',true);
-    const field=document.createElement('div');field.className='c4-pressure';field.setAttribute('aria-hidden','true');root.append(field);
+    TerminalVoice.stop();
     const box=document.createElement('dialog');box.className='c4-camera';box.setAttribute('aria-labelledby','camera-title');
-    box.innerHTML='<header><span class="camera-window-icon" aria-hidden="true"></span>oddlynormal·见怪不怪</header><div class="camera-request"><span class="camera-device" aria-hidden="true"></span><div><h1 id="camera-title">oddlynormal·见怪不怪 正在申请访问你的摄像头</h1><p>用于终端身份识别。</p></div></div><nav></nav>';
-    let accepted=false;
-    const yes=button('同意',()=>{
-     if(accepted)return;accepted=true;
-     if(box.open)box.close();
-     state.cameraAllowed=true;to('welcome');
-    },'camera-allow');
-    const no=button('拒绝',deny,'camera-refuse');
-    function impression(){
-     const word=document.createElement('span');word.textContent='同意';
-     word.style.cssText='left:'+Math.random()*94+'%;top:'+Math.random()*93+'%;font-size:'+(3+Math.random()*10)+'vmin';
-     if(field.childElementCount>=48)field.firstChild.remove();field.append(word);
+    box.innerHTML='<header><span class="camera-window-icon" aria-hidden="true"></span>见怪不怪</header><div class="camera-request"><span class="camera-device" aria-hidden="true"></span><h1 id="camera-title">见怪不怪正在访问你的摄像头</h1></div><nav></nav>';
+    box.oncancel=e=>e.preventDefault();
+    const yes=button('同意',()=>choose(true),'camera-allow');
+    const no=button('拒绝',()=>choose(false),'camera-refuse');
+    // Only a final choice commits the branch. Keep unfinished attempts on a checkpoint.
+    let attempts=[1,2,3].includes(state.cameraAttempts)?state.cameraAttempts:0;
+    box.dataset.attempts=attempts;
+    function commit(allow){
+     yes.disabled=no.disabled=true;
+     state.cameraAllowed=allow;state.cameraDenied=!allow;
+     delete state.cameraAttempts;
+     box.close();to('welcome');
     }
-    function deny(){
+    function choose(allow){
+     if(!box.open||yes.disabled||GameClock.paused)return;
+     if(allow){commit(true);return}
      if(no.disabled)return;
-     no.disabled=true;state.cameraDenied=true;field.classList.add('denied');
-     box.close();root.append(yes);box.remove();yes.classList.add('c4-demand');yes.focus();save();
-     for(let i=0;i<6;i++)impression();
-     function repeat(){if(!field.isConnected)return;impression();later(180,repeat)}
-     later(180,repeat);
+     const final=attempts===3;
+     no.disabled=true;
+     yes.disabled=final;
+     box.classList.add('stalled');
+     box.setAttribute('aria-busy','true');
+     const wait=final?refusalStall:800+attempts*220;
+     terminalTimeline(root,box,0,t=>t>=wait,()=>{
+      if(final){commit(false);return}
+      state.cameraAttempts=++attempts;
+      box.dataset.attempts=attempts;
+      box.classList.remove('stalled');
+      box.removeAttribute('aria-busy');
+      no.disabled=false;
+      no.focus({preventScroll:true});
+      save();
+     });
     }
-    box.querySelector('nav').append(yes,no);root.append(box);box.show();yes.focus();
-    if(state.cameraDenied)deny();break;
+    box.querySelector('nav').append(yes,no);root.append(box);box.showModal();yes.focus();break;
    }
    case 'scan':to('welcome');break;
-   case 'welcome':welcomeScreen(root,later,()=>to('desktop'));break;
+   case 'welcome':welcomeScreen(root,()=>to('desktop'),state.cameraDenied&&!state.cameraAllowed);break;
    case 'desktop':{
     const lens=terminalView(root,'desktop',true);
     lens.removeAttribute('aria-hidden');
@@ -334,42 +525,51 @@ window.Chapter4=(()=>{
     desktop.append(wrap);lens.append(desktop);Promise.all([...wrap.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))).then(()=>{if(state.step==='c4-faces')speak([['player','（！！！）'],['player','（怎么可能……这个人是我……吗？？）']],'evidenceFlash')});break}
    case 'evidenceFlash':{
     const shot=memoryShot(root),flash=document.createElement('div');flash.className='c4-flashback';shot.append(flash);
-    const cut=content=>{flash.replaceChildren(content);memoryCut(shot)};
+    const cut=content=>{flash.classList.remove('sealed');flash.replaceChildren(content);memoryCut(shot)};
     const photo=(src,alt)=>{const img=new Image();img.src=src;img.alt=alt;return img};
     const marks=paper('<h1>最终治疗</h1>'+treatment239);
     const pair=document.createElement('div');pair.className='c4-comparison';pair.append(sheet('modern'),sheet('old'));
     const child=photo(childPhoto(),'零号童年档案照');
     const stamp=document.createElement('b');stamp.textContent='变成人类';
-    cut(marks);
-    later(740,()=>cut(photo('art-revision/guide-page.png','旧指南')));
+    const guide=photo('art-revision/guide-page.png','旧指南'),adult=photo(adultPhoto(),'当前工作人员照片');
+    adult.className='c4-flash-present';
+    for(const img of [guide,child,adult,...pair.querySelectorAll('img')])img.decode().catch(()=>{});
+    PixelArt.prepare(frames[0][0],'low');
+    terminalHit('memory');cut(marks);
+    later(740,()=>cut(guide));
     later(1480,()=>cut(pair));
     later(2320,()=>cut(sheet('zero')));
     later(3100,()=>cut(child));
-    later(3600,()=>flash.append(stamp));
-    later(4470,()=>{const adult=photo(adultPhoto(),'当前工作人员照片');adult.className='c4-flash-present';cut(adult)});
+    later(3560,()=>{terminalHit('memory');flash.append(stamp)});
+    later(4050,()=>flash.classList.add('sealed'));
+    later(4470,()=>cut(adult));
     later(5500,async()=>{
      await PixelArt.prepare(frames[0][0]);
      if(shot.isConnected&&state.step==='c4-evidenceFlash')to('memory');
     });break;
    }
    case 'memory':{
-    const i=state.memoryIndex||0;
-    if(i>=frames.length){state.memoryIndex=0;to('realization');break}
-    const [src,text]=frames[i];bg(src);root.dataset.memoryFrame=i;
-    const shot=memoryShot(root),ready=PixelArt.prepare(src);
-    const nextReady=PixelArt.prepare(frames[i+1]?.[0]||art,'low');
-    const entry={id:'ch3-'+state.round+'-c4-memory-'+i,speaker:i===6?'电脑记录':'回忆',text};
+    const shot=memoryShot(root);
+    const current=()=>shot.isConnected&&state.step==='c4-memory';
+    const prepare=i=>{
+     const img=new Image();img.alt='';img.decoding='async';img.src=frames[i][0];
+     return img.decode().then(()=>img,()=>null);
+    };
     (async()=>{
-     const current=()=>shot.isConnected&&state.step==='c4-memory';
-     await ready;if(!current())return;
-     memoryCut(shot);
-     await NarrativeDialogue.say(entry);if(!current())return;
+     let i=state.memoryIndex||0,ready=i<frames.length&&prepare(i);
+     for(;i<frames.length;i++){
+      const img=await ready;if(!current())return;
+      ready=i+1<frames.length&&prepare(i+1);
+      state.memoryIndex=i;root.dataset.memoryFrame=i;save();
+      if(img){
+       const previous=shot.lastElementChild;shot.append(img);
+       await memoryCut(img,340);previous?.remove();if(!current())return;
+      }
+      await NarrativeDialogue.say({id:'ch3-'+state.round+'-c4-memory-'+i,speaker:i===6?'电脑记录':'回忆',text:frames[i][1]});
+      if(!current())return;
+     }
      await NarrativeDialogue.hide();if(!current())return;
-     // 慢网和快速点按时，等下张画面解码后再揭幕。
-     await SceneCurtain.cover(async()=>{
-      await nextReady;if(!current())return;
-      state.memoryIndex=i+1;to('memory');
-     });
+     state.memoryIndex=0;to('realization');
     })();break;
    }
    case 'realization':{
@@ -377,8 +577,23 @@ window.Chapter4=(()=>{
     speak([['player','（我原来是只怪物。他们把我的能力和记忆消除了，把我登记成新的身份……然后让我用同样的方法治疗其他怪物。）'],['player','（他们重开这家诊所，是想让同样的事情发生在更多怪物身上。）'],['player','……'],['player','（我该怎么办？）']],'tomorrow');break;
    }
    case 'tomorrow':SceneCurtain.title('第二天',()=>{}).then(()=>to('arrivalThought'));break;
-   case 'arrivalThought':speak([['player','（有人来复诊了……我先去工作吧……）']],'returnAppointment');break;
-   case 'returnAppointment':VisitAppointment.deliver(7,()=>nextVisit(7));break;
+   case 'arrivalThought':to('returnAppointment');break;
+   case 'returnAppointment':{
+    const reaction=[['player','（有人来复诊了……我先去工作吧……）']];
+    let accepted=false;
+    const react=()=>{
+     if(state.arrivalThoughtSeen)return;
+     state.arrivalThoughtSeen=true;save();
+     a.linesInline(reaction,()=>{if(accepted)nextVisit(7)});
+    };
+    VisitAppointment.deliver(7,()=>{
+     accepted=true;
+     if(state.arrivalThoughtSeen)nextVisit(7);
+     else later(400,react);
+    });
+    if(!state.arrivalThoughtSeen)a.idle(1050,react);
+    break;
+   }
    case 'lastAppointment':VisitAppointment.deliver(8,()=>nextVisit(8));break;
    case 'doseReport':ComputerScene.open('report');break;
    case 'visitsComplete':SceneCurtain.title('几天后',()=>{},{reveal:'fade'}).then(()=>to('endVitra'));break;
@@ -396,7 +611,8 @@ window.Chapter4=(()=>{
     const name=vitra?'Vitra':'Nox',outcome=end[who],good=outcome==='recovered';
     const title=vitra?(good?'完好无损':'最安全的员工'):(good?'自由穿行':'请走正门');
     async function proceed(){
-     await departPatient();await SceneCurtain.title(name+' · '+title,()=>{},{reveal:'fade'});
+     await departPatient();HorrorScore.cue(good?'ending':'dread');await SceneCurtain.title(name+' · '+title,()=>{},{reveal:'fade'});
+     if(state.previewEnding&&GameState.mode==='explore'){location.replace('?mode=explore&demo=endings');return}
      Chapter4Endings.record(who,end);
      if(inHistoryReplay&&state.replayEnding===who)JournalReplay.exit();else to(vitra?'endNox':'career');
     }
@@ -421,7 +637,19 @@ window.Chapter4=(()=>{
     speak([['player','以前他们决定了我的一切，一直在操控我……'],['player','但现在，我可以自己决定要不要继续留在这里。']],'personnel');break;
    }
    case 'personnel':{
-    const manage=paper('<h1>工作人员管理系统</h1><p>工作人员编号　STIN20213303</p>');
+    const manage=paper(`<header><span>能力调适诊所　／　人事管理</span><span>离职申请</span></header>
+     <h1>辞职申请书</h1>
+     <div class="resign-staff"><img alt="工作人员证件照"><dl>
+      <div><dt>申请人</dt><dd class="staff-name"></dd></div>
+      <div><dt>工作编号</dt><dd>STIN20213303</dd></div>
+      <div><dt>现任岗位</dt><dd>药剂师</dd></div>
+     </dl></div>
+     <p>医疗管理部门：</p>
+     <p>经慎重考虑，我决定辞去能力调适诊所药剂师一职。今后，我希望由自己决定如何行医，也希望患者能自己选择接受怎样的治疗。</p>
+     <p>离岗前，我会逐一核对在诊患者的病历、处方和复诊安排，清点药剂与留样，按规定办理工作交接。恳请批准。</p>
+     <footer>申请人　<span class="staff-name"></span></footer>`,'resignation');
+    manage.querySelector('img').src=adultPhoto();
+    manage.querySelectorAll('.staff-name').forEach(el=>el.textContent=GameState.pharmacistName||'药剂师');
     showPage(manage,button('提交辞职申请',async()=>{
      if(manage.dataset.submitted)return;manage.dataset.submitted='true';
      if(!inHistoryReplay){state.resigned=true;save()}
@@ -440,8 +668,7 @@ window.Chapter4=(()=>{
    }
    case 'trialSign':{
     bg(trialTown);
-    const sign=document.createElement('div');sign.className='c4-shop-sign';sign.innerHTML='<h1>怪物能力诊所</h1><p>试营业中</p>';root.append(sign);
-    later(2600,()=>to('final'));break;
+    later(4900,()=>to('final'));break;
    }
    case 'inherit':SceneCurtain.title('几周后',()=>{},{reveal:'fade'}).then(()=>to('investigation'));break;
    case 'investigation':
@@ -455,14 +682,25 @@ window.Chapter4=(()=>{
     const trial=!state.legacyCareer&&end.career==='new'&&!Chapter4Endings.goodCount(end);
     const title=end.career==='revoked'?'零号的继承者':trial?'试营业':'新的开始';
     const card=document.createElement('div');card.className='c4-credits';
-    card.innerHTML='<p>'+(trial?'特殊结局':'结局')+'</p><h1>'+title+'</h1>';root.append(card);
-    later(2400,()=>{
+    card.dataset.career=end.career;
+    const backdrop=new Image();backdrop.className='ending-scene';backdrop.alt='';
+    backdrop.src=end.career==='revoked'?art:newClinic;
+    root.append(backdrop);
+    card.innerHTML='<p>'+(trial?'特殊结局':'结局')+'</p><h1>'+title+'</h1>';
+    const outcomes=document.createElement('div');outcomes.className='ending-outcomes';
+    for(const [key,name,good,bad] of [['vitra','Vitra','完好无损','最安全的员工'],['nox','Nox','自由穿行','请走正门']]){
+     const item=document.createElement('span');
+     item.textContent=name+' · '+(end[key]==='recovered'?good:bad);outcomes.append(item);
+    }
+    card.append(outcomes);root.append(card);HorrorScore.cue(end.career==='revoked'?'erase':'ending');
+    later(9200,()=>{
+     const preview=GameState.mode==='explore'&&['trial','endings'].includes(new URLSearchParams(location.search).get('demo'));
      if(inHistoryReplay){JournalReplay.exit();return}
-     const finish=()=>{if(Chapter4Endings.record('career',end))location.reload()};
-     if(!trial||Chapter4Endings.achieved()){finish();return}
+     const finish=()=>{if(preview){location.replace('?mode=explore&demo=endings');return}if(Chapter4Endings.record('career',end))location.reload()};
+     if(!trial||(!preview&&Chapter4Endings.achieved())){finish();return}
      const reward=button('',finish,'c4-reward');
      reward.innerHTML='<span>隐藏成就已解锁</span><strong>'+Chapter4Endings.achievement+'</strong><span>'+Chapter4Endings.description+'</span>';
-     root.append(reward);reward.focus();
+     card.hidden=true;root.append(reward);HorrorScore.cue('done');reward.focus();
     });break;
    }
   }

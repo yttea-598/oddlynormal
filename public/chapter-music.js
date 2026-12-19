@@ -37,7 +37,7 @@ window.CrockScore = (() => {
   [[0,74,.45],[1.5,71,.6]], [[.5,74,.5],[2,76,.65]],
   [[0,73,.55],[1.5,76,.55],[3,73,.45]], [[0,74,1.7]]
  ];
- const moods=['clinic','consultation','puzzle','discovery','exploration','basement','terminal','memory'];
+ const moods=['clinic','consultation','puzzle','discovery','exploration','basement','terminal','memory','epilogue'];
  function events(mood,bar){
   const i=((bar%16)+16)%16, cycle=Math.floor(bar/16), chord=[...harmony[i]], out=[];
   const puzzle=mood==='puzzle', quiet=mood==='consultation', discovery=mood==='discovery';
@@ -45,23 +45,23 @@ window.CrockScore = (() => {
   if(puzzle&&[0,4,15].includes(i))chord.splice(0,5,35,47,54,57,62);
   const note=(at,pitch,length,instrument,volume,pan=0)=>out.push({at:at*beat,pitch,length:length*beat,instrument,volume,pan});
   // 地下病历室《墙后的回声》。两遍共 80 秒，持续低音下藏着下行的半音和远近两次敲击。
+  if(mood==='epilogue'){
+   // A spare, half-time piano phrase over sustained strings.
+   const [bass,third,fifth,lead,reply]=[
+    [47,54,62,78,76],[43,50,59,74,71],[38,50,57,69,74],[45,52,61,73,69],
+    [47,54,62,71,74],[43,50,59,76,79],[45,52,61,78,76],[38,50,57,74,69]
+   ][i%8];
+   note(0,bass,4.6,'bow',.057,-.18);
+   note(.14,third,4.3,'bow',.031,.23);
+   note(0,third,3.8,'felt',.079,-.28);
+   note(.72,fifth,3.1,'felt',.07,-.1);
+   note(1,lead,3.3,'felt',.116,.12);
+   if(i%8!==7)note(2.8,reply,2.2,'felt',.085,.18);
+   else note(1,lead+12,3,'bell',.017,.26);
+   return out;
+  }
   if(mood==='basement'){
-   const answer=cycle%2, root=[33,33,32,33,33,29,32,33][Math.floor(i/2)];
-   note(0,root,4.6,'bow',.073,-.09);
-   note(.12,root+12,4.1,'bow',.031,.15);
-   if(i%4!==3)note(.58,[52,51,46,52][Math.floor(i/4)],4.4,'swell',.023,i%2?.38:-.32);
-   const pulse=[.26,1.35,.04,2.5,.78,.16,1.88,.35][i%8];
-   if(![3,7,12,15].includes(i)){
-    note(pulse,39,.72,'knock',.092,-.08);
-    note(pulse+.43,36,.63,'knock',.051,.1);
-   }
-   const echo={0:69,2:68,5:63,6:62,9:57,11:58,14:56}[i];
-   if(echo){
-    const at=i%2?.45:1.6,pitch=echo-(answer?12:0);
-    note(at,pitch,3.4,'rail',.04,-.34);
-    note(at+.71,pitch-.18,2.9,'rail',.014,.49);
-   }
-   if([3,10,15].includes(i))note(.05,answer?57:58,4.8,'swell',.029,.33);
+   if(i%4===0)note(.6,[62,61,56,50][i/4],3.7,'felt',.06,-.23);
    return out;
   }
   if(['terminal','memory'].includes(mood)){
@@ -169,12 +169,20 @@ window.CrockScore = (() => {
 window.ChapterMusic = (() => {
  let context,mix,duckGain,volumeGain,timer,started=false,ended=false,muted=false;
  let nextBar=0,nextTime=0,current='clinic',wanted='clinic',duckUntil=0,scheduled=0;
- const history=[],tracks=new Map(),crossfadeSeconds=.65;
+ const history=[],tracks=new Map(),crossfadeSeconds=1.65;
  let transition=null;
  const mutedKey=clinicStoragePrefix+'crock.music.muted';
  try{muted=localStorage.getItem(mutedKey)==='true'}catch{}
- function musicLevel(){return muted||document.body.classList.contains('history-showing')?0:CrockScore.level*ChapterAudio.level('music')}
- function syncVolume(){if(volumeGain&&!ended){const now=context.currentTime;volumeGain.gain.cancelScheduledValues(now);volumeGain.gain.setTargetAtTime(musicLevel(),now,.035)}}
+ let terminalSilent=false;
+ function terminalCut(value){
+  terminalSilent=value;
+  if(!volumeGain||ended)return;
+  const now=context.currentTime,param=volumeGain.gain;
+  param.cancelScheduledValues(now);param.setValueAtTime(0,now);
+  if(!value)param.linearRampToValueAtTime(musicLevel(),now+.95);
+ }
+ function musicLevel(){return terminalSilent||muted||document.body.classList.contains('history-showing')?0:CrockScore.level*ChapterAudio.level('music')*(window.HorrorScore?.depth ? 0 : 1)}
+ function syncVolume(){if(volumeGain&&!ended){const now=context.currentTime;volumeGain.gain.cancelScheduledValues(now);volumeGain.gain.setTargetAtTime(musicLevel(),now,.22)}}
  window.addEventListener('history:sound',syncVolume);window.addEventListener('chapter:audio-mode',syncVolume);
  function hold(param,time){if(param.cancelAndHoldAtTime)param.cancelAndHoldAtTime(time);else{const value=param.value;param.cancelScheduledValues(time);param.setValueAtTime(value,time)}}
  function chooseMood(){
@@ -188,8 +196,7 @@ window.ChapterMusic = (() => {
     const part=step.slice(3);
     if(['recognition','permission','scan','welcome','desktop','faces','inherit','investigation','revoked'].includes(part))wanted='terminal';
     else if(['memory','mailRecall','evidenceFlash','realization','careerMail','resign'].includes(part))wanted='memory';
-    else if(part==='newClinic'||part==='final'&&Chapter4.results()?.career==='new')wanted='discovery';
-    else if(part==='final')wanted='memory';
+    else if(['newClinic','trialSign','final'].includes(part))wanted='epilogue';
     else if(['arrivalThought','personnel','returnAppointment','doseReport','visitsComplete','tomorrow','lastAppointment','endVitra','vitraCard','endNox','noxCard','career'].includes(part))wanted='consultation';
     else wanted='basement';
    }else wanted=['title','arrival','observe','medical','brew','dose','treated','question','leave','reviewNew','missingBody','toLab','appointment','vitraAppointment','days','mail','mailThought','archiveMap'].includes(step)?'consultation':'exploration';
@@ -207,6 +214,7 @@ window.ChapterMusic = (() => {
   return tracks.get(mood);
  }
  function playBar(mood,bar,time){
+  if(window.HorrorScore?.depth)return;
   for(const event of CrockScore.events(mood,bar)){track(mood).rack.play(event,time+event.at);scheduled++}
  }
  function schedule(){
@@ -265,5 +273,5 @@ window.ChapterMusic = (() => {
  window.addEventListener('pagehide',()=>{clearInterval(timer);if(context)context.suspend().catch(()=>{})});
  window.addEventListener('pageshow',event=>{if(event.persisted&&!ended){if(started)timer=setInterval(schedule,100);window.ClinicAudio?.start()}});
  if(window.ClinicAudio?.context)attach(ClinicAudio.context);
- return {setMuted,get muted(){return muted},get status(){return {started,ended,muted,current,wanted,bar:nextBar,time:context?.currentTime||0,audioState:context?.state||'locked',level:CrockScore.level,volume:volumeGain?.gain.value||0,duck:duckGain?.gain.value??1,activeVoices:[...tracks.values()].reduce((sum,t)=>sum+t.rack.active,0),scheduled,history:[...history],transition:transition&&{...transition},gains:Object.fromEntries([...tracks].map(([mood,t])=>[mood,t.gain.gain.value]))}}};
+ return {terminalCut,setMuted,get muted(){return muted},get status(){return {started,ended,muted,current,wanted,bar:nextBar,time:context?.currentTime||0,audioState:context?.state||'locked',level:CrockScore.level,volume:volumeGain?.gain.value||0,duck:duckGain?.gain.value??1,activeVoices:[...tracks.values()].reduce((sum,t)=>sum+t.rack.active,0),scheduled,history:[...history],transition:transition&&{...transition},gains:Object.fromEntries([...tracks].map(([mood,t])=>[mood,t.gain.gain.value]))}}};
 })();

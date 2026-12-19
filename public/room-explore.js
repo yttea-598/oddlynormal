@@ -6,7 +6,7 @@ window.RoomExplore=(()=>{
  function known(id){
   const f=GameState.flags;
   switch(id){
-   case 'computer':return f.emailOpened||f.guideCollected;
+   case 'computer':return f.emailOpened||f.guideCollected||VisitAppointment.hasVisit||['c4-returnAppointment','c4-lastAppointment'].includes(window.Chapter3?.step);
    case 'medicine_register':return f.registerCollected||f.registerRead;
    case 'filing_cabinet':return f.cabinetUnlocked;
    case 'dispensary':return f.basicRead;
@@ -81,6 +81,9 @@ window.RoomExplore=(()=>{
  }
  function lab(root,lit=true){
   const scene=root.querySelector('.ch2-scenery');
+  if(!scene&&!root.querySelector('.lamp-shade')){
+   const shade=document.createElement('div');shade.className='lamp-shade';root.append(shade);
+  }
   function illuminate(on){
    if(scene){
     scene.classList.toggle('clutter-dark-room',!on);
@@ -103,7 +106,7 @@ window.RoomExplore=(()=>{
  }
  function visit(root,room,seen,travel){
   if(room==='clinic')clinic(root);
-  if(room==='gallery'&&seen.lab)point(root,'entrance','进入隐藏研究室',()=>travel('lab'));
+  if(room==='gallery'&&seen.lab)point(root,'entrance','进入隐藏研究室',()=>Chapter2.openLabDoor(root,()=>travel('lab')));
   if(room==='lab'){
    lab(root);
    if(seen.basement)point(root,'hatch','进入地下室',()=>travel('basement'));

@@ -77,7 +77,7 @@ window.ClinicMap=(()=>{
   const rooms=['clinic','gallery','lab','basement'].filter(id=>seen[id]);
   let drawing=art.defs+art.corridor(seen);
   for(const room of rooms){drawing+=`<g class="map-room${room===here?' current-room':''}" role="button" tabindex="0" data-room="${room}" aria-label="${names[room]}${room===here?'，当前位置':'，已探索'}" aria-current="${room===here?'location':'false'}">${art.rooms[room]}${room==='lab'&&routes.stairs?art.stairs():''}</g>`}
-  drawing+=art.door(206)+(seen.gallery?art.door(822):'')+(seen.lab?art.door(514):'');
+  drawing+=art.door(206)+(seen.gallery?art.door(822):'')+(seen.lab&&seen.gallery?art.passage:'')+(seen.lab&&(routes.stairs||seen.basement)?art.door(478):'');
   if(seen.basement)drawing+=art.connection();drawing+=art.marker(here);
   modal.innerHTML='<i class="map-corner corner-nw" aria-hidden="true"></i><i class="map-corner corner-ne" aria-hidden="true"></i><i class="map-corner corner-sw" aria-hidden="true"></i><i class="map-corner corner-se" aria-hidden="true"></i><header class="map-heading"><div><small>能力调适诊所</small><h1 id="clinic-map-title">诊所平面图</h1></div><button type="button" class="ch2-button map-close" aria-label="关闭地图">返回</button></header><div class="clinic-floorplan"><svg xmlns="http://www.w3.org/2000/svg" viewBox="'+vb+'" aria-label="已探索房间与通道">'+drawing+'</svg></div><footer><span class="map-current"><i aria-hidden="true">◆</i> 当前位置 · '+names[here]+'</span><span>点击房间前往 · 仅显示已探索区域</span></footer>';
   modal.querySelector('.map-close').onclick=close;

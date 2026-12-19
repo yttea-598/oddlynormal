@@ -68,6 +68,23 @@ window.ClinicAudio=(()=>{
   gain.gain.setValueAtTime(.05*ChapterAudio.level('sfx'),t);gain.gain.exponentialRampToValueAtTime(.0001,t+seconds);
   osc.connect(gain);gain.connect(context.destination);osc.onended=()=>{osc.disconnect();gain.disconnect()};osc.start();osc.stop(t+seconds);
  }
+ // Short cabinet cues also play in chapter four. No sample decoding on the input path.
+ function craftCue(step=0){
+  const volume=ChapterAudio.level('sfx');
+  if(!volume||GameClock.paused||document.hidden)return;
+  unlock();if(!context)return;
+  const t=context.currentTime,root=step?[523,587,659,784,880,988,1047][(step-1)%7]:660;
+  for(const [ratio,level,duration] of [[1,.075,.135],[2,.022,.055]]){
+   const osc=context.createOscillator(),env=context.createGain();
+   osc.frequency.value=root*ratio;
+   env.gain.setValueAtTime(0,t);
+   env.gain.linearRampToValueAtTime(volume*level,t+.004);
+   env.gain.exponentialRampToValueAtTime(.0001,t+duration);
+   osc.connect(env);env.connect(context.destination);
+   osc.onended=()=>{osc.disconnect();env.disconnect()};
+   osc.start(t);osc.stop(t+duration);
+  }
+ }
  function burn(){if(window.Chapter3?.inFourthChapter)return null;unlock();if(!context)return null;const osc=context.createOscillator(),gain=context.createGain();osc.type='triangle';osc.frequency.value=72;gain.gain.value=.025*ChapterAudio.level('sfx');osc.connect(gain);gain.connect(context.destination);osc.start();return {stop(){osc.stop();osc.disconnect();gain.disconnect()}}}
- return {burn,drop:()=>play('drop',.76),crystal:()=>tone(780,1120,.13),flow:()=>tone(270,580,.32,'triangle'),mail,knock,wheel,printer,analyzer:()=>play('analyzer'),unlock:unlockChime,start:unlock,get context(){return context}};
+ return {burn,craftCue,drop:()=>play('drop',.76),crystal:()=>tone(780,1120,.13),flow:()=>tone(270,580,.32,'triangle'),mail,knock,wheel,printer,analyzer:()=>play('analyzer'),unlock:unlockChime,start:unlock,get context(){return context}};
 })();

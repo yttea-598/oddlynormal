@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="140" height="156" viewBox="0 0 140 156">
- <title>开口融合瓶</title>
+ <title>带刻度的玻璃烧杯</title>
  <defs>
   <linearGradient id="glass">
    <stop stop-color="#ead0b2" stop-opacity=".7"/><stop offset=".24" stop-color="#ead6bf" stop-opacity=".47"/>
@@ -12,12 +12,11 @@
    <stop stop-color="#759cb1"/><stop offset=".63" stop-color="#587e99"/><stop offset="1" stop-color="#48667d"/>
   </linearGradient>
  </defs>
- <ellipse cx="70" cy="144" rx="58" ry="7" fill="#45271e" opacity=".3"/>
- <path d="M50 18V53C50 61 43 70 35 81L14 114C5 130 13 142 28 143Q70 146 112 143C127 142 135 130 126 114L105 81C97 70 90 61 90 53V18Z" fill="url(#glass)" stroke="url(#rim)" stroke-width="6" stroke-linejoin="round"/>
- <path d="M36 95L20 120Q12 135 31 136Q70 139 109 136Q128 135 120 120L104 95Z" fill="url(#blue)"/>
- <ellipse cx="70" cy="95" rx="34" ry="5" fill="#91b0bd"/>
- <path d="M41 14Q40 23 46 25Q69 30 94 25Q100 23 99 14Z" fill="url(#rim)"/>
- <ellipse cx="70" cy="14" rx="29" ry="8" fill="#eed2b2"/>
- <ellipse cx="70" cy="13.6" rx="22" ry="4" fill="#77533e"/>
- <path d="M58 31V50Q58 62 51 71" fill="none" stroke="#ebd2b9" stroke-opacity=".56" stroke-width="4" stroke-linecap="round"/>
+ <ellipse cx="72" cy="144" rx="54" ry="7" fill="#45271e" opacity=".32"/>
+ <path d="M9 23Q16 10 73 10Q119 10 128 21L124 32V131Q124 146 73 146Q22 146 22 131V42Q22 31 9 23Z" fill="url(#glass)" stroke="url(#rim)" stroke-width="6" stroke-linejoin="round"/>
+ <path d="M28 78H118V129Q118 139 73 139Q28 139 28 129Z" fill="url(#blue)"/>
+ <ellipse cx="73" cy="78" rx="45" ry="7" fill="#9bc5ce"/>
+ <path d="M9 23Q23 14 45 14Q118 8 128 21Q122 31 74 31Q38 31 24 25Z" fill="#795740" stroke="#f6dfbf" stroke-width="5" stroke-linejoin="round"/>
+ <path d="M36 41V65M36 83V120" stroke="#faead0" opacity=".75" stroke-width="6" stroke-linecap="round"/>
+ <path d="M82 46H109M96 62H109M82 78H109M96 94H109M82 110H109M96 126H109" fill="none" stroke="#fff1d8" stroke-width="5" stroke-linecap="round"/>
 </svg>

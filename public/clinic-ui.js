@@ -2,7 +2,7 @@
 // It never owns input, awards inventory, or advances a story step.
 (()=>{
  const cue=document.createElement('aside');cue.id='recipe-cue';cue.popover='manual';cue.setAttribute('aria-hidden','true');cue.dataset.noSnapshot='';
- cue.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#38282c" d="M10 2h4v4h4v4h4v4h-4v4h-4v4h-4v-6H0V8h10z"/><path fill="#b28a55" d="M12 4h2v4h4v4h2v2h-4v4h-4v-4H2v-4h10z"/><path fill="#f5dfac" d="M12 6h2v4h4v2h-6V10H2v2h10z"/></svg>';
+ cue.innerHTML='<svg viewBox="0 0 42 32" aria-hidden="true" fill="#ffe2a0" stroke="#71462d" stroke-width="2" stroke-linejoin="round"><path d="M2 19Q13 12 26 13L23 4Q31 6 40 17Q31 27 21 29L26 20Q16 17 3 23Z"/><path d="M9 18Q21 14 32 17" fill="none" stroke="#fff4cf" stroke-linecap="round"/></svg>';
  document.body.append(cue);let pending=false,observedTarget=null;
  const layoutObserver=new ResizeObserver(()=>request());
  function update(){

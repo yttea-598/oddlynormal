@@ -20,6 +20,8 @@ window.HudTour=(()=>{
    tip.innerHTML='<strong>'+title+'</strong><span>'+copy+'</span>';layer.append(tip);
    return [document.getElementById(id),tip,side];
   });
+  const shortcut=document.createElement('div');
+  shortcut.className='tour-skip';shortcut.textContent='长按空格快进对话';layer.append(shortcut);
   const events=new AbortController();
   function close(){
    events.abort();observer.disconnect();layer.remove();active=null;

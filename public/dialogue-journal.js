@@ -105,13 +105,19 @@ window.DialogueJournal = (() => {
    label.textContent=row.speaker==='Vitra'?'Vitra（美杜莎）':NarrativeDialogue.speakerName(row,name);
    message.textContent=NarrativeDialogue.format(row);
    const jump=document.createElement('button');jump.type='button';jump.className='journal-jump';
-   const arrow=document.createElement('small');arrow.textContent='跳转 ▸';arrow.setAttribute('aria-hidden','true');
+   const arrow=document.createElement('small');arrow.textContent='继续 ▸';arrow.setAttribute('aria-hidden','true');
    const words=document.createElement('span');words.append(label,document.createTextNode('：'),message);
-   jump.append(words,arrow);jump.title='从这条记录对应的情节开始试玩';
+   jump.append(words,arrow);jump.title='从这条记录继续游戏，替换当前自动进度';
    jump.onclick=()=>JournalReplay.open(rows,index,name,save);
    li.append(jump);list.append(li);
   }
   if(!shown.size){const li=document.createElement('li');li.textContent='还没有剧情记录。';list.append(li)}
+  let note=dialog.querySelector('.journal-resume-notice');
+  if(!note){
+   note=document.createElement('p');note.className='journal-resume-notice';
+   note.textContent='选择对话后将从该处继续，当前自动进度会更新。手动存档保留。';
+   list.before(note);
+  }
   dialog.showModal();dialog.querySelector('button').focus({preventScroll:true});
   scroll.scrollTop=scroll.scrollHeight;
  }

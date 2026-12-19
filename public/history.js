@@ -40,7 +40,7 @@ window.ClinicHistory = (() => {
   const stage=document.createElement('section');
   stage.className='history-stage';
   stage.setAttribute('aria-label',title);
-  stage.innerHTML='<div class="history-frame"><img class="history-art" alt=""><i class="film-grain" aria-hidden="true"></i><i class="film-scratch" aria-hidden="true"></i><p class="history-caption" aria-hidden="true"></p><span class="film-transcript" aria-live="polite"></span></div><button class="history-advance"><span></span></button>';
+  stage.innerHTML='<div class="history-frame"><img class="history-art" alt=""><i class="film-grain" aria-hidden="true"></i><i class="film-scratch" aria-hidden="true"></i><p class="film-transcript" aria-live="polite"></p></div><p class="history-caption" aria-hidden="true"></p><button class="history-advance"><span></span></button>';
   let art=stage.querySelector('img'),loading=false,failed=false,waiting,retry=0;
   const caption=stage.querySelector('.history-caption');
   const advance=stage.querySelector('button');
@@ -49,19 +49,53 @@ window.ClinicHistory = (() => {
   music.loop=true;
   music.preload='auto';
   stage.append(music);
-  let index=startIndex,disposed=false,cursor=0,timer=null,letters=[];
+  let index=startIndex,disposed=false;
   const stopReel=ClinicFoley.play('reel',.26,true),frame=stage.querySelector('.history-frame');
-  function tick(){
-   if(disposed)return;
-   if(!document.hidden&&!DialogueJournal.active&&!GameClock.paused){
-    const glyph=letters[cursor++];caption.textContent+=glyph;
-    if(!/[\s，。；、——《》]/u.test(glyph))ClinicFoley.play(cursor%3?'key':'returnKey',.31);
+  const shortcut=document.createElement('small');
+  shortcut.className='film-shortcut';shortcut.textContent='长按空格快进对话';
+  if(!replay)stage.append(shortcut);
+  let typing=false,typeTimer=null;
+  const line=document.createElement('span');
+  caption.append(line);
+  function typeLine(text){
+   GameClock.clearTimeout(typeTimer);
+   shortcut.hidden=index>2;
+   const glyphs=Array.from(text);
+   let cursor=0;
+   typing=true;
+   line.textContent='';
+   hint.textContent='';
+   advance.setAttribute('aria-disabled','true');
+   advance.setAttribute('aria-label','字幕播放中');
+   function tick(){
+    if(disposed)return;
+    if(!document.hidden&&!GameClock.paused&&!DialogueJournal.active){
+     const glyph=glyphs[cursor++];
+     line.textContent+=glyph;
+     line.dataset.remaining=glyphs.slice(cursor).join('');
+     if(!/[\s，。；、—《》]/u.test(glyph))ClinicFoley.play(cursor%3?'key':'returnKey',.31);
+     if(cursor===glyphs.length){
+      typing=false;
+      advance.removeAttribute('aria-disabled');
+      hint.textContent='轻点任意处继续　▸';
+      advance.setAttribute('aria-label',hint.textContent);
+      return;
+     }
+    }
+    typeTimer=GameClock.setTimeout(tick,window.DialogueSkip?.active?12:65);
    }
-   if(cursor<letters.length)timer=GameClock.setTimeout(tick,65);
+   tick();
   }
-  function finishLine(){GameClock.clearTimeout(timer);cursor=letters.length;caption.textContent=letters.join('')}
-
-  function volume(){music.volume=ChapterAudio.level('music');music.muted=ChapterMusic.muted}
+  let fadeIn,fadeAt;
+  function volume(){
+   const factor=fadeAt===undefined?0:Math.min(1,(performance.now()-fadeAt)/750);
+   music.volume=ChapterAudio.level('music')*factor;music.muted=ChapterMusic.muted;
+  }
+  music.addEventListener('playing',()=>{
+   fadeAt=performance.now();
+   const rise=()=>{if(disposed)return;volume();if(performance.now()-fadeAt<750)fadeIn=requestAnimationFrame(rise)};
+   cancelAnimationFrame(fadeIn);rise();
+  });
   function syncPlayback(){
    if(disposed||document.hidden||GameClock.paused){music.pause();return}
    if(music.paused)music.play().catch(()=>{});
@@ -71,11 +105,11 @@ window.ClinicHistory = (() => {
    if(stage.dataset.scene!==String(current.sceneIndex+1)){
     // 不改动屏幕上的图片、字幕和回放位置，直到下一张可绘制。
     loading=true;failed=false;
-    const next=new Image();
+    const next=new Image();next.decoding='async';
     next.className='history-art';next.alt=scene.name;next.fetchPriority='high';
     next.src=scene.art+(retry?'?retry='+retry:'');
     const status=text=>{hint.textContent=text;advance.setAttribute('aria-label',text)};
-    waiting=setTimeout(()=>status('画面载入中…'),600);
+    waiting=setTimeout(()=>status('画面载入中…'),120);
     try{await next.decode()}catch{
      clearTimeout(waiting);if(disposed)return;
      loading=false;failed=true;retry++;
@@ -105,17 +139,22 @@ window.ClinicHistory = (() => {
      PixelArt.warm(scenes[current.sceneIndex+1]?.art,...(clinicSoon?Clinic.entryArt():[]));
     }
    }
-   GameClock.clearTimeout(timer);cursor=0;letters=Array.from(current.text);caption.textContent='';
-   stage.querySelector('.film-transcript').textContent=current.text;tick();stage.dataset.line=String(index+1);
-   hint.textContent='轻点任意处继续　▸';
-   advance.setAttribute('aria-label',hint.textContent.trim());
+   typeLine(current.text);
+   stage.querySelector('.film-transcript').textContent=current.text;stage.dataset.line=String(index+1);
+
    if(!log)return;
    if(!replay)DialogueJournal.record(current);
    else if(index>0)DialogueJournal.action('重温'+title+' · '+scene.name+'：'+current.text);
   }
   function cleanup(){
-   if(disposed)return;disposed=true;clearTimeout(waiting);GameClock.clearTimeout(timer);stopReel?.();
-   music.pause();music.removeAttribute('src');music.load();
+   if(disposed)return;disposed=true;GameClock.clearTimeout(typeTimer);clearTimeout(waiting);stopReel?.();
+   cancelAnimationFrame(fadeIn);const initial=music.volume,begin=performance.now();
+   function fade(now){
+    const part=Math.min(1,(now-begin)/650);music.volume=initial*(1-part);
+    if(part<1)requestAnimationFrame(fade);
+    else{music.pause();music.removeAttribute('src');music.load()}
+   }
+   requestAnimationFrame(fade);
    document.removeEventListener('visibilitychange',syncPlayback);
    window.removeEventListener('game:pause',syncPlayback);
    window.removeEventListener('music:change',volume);window.removeEventListener('volume:music',volume);
@@ -123,9 +162,8 @@ window.ClinicHistory = (() => {
    window.dispatchEvent(new Event('history:sound'));
   }
   advance.onclick=()=>{
-   if(disposed||loading||GameClock.paused||DialogueJournal.active)return;
+   if(disposed||loading||typing||GameClock.paused||DialogueJournal.active)return;
    if(failed){show();return}
-   if(cursor<letters.length){finishLine();return}
    if(index===captions.length-1){cleanup();done();return}
    index++;show();
    if(music.paused)syncPlayback(); // A new gesture can unlock audio on stricter browsers.

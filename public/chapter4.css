@@ -45,24 +45,31 @@ body:has(#chapter-three:is([data-step=c4-recognition],[data-step=c4-recoil]):not
 .terminal-scan h1{font-size:clamp(16px,1.6vw,25px)}.terminal-scan .c4-spinner{border-radius:50%;margin:0 auto;border-color:#687565;border-top-color:#c4d9b5}
 /* In-game Windows permission window. The terminal takes over only after denial. */
 dialog.c4-camera{
- position:fixed;inset:0;transform:none;box-sizing:border-box;margin:auto;width:min(448px,calc(100vw - 32px));
- max-height:94dvh;height:fit-content;padding:0;overflow:auto;border:1px solid #87919b;border-radius:3px;
+ position:fixed;inset:0;transform:none;box-sizing:border-box;margin:auto;/* The dialog is in the browser top layer, independent of the game canvas. */
+ --cam:1px; /* Use logical pixels; desktop DPI scaling is handled by the browser. */
+ width:min(380px,94svw);
+ max-height:94svh;height:fit-content;padding:0;overflow:auto;border:1px solid #87919b;border-radius:3px;
  color:#16191e;background:#fff;box-shadow:0 13px 44px #080e1880,0 2px 5px #0004;
- font:14px/1.45 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;text-align:left;
+ font:calc(14 * var(--cam))/1.45 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;text-align:left;
+}
+/* Override the game-wide illustrated font only inside the simulated system dialog. */
+html body dialog.c4-camera,html body dialog.c4-camera *{
+ font-family:"Segoe UI Variable Text","Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif!important;
+ letter-spacing:normal;text-shadow:none
 }
 dialog.c4-camera::backdrop{background:#08132030}
-.c4-camera header{height:33px;display:flex;align-items:center;gap:9px;padding-left:12px;background:#f7f8fa;color:#232831;font-size:12px}
-.camera-window-icon{width:12px;height:12px;background:conic-gradient(#2478be 0 25%,transparent 0 27%,#5097d1 0 50%,transparent 0 52%,#216ba6 0 75%,transparent 0 77%,#3b83be 0)}
+dialog.c4-camera header{margin:0;border:0;padding:0;box-sizing:border-box;justify-content:flex-start;height:calc(33 * var(--cam));display:flex;align-items:center;gap:calc(9 * var(--cam));padding-left:calc(12 * var(--cam));background:#f7f8fa;color:#232831;font-size:calc(12 * var(--cam))}
+.camera-window-icon{width:calc(12 * var(--cam));height:calc(12 * var(--cam));background:conic-gradient(#2478be 0 25%,transparent 0 27%,#5097d1 0 50%,transparent 0 52%,#216ba6 0 75%,transparent 0 77%,#3b83be 0)}
 .c4-camera .camera-close{margin-left:auto;align-self:stretch;width:44px;color:#30343a;background:transparent;border:0;box-shadow:none;font:20px/1 "Segoe UI",sans-serif;cursor:pointer}
 .c4-camera .camera-close:hover{color:white;background:#c42b1c}
-.camera-request{display:flex;align-items:flex-start;gap:20px;padding:26px 24px 24px}
-.c4-camera .camera-request h1{margin:0;color:#183e67;font:500 19px/1.48 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;text-align:left}
+.camera-request{display:flex;align-items:center;gap:16px;padding:21px 22px 23px}
+.c4-camera .camera-request h1{margin:0;color:#202020;font:400 15px/1.45 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;text-align:left}
 .camera-request p{margin:.6em 0 0;color:#4c535b}
-.camera-device{position:relative;flex:none;width:31px;height:23px;margin:5px 0 0;background:#267ab8;border-radius:4px}
-.camera-device::before{content:"";position:absolute;width:12px;height:12px;border:2px solid white;border-radius:50%;left:8px;top:4px;box-sizing:border-box}
-.camera-device::after{content:"";position:absolute;top:-4px;left:6px;width:12px;height:5px;background:#267ab8;border-radius:2px}
-.c4-camera nav{display:flex;justify-content:flex-end;gap:8px;padding:11px 16px;border-top:1px solid #dadce0;background:#f2f3f5}
-.c4-camera nav button{min-width:82px;min-height:30px;padding:4px 12px;border:1px solid #a3a9ae;border-radius:2px;background:#fafafa;color:#171a1d;box-shadow:none;font:inherit;cursor:pointer}
+.camera-device{position:relative;flex:none;width:calc(31 * var(--cam));height:calc(23 * var(--cam));margin:calc(5 * var(--cam)) 0 0;background:#267ab8;border-radius:calc(4 * var(--cam))}
+.camera-device::before{content:"";position:absolute;width:calc(12 * var(--cam));height:calc(12 * var(--cam));border:2px solid white;border-radius:50%;left:calc(8 * var(--cam));top:calc(4 * var(--cam));box-sizing:border-box}
+.camera-device::after{content:"";position:absolute;top:calc(-4 * var(--cam));left:calc(6 * var(--cam));width:calc(12 * var(--cam));height:calc(5 * var(--cam));background:#267ab8;border-radius:2px}
+.c4-camera nav{display:flex;justify-content:flex-end;margin-top:0;gap:calc(8 * var(--cam));padding:calc(11 * var(--cam)) calc(16 * var(--cam));border-top:1px solid #dadce0;background:#f2f3f5}
+.c4-camera nav button{min-width:calc(82 * var(--cam));min-height:calc(30 * var(--cam));padding:calc(4 * var(--cam)) calc(12 * var(--cam));border:1px solid #a3a9ae;border-radius:2px;background:#fafafa;color:#171a1d;box-shadow:none;font:inherit;cursor:pointer}
 .c4-camera nav button:hover{background:#e9f3fa;border-color:#267bb5}
 .c4-camera nav .camera-allow{border:2px solid #176cab}
 .c4-camera button:focus-visible{outline:1px dotted #243d55;outline-offset:-4px}
@@ -118,41 +125,47 @@ dialog.c4-camera::backdrop{background:#08132030}
 @media(max-width:660px){.c4-comparison{grid-template-columns:1fr;gap:8px}}
 
 #chapter-three[data-step=c4-badge] .c4-reading{top:34%;max-height:57%}
-/* The pressure lettering lives behind the operating-system prompt. */
-.c4-pressure,.c4-welcome{position:absolute;inset:0 auto 0 50%;width:min(100%,100vw);height:100%;transform:translateX(-50%);overflow:hidden}
-.c4-pressure{background:#100e132e}
-.c4-pressure.denied{background:#070405}
-#chapter-three button.c4-demand{
- position:absolute;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);
- padding:.12em .42em;color:#ff4347;background:#100405;line-height:1.15;
- border:1px solid #bc282e;box-shadow:0 0 0 4px #090305;
- font-family:IPix,monospace;font-size:clamp(28px,7vmin,86px);cursor:pointer
+#chapter-three dialog.c4-signal[open]{
+ position:fixed;inset:0;transform:none;translate:none;margin:0;padding:0;border:0;
+ width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;
+ background:black;animation:none;box-shadow:none;outline:none;pointer-events:auto;
 }
-#chapter-three button.c4-demand:is(:hover,:focus-visible){border-color:#ff6b62;outline:1px solid #ff6b62;outline-offset:3px}
-.c4-pressure span{position:absolute;font-weight:bold;line-height:1;color:#d12932;pointer-events:none;white-space:nowrap}
-#chapter-three .c4-camera{z-index:8}
-.c4-camera .camera-refuse:disabled{opacity:.45;cursor:default}
+.c4-signal::backdrop{background:black}
+.c4-signal canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+#chapter-three dialog.c4-camera{pointer-events:auto}
+.c4-camera nav{align-items:center;min-height:32px;box-sizing:content-box}
+.c4-camera nav button{box-sizing:border-box;min-width:0;min-height:0;padding:0;flex:none;width:88px;height:32px}
+.c4-camera[data-attempts="1"] .camera-allow{width:min(calc(132 * var(--cam)),56%);height:calc(48 * var(--cam));font-size:calc(17 * var(--cam))}
+.c4-camera[data-attempts="2"] .camera-allow{width:min(calc(180 * var(--cam)),65%);height:calc(57 * var(--cam));font-size:calc(21 * var(--cam))}
+.c4-camera[data-attempts="3"] .camera-allow{width:min(calc(245 * var(--cam)),73%);height:calc(68 * var(--cam));font-size:calc(26 * var(--cam))}
+.c4-camera[data-attempts="1"] .camera-refuse{width:calc(78 * var(--cam));height:calc(35 * var(--cam));font-size:calc(13 * var(--cam))}
+.c4-camera[data-attempts="2"] .camera-refuse{width:calc(61 * var(--cam));height:calc(30 * var(--cam));font-size:calc(12 * var(--cam))}
+.c4-camera[data-attempts="3"] .camera-refuse{width:calc(46 * var(--cam));height:calc(25 * var(--cam));font-size:calc(11 * var(--cam))}
+.c4-camera.stalled header::after{content:"";margin:0 calc(14 * var(--cam)) 0 auto;width:calc(13 * var(--cam));height:calc(13 * var(--cam));border:2px solid #c7d0d8;border-top-color:#176cab;border-radius:50%}
+.c4-camera.stalled::backdrop{background:#05091280}
+.c4-camera.stalled .camera-refuse:disabled{background:#777d82;color:#eee;border-color:#666}
+@media(prefers-reduced-motion:no-preference){
+ .c4-camera nav button{transition:none}
+ .c4-camera.stalled{animation:camera-stall .86s steps(1) infinite}
+ .c4-camera.stalled header::after{animation:camera-wait .95s steps(3) infinite}
+}
+@keyframes camera-wait{45%{transform:rotate(135deg)}80%{transform:rotate(135deg)}100%{transform:rotate(360deg)}}
+@keyframes camera-stall{20%,58%{translate:-2px 1px}23%,65%{translate:2px 0}29%,73%{translate:0 0}}
 #chapter-three[data-step=c4-welcome]{background:#000!important}
-.c4-welcome{display:grid;place-items:center;background:#000}
-.c4-welcome svg{width:100%;height:min(100%,100dvh);font:bold 380px IPix,monospace;fill:#fff}
+#chapter-three[data-step=c4-evidenceFlash] .c4-memory-shot{filter:grayscale(1) contrast(1.23)}
 body:has(#chapter-three:not([hidden]):is([data-step=c4-permission],[data-step=c4-welcome])) :is(#inventory-hud,.corner-back){visibility:hidden}
 
 /* Keep the evidence in view while its dialogue runs. */
 #chapter-three:is([data-step=c4-experimentPage],[data-step=c4-mailRecall],[data-step=c4-resign],[data-step=c4-memory],[data-step=c4-realization]) .c4-reading{top:34%;max-height:55%}
 
 .c4-redacted{background:#392e2b;color:transparent}
-.c4-flashback,.c4-credits,.c4-shop-sign,.c4-reward{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}
+.c4-flashback,.c4-credits,.c4-reward{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}
 .c4-flashback{width:min(82vw,800px);height:65%;display:grid;place-items:center}
 .c4-flashback>*{grid-area:1/1}
 .c4-flashback>img{max-width:100%;max-height:54dvh;object-fit:contain;image-rendering:pixelated}
 .c4-flashback b{align-self:end;color:#962f25;background:#ead4ac;border:6px double currentColor;padding:.12em .4em;font:clamp(24px,4vw,56px) IPix,monospace;transform:rotate(-8deg)}
 .c4-flash-present{background:#211d22;animation:c4-face .7s both}
 .c4-flashback>.ch3-paper{position:static;transform:none;height:auto}
-.c4-shop-sign{color:#36251b;text-shadow:1px 1px #f2d092;top:39%;font-family:IPix,monospace}
-.c4-shop-sign h1,.c4-shop-sign p{background:#cd9e62;border:6px double #64452d;box-shadow:3px 5px #442b25;margin:0 auto;padding:.4em .8em;width:fit-content}
-.c4-shop-sign p{position:relative;margin-top:16px;transform:rotate(-3deg);font-size:clamp(20px,3.2vw,40px)}
-.c4-shop-sign p::before,.c4-shop-sign p::after{content:'';position:absolute;width:3px;height:20px;top:-24px;left:12%;background:#593d29}
-.c4-shop-sign p::after{left:auto;right:12%}
 .c4-credits{width:88vw;color:#e8d5b6;font-family:IPix,monospace}
 .c4-credits h1{font-size:clamp(30px,5vw,76px)}
 #chapter-three>.c4-reward{z-index:10;width:100vw;height:100%;display:grid;place-content:center;gap:1em;background:#17121cf2;color:#e8d5b6;border:0;font:clamp(16px,2vw,24px) IPix,monospace;cursor:pointer}
@@ -393,3 +406,62 @@ body:has(#chapter-three:not([hidden]):is([data-step=c4-permission],[data-step=c4
  box-shadow:inset 0 0 0 2px #342a25,inset 0 0 16px #241b1888,2px 5px 0 #31231ecc;
 }
 .c4-sample>img{width:calc(var(--vial-length)*.87)}
+
+#chapter-three .c4-signal .c4-force-consent{
+ position:absolute;inset:5% 3%;width:94%;height:90%;box-sizing:border-box;
+ margin:0;padding:0;display:grid;place-items:center;container-type:size;
+ border:clamp(5px,1vmin,14px) outset #c72b29;border-radius:3px;
+ background:repeating-linear-gradient(#0002 0 1px,transparent 1px 4px),
+ radial-gradient(ellipse,#090000 24%,#270204 75%,#66080a);
+ box-shadow:0 0 0 4px #080000,0 0 32px 15px #000,inset 0 0 5vmin #920408;
+ color:#ff2825;cursor:pointer;outline:2px dashed #e24a41;outline-offset:-2.5vmin;
+}
+#chapter-three .c4-force-consent span{
+ display:block;font:900 min(40cqw,76cqh)/1 "Songti SC","STSong","SimSun",serif;
+ white-space:nowrap;pointer-events:none;text-shadow:-.012em 0 #700016,.012em 0 #ff4b3244,0 0 .06em #dc0000;
+}
+@media (orientation:portrait){
+ #chapter-three .c4-force-consent span{writing-mode:vertical-rl;font-size:min(76cqw,40cqh)}
+}
+#chapter-three .c4-signal .c4-force-consent:active{
+ border-style:inset;background:#410000;color:#100000;
+}
+@media(prefers-reduced-motion:no-preference){
+ #chapter-three .c4-signal .c4-force-consent{animation:consent-impact 190ms steps(1) both}
+ .c4-camera[data-attempts="1"] .camera-allow{animation:consent-snap1 95ms steps(1)}
+ .c4-camera[data-attempts="2"] .camera-allow{animation:consent-snap2 95ms steps(1)}
+ .c4-camera[data-attempts="3"] .camera-allow{animation:consent-snap3 95ms steps(1)}
+}
+@keyframes consent-snap1{0%{scale:1.09}60%{scale:1}}
+@keyframes consent-snap2{0%{scale:1.07}60%{scale:1}}
+@keyframes consent-snap3{0%{scale:1.05}60%{scale:1}}
+@keyframes consent-impact{
+ 0%{transform:scale(.74)}18%{transform:scale(1.04) translateX(-1%)}
+ 42%{transform:translate(1%,1%)}68%{transform:translate(-.5%)}100%{transform:none}
+}
+/* Local motion cues keep the frozen wall and text still. */
+#chapter-three .c4-force-consent::before,
+#chapter-three .c4-force-consent::after,
+#chapter-three .c4-force-consent svg{position:absolute;pointer-events:none}
+#chapter-three .c4-force-consent::before{
+ content:"";inset:0;border:2px solid #ff7862;box-shadow:inset 0 0 5vmin #ef1809aa;opacity:.55;
+}
+#chapter-three .c4-force-consent::after{
+ content:"";top:0;left:0;width:12vmin;height:3px;
+ background:linear-gradient(90deg,transparent,#ff5540,#ffdec6,#ff5540,transparent);
+ filter:drop-shadow(0 0 5px red);offset-path:inset(0 round 1px);
+}
+#chapter-three .c4-force-consent svg{
+ right:4%;bottom:6%;width:clamp(36px,10vmin,100px);color:#ffb197;
+ filter:drop-shadow(0 0 5px #ed1600);
+}
+@media(prefers-reduced-motion:no-preference){
+ #chapter-three .c4-force-consent::before{animation:consent-breath 2.4s ease-in-out infinite}
+ #chapter-three .c4-force-consent::after{animation:consent-rim 5s linear infinite}
+ #chapter-three .c4-force-consent svg{animation:consent-tap 2.4s ease-in-out infinite}
+}
+@keyframes consent-breath{0%,100%{opacity:.18}48%{opacity:.95}}
+@keyframes consent-rim{to{offset-distance:100%}}
+@keyframes consent-tap{0%,30%,60%,100%{transform:none}46%{transform:translate(-5%,-9%) scale(.83)}}
+#chapter-three .c4-signal .c4-force-consent:is(:hover,:focus-visible){border-color:#ff5441;outline-color:#ffb69c}
+#chapter-three .c4-signal .c4-force-consent:active span{transform:translateY(.7vmin) scale(.97)}

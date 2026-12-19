@@ -1,4 +1,4 @@
-// Bookmarks describe a live game entry point. The original page stays paused under the rehearsal.
+// Continue a selected journal entry through the normal save loader.
 window.JournalReplay=(()=>{
  const labelForReader=()=>document.querySelector('#inventory-reader[open]')?.getAttribute('aria-label');
  function capture(){
@@ -43,7 +43,7 @@ window.JournalReplay=(()=>{
    const rotate=text.match(/^转动第 (\d) 行第 (\d) 列的管道/);
    if(rotate){const i=(Number(rotate[1])-1)*6+Number(rotate[2])-1;b.cells[i]=board.rotate(b.cells[i])}
    if(text==='重置了管道。'){b.step=0;b.phase='pipe';b.cells=board.layout.slice();b.heatResult=''}
-   if(text==='接通了融合容器。')b.step=1;
+   if(['接通了融合容器。','接通了融合。','接通了烧杯。'].includes(text))b.step=1;
    if(text==='接通了加热器。')b.phase='heat';
    if(text==='跳过了本轮加热。'||text==='完成了加热。'){b.heatResult=text.startsWith('跳')?'跳':'完成';b.step=2;b.phase='pipe'}
    if(text==='接通了冷却器。'||text==='重置了冷却盘。'){b.phase='cool';b.crystals=second?[1,0,0,0,1,0,0,0,1]:[1,0,1,1,0,1,0,1,0];b.turns=0}
@@ -107,7 +107,7 @@ window.JournalReplay=(()=>{
   return {stage:'chapter2',flags,two:{step,line,order,lit,seenLit:i>=16,seenIntro:i>=16,seenDark:seenDark||i>=19,recorded:i>=3,recordDone:i>=20,recipes:i>=23,dose:i>=6?secondSave?.dose:null}};
  }
  const afterLine={arrival:'observe',diagnosis:'brew',treated:'missing',missing:'crossing',crossing:'nextRoom',galleryArrival:'frames',secret:'entrance',labArrival:'lamp',darkness:'lamp',ink:'record',discovery:'record',solved:'research',learned:'appointment'};
- let player,frame,payload,pausedHere=false,focusBefore=null;
+
  function send(win,data){win.postMessage(data,location.protocol==='file:'?'*':location.origin)}
  function open(rows,index,name,source){
   if(inHistoryReplay){exit();return}
@@ -116,37 +116,18 @@ window.JournalReplay=(()=>{
   if(!row.at&&['brew','dose'].includes(at.two?.step||at.stage))at.bench=legacyBench(rows,index);
   const sample=source?.endingReplay?source.sample:GameState.stage==='intro'?(origin?.sample||source?.sample):GameState.sample;
   const prior=rows.slice(0,index).map(({id,speaker,kind,text})=>({id,speaker,kind,text}));
-  payload={at,row:{id:row.id,text:row.text,kind:row.kind},name,sample,journal:prior};
-  if(!player){
-   player=document.createElement('dialog');player.id='history-player';player.setAttribute('aria-label','情节试玩');
-   player.innerHTML='<header><span></span><button type="button">返回历史回顾</button></header>';document.body.append(player);
-   player.querySelector('button').onclick=close;
-   player.addEventListener('cancel',e=>{e.preventDefault();close()});
+  const payload={at,row:{id:row.id,text:row.text,kind:row.kind},name,sample,journal:prior};
+  const chapter=at.three?(at.three.chapter4||at.three.step.startsWith('c4-')||at.three.round>=7?4:3):at.two?2:1;
+  payload.name=payload.name||GameState.pharmacistName||'药剂师';
+  if(!GameSaves.load({version:1,chapter,createdAt:Date.now(),payload})){
+   const notice=document.querySelector('.journal-resume-notice');
+   if(notice)notice.textContent='该记录缺少场景进度，请选择相邻的对话。';
+   else ItemNotice.show('该记录缺少场景进度，请选择相邻的对话。');
   }
-  focusBefore=document.activeElement;pausedHere=!GameClock.paused;if(pausedHere)GameClock.pause();
-  player.querySelector('span').textContent='情节试玩　·　'+row.text;
-  frame=document.createElement('iframe');frame.title='可操作的游戏情节';frame.allow='autoplay';
-  const url=new URL(location.href);url.searchParams.delete('mode');url.searchParams.set('sceneReplay','1');url.hash='';
-  frame.src=url.href;player.append(frame);player.showModal();player.querySelector('button').focus();
  }
- function close(){
-  if(!player?.open)return;
-  frame.remove();frame=null;payload=null;player.close();
-  if(pausedHere){pausedHere=false;GameClock.resume()}
-  if(focusBefore?.isConnected)focusBefore.focus({preventScroll:true});
- }
- function exit(){send(parent,{clinicReplay:'back'})}
- function listen(){send(parent,{clinicReplay:'ready'})}
- window.addEventListener('message',e=>{
-  const sameOrigin=e.origin===location.origin||(location.protocol==='file:'&&['null','file://'].includes(e.origin));
-  if(!sameOrigin||!e.data?.clinicReplay)return;
-  if(frame&&e.source===frame.contentWindow){
-   if(e.data.clinicReplay==='ready')send(e.source,{clinicReplay:'start',payload});
-   else if(e.data.clinicReplay==='back')close();
-  }else if(inHistoryReplay&&e.source===parent&&e.data.clinicReplay==='start'){
-   enter(e.data.payload).catch(()=>{const p=document.createElement('p');p.className='replay-error';p.textContent='这一情节暂时无法载入，请返回历史回顾后重新选择。';document.body.append(p)});
-  }
- });
+ function close(){}
+ function exit(){location.replace(location.pathname)}
+ function listen(){exit()}
  function documentView(text){
   if(/工作说明|附件《现行调适指南》/.test(text))return 'guide';
   if(/治疗报告|记录了 (?:Nox|Vitra) 的症状/.test(text))return 'report';
@@ -248,5 +229,5 @@ window.JournalReplay=(()=>{
    StoryPrompt.show([HintText.savedPrompt(at.prompt||text)]);
   }
  }
- return {capture,restore:enter,open,close,listen,exit,get active(){return !!player?.open}};
+ return {capture,restore:enter,open,close,listen,exit,get active(){return false}};
 })();

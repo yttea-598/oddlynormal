@@ -1,0 +1,175 @@
+/* Keep captions outside the animated film mask. */
+body :is(#title-screen.film-screen,#inventory-reader[data-type=history]) .history-stage{position:relative;overflow:hidden;--film-width:min(92cqw,108cqh)}
+body .history-stage>.history-caption{
+ position:absolute;inset:auto 4% 3%;height:14%;margin:0;display:grid;place-items:center;
+ font:normal clamp(13px,min(3.8cqh,3.7cqw),34px)/1.36 IPix,serif;
+ z-index:4;color:#ffefcd;text-align:center;text-shadow:0 2px 3px black
+}
+body .history-stage .history-frame{translate:0 -5%}
+body .history-stage .history-advance span{top:3%;bottom:auto;right:50%;transform:translateX(50%);white-space:nowrap}
+#title-screen .journal-spread .title-landscape{mask-image:linear-gradient(90deg,transparent,#000 1.6% 98.4%,transparent)}
+#title-screen .journal-desk{filter:blur(4px);scale:1.035}
+#hotspots .object-aura.next-object:is([data-aura-for=computer],[data-aura-for=medicine_register],[data-aura-for=dispensary]){
+ opacity:1;filter:drop-shadow(0 0 6px #fff7df) drop-shadow(0 0 16px #ffe9a8);animation:clinic-focus 1.55s ease-in-out infinite alternate
+}
+#hotspots .object-aura.next-object path{stroke:#fffbe6;stroke-width:4;stroke-linejoin:round}
+@keyframes clinic-focus{from{opacity:.63}to{opacity:1}}
+body #recipe-cue svg{width:44px;height:35px;shape-rendering:geometricPrecision;animation:clinic-arrow 1.35s ease-in-out infinite}
+:is(#chapter-two,.map-gallery) .gallery-frame{scale:1.13}
+:is(#chapter-two,.map-gallery) .gallery-frame:is(:focus-visible,:hover){z-index:5}
+#dispensary .pipe-grid .pipe-cell{box-sizing:border-box;min-width:0;min-height:0;width:100%;height:100%;padding:0;aspect-ratio:1}
+#chapter-three .old-analyzer-heading nav button{white-space:nowrap}
+#chapter-three .ending-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.42}
+#chapter-three .c4-credits{isolation:isolate;text-shadow:0 3px 8px #100a08}
+#chapter-three .c4-credits::before{content:"";position:absolute;inset:-100% -60%;z-index:-1;background:radial-gradient(ellipse,#1f120bef,transparent 68%)}
+#chapter-three .c4-credits h1{letter-spacing:.16em;margin:.35em 0}
+#chapter-three .c4-credits p{letter-spacing:.38em}
+#chapter-three .c4-credits[data-career=revoked]{color:#ffd1bd}
+#chapter-three .c4-flashback.sealed img{filter:brightness(.25) contrast(1.4)}
+#chapter-three .c4-flashback.sealed b{scale:1.15}
+#chapter-three [data-file=later] del{color:#8a3226;text-decoration-thickness:3px}
+@media(prefers-reduced-motion:no-preference){
+ #chapter-three .ending-scene{animation:last-room 9.2s ease-out both}
+ #chapter-three .c4-credits{animation:last-title 9.2s ease both}
+ #chapter-three .c4-flashback b{animation:case-sealed .21s ease-out both}
+}
+@keyframes case-sealed{from{scale:1.65;opacity:.4}to{scale:1;opacity:1}}
+@keyframes last-room{0%{opacity:0}25%{opacity:.68}80%{opacity:.27}100%{opacity:0}}
+@keyframes last-title{0%,20%{opacity:0;translate:0 12px}43%,88%{opacity:1;translate:0}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#hotspots .object-aura.next-object,body #recipe-cue svg{animation:none!important}}
+body:has(#chapter-three:not([hidden])[data-step=c4-final]) :is(#inventory-hud,#game-menu,#clinic-mail,.corner-back){visibility:hidden}
+.ending-outcomes{display:flex;justify-content:center;flex-wrap:wrap;gap:1.75em;font-size:clamp(13px,2.6vh,24px);line-height:1.55}
+.ending-outcomes span{border-top:1px solid #dbc4a284;padding:.7em .35em;color:#ffecd4}
+@media(prefers-reduced-motion:no-preference){
+ .ending-outcomes{animation:outcomes 9.2s ease both}
+}
+@keyframes outcomes{0%,40%{opacity:0}55%,100%{opacity:1}}
+#chapter-three .nox-wound-pose>.nox-tie,.wound-loupe .loupe-preview>.nox-tie{
+ clip-path:inset(41% 37% 22% 37%);
+ mask-image:linear-gradient(transparent 41%,black 46% 74%,transparent 78%),linear-gradient(90deg,transparent 37%,black 40% 60%,transparent 63%);
+ mask-composite:intersect
+}
+#inventory-reader .archive-book .archive-leaf .folio-turn{
+ position:absolute;inset:auto 5% 5% auto;width:max-content;height:auto;max-width:88%;transform:none;
+ white-space:nowrap;padding:.35em .72em;line-height:1.3;font-size:clamp(13px,1.2vw,20px);
+}
+#inventory-reader .archive-book .archive-leaf .folio-turn.backward{left:5%;right:auto}
+/* Leave the binding rings clear on both leaves of the old guide. */
+#inventory-reader[data-type=old-guide] .archive-book.single-sheets .folio-stack{
+ padding:14% 7% 12% 33%;grid-template-columns:minmax(0,1fr)
+}
+#inventory-reader[data-type=old-guide] .folio-stack .archive-leaf h1{margin-bottom:5cqw}
+#inventory-reader[data-type=old-guide] .folio-stack .archive-leaf dl>div{grid-template-columns:30% minmax(0,1fr);gap:1.5cqw}
+#inventory-reader[data-type=old-guide] .folio-stack .archive-leaf .folio-turn{bottom:0;font-size:4.2cqw}
+#dialogue-journal .journal-resume-notice{font-size:.85em;line-height:1.5;margin:.7em 1em;color:#684635}
+#chapter-three .c4-dossier [data-file=experiment] del{color:#744539;text-decoration:line-through 3px #8b2822}
+#chapter-three .c4-dossier [data-file=identity] .zero-number,
+#chapter-three .c4-mail-memory .permanent-claim{
+ background:linear-gradient(transparent 62%,#ac38293b 62% 94%,transparent 94%) left/100% 100% no-repeat;
+ color:#80251f;
+}
+@media(prefers-reduced-motion:no-preference){
+ #chapter-three .c4-dossier [data-file=identity] .zero-number,
+ #chapter-three .c4-mail-memory .permanent-claim{animation:expose-claim .55s .65s ease-out both}
+}
+@keyframes expose-claim{from{background-size:0 100%}to{background-size:100% 100%}}
+
+dialog.ending-curtain[open]{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;margin:0;border:0;background:#000;opacity:0;pointer-events:auto}
+dialog.ending-curtain::backdrop{background:transparent}
+#chapter-three.c4-black-end{background:#000!important}
+body:has(#chapter-three[data-step=c4-trialSign]:not([hidden])) :is(#inventory-hud,#game-menu,#clinic-mail,.corner-back){visibility:hidden}
+
+/* Reserve the whole line so typing never shifts earlier glyphs. */
+.history-caption>span::after{content:attr(data-remaining);visibility:hidden}
+.history-advance[aria-disabled=true]{cursor:default}
+.history-advance[aria-disabled=true] span{visibility:hidden}
+/* Keep the same taller bay through every processing step, including the finished dose. */
+#dispensary .bench-layout:has(.process-body) .bench-art::before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:url("seaside/A.png") center 36%/100% 123% no-repeat;
+ clip-path:inset(0 0 0 35.45%);mask-image:linear-gradient(to right,transparent 35.35%,black 36.9%),linear-gradient(to bottom,black 84%,transparent 96%);mask-composite:intersect;
+}
+#dispensary .bench-layout:has(.pipe-grid) .bench-art::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:url("seaside/dial-matte.svg") 41.1% 44%/8.3% 32% no-repeat,
+            url("seaside/thermo-matte.svg") 92.3% 44%/5.1% 32% no-repeat;
+}
+.film-shortcut{position:absolute;top:3%;left:3%;color:#ecd9b8;font:clamp(12px,1.2vw,19px)/1.4 IPix,monospace;z-index:4}
+#hud-tour .tour-skip{bottom:4%;left:50%;transform:translateX(-50%)}
+#hud-tour .tour-skip:before{display:none}
+@media(max-width:700px){.film-shortcut{top:10%;left:50%;transform:translateX(-50%);white-space:nowrap}}
+
+#dispensary .bench-layout .bench-panel .bench-body.process-body>.pipe-grid{
+ top:45.7%;translate:-50% -50%;height:min(61.4%,40vw)!important;
+}
+@media(max-aspect-ratio:6/5){
+ #dispensary .bench-layout:has(.pipe-grid) .bench-art::after{
+  background-size:8.3% auto,5.1% auto;background-position:41.1% 45%,92.3% 45%;
+ }
+}
+
+#dispensary .seal-belt,#dispensary .heat-slide{
+ position:absolute;inset:0;pointer-events:none;will-change:transform
+}
+#dispensary .heat-slide :is(.safe-band,.heat-needle){bottom:0}
+
+#computer-home #desktop-visits small{position:static;line-height:1.2;font:2.4cqw IPix,monospace;color:#ffda91}
+#computer-home #desktop-visits:has(small:not([hidden])){box-shadow:inset 0 -2px #edbd78}
+
+#dispensary .seal-hit{
+ position:absolute;pointer-events:none;z-index:2;inset:16% 0;margin:auto;height:68%;aspect-ratio:1;
+ background:#fff1b6;clip-path:polygon(50% 0,62% 36%,100% 50%,62% 64%,50% 100%,38% 64%,0 50%,38% 36%);
+}
+#dispensary .process-body .heat-meter{
+ position:absolute;inset:75% auto auto 72%;width:20%;height:1.5%;border:1px solid #e4c4a0;
+ background:#58362b;border-radius:9px;overflow:hidden;box-shadow:0 .14vh .2vw #4727184a
+}
+#dispensary .heat-meter i{display:block;width:100%;height:100%;transform-origin:left;will-change:transform;background:#e9c695}
+#dispensary .temperature-safe+.heat-meter i{background:#a5c18c}
+
+#computer-home #desktop-records small{font-size:max(14px,2.65cqw);line-height:1.25}
+#inventory-reader[data-type=old-guide] .archive-book.single-sheets .archive-leaf :is(p,blockquote){
+ font-size:clamp(15px,5.7cqw,24px);line-height:1.55;overflow-wrap:anywhere
+}
+#chapter-two .painting-rail.awaiting-frame .gallery-frame{pointer-events:auto;cursor:pointer}
+#chapter-two .painting-rail .gallery-frame.noticed,
+#chapter-two .painting-rail.awaiting-frame .gallery-frame:is(:hover,:focus-visible){
+ outline:2px solid #ffefbd;outline-offset:2px;filter:drop-shadow(0 0 .36cqw #fffdf7b0)
+}
+#chapter-two:is([data-step=entrance],[data-step=labArrival],[data-step=lamp]){background-color:#30231f}
+/* The hint overlays the text only, including on the narrow paper layout. */
+#chapter-two.research-desk .desk-document.ink-hint{
+ background:transparent!important;pointer-events:none;overflow:hidden!important;scrollbar-width:none;
+}
+#chapter-two.research-desk .desk-document.ink-hint :is(header,footer,h2,.lab-notes){visibility:hidden}
+#chapter-two.research-desk .desk-document.ink-hint :is(.project-id,.ink-glyphs){
+ color:#23614b;text-shadow:0 0 .25em #9ae4be;
+}
+#chapter-two:is(.research-desk,[data-step=answers]):not(.document-view)::before{
+ content:"";position:absolute;inset:0;background:#181425;opacity:0;pointer-events:none;
+}
+#chapter-two:is(.research-desk,[data-step=answers]).unlit-desk:not(.document-view)::before{opacity:.58}
+#chapter-two .ch2-scenery[data-room=lab].clutter-dark-room{filter:brightness(.77) saturate(.88)!important}
+@media(prefers-reduced-motion:no-preference){
+ #chapter-two:is(.research-desk,[data-step=answers]):not(.document-view)::before{transition:opacity .65s ease-in-out}
+ #chapter-two .ch2-scenery[data-room=lab],#stage:has(#chapter-two:not([hidden]) .ch2-scenery[data-room=lab])::after{
+  transition:filter .65s ease-in-out
+ }
+ :is(#chapter-three.research-lamp-on,.map-visit-frame.map-lab) .lamp-shade{transition:opacity .65s ease-in-out}
+}
+:is(#chapter-three.research-lamp-on,.map-visit-frame.map-lab) .lamp-shade{
+ position:absolute;inset:0;pointer-events:none;z-index:3;background:#130f1b;opacity:0;
+}
+:is(#chapter-three.research-lamp-on,.map-visit-frame.map-lab).revisit-dark .lamp-shade{opacity:.25}
+
+#chapter-three .c4-document.resignation{font-size:clamp(14px,min(2.25vh,1.65vw),22px);line-height:1.62;color:#503828}
+#chapter-three .resignation header,#chapter-three .resign-staff{display:flex;align-items:center;gap:1.2em;border-bottom:1px solid #87654585;padding-bottom:.55em}
+#chapter-three .resignation header{justify-content:space-between;font-size:.85em}
+#chapter-three .resignation h1{text-align:center;letter-spacing:.16em;font-size:1.65em;margin:.4em 0}
+#chapter-three .resign-staff img{width:4.7em;height:5.8em;object-fit:cover;object-position:50% 15%;border:3px solid #f4e3bf;outline:1px solid #997957}
+#chapter-three .resign-staff dl{margin:0;flex:1}
+#chapter-three .resign-staff dl div{display:grid;grid-template-columns:5em 1fr}
+#chapter-three .resign-staff dd{margin:0;overflow-wrap:anywhere}
+#chapter-three .resignation p{line-height:1.62;margin:.6em 0}
+#chapter-three .resignation p+p{text-indent:2em}
+#chapter-three .resignation footer{text-align:right;margin-top:.9em}

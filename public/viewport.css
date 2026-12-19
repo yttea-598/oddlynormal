@@ -87,23 +87,208 @@
  #register-scene{--bleed-art:url('seaside/ledger.png')}
  #dispensary{--bleed-art:url('seaside/A.png')}
 }
-/* 第四章保留胶片取景框及对白间距，框外延续当前画格，避免露出诊室。 */
-#chapter-three[data-step=c4-memory]::before{
- content:"";position:absolute;pointer-events:none;inset:calc(50% - 58dvh) calc(50% - 58vw);
- background:var(--third-art) center/cover no-repeat;
- filter:blur(clamp(18px,4vmin,52px)) brightness(.72) saturate(.7)
+/* 阴暗房间的阴影只落在布景上 */
+body[data-dread] :is(.ch2-scenery,.map-basement,.map-lab){
+ box-shadow:inset 0 0 16vmin 3vmin #07091485;
 }
-#stage #scene:has(>#chapter-three[data-step=c4-memory]:not([hidden])){overflow:visible}
+body[data-dread] #chapter-three:not(.light-reaction,[data-step=c4-memory],[data-step=c4-evidenceFlash])::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse closest-side,#09151b08 26%,#0c122336 85%,#09071396 152%);
+}
+#chapter-three:is([data-step=c4-memory],[data-step=c4-evidenceFlash]){
+ background:#090909!important;box-shadow:0 0 0 100vmax #090909;
+}
+#chapter-three:is([data-step=c4-memory],[data-step=c4-evidenceFlash]) :is(.c4-memory-shot,.c4-memory-frame){
+ inset:50% auto auto 50%;transform:translate(-50%,-50%);height:auto;
+ width:min(94%,116dvh);aspect-ratio:1672/941;box-sizing:border-box;
+}
+#chapter-three .c4-memory-shot{
+ overflow:hidden;background:#141414;filter:grayscale(1) contrast(1.17) brightness(.92) sepia(.08);
+}
+.c4-memory-shot>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#chapter-three .c4-memory-frame{
+ border-color:#1e1d1b;background:
+ repeating-linear-gradient(90deg,transparent 0 12.5%,#ffffff19 12.6%,transparent 12.75% 37%),
+ radial-gradient(ellipse,#ddd6c805 30%,#1413103d 71%,#060504cc);
+ box-shadow:inset 0 0 2vmin #070706,0 0 0 1px #363431;
+}
+.c4-memory-shot .c4-flashback{width:92%;height:90%;grid-template-columns:100%;grid-template-rows:100%}
+.c4-memory-shot .c4-flashback>img{max-height:100%}
+.c4-memory-frame>i{display:block;position:absolute;inset:0;opacity:.69}
+body:has(#chapter-three[data-step=c4-memory]:not([hidden])) #dialogue{
+ width:min(83vw,1120px);bottom:1.5dvh;
+}
+body:has(#chapter-three[data-step=c4-memory]:not([hidden])) #dialogue #conversation-next:is(:enabled,:disabled){
+ background:transparent!important;color:#d2cbba!important;padding:0 4%;min-height:14dvh;text-align:center;
+}
+body:has(#chapter-three[data-step=c4-memory]:not([hidden])) #dialogue #conversation-speaker{display:none}
+body:has(#chapter-three[data-step=c4-memory]:not([hidden])) #dialogue :is(#conversation-line,#conversation-measure){
+ color:#e3ded1!important;font-size:clamp(14px,min(1.73vw,3.3dvh),26px);line-height:1.45;
+}
+body:has(#chapter-three[data-step=c4-memory]:not([hidden])) #dialogue #conversation-continue{right:0;color:#a29a8e}
 
-/* 对白使用独立的屏幕坐标。放映画格按剩余高度缩放，换片时只移动画片。 */
-#chapter-three[data-step=c4-memory]{
- --film-inset:max(4px,calc(50% - 50dvh + 4px));
- --film-caption:calc(clamp(111px,11.3 * var(--unitW),158px) + 8px);
- --film-max:78%;
+/* Read-only reference for the actual pipe segment. */
+#craft-tutorial [data-pipe-guide]{display:block;margin:8px auto 0;font:inherit;padding:5px 24px}
+#craft-tutorial .tutorial-demo[data-demo=pipe]{display:flex;align-items:center;justify-content:center}
+#craft-tutorial .route-strip{
+ display:flex;align-items:center;justify-content:center;gap:3%;width:100%;height:clamp(30px,7dvh,62px);
+ color:#8b5c39;font:bold 1.2em/1 serif
 }
-@media(max-aspect-ratio:6/5){#chapter-three[data-step=c4-memory]{--film-max:calc(100% - 8px)}}
-#chapter-three[data-step=c4-memory] :is(.c4-memory-shot,.c4-memory-frame){
- inset:var(--film-inset) auto auto 50%;transform:translateX(-50%);
- height:min(var(--film-max),calc(50% + 47.4dvh - var(--film-caption) - var(--film-inset)));
- width:auto;aspect-ratio:1672/941;box-sizing:border-box;
+#craft-tutorial .route-strip .device-icon,#craft-tutorial .route-cell .device-icon{
+ position:static;display:grid;place-items:center;background:none;box-shadow:none;padding:0;
+ width:100%;height:100%;flex:1;min-width:0;min-height:0;grid-template:100% / 100%
+}
+#craft-tutorial .route-strip .device-icon{max-width:26%}
+#craft-tutorial :is(.route-strip,.route-cell) .device-icon img{
+ position:static;object-fit:contain;width:100%;height:var(--art-height,79.4%);image-rendering:auto
+}
+#craft-tutorial:has(.route-sheet){display:grid;place-items:center;background:#25140fc4}
+#craft-tutorial .route-sheet{
+ --edge:clamp(10px,2vmin,22px);--panel:min(32vw,334px);
+ --size:min(78dvh,calc(95vw - var(--panel) - 3 * var(--edge)),710px);
+ display:grid;grid-template-columns:var(--size) var(--panel);gap:var(--edge);align-items:center;
+ padding:var(--edge);box-sizing:border-box;border:2px solid #aa7047;border-radius:14px;
+ color:#603924;background:#fff0cf;box-shadow:0 6px 22px #200e0952;
+ font:clamp(14px,min(1.55vw,2.5dvh),19px)/1.55 IPix,serif;
+}
+.route-sheet section{padding:0 4%;min-width:0;max-height:87dvh;overflow:auto}
+.route-sheet small{color:#865537}
+.route-sheet h2{margin:.35em 0 .5em;font:inherit;font-size:1.35em;color:#693520}
+.route-sheet p{margin:.75em 0;line-height:1.6}
+.route-rule{display:flex;align-items:center;gap:.65em;padding:.8em 0;border-block:1px solid #b8865596;font-size:.94em}
+.route-rule b,.route-cell b{display:grid;place-items:center;color:#fff9e3;background:#9b3927;border:1px solid #ffe2a1;border-radius:50%;font:bold 1.15em/1 Georgia,serif}
+.route-rule b{width:1.45em;height:1.45em;flex:none}
+.route-controls{display:flex;gap:.5em;margin-top:1.2em}
+#craft-tutorial .route-controls button{flex:1;min-width:0;padding:.45em 0;font:inherit;font-size:.94em;cursor:pointer}
+html[data-art] #craft-tutorial .route-controls [data-return-pipe]{background:#784328!important;color:#fff1cb!important}
+#craft-tutorial :is([data-pipe-guide],.route-controls button):focus-visible{outline:2px solid #278074;outline-offset:-4px}
+.route-board{
+ display:grid;grid-template:repeat(var(--columns),1fr)/repeat(var(--columns),1fr);width:var(--size);height:var(--size);
+ padding:1.4%;box-sizing:border-box;background:radial-gradient(ellipse,#87492a,#542d1a);border:3px double #c18d5d;border-radius:9px;
+}
+.route-cell{position:relative;container-type:size;min-height:0;min-width:0;box-shadow:inset 0 0 0 .5px #f0c68921}
+.route-cell.route-idle{opacity:.35}
+.route-cell .pipe-art,.route-cell .pipe-art svg{width:100%;height:100%;overflow:hidden;display:block}
+.route-cell.inlet{box-shadow:inset 0 0 0 3px #ffd686;border-radius:8%}
+.route-cell:has(.port-N) .device-icon{translate:0 7.5%}
+.route-cell:has(.port-S) .device-icon{translate:0 -7.5%}
+.route-cell:has(.port-E) .device-icon{translate:-6% 0}
+.route-cell:has(.port-W) .device-icon{translate:6% 0}
+.route-cell .port-arrow{width:21%;height:21%}
+.route-cell .port-N{top:-1%;left:39.5%}
+.route-cell .port-S{bottom:-1%;left:39.5%}
+.route-cell .port-E{right:0;top:39.5%}
+.route-cell .port-W{left:0;top:39.5%}
+.route-cell b{position:absolute;top:0;right:0;font-size:clamp(11px,24cqmin,22px);width:32%;height:32%;box-sizing:border-box;box-shadow:0 1px 2px #2809056b}
+.route-board.no-counts b{display:none}
+@media(max-aspect-ratio:9/10){
+ #craft-tutorial .route-sheet{--size:min(87vw,57dvh);grid-template-columns:var(--size);font-size:clamp(13px,2dvh,18px)}
+ .route-sheet section{max-height:calc(92dvh - var(--size) - 3 * var(--edge));padding:0 1%}
+ .route-sheet h2,.route-sheet small{display:inline;font-size:1em;margin-right:.85em}
+ #craft-tutorial .route-sheet .route-strip{display:none}
+ .route-sheet p,.route-controls{margin:.45em 0}
+ .route-rule{padding:.35em 0}.route-rule br{display:none}.route-rule br+*{margin-left:.4em}
+}
+@media(max-height:520px) and (min-aspect-ratio:9/10){
+ #craft-tutorial .route-sheet{--panel:min(41vw,320px);--size:min(86dvh,calc(95vw - var(--panel) - 3 * var(--edge)));font-size:clamp(12px,3.5dvh,16px)}
+ .route-sheet h2,.route-sheet p,.route-controls{margin:.35em 0}.route-rule{padding:.35em 0}
+ #craft-tutorial .route-sheet .route-strip{display:none}
+}
+
+/* Same right-hand HUD slot across story puzzles. */
+html[data-art] body #game-menu #puzzle-help {
+ position:relative;display:grid;place-items:center;width:var(--hud-size)!important;height:var(--hud-size)!important;
+ min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible;
+ background:#fff1d1!important;border:2px solid #884a33!important;border-radius:50%!important;color:#85442f!important;
+ box-shadow:0 2px 3px #50271140!important;font:normal calc(var(--hud-size)*.61)/1 IPix,monospace!important;
+}
+#game-menu #puzzle-help[hidden],#game-menu #puzzle-help span[hidden]{display:none!important}
+#puzzle-help span{
+ position:absolute;right:0;top:calc(100% + 12px);width:max-content;max-width:56vw;white-space:normal;
+ background:#fff1d6;border:2px solid #965338;border-radius:10px;padding:.65em .9em;pointer-events:none;
+ font:normal clamp(14px,2.2vh,22px)/1.5 IPix,sans-serif;box-shadow:0 4px 12px #49240e40;
+}
+#puzzle-help span:before{content:'';position:absolute;right:12px;top:-7px;width:10px;height:10px;transform:rotate(45deg);background:#fff1d6;border:solid #965338;border-width:2px 0 0 2px}
+#game-menu #puzzle-help:hover{filter:brightness(1.08)}
+#puzzle-help.puzzle-pulse:after{content:'';position:absolute;inset:-3px;border-radius:50%;box-shadow:0 0 7px 3px #ffdf83;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ #puzzle-help.puzzle-pulse:after{animation:puzzle-beacon 2.4s ease-in-out infinite}
+ @keyframes puzzle-beacon{0%,100%{opacity:.12;scale:1}50%{opacity:.94;scale:1.1}}
+}
+#craft-tutorial:has(.puzzle-sheet){display:grid;place-items:center;background:#241613a8}
+#craft-tutorial .puzzle-sheet{
+ box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:.8em;
+ width:min(92vw,34em);max-height:94dvh;overflow:auto;overscroll-behavior:contain;
+ font:normal clamp(15px,min(2.6vh,2.6vw),24px)/1.5 IPix,sans-serif;text-align:center;
+ border:2px solid #8c5139;border-radius:14px;background:#fff0cf;color:#583526;
+ box-shadow:inset 0 0 0 5px #fcedcc,inset 0 0 0 6px #c39360,0 8px 26px #29181170;
+ padding:1.5em 1.7em;
+}
+.puzzle-sheet>*{flex:none}
+.puzzle-sheet small{color:#985238;letter-spacing:.12em}
+.puzzle-sheet h2{font:inherit;font-size:1.45em;margin:-.32em 0 0}
+.puzzle-sheet p{font:inherit;margin:0;text-align:left;line-height:1.65;text-wrap:pretty}
+.puzzle-sheet strong{color:#a7432e}
+.puzzle-sheet nav{display:flex;justify-content:center;gap:.75em;flex-wrap:wrap}
+html[data-art] body #craft-tutorial .puzzle-sheet button{
+ padding:.48em 1em!important;min-width:0;min-height:0;cursor:pointer;font:inherit!important;
+ border:1px solid #8d513c!important;color:#663924!important;background:#ffe4b1!important;
+ border-radius:.42em!important;box-shadow:0 2px #95523b!important
+}
+html[data-art] body #craft-tutorial .puzzle-sheet button:last-child{background:#944a34!important;color:#fff3d8!important}
+#craft-tutorial .puzzle-sheet button:hover{filter:brightness(1.08)}
+.puzzle-diagram{width:100%}
+#craft-tutorial .puzzle-diagram img{margin:0}
+#craft-tutorial .lock-guide{width:min(92vw,27em)}
+#craft-tutorial .lock-guide .puzzle-diagram{padding-block:.45em .75em}
+#craft-tutorial .lock-guide p{text-align:center;text-wrap:balance}
+#craft-tutorial .lock-guide strong{white-space:nowrap;font-size:1.12em}
+.puzzle-diagram .pixel-lock{position:relative;margin:auto;width:min(64vw,15.5em,38vh);aspect-ratio:352/193}
+/* The three slots on the 352 × 193 brass lock are centred at x=112,176,240 and y=95.
+   Keep the clues on the metal lip and all three digit rows inside the ivory wheels. */
+body :is(#cabinet-scene,#craft-tutorial) .pixel-lock>.lock-symbols{
+ left:22.7273%;width:54.5454%;top:5.8%;height:10.5%;color:#593019;filter:drop-shadow(0 .45cqw #fce0a470)
+}
+body :is(#cabinet-scene,#craft-tutorial) .pixel-lock>.unified-wheels{
+ left:22.7273%;width:54.5454%;top:25.2%;height:48%;gap:0;justify-content:space-around
+}
+body :is(#cabinet-scene,#craft-tutorial) .pixel-lock .unified-roller{width:24%}
+body :is(#cabinet-scene,#craft-tutorial) .pixel-lock .number-strip span{
+ font-size:6.2cqw;color:#91603b;line-height:1
+}
+body :is(#cabinet-scene,#craft-tutorial) .pixel-lock .number-strip span:nth-child(3){
+ font-size:7.6cqw;color:#412619
+}
+.puzzle-diagram figure{margin:0;min-width:0}
+.puzzle-diagram figcaption{margin-top:.28em}
+.guide-frames,.guide-floor,.guide-ink{display:flex;justify-content:center;gap:.58em}
+.guide-frames figure,.guide-floor figure{flex:1}
+.guide-frames img,.guide-floor figure>div{display:block;width:100%;border-radius:.35em;border:3px solid #965b38;box-sizing:border-box;box-shadow:0 2px #673921}
+.guide-frames img{aspect-ratio:1.68;object-fit:cover}
+.guide-floor figure>div{position:relative;overflow:hidden;aspect-ratio:1.95}
+.guide-floor figure>div>div{position:absolute;right:0;bottom:0;width:155%;aspect-ratio:1672/941;background-size:100% 100%}
+.guide-floor .still-props{position:absolute;inset:0}
+.guide-floor .still-props img{position:absolute;height:auto}
+.guide-floor figure:last-child img{outline:2px solid #ffe799;outline-offset:2px;border-radius:15%}
+.guide-badge{display:flex;align-items:center;justify-content:center;gap:1em}
+.guide-badge img{width:32%;height:6em;object-fit:contain}
+.guide-badge strong{display:block;font-size:1.23em}
+.guide-ink figure{position:relative;width:24%;border-radius:.4em;padding:.4em 0;background:#f2d8a2}
+.guide-ink figure:nth-child(2){background:#303637;color:#b4e2ae}
+.guide-ink figure+figure{margin-left:1.45em}
+.guide-ink figure+figure:before{content:'+';position:absolute;top:31%;left:-1.45em;color:#805439;font-size:1.2em}
+.guide-ink figure:last-child:before{content:'='}
+.guide-ink b{display:block;font-size:2.1em;font-weight:normal;line-height:1.4}
+.guide-ink figure:first-child b{clip-path:inset(0 50% 0 0)}
+.guide-ink figure:nth-child(2) b{clip-path:inset(0 0 0 50%)}
+.guide-record{background:#f7dfae;border-radius:.4em;text-align:left;margin:0;padding:.75em 1em}
+.guide-record dt{color:#875137;font-size:.84em}
+.guide-record dd{margin:0;font-size:1.15em}
+.guide-record dd+dt{margin-top:.6em;border-top:1px solid #c6915f;padding-top:.6em}
+@media(max-height:480px),(max-width:540px){
+ #craft-tutorial .puzzle-sheet{padding:1em;gap:.55em;font-size:14px}
+ .guide-frames{gap:.32em}
+ .guide-frames figcaption{font-size:12px}
+ .guide-floor figure>div{aspect-ratio:2.4}
+ .puzzle-sheet p{line-height:1.45}
 }

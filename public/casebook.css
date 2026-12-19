@@ -298,3 +298,18 @@ body #clinic-map .map-current i{color:#a34b39}
  #inventory-reader .guide-binding{padding:.78em .56em .83em .85em}
  #inventory-reader .guide-binding:after{display:none}
 }
+
+
+/* The amber vial stands upright. The label is a separate unrotated layer. */
+:is(#chapter-three,#inventory-reader) .c4-sample{--length:var(--vial-length)}
+#chapter-three .analysis-cell{--length:min(94cqh,137cqw)}
+:is(#chapter-three,#inventory-reader) :is(.c4-sample,.analysis-cell)>img{
+ width:var(--length);height:auto;max-width:none;max-height:none;rotate:90deg;transform:scale(.85,1.42);
+ object-fit:contain;image-rendering:auto
+}
+:is(#chapter-three,#inventory-reader) .c4-sample .case-marks,
+#chapter-three .analysis-cell .analysis-marks{
+ top:calc(50% + var(--length)*.128);left:50%;width:calc(var(--length)*.52);height:calc(var(--length)*.375);
+ font-size:calc(var(--length)*.117);display:flex;align-items:center;justify-content:center;gap:.18em;
+ background:#f2cb92 url('seaside/zero.png') 76% 55%/273% 236% no-repeat;color:#623722;clip-path:polygon(0 4%,9% 1%,25% 3%,59% 1%,82% 3%,99% 1%,100% 51%,99% 99%,65% 97%,44% 100%,12% 98%,1% 100%);
+}

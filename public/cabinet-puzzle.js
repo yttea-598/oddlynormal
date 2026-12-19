@@ -56,16 +56,14 @@ window.CabinetPuzzle=(()=>{
    await NarrativeDialogue.hide();
    if(!CabinetScene.active||CabinetScene.view!=='lock'||GameState.flags.cabinetUnlocked)return;
   }
-  function schedule(level){hintTimer=GameClock.setTimeout(()=>{
-   if(!CabinetScene.active||CabinetScene.view!=='lock'||GameState.flags.cabinetUnlocked)return;
-   if(InventoryUI.readerActive||InventoryUI.active||StoryPrompt.active||NarrativeDialogue.active){schedule(level);return}
-   SceneTask.show(level===1?'锁上这三个符号，似乎在之前看过的资料里出现过。':'可以在背包里重新查看药剂登记表。');if(level===1)schedule(2);
-  },10000)}SceneTask.hide();schedule(1)
+ }
+ function combination(){
+  return ['☾','○','❄'].map(symbol=>MedicineRegisterData.rows.find(row=>row.symbol===symbol).number);
  }
  async function unlock(skipped=false){
   if(busy||GameClock.paused||StoryPrompt.active||InventoryUI.readerActive||CabinetScene.spinning||CabinetScene.view!=='lock'||!GameState.flags.reportCollected||GameState.flags.cabinetUnlocked)return;
   busy=true;sync();
-  const expected=['☾','○','❄'].map(symbol=>MedicineRegisterData.rows.find(row=>row.symbol===symbol).number);
+  const expected=combination();
   if(!skipped&&CabinetScene.digits.some((digit,i)=>digit!==expected[i])){DialogueJournal.action('尝试以 '+CabinetScene.digits.join('')+' 开锁，密码不符。');await StoryPrompt.show(['密码错误，请重新核对线索'],{above:'#lock-wheels'});busy=false;sync();return}
   if(skipped)DialogueJournal.action('跳过了档案柜密码小游戏。');
   DialogueJournal.action('打开了档案柜的密码锁。','unlocked-cabinet');cancelHint();SceneTask.hide();GameState.flags.cabinetUnlocked=true;Chapter1.save('archive');ClinicAudio.unlock();await StoryPrompt.show(['档案柜已解锁。'],{above:'#lock-wheels'});await CabinetScene.showInterior();await GameClock.wait(SceneMotion.duration);GameState.setStage('archive');await StoryPrompt.show(['将背包中的 Vitra 病历拖入柜内归档。'],{placement:'top'});busy=false;sync();archiveHint();
@@ -99,5 +97,5 @@ window.CabinetPuzzle=(()=>{
  submit.onclick=()=>unlock();skip.onclick=()=>unlock(true);
  window.addEventListener('cabinet-opened',enter);window.addEventListener('cabinet:viewchange',lockHint);window.addEventListener('cabinet:codechange',lockHint);window.addEventListener('cabinet:ready',sync);window.addEventListener('statechange',sync);
  window.addEventListener('cabinet-closed',async()=>{cancelHint();SceneTask.hide();sync();if(GameState.flags.oldGuideCollected&&GameState.flags.reportFiled&&!window.Chapter2?.active&&!window.Chapter3?.active){GameState.flags.scenes678Complete=true;GameState.setStage('scene8_complete');window.dispatchEvent(new Event('scenes678-complete'))}});
- return {unlock,archive,discoverGuide,selectReport,get canFile(){return canFile()},get busy(){return busy}};
+ return {combination,unlock,archive,discoverGuide,selectReport,get canFile(){return canFile()},get busy(){return busy}};
 })();

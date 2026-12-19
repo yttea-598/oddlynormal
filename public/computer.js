@@ -39,11 +39,34 @@ ${WorkGuide.html}</article></div>
  }
  const report=document.createElement('section');report.id='computer-report';report.hidden=true;report.innerHTML='<div class="computer-report-content"></div>';layer.querySelector('.computer-frame').append(report);
  const records=document.createElement('button');records.id='desktop-records';records.hidden=true;records.innerHTML='<img loading="lazy" class="desktop-folder-icon" src="assets/records-folder.svg" alt=""><span>病历</span><small>新病历</small>';$('#computer-home .desktop-apps').append(records);records.onclick=()=>setView('report');
+ const visits=document.createElement('button');
+ visits.id='desktop-visits';visits.type='button';visits.hidden=true;
+ visits.innerHTML=`<svg class="desktop-folder-icon" viewBox="0 0 32 28" shape-rendering="crispEdges" aria-hidden="true">
+ <path fill="#523846" d="M2 4h28v23H2z"/><path fill="#ffedc3" d="M3 5h26v20H3z"/>
+ <path fill="#c86755" d="M3 5h26v6H3z"/><path fill="#f8cf8d" d="M7 2h3v6H7zm15 0h3v6h-3z"/>
+ <path fill="#996953" d="M7 14h4v3H7zm7 0h4v3h-4zm-7 5h4v3H7z"/>
+ <path fill="#5c8068" d="M15 19h3v2h2v-2h2v-2h2v-2h3v3h-2v2h-2v2h-2v2h-3v-2h-3z"/>
+ </svg><span>复诊预约</span><small>待接诊</small>`;
+ $('#computer-home .desktop-apps').append(visits);
+ let fromDesktop=false;
+ function showVisit(){
+  if(!active||closing||GameClock.paused||StoryPrompt.active)return;
+  const letter=VisitAppointment.desktopVisit();
+  if(!letter)return;
+  currentLetter=letter;fromDesktop=true;setView('letter');
+ }
+ visits.onclick=showVisit;
+ function backToDesktop(){
+  fromDesktop=false;currentLetter=null;$('.mail-letter').removeAttribute('tabindex');setView('home');
+ }
  function updateMailGuidance(){const needed=view==='mail'&&!GameState.flags.workGuideRead;$('#mail-attachment').classList.toggle('needs-reading',needed);$('#attachment-hint').hidden=!needed}
  function setView(next){if(!active||closing||StoryPrompt.active||GameClock.paused)return;applyView(next)}
  function applyView(next){
   if(view==='guide'&&next!=='guide')leaveGuide();
-  view=next==='mail'&&readingArchive&&window.Chapter3?.mailRead?'third-mail':next==='mail'&&!readingArchive&&window.Chapter3?.active&&Chapter3.round===6&&['mail','mailThought','archiveMap','archiveLab','archives','transferred','transferRecord','permission','floor','passageStatus','complete'].includes(Chapter3.step)?'third-mail':next;
+  if(next==='mail'&&!readingArchive&&Chapter3.active&&Chapter3.step==='mail'){
+   currentLetter=VisitAppointment.permanent();if(currentLetter)next='letter';
+  }
+  view=next==='mail'&&window.Chapter3?.active&&Chapter3.mailRead?'third-mail':next==='mail'&&!readingArchive&&window.Chapter3?.active&&Chapter3.round===6&&['mail','mailThought','archiveMap','archiveLab','archives','transferred','transferRecord','permission','floor','passageStatus','complete'].includes(Chapter3.step)?'third-mail':next;
   if(view!=='letter'&&!readingArchive)DialogueJournal.action({home:'打开了电脑桌面。',mail:'查看了医疗管理部门的邮件。',guide:'打开了附件《现行调适指南》。','third-mail':'查看了永久调适方案通知。',report:window.Chapter3?.active?('查阅了 '+ThirdChapterVisits[Chapter3.round].name+' 的复诊病历。'):window.Chapter2?.active?(Chapter2.dose?'查阅了 Nox 的治疗报告。':'查看并记录了 Nox 的症状。'):GameState.sample?'查看了 Vitra 的治疗报告。':'查看并记录了 Vitra 的症状。'}[view]);
   layer.dataset.view=view;
   updateMailGuidance();
@@ -59,12 +82,18 @@ ${WorkGuide.html}</article></div>
   records.hidden=!window.Chapter3?.active&&!window.Chapter2?.active&&!GameState.flags.reportAvailable&&!GameState.flags.vitraInterviewComplete;
   if(readingArchive)records.hidden=!VisitRecords.samples().length;
   $('#mail-close').setAttribute('aria-label',view==='guide'?'关闭附件，返回邮件':view==='letter'?'关闭邮件，返回房间':'关闭邮件，返回电脑主页');
-  const pendingMail=window.Chapter3?.active&&Chapter3.step==='mail'&&view!=='third-mail';$('#desktop-mail').classList.toggle('unread-mail',pendingMail);$('#desktop-mail').setAttribute('aria-label',pendingMail?'邮件：新的永久调适通知':'邮件');
+  visits.hidden=!VisitAppointment.hasVisit;
+  visits.querySelector('small').hidden=!VisitAppointment.awaitingVisit;
+  if(fromDesktop)$('#mail-close').setAttribute('aria-label','返回电脑主页');
+  const pendingMail=VisitAppointment.unreadVisit||window.Chapter3?.active&&Chapter3.step==='mail'&&view!=='third-mail';$('#desktop-mail').classList.toggle('unread-mail',pendingMail);$('#desktop-mail').setAttribute('aria-label',VisitAppointment.unreadVisit?'邮件：新的复诊预约':pendingMail?'邮件：新的永久调适通知':'邮件');
   if(view==='letter'){
    renderMail(currentLetter);
    const next=document.createElement('button');next.type='button';next.className='mail-accept';
    next.textContent=currentLetter.action;
-   next.onclick=()=>{if(active&&view==='letter'&&!GameClock.paused)close(currentLetter.accept)};
+   next.onclick=()=>{if(!active||closing||view!=='letter'||GameClock.paused||StoryPrompt.active)return;
+    if(fromDesktop&&!currentLetter.accept)return backToDesktop();
+    if(fromDesktop&&ClinicMap.visiting)ClinicMap.hide();
+    close(currentLetter.accept)};
    controls.append(next);
    $('.mail-letter').tabIndex=0;$('.mail-letter').focus({preventScroll:true});
   }else if(view==='third-mail'){renderMail(readingArchive?Chapter3.permanentMail():Chapter3.mail());$('#mail-close').focus({preventScroll:true})}else if(view==='report'){
@@ -112,8 +141,9 @@ ${WorkGuide.html}</article></div>
   const leave=()=>{
    active=false;closing=false;layer.hidden=true;layer.inert=false;
    document.querySelector('main').inert=false;previousFocus?.focus({preventScroll:true});
+   if(wasLetter){fromDesktop=false;currentLetter=null;$('.mail-letter').removeAttribute('tabindex')}
    if(readingArchive){readingArchive=false;return}
-   if(wasLetter){currentLetter=null;$('.mail-letter').removeAttribute('tabindex');return}
+   if(wasLetter)return;
    window.dispatchEvent(new Event('computer-closed'));
    if(wasReport)window.dispatchEvent(new Event('patient-report-closed'));
   };
@@ -126,7 +156,7 @@ ${WorkGuide.html}</article></div>
   }
   SceneMotion.exit(layer,leave);
  }
- $('#mail-attachment').onclick=()=>setView('guide');$('#mail-close').onclick=()=>view==='letter'?close():setView(view==='guide'?'mail':'home');$('#desktop-mail').onclick=()=>setView('mail');$('#computer-back').onclick=close;
+ $('#mail-attachment').onclick=()=>setView('guide');$('#mail-close').onclick=()=>fromDesktop?backToDesktop():view==='letter'?close():setView(view==='guide'?'mail':'home');$('#desktop-mail').onclick=()=>VisitAppointment.awaitingVisit?showVisit():setView('mail');$('#computer-back').onclick=close;
  // 仅电脑外部房间背景退出；屏幕、显示器边框及底座不会误触返回。
  const frame=layer.querySelector('.computer-frame');let press=null;
  frame.addEventListener('pointerdown',e=>press=[e.clientX,e.clientY]);
@@ -142,6 +172,6 @@ ${WorkGuide.html}</article></div>
  }
  window.addEventListener('work-guide-read',()=>{updateMailGuidance();if(active)ReadingHint.arm('computer',layer)});
  window.addEventListener('game:pause',checkRead);guide.addEventListener('scroll',checkRead,{passive:true});new ResizeObserver(checkRead).observe(guide);
- document.addEventListener('keydown',e=>{if(!active||StoryPrompt.active||GameClock.paused)return;if(e.key==='Escape'){e.preventDefault();if(view==='guide')setView('mail');else if(['mail','third-mail'].includes(view))setView('home');else close()}});
+ document.addEventListener('keydown',e=>{if(!active||StoryPrompt.active||GameClock.paused)return;if(e.key==='Escape'){e.preventDefault();if(fromDesktop)backToDesktop();else if(view==='guide')setView('mail');else if(['mail','third-mail'].includes(view))setView('home');else close()}});
  return {open,browse:(view='home')=>open(view,true),get readingArchive(){return readingArchive},openLetter,close,setView,mailMemory,get active(){return active},get view(){return view}};
 })();

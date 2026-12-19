@@ -666,8 +666,25 @@ window.ClinicAudio=(()=>{
   gain.gain.setValueAtTime(.05*ChapterAudio.level('sfx'),t);gain.gain.exponentialRampToValueAtTime(.0001,t+seconds);
   osc.connect(gain);gain.connect(context.destination);osc.onended=()=>{osc.disconnect();gain.disconnect()};osc.start();osc.stop(t+seconds);
  }
+ // Short cabinet cues also play in chapter four. No sample decoding on the input path.
+ function craftCue(step=0){
+  const volume=ChapterAudio.level('sfx');
+  if(!volume||GameClock.paused||document.hidden)return;
+  unlock();if(!context)return;
+  const t=context.currentTime,root=step?[523,587,659,784,880,988,1047][(step-1)%7]:660;
+  for(const [ratio,level,duration] of [[1,.075,.135],[2,.022,.055]]){
+   const osc=context.createOscillator(),env=context.createGain();
+   osc.frequency.value=root*ratio;
+   env.gain.setValueAtTime(0,t);
+   env.gain.linearRampToValueAtTime(volume*level,t+.004);
+   env.gain.exponentialRampToValueAtTime(.0001,t+duration);
+   osc.connect(env);env.connect(context.destination);
+   osc.onended=()=>{osc.disconnect();env.disconnect()};
+   osc.start(t);osc.stop(t+duration);
+  }
+ }
  function burn(){if(window.Chapter3?.inFourthChapter)return null;unlock();if(!context)return null;const osc=context.createOscillator(),gain=context.createGain();osc.type='triangle';osc.frequency.value=72;gain.gain.value=.025*ChapterAudio.level('sfx');osc.connect(gain);gain.connect(context.destination);osc.start();return {stop(){osc.stop();osc.disconnect();gain.disconnect()}}}
- return {burn,drop:()=>play('drop',.76),crystal:()=>tone(780,1120,.13),flow:()=>tone(270,580,.32,'triangle'),mail,knock,wheel,printer,analyzer:()=>play('analyzer'),unlock:unlockChime,start:unlock,get context(){return context}};
+ return {burn,craftCue,drop:()=>play('drop',.76),crystal:()=>tone(780,1120,.13),flow:()=>tone(270,580,.32,'triangle'),mail,knock,wheel,printer,analyzer:()=>play('analyzer'),unlock:unlockChime,start:unlock,get context(){return context}};
 })();
 ;
 /* chapter-music.js */
@@ -710,7 +727,7 @@ window.CrockScore = (() => {
   [[0,74,.45],[1.5,71,.6]], [[.5,74,.5],[2,76,.65]],
   [[0,73,.55],[1.5,76,.55],[3,73,.45]], [[0,74,1.7]]
  ];
- const moods=['clinic','consultation','puzzle','discovery','exploration','basement','terminal','memory'];
+ const moods=['clinic','consultation','puzzle','discovery','exploration','basement','terminal','memory','epilogue'];
  function events(mood,bar){
   const i=((bar%16)+16)%16, cycle=Math.floor(bar/16), chord=[...harmony[i]], out=[];
   const puzzle=mood==='puzzle', quiet=mood==='consultation', discovery=mood==='discovery';
@@ -718,23 +735,23 @@ window.CrockScore = (() => {
   if(puzzle&&[0,4,15].includes(i))chord.splice(0,5,35,47,54,57,62);
   const note=(at,pitch,length,instrument,volume,pan=0)=>out.push({at:at*beat,pitch,length:length*beat,instrument,volume,pan});
   // 地下病历室《墙后的回声》。两遍共 80 秒，持续低音下藏着下行的半音和远近两次敲击。
+  if(mood==='epilogue'){
+   // A spare, half-time piano phrase over sustained strings.
+   const [bass,third,fifth,lead,reply]=[
+    [47,54,62,78,76],[43,50,59,74,71],[38,50,57,69,74],[45,52,61,73,69],
+    [47,54,62,71,74],[43,50,59,76,79],[45,52,61,78,76],[38,50,57,74,69]
+   ][i%8];
+   note(0,bass,4.6,'bow',.057,-.18);
+   note(.14,third,4.3,'bow',.031,.23);
+   note(0,third,3.8,'felt',.079,-.28);
+   note(.72,fifth,3.1,'felt',.07,-.1);
+   note(1,lead,3.3,'felt',.116,.12);
+   if(i%8!==7)note(2.8,reply,2.2,'felt',.085,.18);
+   else note(1,lead+12,3,'bell',.017,.26);
+   return out;
+  }
   if(mood==='basement'){
-   const answer=cycle%2, root=[33,33,32,33,33,29,32,33][Math.floor(i/2)];
-   note(0,root,4.6,'bow',.073,-.09);
-   note(.12,root+12,4.1,'bow',.031,.15);
-   if(i%4!==3)note(.58,[52,51,46,52][Math.floor(i/4)],4.4,'swell',.023,i%2?.38:-.32);
-   const pulse=[.26,1.35,.04,2.5,.78,.16,1.88,.35][i%8];
-   if(![3,7,12,15].includes(i)){
-    note(pulse,39,.72,'knock',.092,-.08);
-    note(pulse+.43,36,.63,'knock',.051,.1);
-   }
-   const echo={0:69,2:68,5:63,6:62,9:57,11:58,14:56}[i];
-   if(echo){
-    const at=i%2?.45:1.6,pitch=echo-(answer?12:0);
-    note(at,pitch,3.4,'rail',.04,-.34);
-    note(at+.71,pitch-.18,2.9,'rail',.014,.49);
-   }
-   if([3,10,15].includes(i))note(.05,answer?57:58,4.8,'swell',.029,.33);
+   if(i%4===0)note(.6,[62,61,56,50][i/4],3.7,'felt',.06,-.23);
    return out;
   }
   if(['terminal','memory'].includes(mood)){
@@ -842,12 +859,20 @@ window.CrockScore = (() => {
 window.ChapterMusic = (() => {
  let context,mix,duckGain,volumeGain,timer,started=false,ended=false,muted=false;
  let nextBar=0,nextTime=0,current='clinic',wanted='clinic',duckUntil=0,scheduled=0;
- const history=[],tracks=new Map(),crossfadeSeconds=.65;
+ const history=[],tracks=new Map(),crossfadeSeconds=1.65;
  let transition=null;
  const mutedKey=clinicStoragePrefix+'crock.music.muted';
  try{muted=localStorage.getItem(mutedKey)==='true'}catch{}
- function musicLevel(){return muted||document.body.classList.contains('history-showing')?0:CrockScore.level*ChapterAudio.level('music')}
- function syncVolume(){if(volumeGain&&!ended){const now=context.currentTime;volumeGain.gain.cancelScheduledValues(now);volumeGain.gain.setTargetAtTime(musicLevel(),now,.035)}}
+ let terminalSilent=false;
+ function terminalCut(value){
+  terminalSilent=value;
+  if(!volumeGain||ended)return;
+  const now=context.currentTime,param=volumeGain.gain;
+  param.cancelScheduledValues(now);param.setValueAtTime(0,now);
+  if(!value)param.linearRampToValueAtTime(musicLevel(),now+.95);
+ }
+ function musicLevel(){return terminalSilent||muted||document.body.classList.contains('history-showing')?0:CrockScore.level*ChapterAudio.level('music')*(window.HorrorScore?.depth ? 0 : 1)}
+ function syncVolume(){if(volumeGain&&!ended){const now=context.currentTime;volumeGain.gain.cancelScheduledValues(now);volumeGain.gain.setTargetAtTime(musicLevel(),now,.22)}}
  window.addEventListener('history:sound',syncVolume);window.addEventListener('chapter:audio-mode',syncVolume);
  function hold(param,time){if(param.cancelAndHoldAtTime)param.cancelAndHoldAtTime(time);else{const value=param.value;param.cancelScheduledValues(time);param.setValueAtTime(value,time)}}
  function chooseMood(){
@@ -861,8 +886,7 @@ window.ChapterMusic = (() => {
     const part=step.slice(3);
     if(['recognition','permission','scan','welcome','desktop','faces','inherit','investigation','revoked'].includes(part))wanted='terminal';
     else if(['memory','mailRecall','evidenceFlash','realization','careerMail','resign'].includes(part))wanted='memory';
-    else if(part==='newClinic'||part==='final'&&Chapter4.results()?.career==='new')wanted='discovery';
-    else if(part==='final')wanted='memory';
+    else if(['newClinic','trialSign','final'].includes(part))wanted='epilogue';
     else if(['arrivalThought','personnel','returnAppointment','doseReport','visitsComplete','tomorrow','lastAppointment','endVitra','vitraCard','endNox','noxCard','career'].includes(part))wanted='consultation';
     else wanted='basement';
    }else wanted=['title','arrival','observe','medical','brew','dose','treated','question','leave','reviewNew','missingBody','toLab','appointment','vitraAppointment','days','mail','mailThought','archiveMap'].includes(step)?'consultation':'exploration';
@@ -880,6 +904,7 @@ window.ChapterMusic = (() => {
   return tracks.get(mood);
  }
  function playBar(mood,bar,time){
+  if(window.HorrorScore?.depth)return;
   for(const event of CrockScore.events(mood,bar)){track(mood).rack.play(event,time+event.at);scheduled++}
  }
  function schedule(){
@@ -938,7 +963,278 @@ window.ChapterMusic = (() => {
  window.addEventListener('pagehide',()=>{clearInterval(timer);if(context)context.suspend().catch(()=>{})});
  window.addEventListener('pageshow',event=>{if(event.persisted&&!ended){if(started)timer=setInterval(schedule,100);window.ClinicAudio?.start()}});
  if(window.ClinicAudio?.context)attach(ClinicAudio.context);
- return {setMuted,get muted(){return muted},get status(){return {started,ended,muted,current,wanted,bar:nextBar,time:context?.currentTime||0,audioState:context?.state||'locked',level:CrockScore.level,volume:volumeGain?.gain.value||0,duck:duckGain?.gain.value??1,activeVoices:[...tracks.values()].reduce((sum,t)=>sum+t.rack.active,0),scheduled,history:[...history],transition:transition&&{...transition},gains:Object.fromEntries([...tracks].map(([mood,t])=>[mood,t.gain.gain.value]))}}};
+ return {terminalCut,setMuted,get muted(){return muted},get status(){return {started,ended,muted,current,wanted,bar:nextBar,time:context?.currentTime||0,audioState:context?.state||'locked',level:CrockScore.level,volume:volumeGain?.gain.value||0,duck:duckGain?.gain.value??1,activeVoices:[...tracks.values()].reduce((sum,t)=>sum+t.rack.active,0),scheduled,history:[...history],transition:transition&&{...transition},gains:Object.fromEntries([...tracks].map(([mood,t])=>[mood,t.gain.gain.value]))}}};
+})();
+;
+/* horror-score.js */
+// A separate chamber score for the secret rooms only. All voices share the clinic
+// context, so a paused game never accumulates delayed playback.
+window.HorrorScore=(()=>{
+ let ctx,music,duck,reverb,fx,noise,loop,beat=0,stage='',depth=0,lastClick=-1,bed=null;
+ const moods={
+  galleryArrival:1,frames:1,secret:2,entrance:2,labArrival:2,darkness:2,lamp:2,paperDiscovery:2,papers:2,
+  ink:3,record:2,answers:2,discovery:3,solved:2,research:2,formula:1,learned:1,appointment:1,
+  oldLab:2,oldHome:2,oldResult:2,difference:2,compare:2,comparisonThought:2,document:2,recipes:2,oldSelect:2,oldTesting:2,archiveLab:2,archives:2,transferred:3,transferRecord:3,
+  permission:3,floor:2,passageStatus:2
+ };
+ const late={
+  enter:2,case:2,caseLater:2,mailRecall:2,experimentPage:3,earlyPage:2,sample:2,samplePickup:2,sampleDetail:2,tests:2,testOld:2,testNew:2,
+  discrepancy:3,experiment:3,experimentFile:3,identityForm:3,identity:3,badge:3,recognition:4,
+  recoil:4,permission:4,scan:4,welcome:5,desktop:2,faces:4,evidenceFlash:5,memory:3,realization:2,
+  investigation:2,revoked:3
+ };
+ function room(){
+  const visit=window.ClinicMap?.visiting;
+  if(visit)return ['basement','lab','gallery'].includes(visit)?['visit-'+visit,visit==='gallery'?1:2]:['',0];
+  const three=window.Chapter3,two=window.Chapter2;
+  if(three?.active){
+   const s=three.step||'';
+   if(s==='c4-memory'){
+    const frame=Number(document.querySelector('#chapter-three')?.dataset.memoryFrame)||0;
+    return [s,[1,2,2,3,4,5,2][frame]||2];
+   }
+   return [s,s.startsWith('c4-')?late[s.slice(3)]||0:moods[s]||0];
+  }
+  if(two?.active)return [two.step,moods[two.step]||0];
+  return ['',0];
+ }
+ function volume(){
+  if(!ctx)return;
+  const now=ctx.currentTime;
+  const silent=document.hidden||document.body.classList.contains('history-showing');
+  music.gain.setTargetAtTime(silent||ChapterMusic.muted||!depth||stage==='c4-welcome'?0:ChapterAudio.level('music'),now,.12);
+  fx.gain.setTargetAtTime(silent?0:ChapterAudio.level('sfx'),now,.018);
+ }
+ function attach(context){
+  if(ctx)return;
+  ctx=context;
+  const limiter=ctx.createDynamicsCompressor();
+  limiter.threshold.value=-17;limiter.knee.value=10;limiter.ratio.value=7;limiter.attack.value=.006;limiter.release.value=.18;
+  limiter.connect(ctx.destination);
+  music=ctx.createGain();fx=ctx.createGain();music.gain.value=0;fx.gain.value=0;
+  duck=ctx.createGain();music.connect(duck).connect(limiter);fx.connect(limiter);reverb=roomReturn();volume();
+ }
+ function hiss(){
+  if(noise)return noise;
+  noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
+  const a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+  return noise;
+ }
+ // A finite envelope per event. Delay and sweep are scheduled on the audio clock.
+ function voice(bus,type,from,to,peak,len,attack=.01,delay=0,q=1){
+  if(!ctx||document.hidden||GameClock.paused)return;
+  const t=ctx.currentTime+delay,g=ctx.createGain(),air=type==='air';
+  const src=air?ctx.createBufferSource():ctx.createOscillator();
+  let filter;
+  if(air){
+   src.buffer=hiss();src.loop=true;filter=ctx.createBiquadFilter();filter.type='bandpass';filter.Q.value=q;
+   src.connect(filter).connect(g);
+  }else{src.type=type;src.connect(g)}
+  const f=(filter||src).frequency;
+  f.setValueAtTime(from,t);f.exponentialRampToValueAtTime(to,t+len);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+attack);
+  g.gain.exponentialRampToValueAtTime(.0001,t+len);g.connect(bus);
+  src.onended=()=>{src.disconnect();filter?.disconnect();g.disconnect()};
+  src.start(t);src.stop(t+len+.01);
+ }
+ // Short reflections from plaster walls, then a darker diffuse tail.
+ // Only the instrument sends feed this impulse. It never plays as a noise bed.
+ function roomReturn(){
+  const send=ctx.createConvolver(),rate=ctx.sampleRate;
+  const ir=ctx.createBuffer(2,Math.floor(rate*1.48),rate);
+  for(let side=0;side<2;side++){
+   const data=ir.getChannelData(side);
+   let last=0;
+   for(let i=Math.floor(rate*.047);i<data.length;i++){
+    last=last*.82+.18*(Math.random()*2-1);
+    data[i]=last*Math.exp(-5.1*i/rate)*.064;
+   }
+   [.014,.023,.039,.057].forEach((t,i)=>data[Math.round(rate*(t+side*(i%2 ? .004 : -.002)))]=.24/(i+1));
+  }
+  send.normalize=false;send.buffer=ir;send.connect(music);return send;
+ }
+ // Each phrase leaves enough space to hear a latch answer from the other side.
+ const phrases=[
+  [[0,293.66,-.38],[2.24,277.18,.26]],
+  [[0,146.83,.18],[1.47,220,-.3],[4.2,207.65,-.35]],
+  [[.64,415.3,.5]],
+  [[0,196,-.18],[3.16,146.83,.25]],
+  [[0,277.18,.36],[1.76,293.66,.2],[2.48,146.83,-.4]]
+ ];
+ function felt(bus,hz,delay,pan){
+  const pos=ctx.createStereoPanner();pos.pan.value=pan;pos.connect(bus);
+  const note=(ratio,level,seconds,attack)=>voice(pos,'sine',hz*ratio,hz*ratio*.998,level,seconds,attack,delay);
+  note(1,.043,5.3,.009);note(1.005,.022,4.4,.013);
+  note(2.006,.019,2.8,.008);note(3.018,.014,1.65,.006);note(5.072,.006,.63,.006);
+  note(4.044,.006,.73,.004);note(7.19,.003,.22,.003);
+  voice(pos,'air',510,460,.058,.15,.004,delay,1.6);
+ }
+ function phrase(){
+  if(!bed)return;
+  const {bus}=bed;
+  if(!document.hidden&&!GameClock.paused){
+   const n=beat++%phrases.length;
+   // Upstairs: widely spaced, consonant notes. No latch or bowed dissonance.
+   if(bed.zone==='study'){
+    const [a,b]=[[293.66,220],[196,293.66],[246.94,329.63],[220,164.81],[196,246.94]][n];
+    felt(bus,a,.15,-.16);felt(bus,b,3.25,.19);
+    voice(bus,'sine',a/2,a/2,.018,6.6,1.9);
+    loop=GameClock.setTimeout(phrase,12200+Math.random()*2100);
+    return;
+   }
+   const below=bed.zone==='archive';
+   const recall=stage==='c4-memory';
+   const pitch=recall?1.12246:stage==='c4-realization' ? .749 : below ? .841 : 1;
+   const notes=phrases[n];
+   for(const [delay,hz,pan] of notes)felt(bus,hz*pitch,delay,pan);
+   // A bowed harmonic drifts a little flat, then dies away before the next phrase.
+   const root=[146.83,138.59,110,146.83,130.81][n]*pitch;
+   voice(bus,'sine',root,root*.994,.021,7.1,1.67);
+   // High, uneven string harmonics linger in the gap between the two rooms.
+   const bow=ctx.createStereoPanner();bow.pan.value=n%2 ? .34 : -.36;bow.connect(bus);
+   const h=root*[2.83,3.01,2.12,2.996,3.17][n];
+   voice(bow,'sine',h*.984,h,.012,6.4,3.85,1.32);
+   voice(bow,'sine',h*1.011,h*1.003,.009,6.7,3.65,1.46);
+   voice(bow,'sine',h*2.013,h*1.995,.004,4.8,2.73,2.15);
+   voice(bow,'air',h*2.13,h*1.95,.031,5.3,3.04,1.87,26);
+   voice(bus,'sine',root*1.5,root*1.488,.017,6,2.15);
+   if(depth>=3)voice(bus,'sine',root*2.018,root*2.04,.013,5.7,2.9,.43);
+   if(below){
+    // An unresolved minor second draws closer, answered across the room.
+    voice(bow,'sine',root*2.119,root*2.102,.018,6.1,2.8,.26);
+    voice(bow,'sine',root*2.001,root*2,.016,6.8,3.4,.18);
+    felt(bus,root*2.119,4.04,-bow.pan.value);
+   }
+   if(n%2===0){
+    const side=ctx.createStereoPanner();side.pan.value=n===2?-.72:.64;side.connect(bus);
+    const t=4.7+Math.random()*.8;
+    voice(side,'air',945,710,.057,.12,.004,t,3);
+    voice(side,'sine',711,690,.012,.26,.007,t);
+    voice(side,'air',640,494,.05,.18,.009,t+.21,4);
+   }
+  }
+  loop=GameClock.setTimeout(phrase,10000-520*depth+Math.random()*1700);
+ }
+ function tune(){
+  if(!ctx)return;
+  volume();
+  // Turning a page or selecting another clue does not restart the music.
+  const zone=!depth||stage==='c4-welcome'?'':stage==='c4-memory'?'memory':
+   stage==='c4-realization'?'after':(stage.startsWith('c4-')||stage==='visit-basement')?'archive':'study';
+  if(bed&&bed.zone===zone)return;
+  GameClock.clearTimeout(loop);
+  if(bed){
+   const old=bed;
+   old.bus.gain.setTargetAtTime(0,ctx.currentTime,.16);
+   GameClock.setTimeout(()=>old.bus.disconnect(),1100);bed=null;
+  }
+  if(!zone)return;
+  const bus=ctx.createGain();bus.gain.value=zone==='study' ? .52 : 1;
+  bus.connect(music);bus.connect(reverb);
+  bed={bus,zone};beat=zone==='after'?3:0;
+  phrase();
+ }
+ function sync(){
+  const [s,d]=room();if(s===stage&&d===depth)return;
+  const was=depth;stage=s;depth=d;document.body.toggleAttribute('data-dread',!!d);
+  if(d||was){tune();window.dispatchEvent(new Event('chapter:audio-mode'))}
+ }
+ // Bind reactions to authored lines, not punctuation or individual typed characters.
+ const reactions=new Map(Object.entries({
+  surprise:'startle',petrified:'question','old-guide-discovery':'clue','lock-symbols':'question',
+  'ch2-missing-0':'startle','ch2-galleryArrival-1':'clue','ch2-discovery-0':'clue','ch2-solved-0':'question',
+  'missingBody-0':'question','difference-0':'startle','mailThought-1':'question',
+  'c4-sample-2':'question','c4-discrepancy-0':'clue','c4-mailRecall-1':'dread',
+  'c4-badge-0':'number','c4-recognition-0':'match','c4-faces-0':'gasp',
+  'c4-memory-6':'erase','c4-realization-0':'dread','c4-investigation-1':'dread'
+ }));
+ let lastReaction=-Infinity;
+ function react(id){
+  const kind=reactions.get(id?.replace(/^ch3-\d+-/,''));
+  if(!kind||!ctx)return;
+  // Fast-forward may cross several lines in one beat. Keep the identity match.
+  if(ctx.currentTime-lastReaction<.55&&kind!=='match')return;
+  lastReaction=ctx.currentTime;
+  cue(kind);
+ }
+ function accent(kind,v){
+  const note=(f,delay,amp=.055,length=.54)=>{
+   v('sine',f,f*.998,amp,length,.009,delay);
+   v('sine',f*2.01,f*2,amp*.26,length*.54,.005,delay);
+  };
+  if(kind==='sealed'){
+   v('air',620,340,.096,.08,.003,.09,2);
+   v('sine',245,132,.09,.16,.004,.09);
+   note(784,.15,.043,.32);note(1046.5,.235,.046,.49);
+  }else if(kind==='done'||kind==='ending'){
+   const long=kind==='ending';
+   [392,493.88,587.33].forEach((f,i)=>note(f,i*(long ? .29 : .085),.044,long?2.1:.52));
+  }else if(kind==='hatch'){
+   v('air',420,310,.13,.25,.018,0,2);note(159,.04,.085,.4);note(316,.23,.03,.6);
+  }else if(kind==='clue'||kind==='question'){
+   note(587,0,.045);note(kind==='clue'?880:554,.13,.036,.8);
+  }else if(kind==='startle'){
+   v('air',850,1730,.085,.24,.065);note(369,.04);note(392,.075,.045,.68);
+  }else if(kind==='number'){
+   note(740,0,.065,1.3);note(698.46,.17,.048,1.18);note(185,.26,.07,1.4);
+  }else if(kind==='dread'||kind==='erase'){
+   note(185,0,.075,1.95);note(174.61,.16,.067,1.85);
+   v('sine',kind==='erase'?1108:370,277,.026,1.6,.075,.08);
+  }
+ }
+ function cue(kind){
+  if(!ctx||GameClock.paused||document.hidden||!ChapterAudio.level('sfx'))return;
+  const v=(...args)=>voice(fx,...args);
+  if(kind==='match'||kind==='gasp'||kind==='dread'){
+   const t=ctx.currentTime;
+   duck.gain.cancelScheduledValues(t);duck.gain.setTargetAtTime(.09,t,.028);
+   duck.gain.setTargetAtTime(1,t+1.18,.38);
+  }
+  if(kind==='match'){
+   // A single involuntary intake, followed by two uneven heartbeats.
+   v('sine',741,698,.048,1.54,.01);
+   for(const delay of [.37,1.04]){
+    v('sine',125,53,.185,.27,.012,delay);
+    v('sine',96,59,.105,.2,.018,delay+.16);
+   }
+  }
+  if(kind==='gasp'||kind==='match'){
+   // A sharp intake with two rising breath resonances and a low chest impact.
+   v('air',410,1460,.42,.74,.14,0,2.6);v('air',1250,3370,.24,.63,.19,.045,3.5);
+   v('triangle',135,258,.036,.43,.12,.035);v('sine',108,42,.18,.42,.02,.07);
+  }else if(kind==='rise'){
+   v('sine',587,622,.052,3.3,2.94);
+   v('sine',293,308,.065,3.4,3.02);v('sine',311,309,.047,3.4,2.95);
+  }else if(kind==='impact'){
+   v('sine',153,36,.31,.85);v('air',2000,190,.26,.63);
+   v('triangle',382,72,.09,1.26,.012,.08);v('air',520,2300,.18,1.44,.08,.19,4);
+   v('sine',92,39,.14,.41,.012,.58);
+  }else if(kind==='reel'){
+   v('air',2100,510,.11,.115);v('sine',92,56,.085,.28);
+  }else if(kind==='click'){
+   const f=[231,293,185,330,246,174][Math.floor(Math.random()*6)];
+   v('air',1190,800,.058,.064,.003);v('sine',f,f*.99,.025+.003*depth,.36);
+   v('sine',f*2.027,f*2,.012,.73,.015,.041);
+  }else accent(kind,v);
+ }
+ function click(e){
+  if(!e.isTrusted||e.repeat||GameClock.paused||document.hidden)return;
+  if(e.type==='keydown'&&!['Enter','Space'].includes(e.code))return;
+  if(e.target.closest?.('#pause-screen,#menu-actions,.c4-force-consent,#save-dialog,#clinic-map'))return;
+  sync();
+  if(!depth||performance.now()-lastClick<90)return;
+  lastClick=performance.now();cue('click');
+ }
+ window.addEventListener('clinic:audio-ready',e=>{attach(e.detail.context);sync();if(depth&&!bed)tune();const box=document.querySelector('#dialogue');if(box&&!box.hidden)react(box.dataset.entry)});
+ for(const name of ['music:change','volume:sfx','volume:music','history:sound','game:pause'])window.addEventListener(name,volume);
+ document.addEventListener('visibilitychange',volume);
+ document.addEventListener('pointerdown',click,true);document.addEventListener('keydown',click,true);
+ window.addEventListener('narrative:line',e=>{sync();react(e.detail.id)});
+ const observer=new MutationObserver(sync);
+ observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['data-step','data-memory-frame','open','data-room','hidden']});
+ window.addEventListener('chapter:stage',sync);
+ if(window.ClinicAudio?.context)attach(ClinicAudio.context);
+ return {sync,cue,react,get depth(){return depth}};
 })();
 ;
 /* pixel-ui.js */
@@ -997,8 +1293,7 @@ window.CraftTutorial = (() => {
  const lessons={
   stock:{title:'选择原料',demo:'stock',targets:['.reagent-rack'],text:['根据症状选择一种药底和所需的辅助原料。点选药瓶，按压滴管逐一取量。','按药方核对剂量，逐一确认取量后，点击“开始制备”。']},
   measure:{title:'原料取量',demo:'measure',targets:['.dose-apparatus','.vial-ticks','.dose-reading'],text:['点击胶头滴管，每次加入 1 mL 原料。根据配方手册取得规定剂量，再确认当前原料。取量过多时，需要重新取量。']},
-  pipe:{title:'管道连接',demo:'pipe',targets:['.pipe-cell.device.goal','.pipe-cell.device:has(.source-bottle)'],text:['点击管道，使其顺时针旋转 90°。药瓶下方的小箭头是出口。用三通把所有原料汇成一条管道，再从金色箭头指示的唯一入口接入融合瓶。','金框标出本段目标，箭头表示流向。每完成一段，按新箭头连接下一台设备。']},
-  heat:{title:'药液加热',demo:'heat',targets:['.safe-band','.heat-needle','#dispensary progress'],text:['长按鼠标左键升温，松开左键自然降温。通过反复长按和松开，让白色指针尽量保持在移动的绿色区域内。','指针位于绿色区域内时，加热进度增加；偏离区域时，进度下降。进度条填满即可完成加热。'],note:'在加热区内按住左键。你可以随时点击“重置本关”重新尝试。'},
+  heat:{title:'药液加热',demo:'heat',targets:['.safe-band','.heat-needle','#dispensary .heat-meter'],text:['长按鼠标左键升温，松开左键自然降温。通过反复长按和松开，让白色指针尽量保持在移动的绿色区域内。','指针位于绿色区域内时，加热进度增加；偏离区域时，进度下降。进度条填满即可完成加热。'],note:'在加热区内按住左键。你可以随时点击“重置本关”重新尝试。'},
   filterFlow:{round:5,title:'连续引流',demo:'drain',text:['按住杯嘴旁的绿色圆圈，随它沿玻璃棒向下移动。偏离或松手时，圆圈会继续前进。','每次引流成功，圆圈会缩小。到达滤纸时按整条路径计算准确率。未达标可重试本次引流，已收集的药液会保留。']},
   cork:{title:'塞瓶塞',demo:'keys',text:['按键会从右侧移入绿色判定区。对准刻线时按对应的键，也可以点击屏幕按键。完成整串指令即可压紧瓶塞。']},
   corkHold:{round:3,title:'塞瓶塞 · 长按',demo:'keys',text:['遇到有拖尾的指令，在刻线处按下并保持到拖尾结束。提前松开需重新塞瓶塞。']},
@@ -1013,21 +1308,67 @@ window.CraftTutorial = (() => {
  function demonstration(kind){
   if(kind==='stock')return svg(['green','blue','ease'].map((name,i)=>'<image href="seaside/'+name+'.png" x="'+(23+68*i)+'" y="12" width="58" height="82"/>').join('')+'<path d="M12 96h216v5H12z" fill="#9f7156"/>');
   if(kind==='measure')return svg('<path d="M60 16h24v14H60z" fill="#754c54"/><path d="M68 30h8v31h-8z" fill="#c8d7cb"/><rect class="demo-drop" x="69" y="60" width="6" height="7" fill="#75a090"/><path d="M54 70v32h38V70" fill="none" stroke="#55756b" stroke-width="3"/><path class="demo-dose" d="M57 94h32v6H57z" fill="#75a090"/><g stroke="#74624f" stroke-width="2"><path d="M87 78h8m-8 10h8m-8 10h8"/></g><text x="122" y="65">+ 1 mL</text>'+mouse);
-  if(kind==='pipe'){
-   const path='M36 30V76H187M108 30V76';
-   const tube=(color,width)=>'<path d="'+path+'" stroke="'+color+'" stroke-width="'+width+'" fill="none"/>';
-   return svg('<image href="seaside/green.png" x="15" width="42" height="36"/><image href="seaside/ease.png" x="87" width="42" height="36"/>'+
-    tube('#583f3f',16)+tube('#bd885e',12)+tube('#efd3a2',8)+
-    '<path class="demo-flow" d="'+path+'" fill="none" stroke="#769784" stroke-width="5"/>'+
-    '<path d="M30 41h12l-6 9zM102 41h12l-6 9zM150 70v12l9-6z" fill="#523a37"/>'+
-    '<rect x="188" y="53" width="46" height="46" rx="4" fill="#ffebbd" stroke="#d6a25e" stroke-width="3"/>'+
-    '<image href="seaside/oat-pipe-mixer.svg" x="190" y="55" width="42" height="42"/>');
-  }
   if(kind==='heat')return svg('<defs><linearGradient id="demo-temperature" x2="0" y2="1"><stop stop-color="#b37d65"/><stop offset="1" stop-color="#739b9e"/></linearGradient></defs><rect x="76" y="8" width="42" height="96" fill="url(#demo-temperature)"/><rect class="demo-band" x="70" y="36" width="54" height="28" fill="#87b88d"/><rect class="demo-needle" x="65" y="77" width="64" height="4" fill="#fff5d9"/><text class="demo-hold" x="145" y="45">按住 ↑</text><text class="demo-release" x="145" y="80">松开 ↓</text>'+mouse);
   if(kind==='drain')return svg('<g transform="translate(74 0) scale(.174)"><image href="seaside/oat-filter.svg" width="533" height="640"/><circle class="demo-drain" cx="211" cy="124" r="23" stroke="#bbecae" stroke-width="8" fill="#a8d6a72e"/></g>');
   if(kind==='keys')return svg('<path d="M10 49h220" stroke="#9d8062" stroke-width="12"/><path d="M62 25h37v49H62z" fill="#83a282"/><text x="72" y="56">F</text><text x="147" y="56">J</text>');
   if(kind==='tags')return svg('<g fill="#dfbe89" stroke="#9b7653" stroke-width="3"><rect x="25" y="30" width="76" height="50"/><rect x="139" y="30" width="76" height="50"/></g><text x="47" y="62">◇ ↑</text><text x="159" y="62">◇ ↓</text>');
   return '';
+ }
+ // The tutorial gets a snapshot of the rotations and copies of the real device art.
+ // It never calls pipeView, which can advance the stage and schedule transport.
+ function pipeLesson({board,cells,step,grid,names,side},round){
+  const [sources,target]=board.routes[step];
+  const icon=key=>grid.children[board.layout.indexOf(key)].querySelector('.device-icon').cloneNode(true);
+  const from=step===0?'全部原料':names[sources[0]],to=names[target];
+  const exit=side[board.devices[sources[0]].out],entry=side[board.devices[target].in];
+  const direction=step===0?'从各药瓶下方出发，用三通把所有原料汇成一路，从'+entry+'方接入烧杯。':
+   '从'+from+'的'+exit+'方引出，接到'+to+'的'+entry+'方入口。这一段只需接通这两处。';
+  const strip=document.createElement('div');strip.className='route-strip';
+  for(const key of sources)strip.append(icon(key));
+  strip.append('→',icon(target));
+  function reveal(){
+   const plan=board.solve(cells,step);
+   if(!plan){
+    dialog.querySelector('.tutorial-copy').textContent='没有找到能通过核查的接法，请返回检查本段管道。';
+    return;
+   }
+   const panel=document.createElement('article');panel.className='route-sheet';
+   panel.innerHTML='<div class="route-board"></div><section><small></small><h2 id="craft-tutorial-title"></h2><div class="route-from"></div><p></p><div class="route-rule"><b>2</b><span>数字表示还要点几次。<br>没有数字的格子不用转。</span></div><div class="route-controls"><button type="button" data-counts>隐藏次数</button><button type="button" data-return-pipe>返回游戏</button></div></section>';
+   panel.querySelector('small').textContent='第 '+round+' 关　·　管道 '+(step+1)+' / '+board.routes.length;
+   panel.querySelector('h2').textContent=from+' → '+to;
+   panel.querySelector('.route-from').replaceWith(strip);
+   panel.querySelector('p').textContent=direction;
+   const diagram=panel.querySelector('.route-board');
+   diagram.style.setProperty('--columns',board.size);
+   diagram.setAttribute('role','img');
+   const instructions=[];
+   plan.solved.forEach((ports,i)=>{
+    const tile=document.createElement('div');tile.className='route-cell';
+    if(board.devices[ports]){
+     tile.append(icon(ports));
+     const port=grid.children[i].querySelector('.port-arrow');
+     if(port){
+      tile.classList.add(ports===target?'inlet':'outlet');
+      tile.append(port.cloneNode(true));
+     }else tile.classList.add('route-idle');
+    }else if(ports!=='-'){
+     tile.innerHTML=AlchemyArt.pipe(ports,'#99dfbc');
+     if(!plan.route.has(i))tile.classList.add('route-idle');
+     if(plan.turns[i]){
+      const count=document.createElement('b');count.textContent=plan.turns[i];tile.append(count);
+      instructions.push('第'+(Math.floor(i/board.size)+1)+'行第'+(i%board.size+1)+'列点'+plan.turns[i]+'次');
+     }
+    }
+    diagram.append(tile);
+   });
+   diagram.setAttribute('aria-label','本段接通图。'+instructions.join('，'));
+   active.targets=[];active.showingRoute=true;
+   dialog.replaceChildren(panel);
+   dialog.querySelector('[data-return-pipe]').focus({preventScroll:true});
+  }
+  return {title:'管道连接 · 第 '+(step+1)+' 段',demo:'pipe',strip,reveal,
+   targets:['.pipe-cell.inlet','.pipe-cell.outlet'],
+   text:[direction,'每点一次，管道顺时针转 90°。金框是目标。点击「教程」查看本段接通图和剩余点击次数。']};
  }
  function outline(){
   dialog.querySelectorAll('.tutorial-target').forEach(e=>e.remove());
@@ -1036,9 +1377,9 @@ window.CraftTutorial = (() => {
    const mark=document.createElement('i');mark.className='tutorial-target';mark.style.cssText=`left:${r.left-4}px;top:${r.top-4}px;width:${r.width+8}px;height:${r.height+8}px`;dialog.append(mark);
   }}
  }
- function show(key,{automatic=false,round=1,targets,onSkip}={}){
-  if(key==='stock'||key==='measure')onSkip=null;
-  const lesson=lessons[key];if(!lesson||active||GameClock.paused)return false;
+ function show(key,{automatic=false,round=1,targets,onSkip,pipe}={}){
+  if(key==='stock'||key==='measure'||key==='pipe')onSkip=null;
+  const lesson=pipe?pipeLesson(pipe,round):lessons[key];if(!lesson||active||GameClock.paused)return false;
   const seen=GameState.flags.craftTutorialSeen||{};
   if(automatic&&(inHistoryReplay||seen[key]||round!==(lesson.round||1)))return false;
   focusBefore=document.activeElement;active={...lesson,key,onSkip,targets:targets||lesson.targets,keepMusic:true};armed=false;
@@ -1048,11 +1389,46 @@ window.CraftTutorial = (() => {
   dialog.querySelector('h2').textContent=lesson.title;
   const copy=dialog.querySelector('.tutorial-copy');for(const line of lesson.text){const p=document.createElement('p');p.textContent=line;copy.append(p)}
   if(lesson.note){const p=document.createElement('p');p.className='tutorial-note';p.textContent=lesson.note;copy.append(p)}
-  if(onSkip){
+  if(pipe){
+   dialog.querySelector('.tutorial-demo').append(lesson.strip);
+   const help=PixelUI.button('教程',()=>{});help.dataset.pipeGuide='';
+   dialog.querySelector('footer').append(help);
+  }else if(onSkip){
    const skip=PixelUI.button('跳过小游戏',()=>{});skip.dataset.skipCraft='';
    dialog.querySelector('footer').append(skip);
   }
   dialog.showModal();outline();dialog.focus({preventScroll:true});return true;
+ }
+ function showPuzzle(pages){
+  if(active||GameClock.paused||!pages.length)return false;
+  focusBefore=document.activeElement;
+  active={key:'puzzle',pages,page:0,targets:[],keepMusic:true};armed=false;
+  ownedPause=true;GameClock.pause({keepMusic:true});
+  dialog.replaceChildren(pages[0]);dialog.showModal();dialog.focus({preventScroll:true});
+  return true;
+ }
+ function activate(target){
+  armed=false;
+  if(active.pages){
+   const turn=target.closest('[data-guide-page]');
+   if(turn){
+    active.page=Number(turn.dataset.guidePage);
+    dialog.replaceChildren(active.pages[active.page]);
+    dialog.querySelector('[data-guide-page]').focus({preventScroll:true});
+   }else if(target===dialog||target.closest('[data-guide-close]'))finish(false);
+   return;
+  }
+  if(target.closest('[data-pipe-guide]')){active.reveal();return}
+  if(active.showingRoute){
+   const toggle=target.closest('[data-counts]');
+   if(toggle){
+    const hidden=dialog.querySelector('.route-board').classList.toggle('no-counts');
+    toggle.textContent=hidden?'显示次数':'隐藏次数';
+    return;
+   }
+   if(target!==dialog&&!target.closest('[data-return-pipe]'))return;
+  }
+  finish(!!target.closest('[data-skip-craft]'));
  }
  function finish(skip){
   const advance=skip&&active?.onSkip;
@@ -1060,7 +1436,7 @@ window.CraftTutorial = (() => {
  }
  function dismiss(){
   if(!active)return;
-  if(!inHistoryReplay){GameState.flags.craftTutorialSeen||={};GameState.flags.craftTutorialSeen[active.key]=true;Chapter1.save();if(window.Chapter2?.active)Chapter2.save()}
+  if(!active.pages&&!inHistoryReplay){GameState.flags.craftTutorialSeen||={};GameState.flags.craftTutorialSeen[active.key]=true;Chapter1.save();if(window.Chapter2?.active)Chapter2.save()}
   active=null;armed=false;closedAt=performance.now();dialog.close();dialog.replaceChildren();
   if(ownedPause)GameClock.resume();ownedPause=false;if(focusBefore?.isConnected)focusBefore.focus({preventScroll:true});
  }
@@ -1070,23 +1446,24 @@ window.CraftTutorial = (() => {
   window.addEventListener(type,e=>{
    if(!active){if((type==='click'||type==='dblclick')&&e.detail>1&&performance.now()-closedAt<500){e.preventDefault();e.stopImmediatePropagation()}return}
    e.stopImmediatePropagation();
-   if(type==='wheel'&&e.target.closest('.tutorial-paper'))return;
+   if(type==='wheel'&&e.target.closest('.tutorial-paper,.puzzle-sheet'))return;
    if(type==='touchstart'||type==='touchend')return;
    e.preventDefault();
    if(type==='pointerdown'&&e.button===0)armed=true;
    if(type==='pointercancel')armed=false;
-   if(type==='click'&&e.button===0&&(armed||e.detail===0))finish(!!e.target.closest('[data-skip-craft]'));
+   if(type==='click'&&e.button===0&&(armed||e.detail===0))activate(e.target);
   },{capture:true,passive:false});
  }
  window.addEventListener('keydown',e=>{
   if(!active)return;e.stopImmediatePropagation();
   if(e.key==='Tab')return;
   e.preventDefault();
-  if(!e.repeat&&['Enter',' ','Escape'].includes(e.key))finish(e.key!=='Escape'&&!!e.target.closest('[data-skip-craft]'));
+  if(!e.repeat&&e.key==='Escape')finish(false);
+  else if(!e.repeat&&['Enter',' '].includes(e.key))activate(e.target);
  },true);
  window.addEventListener('keyup',e=>{if(active){e.preventDefault();e.stopImmediatePropagation()}},true);
  dialog.addEventListener('cancel',e=>e.preventDefault());window.addEventListener('resize',()=>{if(active)outline()});
- return {show,get active(){return !!active},get lesson(){return active?.key||null},get keepMusic(){return !!active?.keepMusic}};
+ return {show,showPuzzle,get active(){return !!active},get lesson(){return active?.key||null},get keepMusic(){return !!active?.keepMusic}};
 })();
 ;
 /* game-menu.js */
@@ -1194,13 +1571,14 @@ window.CabinetScene=(()=>{
    event.preventDefault();event.stopPropagation();
    const now=event.timeStamp,delta=event.deltaY*(event.deltaMode===1?18:event.deltaMode===2?160:1);
    if(!delta)return;
-   if(now-wheelGesture.lastEvent>220||wheelGesture.roller!==i||Math.sign(delta)!==Math.sign(wheelGesture.travel))wheelGesture.travel=0;
-   wheelGesture.lastEvent=now;wheelGesture.roller=i;
-   if(pending[i]&&Math.sign(delta)!==pending[i])pending[i]=0;
-   wheelGesture.travel+=Math.sign(delta)*Math.min(Math.abs(delta),60);
-   if(Math.abs(wheelGesture.travel)<40)return;
-   const direction=Math.sign(wheelGesture.travel);wheelGesture.travel-=direction*40;
-   wheelGesture.travel=direction*Math.min(Math.abs(wheelGesture.travel),39);
+   const direction=Math.sign(delta);
+   const fresh=wheelGesture.roller!==i||now-wheelGesture.lastEvent>155||direction!==wheelGesture.direction;
+   wheelGesture.lastEvent=now;wheelGesture.roller=i;wheelGesture.direction=direction;
+   if(fresh){wheelGesture.travel=0;wheelGesture.consumed=false}
+   if(wheelGesture.consumed)return;
+   wheelGesture.travel+=Math.abs(delta);
+   if(wheelGesture.travel<12&&event.deltaMode===0)return;
+   wheelGesture.consumed=true;
    if(busy[i])pending[i]=direction;else step(i,direction);
   },{passive:false});
  }
@@ -1332,11 +1710,34 @@ ${WorkGuide.html}</article></div>
  }
  const report=document.createElement('section');report.id='computer-report';report.hidden=true;report.innerHTML='<div class="computer-report-content"></div>';layer.querySelector('.computer-frame').append(report);
  const records=document.createElement('button');records.id='desktop-records';records.hidden=true;records.innerHTML='<img loading="lazy" class="desktop-folder-icon" src="seaside/blue-folder.png" alt=""><span>病历</span><small>新病历</small>';$('#computer-home .desktop-apps').append(records);records.onclick=()=>setView('report');
+ const visits=document.createElement('button');
+ visits.id='desktop-visits';visits.type='button';visits.hidden=true;
+ visits.innerHTML=`<svg class="desktop-folder-icon" viewBox="0 0 32 28" shape-rendering="crispEdges" aria-hidden="true">
+ <path fill="#523846" d="M2 4h28v23H2z"/><path fill="#ffedc3" d="M3 5h26v20H3z"/>
+ <path fill="#c86755" d="M3 5h26v6H3z"/><path fill="#f8cf8d" d="M7 2h3v6H7zm15 0h3v6h-3z"/>
+ <path fill="#996953" d="M7 14h4v3H7zm7 0h4v3h-4zm-7 5h4v3H7z"/>
+ <path fill="#5c8068" d="M15 19h3v2h2v-2h2v-2h2v-2h3v3h-2v2h-2v2h-2v2h-3v-2h-3z"/>
+ </svg><span>复诊预约</span><small>待接诊</small>`;
+ $('#computer-home .desktop-apps').append(visits);
+ let fromDesktop=false;
+ function showVisit(){
+  if(!active||closing||GameClock.paused||StoryPrompt.active)return;
+  const letter=VisitAppointment.desktopVisit();
+  if(!letter)return;
+  currentLetter=letter;fromDesktop=true;setView('letter');
+ }
+ visits.onclick=showVisit;
+ function backToDesktop(){
+  fromDesktop=false;currentLetter=null;$('.mail-letter').removeAttribute('tabindex');setView('home');
+ }
  function updateMailGuidance(){const needed=view==='mail'&&!GameState.flags.workGuideRead;$('#mail-attachment').classList.toggle('needs-reading',needed);$('#attachment-hint').hidden=!needed}
  function setView(next){if(!active||closing||StoryPrompt.active||GameClock.paused)return;applyView(next)}
  function applyView(next){
   if(view==='guide'&&next!=='guide')leaveGuide();
-  view=next==='mail'&&readingArchive&&window.Chapter3?.mailRead?'third-mail':next==='mail'&&!readingArchive&&window.Chapter3?.active&&Chapter3.round===6&&['mail','mailThought','archiveMap','archiveLab','archives','transferred','transferRecord','permission','floor','passageStatus','complete'].includes(Chapter3.step)?'third-mail':next;
+  if(next==='mail'&&!readingArchive&&Chapter3.active&&Chapter3.step==='mail'){
+   currentLetter=VisitAppointment.permanent();if(currentLetter)next='letter';
+  }
+  view=next==='mail'&&window.Chapter3?.active&&Chapter3.mailRead?'third-mail':next==='mail'&&!readingArchive&&window.Chapter3?.active&&Chapter3.round===6&&['mail','mailThought','archiveMap','archiveLab','archives','transferred','transferRecord','permission','floor','passageStatus','complete'].includes(Chapter3.step)?'third-mail':next;
   if(view!=='letter'&&!readingArchive)DialogueJournal.action({home:'打开了电脑桌面。',mail:'查看了医疗管理部门的邮件。',guide:'打开了附件《现行调适指南》。','third-mail':'查看了永久调适方案通知。',report:window.Chapter3?.active?('查阅了 '+ThirdChapterVisits[Chapter3.round].name+' 的复诊病历。'):window.Chapter2?.active?(Chapter2.dose?'查阅了 Nox 的治疗报告。':'查看并记录了 Nox 的症状。'):GameState.sample?'查看了 Vitra 的治疗报告。':'查看并记录了 Vitra 的症状。'}[view]);
   layer.dataset.view=view;
   updateMailGuidance();
@@ -1352,12 +1753,18 @@ ${WorkGuide.html}</article></div>
   records.hidden=!window.Chapter3?.active&&!window.Chapter2?.active&&!GameState.flags.reportAvailable&&!GameState.flags.vitraInterviewComplete;
   if(readingArchive)records.hidden=!VisitRecords.samples().length;
   $('#mail-close').setAttribute('aria-label',view==='guide'?'关闭附件，返回邮件':view==='letter'?'关闭邮件，返回房间':'关闭邮件，返回电脑主页');
-  const pendingMail=window.Chapter3?.active&&Chapter3.step==='mail'&&view!=='third-mail';$('#desktop-mail').classList.toggle('unread-mail',pendingMail);$('#desktop-mail').setAttribute('aria-label',pendingMail?'邮件：新的永久调适通知':'邮件');
+  visits.hidden=!VisitAppointment.hasVisit;
+  visits.querySelector('small').hidden=!VisitAppointment.awaitingVisit;
+  if(fromDesktop)$('#mail-close').setAttribute('aria-label','返回电脑主页');
+  const pendingMail=VisitAppointment.unreadVisit||window.Chapter3?.active&&Chapter3.step==='mail'&&view!=='third-mail';$('#desktop-mail').classList.toggle('unread-mail',pendingMail);$('#desktop-mail').setAttribute('aria-label',VisitAppointment.unreadVisit?'邮件：新的复诊预约':pendingMail?'邮件：新的永久调适通知':'邮件');
   if(view==='letter'){
    renderMail(currentLetter);
    const next=document.createElement('button');next.type='button';next.className='mail-accept';
    next.textContent=currentLetter.action;
-   next.onclick=()=>{if(active&&view==='letter'&&!GameClock.paused)close(currentLetter.accept)};
+   next.onclick=()=>{if(!active||closing||view!=='letter'||GameClock.paused||StoryPrompt.active)return;
+    if(fromDesktop&&!currentLetter.accept)return backToDesktop();
+    if(fromDesktop&&ClinicMap.visiting)ClinicMap.hide();
+    close(currentLetter.accept)};
    controls.append(next);
    $('.mail-letter').tabIndex=0;$('.mail-letter').focus({preventScroll:true});
   }else if(view==='third-mail'){renderMail(readingArchive?Chapter3.permanentMail():Chapter3.mail());$('#mail-close').focus({preventScroll:true})}else if(view==='report'){
@@ -1405,8 +1812,9 @@ ${WorkGuide.html}</article></div>
   const leave=()=>{
    active=false;closing=false;layer.hidden=true;layer.inert=false;
    document.querySelector('main').inert=false;previousFocus?.focus({preventScroll:true});
+   if(wasLetter){fromDesktop=false;currentLetter=null;$('.mail-letter').removeAttribute('tabindex')}
    if(readingArchive){readingArchive=false;return}
-   if(wasLetter){currentLetter=null;$('.mail-letter').removeAttribute('tabindex');return}
+   if(wasLetter)return;
    window.dispatchEvent(new Event('computer-closed'));
    if(wasReport)window.dispatchEvent(new Event('patient-report-closed'));
   };
@@ -1419,7 +1827,7 @@ ${WorkGuide.html}</article></div>
   }
   SceneMotion.exit(layer,leave);
  }
- $('#mail-attachment').onclick=()=>setView('guide');$('#mail-close').onclick=()=>view==='letter'?close():setView(view==='guide'?'mail':'home');$('#desktop-mail').onclick=()=>setView('mail');$('#computer-back').onclick=close;
+ $('#mail-attachment').onclick=()=>setView('guide');$('#mail-close').onclick=()=>fromDesktop?backToDesktop():view==='letter'?close():setView(view==='guide'?'mail':'home');$('#desktop-mail').onclick=()=>VisitAppointment.awaitingVisit?showVisit():setView('mail');$('#computer-back').onclick=close;
  // 仅电脑外部房间背景退出；屏幕、显示器边框及底座不会误触返回。
  const frame=layer.querySelector('.computer-frame');let press=null;
  frame.addEventListener('pointerdown',e=>press=[e.clientX,e.clientY]);
@@ -1435,7 +1843,7 @@ ${WorkGuide.html}</article></div>
  }
  window.addEventListener('work-guide-read',()=>{updateMailGuidance();if(active)ReadingHint.arm('computer',layer)});
  window.addEventListener('game:pause',checkRead);guide.addEventListener('scroll',checkRead,{passive:true});new ResizeObserver(checkRead).observe(guide);
- document.addEventListener('keydown',e=>{if(!active||StoryPrompt.active||GameClock.paused)return;if(e.key==='Escape'){e.preventDefault();if(view==='guide')setView('mail');else if(['mail','third-mail'].includes(view))setView('home');else close()}});
+ document.addEventListener('keydown',e=>{if(!active||StoryPrompt.active||GameClock.paused)return;if(e.key==='Escape'){e.preventDefault();if(fromDesktop)backToDesktop();else if(view==='guide')setView('mail');else if(['mail','third-mail'].includes(view))setView('home');else close()}});
  return {open,browse:(view='home')=>open(view,true),get readingArchive(){return readingArchive},openLetter,close,setView,mailMemory,get active(){return active},get view(){return view}};
 })();
 ;
@@ -2306,7 +2714,7 @@ window.SceneTask=(()=>{
  const el=document.createElement('div');el.id='scene-task';el.className='smoke-card';el.hidden=true;el.setAttribute('role','status');document.body.append(el);
  const copy=document.createElement('span');copy.className='smoke-copy';el.append(copy);
  let expiry=null;
- function show(text,emphasis=[],{placement='center'}={}){if(window.ComputerScene?.active||window.Dispensary?.active||window.InventoryUI?.readerActive||window.NarrativeDialogue?.active)return;GameClock.clearTimeout(expiry);expiry=GameClock.setTimeout(hide,2800);el.dataset.placement=placement;if(el.hidden||el.textContent!==text)DialogueJournal.notice(text);HintText.render(copy,text,emphasis);el.hidden=false;SceneMotion.enter(el)}
+ function show(text,emphasis=[],{placement='center',persistent=false}={}){if(window.ComputerScene?.active||window.Dispensary?.active||window.InventoryUI?.readerActive||window.NarrativeDialogue?.active)return;GameClock.clearTimeout(expiry);expiry=persistent?null:GameClock.setTimeout(hide,2800);el.dataset.placement=placement;if(el.hidden||el.textContent!==text)DialogueJournal.notice(text);HintText.render(copy,text,emphasis);el.hidden=false;SceneMotion.enter(el)}
  function hide(){GameClock.clearTimeout(expiry);el.getAnimations().forEach(a=>a.cancel());el.hidden=true}
  document.addEventListener('pointerdown',e=>{if(e.target.closest('button,[role=button],.hotspot'))hide()},true);
  window.addEventListener('narrative:line',hide);
@@ -2376,7 +2784,7 @@ window.OldGuide={
     <article class="archive-leaf"><header><span>能力调适诊所</span><span>Ⅰ</span></header><h1>治疗指南</h1><h2>治疗目的</h2><blockquote>帮助患者安全控制能力。</blockquote><p>改善身体状况，减少能力失控。</p><button type="button" class="folio-turn forward" data-turn="1" aria-label="翻到第二页，查看配方">下一页 ▶</button></article>
    </section>
    <section class="folio-spread" data-spread="1" aria-label="治疗指南第二页：适应配方" hidden>
-    <article class="archive-leaf"><header><span>配方附页</span><span>Ⅱ</span></header><h1><img class="folio-reagent" src="seaside/adapt.png" alt="适应药剂图标">适应</h1><dl><div><dt>原料</dt><dd><span class="rx-code">${RegisterScene.symbolMarkup(MedicineRegisterData.rows[7])}8 号</span> · 辅助原料</dd></div><div><dt>规定剂量</dt><dd><strong>2 mL</strong></dd></div><div><dt>配制方法</dt><dd>加热 → 装瓶 → 封装</dd></div></dl><button type="button" class="folio-turn backward" data-turn="0" aria-label="翻回第一页，查看治疗目的">◀ 上一页</button></article>
+    <article class="archive-leaf"><header><span>配方附页</span><span>Ⅱ</span></header><h1><img class="folio-reagent" src="seaside/adapt.png" alt="适应药剂图标">适应</h1><dl><div><dt>原料</dt><dd><span class="rx-code">${RegisterScene.symbolMarkup(MedicineRegisterData.rows[7])}8 号</span> · 辅助原料</dd></div><div><dt>规定剂量</dt><dd><strong>2 mL</strong></dd></div><div><dt>配制方法</dt><dd>加热→装瓶→封装</dd></div></dl><button type="button" class="folio-turn backward" data-turn="0" aria-label="翻回第一页，查看治疗目的">◀ 上一页</button></article>
    </section>
   </div><div class="folio-action"><button type="button" data-transcribe hidden>收录至药方</button></div>`;
   const spreads=[...book.querySelectorAll('[data-spread]')],turns=[...book.querySelectorAll('[data-turn]')],add=book.querySelector('[data-transcribe]'),stack=book.querySelector('.folio-stack');
@@ -2482,16 +2890,14 @@ window.CabinetPuzzle=(()=>{
    await NarrativeDialogue.hide();
    if(!CabinetScene.active||CabinetScene.view!=='lock'||GameState.flags.cabinetUnlocked)return;
   }
-  function schedule(level){hintTimer=GameClock.setTimeout(()=>{
-   if(!CabinetScene.active||CabinetScene.view!=='lock'||GameState.flags.cabinetUnlocked)return;
-   if(InventoryUI.readerActive||InventoryUI.active||StoryPrompt.active||NarrativeDialogue.active){schedule(level);return}
-   SceneTask.show(level===1?'锁上这三个符号，似乎在之前看过的资料里出现过。':'可以在背包里重新查看药剂登记表。');if(level===1)schedule(2);
-  },10000)}SceneTask.hide();schedule(1)
+ }
+ function combination(){
+  return ['☾','○','❄'].map(symbol=>MedicineRegisterData.rows.find(row=>row.symbol===symbol).number);
  }
  async function unlock(skipped=false){
   if(busy||GameClock.paused||StoryPrompt.active||InventoryUI.readerActive||CabinetScene.spinning||CabinetScene.view!=='lock'||!GameState.flags.reportCollected||GameState.flags.cabinetUnlocked)return;
   busy=true;sync();
-  const expected=['☾','○','❄'].map(symbol=>MedicineRegisterData.rows.find(row=>row.symbol===symbol).number);
+  const expected=combination();
   if(!skipped&&CabinetScene.digits.some((digit,i)=>digit!==expected[i])){DialogueJournal.action('尝试以 '+CabinetScene.digits.join('')+' 开锁，密码不符。');await StoryPrompt.show(['密码错误，请重新核对线索'],{above:'#lock-wheels'});busy=false;sync();return}
   if(skipped)DialogueJournal.action('跳过了档案柜密码小游戏。');
   DialogueJournal.action('打开了档案柜的密码锁。','unlocked-cabinet');cancelHint();SceneTask.hide();GameState.flags.cabinetUnlocked=true;Chapter1.save('archive');ClinicAudio.unlock();await StoryPrompt.show(['档案柜已解锁。'],{above:'#lock-wheels'});await CabinetScene.showInterior();await GameClock.wait(SceneMotion.duration);GameState.setStage('archive');await StoryPrompt.show(['将背包中的 Vitra 病历拖入柜内归档。'],{placement:'top'});busy=false;sync();archiveHint();
@@ -2525,7 +2931,7 @@ window.CabinetPuzzle=(()=>{
  submit.onclick=()=>unlock();skip.onclick=()=>unlock(true);
  window.addEventListener('cabinet-opened',enter);window.addEventListener('cabinet:viewchange',lockHint);window.addEventListener('cabinet:codechange',lockHint);window.addEventListener('cabinet:ready',sync);window.addEventListener('statechange',sync);
  window.addEventListener('cabinet-closed',async()=>{cancelHint();SceneTask.hide();sync();if(GameState.flags.oldGuideCollected&&GameState.flags.reportFiled&&!window.Chapter2?.active&&!window.Chapter3?.active){GameState.flags.scenes678Complete=true;GameState.setStage('scene8_complete');window.dispatchEvent(new Event('scenes678-complete'))}});
- return {unlock,archive,discoverGuide,selectReport,get canFile(){return canFile()},get busy(){return busy}};
+ return {combination,unlock,archive,discoverGuide,selectReport,get canFile(){return canFile()},get busy(){return busy}};
 })();
 ;
 /* ambient.js */
@@ -2544,6 +2950,11 @@ function makePipeBoard(layout,devices){
  const routes=devices.F?[[sources,'M'],[['M'],'F'],[['F'],'H'],[['H'],'P']]:[[sources,'M'],[['M'],'H'],[['H'],'P']];
  const compass='NESW';
  function rotate(ports){return Array.from(ports,p=>compass[(compass.indexOf(p)+1)%4]).join('')}
+ const dr=[-1,0,1,0],dc=[0,1,0,-1];
+ function neighbor(i,d){
+  const r=Math.floor(i/size)+dr[d],c=i%size+dc[d];
+  return r<0||r>=size||c<0||c>=size?-1:r*size+c;
+ }
  function inspect(cells,stage){
   const [sources,target]=routes[stage];
   function ports(i){const k=layout[i];if(!devices[k])return cells[i]==='-'?'':cells[i];
@@ -2551,17 +2962,78 @@ function makePipeBoard(layout,devices){
   function connected(source){
    const queue=[layout.indexOf(source)],seen=new Set(queue);
    for(const i of queue){for(const dir of ports(i)){
-    const d=compass.indexOf(dir),r=Math.floor(i/size)+[-1,0,1,0][d],c=i%size+[0,1,0,-1][d],j=r*size+c;
-    if(r<0||r>=size||c<0||c>=size||seen.has(j)||!ports(j).includes(compass[(d+2)%4]))continue;
+    const d=compass.indexOf(dir),j=neighbor(i,d);
+    if(j<0||seen.has(j)||!ports(j).includes(compass[(d+2)%4]))continue;
     seen.add(j);queue.push(j);
    }}return seen;
   }
   const networks=sources.map(connected);
   return {networks,success:networks.every(net=>net.has(layout.indexOf(target))),target,sources};
  }
- return {layout,devices,rotate,inspect,size,routes};
+ // 只用实际旋转能得到的朝向。直管只需 0 或 1 次，弯管和三通最多 3 次。
+ // 一条路径对每格提出进、出两个端口要求。多瓶合流时取可行朝向的交集，
+ // 不能把同一个三通按不同的朝向分别接通后就判为成功。
+ function solve(cells,stage){
+  const [starts,goal]=routes[stage],end=layout.indexOf(goal);
+  const rotations=cells.map((piece,i)=>{
+   if(devices[layout[i]]||piece==='-')return [];
+   const list=[piece];
+   while(list.length<4)list.push(rotate(list[list.length-1]));
+   return list;
+  });
+  const entries=rotations.map(list=>compass.split('').map((a,j)=>
+   compass.split('').map((b,k)=>j===k?0:list.reduce((mask,ports,t)=>
+    ports.includes(a)&&ports.includes(b)?mask|(1<<t):mask,0))));
+  function paths(key){
+   const path=[],found=[],visited=new Set();
+   function follow(i,d){
+    const j=neighbor(i,d),back=(d+2)%4;
+    if(j<0||visited.has(j))return;
+    if(j===end){
+     if(devices[goal].in===compass[back])found.push(path.slice());
+     return;
+    }
+    if(!rotations[j].length)return;
+    visited.add(j);
+    entries[j][back].forEach((allowed,out)=>{
+     if(!allowed)return;
+     path.push([j,allowed]);follow(j,out);path.pop();
+    });
+    visited.delete(j);
+   }
+   follow(layout.indexOf(key),compass.indexOf(devices[key].out));
+   return found;
+  }
+  const options=starts.map(paths).sort((a,b)=>a.length-b.length);
+  const firstTurn=mask=>31-Math.clz32(mask&-mask);
+  let best=null,limit=Infinity;
+  function combine(k,choices,cost){
+   if(k===options.length){
+    best=choices;limit=cost;return;
+   }
+   for(const path of options[k]){
+    const next=new Map(choices);
+    let total=cost;
+    for(const [i,mask] of path){
+     const old=next.get(i)??15,allowed=old&mask;
+     if(!allowed){total=Infinity;break}
+     total+=firstTurn(allowed)-firstTurn(old);
+     next.set(i,allowed);
+    }
+    if(total<limit)combine(k+1,next,total);
+   }
+  }
+  combine(0,new Map(),0);
+  if(!best)return null;
+  const turns=cells.map((_,i)=>best.has(i)?firstTurn(best.get(i)):0);
+  const solved=cells.map((piece,i)=>turns[i]?rotations[i][turns[i]]:piece);
+  // 和实玩共用最终判定，校验失败时不展示错误答案。
+  if(!inspect(solved,stage).success)return null;
+  return {solved,turns,route:new Set(best.keys())};
+ }
+ return {layout,devices,rotate,inspect,solve,size,routes};
 }
-// 融合瓶仅有一个入口。第 4、5、6、8 轮补上合流所需的三通。
+// 烧杯仅有一个入口。第 4、5、6、8 轮补上合流所需的三通。
 window.BrewBoards=[null,
  makePipeBoard([
   'R1 NSW ESW NSW NE R2',
@@ -2750,7 +3222,7 @@ window.BrewFinish=(()=>{
   document.addEventListener('visibilitychange',resetTime,listener);
   function tick(now){
    const dt=Math.max(0,Math.min(.08,(now-last)/1000));last=now;
-   if(focused&&!document.hidden&&!GameClock.paused)update(dt);
+   if(focused&&!document.hidden&&!GameClock.paused&&dt)update(dt);
    if(!stopped)id=requestAnimationFrame(tick);
   }
   id=requestAnimationFrame(tick);
@@ -2769,13 +3241,13 @@ window.BrewFinish=(()=>{
   '<defs><clipPath id="flask-interior"><path d="M181 547L232 448H310L361 547Q361 571 274 571Q181 571 181 547Z"/></clipPath></defs>'+
   '<g clip-path="url(#flask-interior)"><rect class="drain-pool" x="175" width="190" fill="#b35d03" opacity=".85"/></g>'+
   '<path class="filter-drop" d="M274 396l-3 6v3h6v-3z"/>'+
-  '<path class="drain-stream" d="M211 124L246 218" fill="none" stroke="#c89855" stroke-width="3"/>'+
-  '<path class="drain-splash" d="M246 218l-8-6m12 7 8-3m-10 6 3 5" fill="none" stroke="#e6b38a" stroke-width="2"/>'+
+  '<path class="drain-stream" d="M183 67L276 270" fill="none" stroke="#c89855" stroke-width="3"/>'+
+  '<path class="drain-splash" d="M276 270l-8-6m12 7 8-3m-10 6 3 5" fill="none" stroke="#e6b38a" stroke-width="2"/>'+
   '<g class="drain-target"><circle fill="#a8d6a72e" stroke="#bbecae" stroke-width="4"/><circle r="2.5" fill="#edf6dd"/></g></svg>';
   body.prepend(board);
   const svg=board.querySelector('svg'),target=board.querySelector('.drain-target'),ring=target.firstElementChild,score=board.querySelector('output'),meter=board.querySelector('b');
   // Keep the original timing units for saved runs. Draw and hit-test on the same rod.
-  const rodX=()=>211+35*s/length,rodY=()=>124+94*s/length;
+  const rodX=()=>183+93*s/length,rodY=()=>67+203*s/length;
   // The displayed radius is also the hit radius. On retry only the current pass restarts.
   const touchScale=matchMedia('(pointer: coarse)').matches?1.2:1;
   function circle(){
@@ -2799,9 +3271,12 @@ window.BrewFinish=(()=>{
    if(rest&&t>=nextRest){restLeft=rest;nextRest=t+.75+Math.random()*.45}
    const hold=Math.min(restLeft,dt);restLeft-=hold;
    const ds=Math.min(length-s,base*(1+variation*Math.sin(5.4*t))*(dt-hold));s+=ds;
+   if(!ds)return;
    circle();
    const hit=pointer!==null&&onTarget();if(hit)good+=ds;
-   board.dataset.flow=hit?'good':'warn';score.textContent=s?(100*good/s).toFixed(1)+'%':'—';
+   const flow=hit?'good':'warn',value=s?(100*good/s).toFixed(1)+'%':'—';
+   if(board.dataset.flow!==flow)board.dataset.flow=flow;
+   if(score.textContent!==value)score.textContent=value;
    if(s<length)return;
    const passed=good/length>=threshold;
    if(passed){successes++;collected();ClinicAudio.crystal()}
@@ -2824,11 +3299,26 @@ window.BrewFinish=(()=>{
    if(complete)return;ready();score.textContent='—';say('本次引流已复位。按住杯嘴旁的绿色圆圈重新开始。');
   },snapshot:()=>({successes,s,good,t,restLeft,nextRest,r,tracking})};
  }
+ // Keep feedback local to the strike. Neither the hitbox nor the moving pointer shifts.
+ const quietMotion=matchMedia('(prefers-reduced-motion: reduce)');
+ function confirmStrike(target,mechanism,step){
+  ClinicAudio.craftCue(step);
+  if(!target.isConnected)return;
+  GameClock.animate(target,[{boxShadow:'inset 0 0 0 3px #fff2b7',backgroundColor:'#bbe89a'},{boxShadow:'inset 0 0 0 0 #fff2b700'}],{duration:230,easing:'ease-out'});
+  if(quietMotion.matches)return;
+  GameClock.animate(mechanism,[{translate:'0 0'},{translate:'0 2px'},{translate:'0 -1px'},{translate:'0 0'}],{duration:145});
+  if(step){
+   const spark=document.createElement('span');spark.className='seal-hit';spark.setAttribute('aria-hidden','true');
+   target.append(spark);
+   const flash=GameClock.animate(spark,[{transform:'scale(.45)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.22},{transform:'translateY(-18%) scale(.98)',opacity:1,offset:.65},{transform:'translateY(-34%)',opacity:0}],{duration:310});
+   flash.onfinish=flash.oncancel=()=>spark.remove();
+  }
+ }
  const keys=['KeyD','KeyF','KeyJ','KeyK','Space'];
  const keyName=code=>code==='Space'?'空格':code.slice(3);
  const corkRounds=[
-  ['sss',1.28,.35],['ssss',1.12,.33],['shss',1.05,.31],['shssh',.98,.29],
-  ['shdssh',.92,.27],['shdssd',.86,.25],['shdscd',.82,.23],['shdsscd',.78,.21]
+  ['sss',1.20,.32],['ssss',1.08,.30],['shss',1.00,.28],['shssh',.91,.255],
+  ['shdssh',.85,.235],['shdssd',.79,.215],['shdscd',.73,.19],['shdsscd',.67,.165]
  ];
  function cork({body,round,say,done,saved}){
   const [types,interval,tolerance]=corkRounds[round-1],held=new Set(),poolPick=a=>a[Math.floor(Math.random()*a.length)];
@@ -2847,51 +3337,63 @@ window.BrewFinish=(()=>{
   const station=document.createElement('section');station.className='cork-station';
   station.innerHTML='<div class="seal-bench"><div class="seal-bottle"><i class="seal-stopper"></i><i class="seal-neck"></i><i class="seal-glass"></i></div><output></output></div><div class="seal-track"><i class="seal-zone"></i></div><div class="seal-keys"></div>';
   body.prepend(station);const track=station.querySelector('.seal-track'),zone=station.querySelector('.seal-zone'),keyRow=station.querySelector('.seal-keys');
-  zone.style.width=(tolerance*70)+'%';
+  // Keep the hit line stationary and move all notes on one composited layer.
+  const belt=document.createElement('div');belt.className='seal-belt';track.append(belt);
+  const travel=35;
+  zone.style.width=(2*tolerance*travel)+'%';
   for(const note of notes){
    const mark=document.createElement('b');mark.className='seal-note';mark.dataset.type=note.type;
    mark.textContent=note.type==='d'?note.pair.map(keyName).join(' + '):keyName(note.pair[0]);
    if(note.type==='h'||note.type==='c'){
-    const tail=document.createElement('i');tail.className='seal-sustain';tail.style.width=(35*(note.type==='h'?.65:.72))+'%';track.append(tail);note.tail=tail;
-    if(note.type==='c'){const second=document.createElement('b');second.className='seal-note';second.textContent='→ '+keyName(note.pair[1]);note.second=second;track.append(second)}
+    const tail=document.createElement('i');tail.className='seal-sustain';tail.style.width=(travel*(note.type==='h'?.65:.72))+'%';belt.append(tail);note.tail=tail;
+    if(note.type==='c'){const second=document.createElement('b');second.className='seal-note';second.textContent='→ '+keyName(note.pair[1]);note.second=second;belt.append(second)}
    }
-   track.append(mark);note.mark=mark;
+   belt.append(mark);note.mark=mark;
+   mark.style.left=(24+note.at*travel)+'%';
+   if(note.tail)note.tail.style.left=mark.style.left;
+   if(note.second)note.second.style.left=(24+(note.at+.72)*travel)+'%';
   }
   const counter=station.querySelector('output');
+  // A single compositor animation carries the whole sequence. The game clock
+  // remains authoritative on pauses, retries, slow frames and saved checkpoints.
+  const press=station.querySelector('.seal-bottle');
+  const motion=GameClock.animate(belt,[{transform:'translate3d(0,0,0)'},{transform:'translate3d('+(-at*travel)+'%,0,0)'}],{duration:at*1000,fill:'both'});
+  function syncMotion(){
+   motion.currentTime=time*1000;
+   if(!document.hasFocus()||document.hidden||GameClock.paused||finished)motion.pause();
+   else if(motion.playState!=='running')motion.play();
+  }
   let lastIndex=-1;
   function paint(){
    if(index!==lastIndex){
     lastIndex=index;counter.textContent=finished?'封装成功':'瓶塞 '+index+' / '+notes.length;
-    station.style.setProperty('--pressed',(index/notes.length)*18+'px');
-   }
-   notes.forEach((note,i)=>{
-    const x=24+(note.at-time)*35;
-    if(note.mark.hidden!==(i<index)){
+    press.style.setProperty('--pressed',(index/notes.length)*18+'px');
+    notes.forEach((note,i)=>{
+     if(note.mark.hidden===(i<index))return;
      note.mark.hidden=i<index;
      if(note.tail)note.tail.hidden=i<index;
      if(note.second)note.second.hidden=i<index;
-    }
-    if(i<index)return;
-    note.mark.style.left=x+'%';
-    if(note.tail)note.tail.style.left=x+'%';
-    if(note.second)note.second.style.left=(x+.72*35)+'%';
-   });
+    });
+   }
+
+  }
+  function paintKeys(){
    for(const el of keyRow.children){
     const pressed=String(held.has(el.dataset.key));
     if(el.getAttribute('aria-pressed')!==pressed)el.setAttribute('aria-pressed',pressed);
    }
   }
   function reset(message='跟随指令，在绿色区域内按下对应键。'){
-   if(finished)return;index=0;time=0;pressedAt=null;held.clear();say(message);paint()
+   if(finished)return;index=0;time=0;pressedAt=null;held.clear();paintKeys();say(message);paint();syncMotion()
   }
   function fail(){reset('瓶塞滑开了。跟随新一遍指令，再试一次。')}
   function seatCork(){
-   finished=true;index=notes.length;held.clear();paint();
+   finished=true;index=notes.length;held.clear();paintKeys();paint();syncMotion();
    say('瓶塞已压紧。');
   }
   function hit(){
-   ClinicAudio.wheel();index++;pressedAt=null;
-   if(index===notes.length)seatCork();
+   index++;pressedAt=null;confirmStrike(zone,press,index);
+   if(index===notes.length){seatCork();HorrorScore.cue('sealed')}
    else {paint();say('瓶塞压入了一点。')}
   }
   function tick(dt){
@@ -2900,7 +3402,10 @@ window.BrewFinish=(()=>{
     if(holdRemaining<=0){clock.stop();done()}
     return;
    }
-   time+=dt;const n=notes[index];
+   time+=dt;
+   const shown=motion.currentTime/1000;
+   if(Math.abs(shown-time)>.045)syncMotion();
+   const n=notes[index];
    if(n.type==='h'&&pressedAt!==null&&time-pressedAt>=.65){hit();return}
    let deadline=n.at+tolerance;
    if(pressedAt!==null){
@@ -2908,11 +3413,11 @@ window.BrewFinish=(()=>{
     if(n.type==='c')deadline+=.72;
     if(n.type==='d')deadline=Math.min(deadline,pressedAt+.18);
    }
-   if(time>deadline){fail();return}paint();
+   if(time>deadline)fail();
   }
   function down(key){
    if(GameClock.paused||finished||held.has(key))return;
-   held.add(key);const n=notes[index],delta=time-n.at;
+   held.add(key);paintKeys();const n=notes[index],delta=time-n.at;
    if(n.type==='c'&&pressedAt!==null){
     if(key===n.pair[1]&&held.has(n.pair[0])&&Math.abs(delta-.72)<=tolerance)hit();else fail();return;
    }
@@ -2926,12 +3431,17 @@ window.BrewFinish=(()=>{
   }
   function up(key){
    if(finished||!held.delete(key))return;
+   paintKeys();
    if(pressedAt!==null&&notes[index].pair.includes(key)){
     if(notes[index].type==='h'&&time-pressedAt>=.65)hit();else fail();
    }
    paint();
   }
   const clock=runClock(tick,()=>{if(held.size)reset('按键已释放，重新对准判定区。')});
+  for(const event of ['blur','focus','game:pause','visibilitychange']){
+   (event==='visibilitychange'?document:window).addEventListener(event,syncMotion,clock.listener);
+  }
+  clock.listener.signal.addEventListener('abort',()=>motion.cancel(),{once:true});
   for(const code of keys){
    const b=document.createElement('button');b.type='button';b.textContent=keyName(code);b.dataset.key=code;
    b.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();b.setPointerCapture(e.pointerId);down(code)};
@@ -2944,7 +3454,7 @@ window.BrewFinish=(()=>{
   }else{
    reset();
    if(Number.isInteger(saved?.index)&&saved.index>=0&&saved.index<notes.length&&Number.isFinite(saved.time)){
-    index=saved.index;time=Math.max(0,Math.min(saved.time,notes[index].at-.7));paint();
+    index=saved.index;time=Math.max(0,Math.min(saved.time,notes[index].at-.7));paint();syncMotion();
    }
   }
   return {stop:clock.stop,reset,skip(){if(!finished)seatCork()},
@@ -2993,10 +3503,11 @@ window.BrewFinish=(()=>{
   const reference=station.firstChild,tray=station.children[1],pages=station.lastChild;
   const ref=ticket(target,'div',patient),bottle=bottleView(config.bottle);
   reference.append(ref);station.append(bottle);body.prepend(station);
-  const count=round<=2?8:round<=6?16:32;
+  const roundCount=Math.round(4*2**(4*(round-1)/7));
+  let count=roundCount;
   let finished=false,order,first=0,capacity=0;
-  // Each set contains the same eight symbols. The second set changes the
-  // direction, the third the number, the fourth both. Colour is never the only clue.
+  // Mix eight symbols with direction and number variants. The first entry
+  // alone matches all fields. Keep partial pages aligned to full rows.
   function candidate(i){
    const v=target.slice(),set=Math.floor(i/8);
    v[1]=(v[1]+i)%fields[1].length;
@@ -3011,7 +3522,10 @@ window.BrewFinish=(()=>{
    pages.hidden=capacity>=count;
    pages.firstChild.disabled=first===0;pages.lastChild.disabled=first+capacity>=count;
    pages.querySelector('output').textContent=(1+first/capacity)+' / '+Math.ceil(count/capacity);
-   Array.from(tray.children).forEach((el,i)=>el.hidden=i<first||i>=first+capacity);
+   Array.from(tray.children).forEach((el,i)=>{
+    const hide=i<first||i>=first+capacity;
+    if(el.hidden!==hide)el.hidden=hide;
+   });
   }
   function layout(){
    if(finished)return;
@@ -3019,14 +3533,14 @@ window.BrewFinish=(()=>{
    const columns=width>=580?4:2;
    const max=columns===4&&height>=360?32:columns===4&&height>=205?16:8;
    capacity=Math.min(count,max);
-   tray.style.setProperty('--rows',capacity/columns);
+   tray.style.setProperty('--rows',Math.ceil(capacity/columns));
    tray.style.setProperty('--side-cols',columns/2);
    page(first);
   }
   pages.firstChild.onclick=()=>page(first-capacity);
   pages.lastChild.onclick=()=>page(first+capacity);
   const observer=new ResizeObserver(layout);observer.observe(station);
-  function affix(){
+  function affix(skipped=false){
    if(finished)return;
    finished=true;observer.disconnect();
    // Keep the bottle in its original slot during the animation, on output and after a save.
@@ -3038,12 +3552,16 @@ window.BrewFinish=(()=>{
     const dx=start.x+start.width/2-end.x-end.width/2,dy=start.y+start.height/2-end.y-end.height/2;
     GameClock.animate(bottle,[{transform:'translate('+dx+'px,'+dy+'px) scale('+start.width/end.width+')'},{transform:'none'}],{duration:320,easing:'ease-out'});
    }
-   ClinicAudio.crystal();done();
+   if(!skipped)HorrorScore.cue('done');
+   done();
   }
   function reset(restore){
    if(finished)return;
-   const keep=Array.isArray(restore?.order)&&restore.order.length===count&&
-    new Set(restore.order).size===count&&restore.order.every(i=>Number.isInteger(i)&&i>=0&&i<count);
+   // Preserve a saved tray even when the difficulty curve has changed.
+   const size=restore?.order?.length;
+   const keep=Array.isArray(restore?.order)&&size>=4&&size<=64&&
+    new Set(restore.order).size===size&&restore.order.every(i=>Number.isInteger(i)&&i>=0&&i<size);
+   count=keep?size:roundCount;
    order=keep?restore.order.slice():shuffle(Array.from({length:count},(_,i)=>i));
    first=keep&&Number.isInteger(restore.first)?restore.first:0;
    tray.replaceChildren();
@@ -3057,9 +3575,9 @@ window.BrewFinish=(()=>{
    layout();say('从候选标签中选出与目标完全相同的一张。');
   }
   reset(saved);
-  return {stop(){finished=true;observer.disconnect()},reset,skip:affix,snapshot:()=>({order,first})};
+  return {stop(){finished=true;observer.disconnect()},reset,skip:()=>affix(true),snapshot:()=>({order,first})};
  }
- return {filter,cork,labels,packaged,doseIcon,compoundBottle};
+ return {filter,cork,labels,confirmStrike,packaged,doseIcon,compoundBottle};
 })();
 ;
 /* dispensary.js */
@@ -3144,9 +3662,13 @@ window.Dispensary = (() => {
  }
  function open(savedHeat,savedStation){
   if(GameClock.paused||!shelf.hidden)return;
-  if(!browsing&&!preparing())PixelArt.warm('seaside/oat-dose.svg','seaside/oat-pipette.svg','seaside/oat-pipe-mixer.svg',
-   'seaside/oat-heater.svg','seaside/oat-flame.svg',round>=5&&'seaside/oat-filter.svg',compoundBottle(),
-   'seaside/oat-cork-press.svg','seaside/oat-cork-glass.svg','seaside/oat-cork-ram.svg');
+  // Prepare audio before the first timed input, including direct game previews.
+  if(!browsing&&!preparing()&&!ClinicAudio.context)ClinicAudio.start();
+  if(!browsing&&!preparing()){
+   if(phase==='stock')PixelArt.warm('seaside/oat-dose.svg','seaside/oat-pipette.svg','seaside/A.png','seaside/oat-pipe-mixer.svg');
+   if(phase==='heat')PixelArt.warm('seaside/oat-pipe-mixer.svg',compoundBottle());
+   if(phase==='cork')PixelArt.warm(compoundBottle());
+  }
   // Pin the chart before revealing the cabinet. Rotating pipes and changing tools never reattach it.
   renderCaseNote();DialogueJournal.action('打开了配药柜。');shelf.hidden=false;document.querySelector('main').inert=true;back.hidden=false;
   if(phase==='stock')stockView();
@@ -3177,10 +3699,14 @@ window.Dispensary = (() => {
    <div class="recipe-bases">${baseOption(1,bottles[0],'稳定魔力波动')}${baseOption(2,bottles[1],'降低能力强度')}</div>
    <section class="recipe-aux"><h2>辅助原料 <small>按本轮症状选择</small></h2>
     <ul>${auxRow(3,'缓解焦虑与不适')}${auxRow(6,'恢复受损机能')}${supplement?auxRow(8,'提高环境耐受'):''}${GameState.flags.labRecipes?auxRow(5,'改善疲劳')+auxRow(4,'加强感官辨识'):''}${GameState.flags.extendedRecipes?auxRow(7,'促进局部损伤恢复')+auxRow(9,'降低异常体温，缓解魔力过热'):''}</ul></section>
-   <section class="recipe-method"><h2>配制方法</h2><p>本轮需 ${auxiliary().length+1} 种不同原料：1 种药底 ＋ ${auxiliary().length} 种辅助原料。</p><p>选用三种及以下原料时：融合 → 加热 → 装瓶 → 封装。</p>${GameState.flags.extendedRecipes?'<p>四种及以上原料时：融合 → 过滤 → 加热 → 装瓶 → 封装。</p>':''}</section><div class="recipe-steps"><b>本轮顺序</b><ol><li>融合</li>${round>=5?'<li>过滤</li>':''}<li>加热</li><li>装瓶</li><li>塞瓶塞</li><li>贴标签</li></ol></div>`;
+   <section class="recipe-method"><h2>配制方法</h2><p>本轮需 ${auxiliary().length+1} 种不同原料：1 种药底 ＋ ${auxiliary().length} 种辅助原料。</p><p>选用三种及以下原料时：烧杯混合 → 加热 → 装瓶 → 封装。</p>${GameState.flags.extendedRecipes?'<p>四种及以上原料时：烧杯混合 → 过滤 → 加热 → 装瓶 → 封装。</p>':''}</section><div class="recipe-steps"><b>本轮顺序</b><ol><li>烧杯混合</li>${round>=5?'<li>过滤</li>':''}<li>加热</li><li>装瓶</li><li>塞瓶塞</li><li>贴标签</li></ol></div>`;
   InventoryUI.read('药方',page,{type:'recipe',afterClose:()=>{
    if(preparing()){GameState.flags.basicRead=true;Chapter1.collectManual();refreshPreparation()}
   }});
+ }
+ // Selection is UI state. Only liquid remaining in a cup belongs to the recipe.
+ function filledTubes(draft){
+  return Object.fromEntries(Object.entries(draft||{}).filter(([,t])=>t.ml>0));
  }
  function finalDirection(){return FinalTreatment.direction(Object.keys(tubes).map(Number))}
  function finalFormula(){return Object.entries(tubes).map(([id,t])=>({id:+id,ml:t.ml}))}
@@ -3311,6 +3837,7 @@ window.Dispensary = (() => {
    body.querySelector('.dose-apparatus').classList.remove('dispensing');
    delete tubes[activeId];message='当前量杯已清空。';DialogueJournal.action('清空了'+name+'量杯。');
   }else{
+   if(!t.ml){say('量杯为空，不计入配方。');return}
    t.ok=t.ml===doses[activeId];message=t.ok?'当前原料取量已确认。':'剂量不符，请核对药方。';
    DialogueJournal.action('核对'+name+'取量 '+t.ml+' mL。'+message);
   }
@@ -3319,6 +3846,7 @@ window.Dispensary = (() => {
  }
  function auxiliary(){return round>=3?ThirdChapterConfig[round].aux:[round===2?8:3]}
  async function mix(){
+  tubes=filledTubes(tubes);
   const base=tubes[1]?1:tubes[2]?2:0;
   if(!base){DialogueJournal.action('尝试制备药剂，尚未选择药底。');say('必须实际取量稳定或抑制中的一种作为药底。');return}
   const aux=auxiliary();
@@ -3333,7 +3861,7 @@ window.Dispensary = (() => {
  function startBoard(){
   GameClock.clearTimeout(timer);stopHeat();cells=board.layout.slice();stageStart=cells.slice();step=0;heatResult='';locked=false;pending=null;phase='pipe';back.hidden=true;pipeView();
  }
- const devices={M:'融合',F:'过滤',H:'加热',P:'成品瓶'};
+ const devices={M:'烧杯',F:'过滤',H:'加热',P:'成品瓶'};
  function guideKey(){
   if(phase==='cork')return round>=7?'corkCombo':round>=5?'corkPair':round>=3?'corkHold':'cork';
   return phase==='stock'?(activeId?'measure':'stock'):phase==='filter'?'filterFlow':phase;
@@ -3342,17 +3870,13 @@ window.Dispensary = (() => {
   if(shelf.hidden||StoryPrompt.active||InventoryUI.readerActive)return;
   if(phase==='stock'&&(!brewing()||(!activeId&&automatic)))return;
   if(automatic&&phase==='pipe'&&step!==0)return;
-  const canSkip=['pipe','filter','heat','cork','labels'].includes(phase)&&!locked;
-  release();CraftTutorial.show(guideKey(),{automatic,round,onSkip:canSkip?skipCurrentGame:null});
+  if(phase==='pipe'&&locked)return;
+  const pipe=phase==='pipe'?{board,step,cells:cells.slice(),grid:body.querySelector('.pipe-grid'),names:devices,side}:null;
+  const canSkip=['filter','heat','cork','labels'].includes(phase)&&!locked;
+  release();CraftTutorial.show(guideKey(),{automatic,round,pipe,onSkip:canSkip?skipCurrentGame:null});
  }
  // Choosing and measuring ingredients always remains the player's decision.
  function skipCurrentGame(){
-  if(phase==='pipe'){
-   if(locked)return;
-   const target=board.routes[step][1];
-   DialogueJournal.action('跳过了通往'+devices[target]+'的管道连接。');
-   finishPipe(target);return;
-  }
   if(phase==='heat'){completeHeat(true);return}
   station?.skip();
  }
@@ -3399,7 +3923,7 @@ window.Dispensary = (() => {
     }
    }
    if(fixed){if(refresh)return;cell.classList.add('device');cell.classList.toggle('tip-right',i%board.size>=Math.floor(board.size/2));const tag=document.createElement('span');const id=src.startsWith('R')?ingredients[Number(src.slice(1))-1]:null;
-    tag.className='device-icon';
+    tag.className='device-icon';tag.dataset.kind=id?'reagent':src;
     if(src==='P'){const bottle=new Image();bottle.src=compoundBottle();bottle.alt='';tag.append(bottle)}
     else if(id){const bottle=new Image();bottle.className='source-bottle';bottle.src=bottles[id-1];bottle.alt='';tag.append(bottle)}
     else tag.innerHTML=AlchemyArt.device(src);
@@ -3412,11 +3936,15 @@ window.Dispensary = (() => {
     if(src===net.target)cell.classList.add('goal');cell.setAttribute('role','img');cell.setAttribute('aria-label',id?stock[id-1].symbol+' '+stock[id-1].name:devices[src]);
     const name=(id?stock[id-1].name+'药剂 · '+tubes[id].ml+' mL':devices[src])+(dirs?' · '+side[dirs]+'方'+(src===net.target?'入口':'出口'):'');
     cell.tabIndex=0;cell.setAttribute('aria-label',name);const tip=document.createElement('span');tip.className='device-tip';tip.setAttribute('role','tooltip');tip.textContent=name;cell.append(tip);
-   }else{cell.setAttribute('aria-label','第'+(Math.floor(i/board.size)+1)+'行第'+(i%board.size+1)+'列管道，端口 '+v);cell.disabled=locked}
+   }else{const label='第'+(Math.floor(i/board.size)+1)+'行第'+(i%board.size+1)+'列管道，端口 '+v;if(cell.getAttribute('aria-label')!==label)cell.setAttribute('aria-label',label);if(cell.disabled!==locked)cell.disabled=locked}
   });
   if(!refresh){const actions=document.createElement('div');actions.className='process-actions';actions.append(button('reset-board','重置本段管道'),helpButton());body.append(grid,actions);queueBrewingHelp()}
+  if(!refresh){
+   if(net.target==='H')PixelArt.warm('seaside/oat-heater.svg','seaside/oat-flame.svg');
+   if(net.target==='P')PixelArt.warm('seaside/oat-cork-press.svg','seaside/oat-cork-glass.svg','seaside/oat-cork-ram.svg',compoundBottle());
+  }
   const inlet=side[board.devices[net.target].in];
-  if(!refresh||reset)say(step===0?'原料向下流出。用三通合成一路，从'+inlet+'方接入融合瓶。':devices[net.sources[0]]+'从'+side[board.devices[net.sources[0]].out]+'方流出，接入'+devices[net.target]+'的'+inlet+'方入口。');
+  if(!refresh||reset)say(step===0?'原料向下流出。用三通合成一路，从'+inlet+'方接入烧杯。':devices[net.sources[0]]+'从'+side[board.devices[net.sources[0]].out]+'方流出，接入'+devices[net.target]+'的'+inlet+'方入口。');
   if(net.success&&!locked){
    DialogueJournal.action('接通了'+devices[net.target]+'。');locked=true;say('管道连通，正在输送药液……');ClinicAudio.flow();
    timer=GameClock.setTimeout(()=>finishPipe(net.target),550);
@@ -3426,18 +3954,32 @@ window.Dispensary = (() => {
   const second=round===2,config=round>=3?ThirdChapterConfig[round].heat:{need:second?8:7.2,width:second?20:22,speed:second?.78:.72,amp:second?16:14,skew:second?-.14:.10}, {need,width}=config;
   stopHeat();phase='heat';clearBody(round>=3?({3:'加热 · 中幅往返',4:'加热 · 缓升快降',5:'加热 · 连续变向',6:'加热 · 大幅快降',7:'加热 · 双向追踪',8:'加热 · 最终调配'})[round]:second?'加热 · 反向节奏':'加热 · 基础跟随');back.hidden=true;
   heat={pointer:32,center:50,progress:0,time:0,started:false,last:0,inside:false,...savedHeat};
-  body.innerHTML='<div class="heat-zone"><div class="heat-apparatus"><div class="heater-illustration"><img src="seaside/oat-heater.svg" alt="玻璃药瓶与黄铜酒精灯"><span class="burner-flame" aria-hidden="true"></span></div></div><div class="heat-controls"><div class="thermometer" tabindex="0" role="button" aria-label="长按温度计升温，松开回落"><i class="safe-band"></i><b class="heat-needle"></b><span class="thermo-rail" aria-hidden="true"></span></div><small>按住升温 · 松开回落</small></div></div><progress max="7.2" value="0" aria-label="加热进度"></progress><div class="process-actions"></div>';
+  body.innerHTML='<div class="heat-zone"><div class="heat-apparatus"><div class="heater-illustration"><img src="seaside/oat-heater.svg" alt="玻璃药瓶与黄铜酒精灯"><span class="burner-flame" aria-hidden="true"></span></div></div><div class="heat-controls"><div class="thermometer" tabindex="0" role="button" aria-label="长按温度计升温，松开回落"><span class="heat-slide"><i class="safe-band"></i></span><span class="heat-slide"><b class="heat-needle"></b></span><span class="thermo-rail" aria-hidden="true"></span></div><small>按住升温 · 松开回落</small></div></div><div class="heat-meter" role="progressbar" aria-label="加热进度" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="process-actions"></div>';
   body.querySelector('.process-actions').append(button('reset-heat','重置本关'),button('skip','跳过本轮'),helpButton());queueBrewingHelp();
-  const area=body.querySelector('.heat-zone'),control=area.querySelector('.thermometer'),band=area.querySelector('.safe-band'),needle=area.querySelector('.heat-needle'),gauge=body.querySelector('progress');
-  gauge.max=need;band.style.height=width+'%';
-  function paint(){area.style.setProperty('--heat',heat.pointer/100);band.style.bottom=(heat.center-width/2)+'%';needle.style.bottom=heat.pointer+'%';gauge.value=heat.progress;area.classList.toggle('burning',held);area.classList.toggle('temperature-safe',heat.inside);control.setAttribute('aria-pressed',String(held))}
+  const area=body.querySelector('.heat-zone'),control=area.querySelector('.thermometer'),band=area.querySelector('.safe-band'),needle=area.querySelector('.heat-needle'),gauge=body.querySelector('.heat-meter'),fill=gauge.firstElementChild,heater=area.querySelector('.heater-illustration');
+  band.style.height=width+'%';
+  // The two slides match the thermometer height even after resizing.
+  let lastHeld,lastSafe,lastProgress=-1,lastCue=-Infinity;
+  function paint(){
+   band.parentElement.style.transform='translate3d(0,'+(width/2-heat.center)+'%,0)';
+   needle.parentElement.style.transform='translate3d(0,'+(-heat.pointer)+'%,0)';
+   const progress=Math.floor(heat.progress/need*100);
+   fill.style.transform='scaleX('+heat.progress/need+')';
+   if(progress!==lastProgress){lastProgress=progress;gauge.setAttribute('aria-valuenow',progress)}
+   if(lastHeld!==held){lastHeld=held;area.classList.toggle('burning',held);control.setAttribute('aria-pressed',String(held))}
+   if(lastSafe!==heat.inside){lastSafe=heat.inside;area.classList.toggle('temperature-safe',heat.inside)}
+  }
   paint();say('按住加热区升温，松开回落；也可用空格键。在绿色区域累计 '+need.toFixed(1)+' 秒。');
   function frame(now){
    if(phase!=='heat')return;
-   const dt=GameClock.paused||document.hidden||StoryPrompt.active?0:Math.min(.08,(now-heat.last)/1000);heat.last=now;
+   const dt=GameClock.paused||document.hidden||StoryPrompt.active?0:Math.max(0,Math.min(.08,(now-heat.last)/1000));heat.last=now;
+   if(!dt){animation=requestAnimationFrame(frame);return}
    heat.time+=dt;const {skew,speed,amp}=config,angle=heat.time*speed,target=Math.max(20,Math.min(80,50+amp*(Math.sin(angle)+skew*Math.sin(2*angle))/(1+Math.abs(skew))));
    heat.center=Math.max(target,heat.center-26*dt);heat.pointer=Math.min(100,Math.max(0,heat.pointer+(held?30:-34)*dt));
-   const inside=Math.abs(heat.pointer-heat.center)<=width/2;if(inside&&!heat.inside)ClinicAudio.crystal();heat.inside=inside;
+   const inside=Math.abs(heat.pointer-heat.center)<=width/2;if(inside&&!heat.inside&&now-lastCue>420){
+    lastCue=now;BrewFinish.confirmStrike(band,heater,0);
+   }
+   heat.inside=inside;
    heat.progress=Math.max(0,Math.min(need,heat.progress+(inside?1:-.60)*dt));paint();
    say(inside?'温度适宜 · 加热进度增加':'偏离绿色区域 · 加热进度下降');
    if(heat.progress>=need){completeHeat();return}animation=requestAnimationFrame(frame);
@@ -3450,7 +3992,7 @@ window.Dispensary = (() => {
  function release(){if(held)DialogueJournal.action('松开了加热器。');held=false;if(fire){fire.stop();fire=null}}
  window.addEventListener('blur',release);window.addEventListener('game:pause',release);document.addEventListener('visibilitychange',release);
  function completeHeat(skipped=false){
-  if(phase!=='heat')return;DialogueJournal.action(skipped?'跳过了本轮加热。':'完成了加热。');stopHeat();heatResult=skipped?'跳':'完成';say(skipped?'本轮加热已跳过。':'加热完成。');transport(step+1);
+  if(phase!=='heat')return;DialogueJournal.action(skipped?'跳过了本轮加热。':'完成了加热。');stopHeat();if(!skipped)HorrorScore.cue('clue');heatResult=skipped?'跳':'完成';say(skipped?'本轮加热已跳过。':'加热完成。');transport(step+1);
  }
  function transport(next){stopStation();phase='transport';body.querySelectorAll('button').forEach(b=>b.disabled=true);ClinicAudio.flow();
   timer=GameClock.setTimeout(()=>enterPipeStage(next),550)}
@@ -3561,7 +4103,7 @@ window.Dispensary = (() => {
   if(round>=7&&alreadyGiven())return;
   clearDraft();shelf.hidden=true;room.hidden=true;
   ({phase,activeId,tubes,cells,step,heatResult,pending,initialDirection}=structuredClone(b));
-  tubes=Object.fromEntries(Object.entries(tubes||{}).filter(([,t])=>t.ml>0));
+  tubes=filledTubes(tubes);
   if(b.brewingVersion!==2){
    if(phase==='choose-base')phase='stock';
    if(phase==='cool'){phase='pipe';step=board.routes.length-1}
@@ -3687,7 +4229,7 @@ window.ClinicHistory = (() => {
   const stage=document.createElement('section');
   stage.className='history-stage';
   stage.setAttribute('aria-label',title);
-  stage.innerHTML='<div class="history-frame"><img class="history-art" alt=""><i class="film-grain" aria-hidden="true"></i><i class="film-scratch" aria-hidden="true"></i><p class="history-caption" aria-hidden="true"></p><span class="film-transcript" aria-live="polite"></span></div><button class="history-advance"><span></span></button>';
+  stage.innerHTML='<div class="history-frame"><img class="history-art" alt=""><i class="film-grain" aria-hidden="true"></i><i class="film-scratch" aria-hidden="true"></i><p class="film-transcript" aria-live="polite"></p></div><p class="history-caption" aria-hidden="true"></p><button class="history-advance"><span></span></button>';
   let art=stage.querySelector('img'),loading=false,failed=false,waiting,retry=0;
   const caption=stage.querySelector('.history-caption');
   const advance=stage.querySelector('button');
@@ -3696,19 +4238,53 @@ window.ClinicHistory = (() => {
   music.loop=true;
   music.preload='auto';
   stage.append(music);
-  let index=startIndex,disposed=false,cursor=0,timer=null,letters=[];
+  let index=startIndex,disposed=false;
   const stopReel=ClinicFoley.play('reel',.26,true),frame=stage.querySelector('.history-frame');
-  function tick(){
-   if(disposed)return;
-   if(!document.hidden&&!DialogueJournal.active&&!GameClock.paused){
-    const glyph=letters[cursor++];caption.textContent+=glyph;
-    if(!/[\s，。；、——《》]/u.test(glyph))ClinicFoley.play(cursor%3?'key':'returnKey',.31);
+  const shortcut=document.createElement('small');
+  shortcut.className='film-shortcut';shortcut.textContent='长按空格快进对话';
+  if(!replay)stage.append(shortcut);
+  let typing=false,typeTimer=null;
+  const line=document.createElement('span');
+  caption.append(line);
+  function typeLine(text){
+   GameClock.clearTimeout(typeTimer);
+   shortcut.hidden=index>2;
+   const glyphs=Array.from(text);
+   let cursor=0;
+   typing=true;
+   line.textContent='';
+   hint.textContent='';
+   advance.setAttribute('aria-disabled','true');
+   advance.setAttribute('aria-label','字幕播放中');
+   function tick(){
+    if(disposed)return;
+    if(!document.hidden&&!GameClock.paused&&!DialogueJournal.active){
+     const glyph=glyphs[cursor++];
+     line.textContent+=glyph;
+     line.dataset.remaining=glyphs.slice(cursor).join('');
+     if(!/[\s，。；、—《》]/u.test(glyph))ClinicFoley.play(cursor%3?'key':'returnKey',.31);
+     if(cursor===glyphs.length){
+      typing=false;
+      advance.removeAttribute('aria-disabled');
+      hint.textContent='轻点任意处继续　▸';
+      advance.setAttribute('aria-label',hint.textContent);
+      return;
+     }
+    }
+    typeTimer=GameClock.setTimeout(tick,window.DialogueSkip?.active?12:65);
    }
-   if(cursor<letters.length)timer=GameClock.setTimeout(tick,65);
+   tick();
   }
-  function finishLine(){GameClock.clearTimeout(timer);cursor=letters.length;caption.textContent=letters.join('')}
-
-  function volume(){music.volume=ChapterAudio.level('music');music.muted=ChapterMusic.muted}
+  let fadeIn,fadeAt;
+  function volume(){
+   const factor=fadeAt===undefined?0:Math.min(1,(performance.now()-fadeAt)/750);
+   music.volume=ChapterAudio.level('music')*factor;music.muted=ChapterMusic.muted;
+  }
+  music.addEventListener('playing',()=>{
+   fadeAt=performance.now();
+   const rise=()=>{if(disposed)return;volume();if(performance.now()-fadeAt<750)fadeIn=requestAnimationFrame(rise)};
+   cancelAnimationFrame(fadeIn);rise();
+  });
   function syncPlayback(){
    if(disposed||document.hidden||GameClock.paused){music.pause();return}
    if(music.paused)music.play().catch(()=>{});
@@ -3718,11 +4294,11 @@ window.ClinicHistory = (() => {
    if(stage.dataset.scene!==String(current.sceneIndex+1)){
     // 不改动屏幕上的图片、字幕和回放位置，直到下一张可绘制。
     loading=true;failed=false;
-    const next=new Image();
+    const next=new Image();next.decoding='async';
     next.className='history-art';next.alt=scene.name;next.fetchPriority='high';
     next.src=scene.art+(retry?'?retry='+retry:'');
     const status=text=>{hint.textContent=text;advance.setAttribute('aria-label',text)};
-    waiting=setTimeout(()=>status('画面载入中…'),600);
+    waiting=setTimeout(()=>status('画面载入中…'),120);
     try{await next.decode()}catch{
      clearTimeout(waiting);if(disposed)return;
      loading=false;failed=true;retry++;
@@ -3752,17 +4328,22 @@ window.ClinicHistory = (() => {
      PixelArt.warm(scenes[current.sceneIndex+1]?.art,...(clinicSoon?Clinic.entryArt():[]));
     }
    }
-   GameClock.clearTimeout(timer);cursor=0;letters=Array.from(current.text);caption.textContent='';
-   stage.querySelector('.film-transcript').textContent=current.text;tick();stage.dataset.line=String(index+1);
-   hint.textContent='轻点任意处继续　▸';
-   advance.setAttribute('aria-label',hint.textContent.trim());
+   typeLine(current.text);
+   stage.querySelector('.film-transcript').textContent=current.text;stage.dataset.line=String(index+1);
+
    if(!log)return;
    if(!replay)DialogueJournal.record(current);
    else if(index>0)DialogueJournal.action('重温'+title+' · '+scene.name+'：'+current.text);
   }
   function cleanup(){
-   if(disposed)return;disposed=true;clearTimeout(waiting);GameClock.clearTimeout(timer);stopReel?.();
-   music.pause();music.removeAttribute('src');music.load();
+   if(disposed)return;disposed=true;GameClock.clearTimeout(typeTimer);clearTimeout(waiting);stopReel?.();
+   cancelAnimationFrame(fadeIn);const initial=music.volume,begin=performance.now();
+   function fade(now){
+    const part=Math.min(1,(now-begin)/650);music.volume=initial*(1-part);
+    if(part<1)requestAnimationFrame(fade);
+    else{music.pause();music.removeAttribute('src');music.load()}
+   }
+   requestAnimationFrame(fade);
    document.removeEventListener('visibilitychange',syncPlayback);
    window.removeEventListener('game:pause',syncPlayback);
    window.removeEventListener('music:change',volume);window.removeEventListener('volume:music',volume);
@@ -3770,9 +4351,8 @@ window.ClinicHistory = (() => {
    window.dispatchEvent(new Event('history:sound'));
   }
   advance.onclick=()=>{
-   if(disposed||loading||GameClock.paused||DialogueJournal.active)return;
+   if(disposed||loading||typing||GameClock.paused||DialogueJournal.active)return;
    if(failed){show();return}
-   if(cursor<letters.length){finishLine();return}
    if(index===captions.length-1){cleanup();done();return}
    index++;show();
    if(music.paused)syncPlayback(); // A new gesture can unlock audio on stricter browsers.
@@ -3790,7 +4370,7 @@ window.ClinicHistory = (() => {
 })();
 ;
 /* journal-replay.js */
-// Bookmarks describe a live game entry point. The original page stays paused under the rehearsal.
+// Continue a selected journal entry through the normal save loader.
 window.JournalReplay=(()=>{
  const labelForReader=()=>document.querySelector('#inventory-reader[open]')?.getAttribute('aria-label');
  function capture(){
@@ -3835,7 +4415,7 @@ window.JournalReplay=(()=>{
    const rotate=text.match(/^转动第 (\d) 行第 (\d) 列的管道/);
    if(rotate){const i=(Number(rotate[1])-1)*6+Number(rotate[2])-1;b.cells[i]=board.rotate(b.cells[i])}
    if(text==='重置了管道。'){b.step=0;b.phase='pipe';b.cells=board.layout.slice();b.heatResult=''}
-   if(text==='接通了融合容器。')b.step=1;
+   if(['接通了融合容器。','接通了融合。','接通了烧杯。'].includes(text))b.step=1;
    if(text==='接通了加热器。')b.phase='heat';
    if(text==='跳过了本轮加热。'||text==='完成了加热。'){b.heatResult=text.startsWith('跳')?'跳':'完成';b.step=2;b.phase='pipe'}
    if(text==='接通了冷却器。'||text==='重置了冷却盘。'){b.phase='cool';b.crystals=second?[1,0,0,0,1,0,0,0,1]:[1,0,1,1,0,1,0,1,0];b.turns=0}
@@ -3899,7 +4479,7 @@ window.JournalReplay=(()=>{
   return {stage:'chapter2',flags,two:{step,line,order,lit,seenLit:i>=16,seenIntro:i>=16,seenDark:seenDark||i>=19,recorded:i>=3,recordDone:i>=20,recipes:i>=23,dose:i>=6?secondSave?.dose:null}};
  }
  const afterLine={arrival:'observe',diagnosis:'brew',treated:'missing',missing:'crossing',crossing:'nextRoom',galleryArrival:'frames',secret:'entrance',labArrival:'lamp',darkness:'lamp',ink:'record',discovery:'record',solved:'research',learned:'appointment'};
- let player,frame,payload,pausedHere=false,focusBefore=null;
+
  function send(win,data){win.postMessage(data,location.protocol==='file:'?'*':location.origin)}
  function open(rows,index,name,source){
   if(inHistoryReplay){exit();return}
@@ -3908,37 +4488,18 @@ window.JournalReplay=(()=>{
   if(!row.at&&['brew','dose'].includes(at.two?.step||at.stage))at.bench=legacyBench(rows,index);
   const sample=source?.endingReplay?source.sample:GameState.stage==='intro'?(origin?.sample||source?.sample):GameState.sample;
   const prior=rows.slice(0,index).map(({id,speaker,kind,text})=>({id,speaker,kind,text}));
-  payload={at,row:{id:row.id,text:row.text,kind:row.kind},name,sample,journal:prior};
-  if(!player){
-   player=document.createElement('dialog');player.id='history-player';player.setAttribute('aria-label','情节试玩');
-   player.innerHTML='<header><span></span><button type="button">返回历史回顾</button></header>';document.body.append(player);
-   player.querySelector('button').onclick=close;
-   player.addEventListener('cancel',e=>{e.preventDefault();close()});
+  const payload={at,row:{id:row.id,text:row.text,kind:row.kind},name,sample,journal:prior};
+  const chapter=at.three?(at.three.chapter4||at.three.step.startsWith('c4-')||at.three.round>=7?4:3):at.two?2:1;
+  payload.name=payload.name||GameState.pharmacistName||'药剂师';
+  if(!GameSaves.load({version:1,chapter,createdAt:Date.now(),payload})){
+   const notice=document.querySelector('.journal-resume-notice');
+   if(notice)notice.textContent='该记录缺少场景进度，请选择相邻的对话。';
+   else ItemNotice.show('该记录缺少场景进度，请选择相邻的对话。');
   }
-  focusBefore=document.activeElement;pausedHere=!GameClock.paused;if(pausedHere)GameClock.pause();
-  player.querySelector('span').textContent='情节试玩　·　'+row.text;
-  frame=document.createElement('iframe');frame.title='可操作的游戏情节';frame.allow='autoplay';
-  const url=new URL(location.href);url.searchParams.delete('mode');url.searchParams.set('sceneReplay','1');url.hash='';
-  frame.src=url.href;player.append(frame);player.showModal();player.querySelector('button').focus();
  }
- function close(){
-  if(!player?.open)return;
-  frame.remove();frame=null;payload=null;player.close();
-  if(pausedHere){pausedHere=false;GameClock.resume()}
-  if(focusBefore?.isConnected)focusBefore.focus({preventScroll:true});
- }
- function exit(){send(parent,{clinicReplay:'back'})}
- function listen(){send(parent,{clinicReplay:'ready'})}
- window.addEventListener('message',e=>{
-  const sameOrigin=e.origin===location.origin||(location.protocol==='file:'&&['null','file://'].includes(e.origin));
-  if(!sameOrigin||!e.data?.clinicReplay)return;
-  if(frame&&e.source===frame.contentWindow){
-   if(e.data.clinicReplay==='ready')send(e.source,{clinicReplay:'start',payload});
-   else if(e.data.clinicReplay==='back')close();
-  }else if(inHistoryReplay&&e.source===parent&&e.data.clinicReplay==='start'){
-   enter(e.data.payload).catch(()=>{const p=document.createElement('p');p.className='replay-error';p.textContent='这一情节暂时无法载入，请返回历史回顾后重新选择。';document.body.append(p)});
-  }
- });
+ function close(){}
+ function exit(){location.replace(location.pathname)}
+ function listen(){exit()}
  function documentView(text){
   if(/工作说明|附件《现行调适指南》/.test(text))return 'guide';
   if(/治疗报告|记录了 (?:Nox|Vitra) 的症状/.test(text))return 'report';
@@ -4040,7 +4601,7 @@ window.JournalReplay=(()=>{
    StoryPrompt.show([HintText.savedPrompt(at.prompt||text)]);
   }
  }
- return {capture,restore:enter,open,close,listen,exit,get active(){return !!player?.open}};
+ return {capture,restore:enter,open,close,listen,exit,get active(){return false}};
 })();
 ;
 /* dialogue-journal.js */
@@ -4151,13 +4712,19 @@ window.DialogueJournal = (() => {
    label.textContent=row.speaker==='Vitra'?'Vitra（美杜莎）':NarrativeDialogue.speakerName(row,name);
    message.textContent=NarrativeDialogue.format(row);
    const jump=document.createElement('button');jump.type='button';jump.className='journal-jump';
-   const arrow=document.createElement('small');arrow.textContent='跳转 ▸';arrow.setAttribute('aria-hidden','true');
+   const arrow=document.createElement('small');arrow.textContent='继续 ▸';arrow.setAttribute('aria-hidden','true');
    const words=document.createElement('span');words.append(label,document.createTextNode('：'),message);
-   jump.append(words,arrow);jump.title='从这条记录对应的情节开始试玩';
+   jump.append(words,arrow);jump.title='从这条记录继续游戏，替换当前自动进度';
    jump.onclick=()=>JournalReplay.open(rows,index,name,save);
    li.append(jump);list.append(li);
   }
   if(!shown.size){const li=document.createElement('li');li.textContent='还没有剧情记录。';list.append(li)}
+  let note=dialog.querySelector('.journal-resume-notice');
+  if(!note){
+   note=document.createElement('p');note.className='journal-resume-notice';
+   note.textContent='选择对话后将从该处继续，当前自动进度会更新。手动存档保留。';
+   list.before(note);
+  }
   dialog.showModal();dialog.querySelector('button').focus({preventScroll:true});
   scroll.scrollTop=scroll.scrollHeight;
  }
@@ -4188,7 +4755,7 @@ window.ResearchRoom=(()=>{
  const clutterArt=p=>'seaside/clutter-'+(p.art||p.id)+'.png';
  const hatch={x:1190,y:763,w:276,h:123};
  // y 是摆在地面时的上缘。叠在木箱上的物品只抬高箱身的高度，保留箱盖的透视深度。
- // 移到左侧的物件各有固定落点。只需保存已经搬过的 id 即可还原两侧的摆放。
+ // 读档和回访时只画未移走的物品。
  const pieces=[
   {id:'rearcrate',art:'crate',name:'后排木箱',x:1378,y:606,w:179,z:3,lift:143,rest:[188,620]},
   {id:'crate',name:'大木箱',x:1191,y:629,w:210,z:5,lift:165,rest:[402,581]},
@@ -4220,7 +4787,7 @@ window.ResearchRoom=(()=>{
  }
  function decorate(root,clear=false,removed=[]){
   const layer=document.createElement('div');layer.className='still-props';layer.setAttribute('aria-hidden','true');
-  const props=positions(clear?pieces.map(p=>p.id):removed);
+  const props=clear?[]:positions(removed).filter(p=>!removed.includes(p.id));
   if(clear||pieces.every(p=>removed.includes(p.id)))props.push(hatch);
   for(const p of props){
    const el=new Image();el.src=p===hatch?hatchArt:clutterArt(p);el.alt='';el.draggable=false;
@@ -4250,7 +4817,7 @@ window.Chapter2=(()=>{
   diagnosis:[['player','机器在运转时身体就会不稳定，可 Nox 并不害怕。这和 Vitra 的情况不太一样。']],
   missing:[['player','……Nox 去哪里了？','vanish']],
   crossing:[['Nox','抱歉，我又没控制好自己，我又不小心穿墙了……','return'],['Nox','题外话，你们里边那个房间多久没打扫了？全是灰，还有台特别旧的机器。'],['player','啊？我昨天才打扫了啊！'],['Nox','那里特别窄，而且好黑呀！'],['player','现在不是白天吗？怎么会黑，先去隔壁看看吧。']],
-  galleryArrival:[['player','这不是很亮吗？'],['player','难不成是传说中的密室。'],['player','奇怪……这几幅画好像在哪里见过。']],
+  galleryArrival:[['player','这不是很亮吗？'],['player','这几幅画好像可以动……'],['player','难不成是传说中的密室。'],['player','奇怪……这几幅画好像在哪里见过。']],
   labArrival:[['player','这里落了好多灰……桌上放着文件，旁边那台旧机器，好像是药剂分析仪。'],['player','那里有个台灯，说不定还能用。']],
   paperDiscovery:[['player','这两张纸上好像写着些什么东西。']],
   secret:[['player','原来这里真的还有一个房间。']],
@@ -4278,12 +4845,16 @@ window.Chapter2=(()=>{
  async function roomTravel(step){
   if(root.dataset.travelling)return;
   root.dataset.travelling='true';
+  SceneTask.hide();
+  await NarrativeDialogue.hide();
   const artSet=step==='galleryArrival'?[galleryRoom,...art]:ResearchRoom.assets();
   const ready=Promise.all(artSet.map(src=>PixelArt.prepare(src)));
   try{
    await SceneCurtain.cover(async()=>{
     await ready;if(!active)return;
     state.step=step;state.line=0;state.pageId=null;save();render(null,{deferDialogue:true});
+    // Keep the transition opaque until the incoming scene has painted.
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    });
   }finally{delete root.dataset.travelling}
   if(active&&state.step===step)playLines(step,sequences[step]);
@@ -4306,7 +4877,7 @@ window.Chapter2=(()=>{
   const step=state.step;
   queueMicrotask(()=>{
    if(ClinicMap.visiting||RoomExplore.reviewing||step!==state.step||StoryPrompt.active||InventoryUI.readerActive||Dispensary.active)return;
-   SceneTask.show(text);
+   SceneTask.show(text,[],text.includes('打开病历')?{persistent:true,placement:'top'}:{});
   });
  }
  function backdrop(image){
@@ -4334,6 +4905,23 @@ window.Chapter2=(()=>{
   const flight=GameClock.animate(img,frames,{duration,easing:'ease-in-out',fill:'forwards'});
   await flight.finished;img.style.opacity=frames.at(-1).opacity;flight.cancel();
  }
+ // The second thought is unlocked by an intentional interaction, not a timer.
+ function noticeFrames(){
+  const rail=root.querySelector('.painting-rail');
+  rail.classList.add('awaiting-frame');
+  return new Promise(resolve=>{
+   function notice(event){
+    const frame=event.target.closest('.gallery-frame');
+    if(!frame||GameClock.paused||InventoryUI.readerActive||StoryPrompt.active)return;
+    rail.classList.remove('awaiting-frame');
+    frame.classList.add('noticed');
+    for(const type of events)rail.removeEventListener(type,notice);
+    state.noticedFrames=true;save();resolve();
+   }
+   const events=['pointermove','pointerdown','focusin','click'];
+   for(const type of events)rail.addEventListener(type,notice);
+  });
+ }
  function pictureWall(){
   backdrop(galleryRoom);const rail=document.createElement('div');rail.className='painting-rail';
   // 直接预览已开门的场景也要保持解谜后的顺序，不改存档中的排序。
@@ -4355,6 +4943,13 @@ window.Chapter2=(()=>{
  function slidingWall(frames,opened){
   const recess=document.createElement('div');recess.className='secret-recess';
   if(opened)recess.classList.add('opened');
+  recess.innerHTML=`<div class="short-hall" aria-hidden="true"><div class="hall-space">
+    <div class="hall-left"></div><div class="hall-right"></div>
+    <div class="hall-ceiling"></div><div class="hall-floor"></div>
+    <div class="hall-end"><div class="hall-jamb"><div class="lab-door"><i></i></div></div></div>
+   </div></div>`;
+  const glimpse=new Image();glimpse.alt="";glimpse.src=ResearchRoom.assets()[0];
+  recess.querySelector(".hall-jamb").prepend(glimpse);
   for(const column of [0,1]){
    const panel=document.createElement('div');
    panel.className='secret-panel '+(column===0?'hinge-left':'hinge-right');
@@ -4369,6 +4964,20 @@ window.Chapter2=(()=>{
    recess.append(panel);
   }
   return recess;
+ }
+ async function openLabDoor(scene,enter){
+  const door=scene.querySelector('.lab-door');
+  if(!door||matchMedia('(prefers-reduced-motion: reduce)').matches)return enter();
+  if(door.dataset.opening)return;
+  door.dataset.opening='true';
+  const swing=GameClock.animate(door,[{transform:'rotateY(0deg)'},{transform:'rotateY(78deg)'}],
+   {duration:510,easing:'cubic-bezier(.36,.07,.36,1)',fill:'forwards'});
+  try{
+   await swing.finished;
+   if(door.isConnected)enter();
+  }finally{
+   if(door.isConnected)GameClock.setTimeout(()=>{swing.cancel();delete door.dataset.opening},800);
+  }
  }
  function galleryRevisit(){
   return slidingWall(art.map((src,i)=>{
@@ -4389,9 +4998,6 @@ window.Chapter2=(()=>{
   if(GameClock.paused||StoryPrompt.active||NarrativeDialogue.active)return;
   if(state.step==='frames'){
    action('跳过了画框排序小游戏。');state.order=[0,1,2,3];openPassage();
-  }else if(['lamp','papers','record','answers'].includes(state.step)&&!state.recordDone){
-   action('跳过了实验记录辨读小游戏。');
-   state.seenIntro=state.seenLit=state.seenDark=true;state.lit=false;finishRecord();
   }
  }
  function finishRecord(){
@@ -4432,34 +5038,30 @@ window.Chapter2=(()=>{
   await NarrativeDialogue.say({id:'ch2-hint-'+id,speaker:'player',text});
   await NarrativeDialogue.hide();
  }
- function startHints(entries){
-  const version=renderVersion;
-  function arm(i){
-   const [time,text,mental]=entries[i],previous=i?entries[i-1][0]:0;
-   idle((time-previous)*1000,async()=>{
-    if(mental)await thought(state.step+'-'+time,text);else cue(text);
-    if(version===renderVersion&&i+1<entries.length)arm(i+1);
-   });
-  }
-  arm(0);
- }
- function darkReminder(){idle(5000,()=>cue('请尝试打开台灯。'))}
- async function flickerInk(){
-  const ink=root.querySelector('.ink-glyphs');if(!ink)return;
-  ClinicFoley.play('ink-static',.4);
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-   const desk=root.querySelector('.ch2-scenery');
-   if(desk){
-    const base=getComputedStyle(desk).filter;
-    const dim=(base==='none'?'':base+' ')+'brightness(.46)';
-    GameClock.animate(desk,[{filter:base},{filter:dim,offset:.25},{filter:base,offset:.45},{filter:dim,offset:.65},{filter:base}],{duration:440});
+ // A single local ink hint. The room and actual lamp state stay unchanged.
+ async function revealInk(){
+  const sheet=root.querySelector('.desk-document.ink-lit');
+  if(!sheet||state.inkHintShown)return;
+  state.inkHintShown=true;save();
+  const hint=recordPaper('dark');
+  hint.classList.add('desk-document','ink-hint');
+  hint.setAttribute('aria-hidden','true');
+  sheet.after(hint);hint.scrollTop=sheet.scrollTop;
+  const follow=()=>hint.scrollTop=sheet.scrollTop;
+  sheet.addEventListener('scroll',follow);
+  try{
+   const rows=sheet.querySelectorAll('.project-id,.ink-glyphs');
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+    rows.forEach(row=>row.style.opacity='0');
+    await GameClock.wait(1800);
+    rows.forEach(row=>row.style.removeProperty('opacity'));
+   }else{
+    const timing={duration:2450,easing:'ease-in-out'};
+    const fades=[...rows].map(row=>GameClock.animate(row,[{opacity:1},{opacity:0,offset:.14},{opacity:0,offset:.86},{opacity:1}],timing));
+    fades.push(GameClock.animate(hint,[{opacity:0},{opacity:0,offset:.14},{opacity:1,offset:.29},{opacity:1,offset:.71},{opacity:0,offset:.86},{opacity:0}],timing));
+    await Promise.allSettled(fades.map(a=>a.finished));
    }
-  }
-  await GameClock.animate(ink,[{textShadow:'none'},{textShadow:'0 0 .08em #d4d693',color:'#9b9359',offset:.25},{textShadow:'none',offset:.45},{textShadow:'0 0 .06em #c9c289',offset:.65},{textShadow:'none'}],{duration:440}).finished;
- }
- function repeatInk(){
-  const version=renderVersion;if(state.seenDark||!state.lit)return;
-  idle(10000,async()=>{if(version!==renderVersion)return;await flickerInk();await thought('ink-repeat','刚才纸上是不是有什么东西亮了一下？');if(version===renderVersion)repeatInk()},false);
+  }finally{sheet.removeEventListener('scroll',follow);hint.remove()}
  }
  function recordPaper(mode){
   const paper=document.createElement('article');paper.className='lab-paper ink-'+mode;
@@ -4550,7 +5152,7 @@ window.Chapter2=(()=>{
    const duration=2750;
    ClinicFoley.play('wood-door',.82);
    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    const panels=[...door.children];
+    const panels=[...door.querySelectorAll('.secret-panel')];
     // 两块墙板连画在同一条水平轨道上滑动。终点与读档、回看共用。
     await Promise.all(panels.map(panel=>GameClock.animate(panel,[
      {transform:'translateX(0)'},{transform:'translateX(var(--gallery-travel))'}
@@ -4561,7 +5163,12 @@ window.Chapter2=(()=>{
   }
   if(['ink','discovery','solved','galleryArrival','learned'].includes(stage))await GameClock.wait(1850);
   for(;state.line<lines.length;state.line++){
-   const [speaker,text,effect]=lines[state.line];save();if(stage==='galleryArrival'&&state.line===1){await NarrativeDialogue.hide();await GameClock.wait(3000)}
+   const [speaker,text,effect]=lines[state.line];save();
+   if(stage==='galleryArrival'&&state.line===1&&!state.noticedFrames){
+    await NarrativeDialogue.hide();
+    await noticeFrames();
+    if(!active||state.step!==stage)return;
+   }
    if(effect==='sit'){
     const entering=root.querySelector('.ch2-ghost.at-door');
     if(entering)await drift([{opacity:1},{opacity:0,transform:'translate(-8%,2%)'}],360);
@@ -4569,6 +5176,7 @@ window.Chapter2=(()=>{
     await PatientEmotion.nox(seated,text);if(!seated.isConnected)return;
     backdrop(null);
     if(entering)await drift([{opacity:0,transform:'translate(5%,1%)'},{opacity:1,transform:'none'}],480);
+    await machineReaction();
    }
    if(speaker==='Nox'&&effect!=='sit')await PatientEmotion.nox(root.querySelector('.ch2-ghost'),text);
    if(effect==='vanish'){
@@ -4588,11 +5196,11 @@ window.Chapter2=(()=>{
     ClinicFoley.play('sneeze');
    }
 
-   if(effect==='flicker'){await NarrativeDialogue.hide();await GameClock.wait(1200);await flickerInk();await GameClock.wait(650)}
+   if(effect==='flicker'){await NarrativeDialogue.hide();await GameClock.wait(1200);await revealInk();if(!active||state.step!==stage)return;await GameClock.wait(220)}
    await NarrativeDialogue.say({id:'ch2-'+stage+'-'+state.line,speaker,text});
   }
   if(stage==='crossing')await drift([{opacity:1},{opacity:0,transform:'translate(14%,-5%)'}],650);
-  await NarrativeDialogue.hide();if(stage==='arrival')await machineReaction();
+  await NarrativeDialogue.hide();
   if(stage==='treated')action('已保存 Nox 的病历和官方和谐指数。','ch2-nox-filed');
   if(stage==='treated')await GameClock.wait(700);
   if(stage==='solved'&&!state.lit)light();
@@ -4630,8 +5238,11 @@ window.Chapter2=(()=>{
   const seated=['diagnosis','observe','medical','brew','dose','treated','missing'].includes(state.step)&&root.querySelector('.ch2-ghost.seated');
   VisitAppointment.clear();renderVersion++;GameClock.clearTimeout(hintTimer);SceneTask.hide();
   // 对话时保留幽灵节点。开关灯时保留已解码的同一张画和静物，不先闪出空场景。
+  // Keep the open wall and its textures mounted while the last line fades out.
+  const keepWall=state.step==='entrance'&&root.dataset.step==='secret'&&root.querySelector('.secret-recess.opened');
   const lab=roomFor(state.step),keep=seated||(lab&&root.querySelector('.ch2-scenery[data-room="'+lab+'"]'));
-  if(keep){for(const child of Array.from(root.children))if(child!==keep)child.remove()}
+  if(keepWall){keepWall.querySelectorAll("button").forEach(b=>b.disabled=false)}
+  else if(keep){for(const child of Array.from(root.children))if(child!==keep)child.remove()}
   else root.replaceChildren();
   root.className='';root.hidden=false;
   if(state.step==='darkness')state.step='lamp';
@@ -4648,12 +5259,12 @@ window.Chapter2=(()=>{
   if(lab||s==='done')state.mapSeen.lab=true;
   if(!['observe','medical','brew','nextRoom','frames','entrance','lamp','papers','appointment'].includes(s))window.ClinicMap?.hide();
   else window.ClinicMap?.show({current:gallery?'gallery':lab?'lab':'clinic',door:s==='nextRoom',discovered:state.mapSeen});
-  if(gallery)pictureWall();
+  if(gallery){if(!keepWall)pictureWall()}
   else if(lab==='desk'){
    backdrop(overhead);root.classList.toggle('unlit-desk',!state.lit);
   }else if(lab)backdrop(litRoom);else clinicNode(s);
   if(lab==='desk'&&s!=='answers')deskView();
-  if(s==='frames'||(!state.recordDone&&['lamp','papers','record','answers'].includes(s))){
+  if(s==='frames'){
    const skip=tool('跳过小游戏',skipPuzzle);skip.classList.add('game-skip','chapter-puzzle-skip');root.append(skip);
   }
   if(['labArrival','lamp','papers','appointment'].includes(s))point('旧药剂分析仪','lab',inspectOldAnalyzer,false);
@@ -4667,7 +5278,7 @@ window.Chapter2=(()=>{
    },{delayBefore:2400,reveal:'fade'}).then(()=>{if(active&&state.step==='arrival')playLines('arrival',sequences.arrival)});break;
    case 'observe':transition('medical');break;
    case 'medical':
-    idle(2000,()=>cue('点击电脑打开病历，记录本次症状。'));point('打开电脑','computer',()=>ComputerScene.open());break;
+    cue('点击电脑打开病历，记录本次症状。');point('打开电脑','computer',()=>ComputerScene.open());break;
    case 'brew':
     idle(2000,()=>cue('根据本次症状，在配药柜中配制药剂。'));point('打开配药柜','dispensary',()=>Dispensary.open());break;
    case 'dose':break;
@@ -4676,29 +5287,25 @@ window.Chapter2=(()=>{
     idle(8000,()=>cue('前往隔壁房间。'));break;
    case 'frames':
     if(message)ItemNotice.show(message);
-    if(selected!==null)idle(6000,()=>cue('选择想与它交换位置的画作。'));
-    else startHints([[8,'这些画的顺序……好像和诊所历史记录里不太一样。',true],[19,'拖动两幅画可以交换位置。']]);break;
+    break;
    case 'entrance':
-    point('进入隐藏研究室','entrance',()=>{action('穿过画后的暗道，走进了隐藏研究室。');roomTravel('labArrival')},false);
+    point('进入隐藏研究室','entrance',()=>openLabDoor(root,()=>{action('穿过画后的暗道，走进了隐藏研究室。');roomTravel('labArrival')}),false);
     idle(9000,()=>cue('画后露出了一条通道。'));break;
    case 'lamp':
     point('台灯','lamp',()=>{if(!state.lit)light();transition('paperDiscovery')},false);
-    darkReminder();break;
+    break;
    case 'papers':
     point('开关台灯','lamp',()=>{light();backdrop(litRoom)},false);
     point('查看桌上的两张纸','papers',async()=>{
      const v=renderVersion;
      await PixelArt.prepare(overhead,'high');
      if(v!==renderVersion||!active||GameClock.paused)return;
-     state.seenIntro=true;observeInk();action('查看了桌上的实验记录。');transition('ink');
-    },true);idle(5000,()=>cue('点击桌上的纸张，看看上面写了什么。'));break;
+     state.seenIntro=true;observeInk();action('查看了桌上的实验记录。');transition(state.lit?'ink':'discovery');
+    },true);break;
    case 'research':
     idle(2000,()=>thought('research-2','记录旁边还压着一份辅助原料配方。'));
     break;
-   case 'record':
-    if(state.lit&&!state.seenDark)repeatInk();
-    if(state.seenDark&&state.seenLit)startHints([[10,'把明暗两种光线下看到的字迹拼起来，或许就能读懂了。',true]]);
-    break;
+   case 'record':break;
    case 'answers':answers();break;
    case 'formula':break;
    case 'appointment':case 'notice':
@@ -4748,8 +5355,8 @@ window.Chapter2=(()=>{
  window.addEventListener('journal:record',e=>{if(e.detail?.changed!==false)save()});window.addEventListener('pagehide',save);
  window.addEventListener('computer-closed',()=>{if(active&&state.step==='medical'&&state.recorded)transition('diagnosis')});
  function bookmark(){
-  const {step,line,order,lit,seenIntro,seenLit,seenDark,recorded,recordDone,recipes,draftAnswers,dose}=state;
-  return {step,line,order:[...order],lit,seenIntro,seenLit,seenDark,recorded,recordDone,recipes,draftAnswers:[...draftAnswers],dose,mapSeen:{...state.mapSeen}};
+  const {step,line,order,lit,seenIntro,seenLit,seenDark,inkHintShown,recorded,recordDone,recipes,draftAnswers,dose}=state;
+  return {step,line,order:[...order],lit,seenIntro,seenLit,seenDark,inkHintShown,recorded,recordDone,recipes,draftAnswers:[...draftAnswers],dose,mapSeen:{...state.mapSeen}};
  }
  async function revisitThought(row){
   if(NarrativeDialogue.active)return;
@@ -4758,14 +5365,17 @@ window.Chapter2=(()=>{
   await NarrativeDialogue.hide();
   if(state.step==='research'){
    idle(10000,()=>cue('也许该翻看另一张纸了。'));
-  }else if(state.step==='lamp')darkReminder();
+  }
   else if(state.step==='record')render();
  }
  function reopenPainting(name){
   const slot=state.order.indexOf(paintingNames.indexOf(name));if(slot>=0)examine(slot);
  }
  return {labAnalyzer,bookmark,reopenPainting,revisitThought,preview,saved,start,save,report,give,awaitDose:()=>transition('dose'),remix:()=>transition('brew'),
-  galleryRevisit,recordItem,readFormula:()=>InventoryUI.read('辅助原料配方',formulary(),{type:'lab-archive'}),
+  galleryRevisit,openLabDoor,recordItem,readFormula:()=>InventoryUI.read('辅助原料配方',formulary(),{type:'lab-archive'}),
+  get paintings(){return art.map((src,i)=>({src,name:paintingNames[i]}))},
+  get recordAnswers(){return ['Project Zero',fullGoal]},
+  get recordDone(){return state?.recordDone},
   get galleryArt(){return [galleryRoom,...art]},
   clear:()=>{try{StoryStorage.removeItem(key)}catch{}},stop:()=>{active=false;renderVersion++;GameClock.clearTimeout(hintTimer);root.hidden=true;document.body.classList.remove('in-chapter-two')},get active(){return active},get dose(){return state?.dose},get step(){return state?.step}};
 })();
@@ -4836,22 +5446,30 @@ window.ClinicMapArt=(()=>{
  const rooms={
   clinic:room(38,40,336,348,'诊疗室',use('carpet',69,34)+use('cupboard',16,44)+use('cupboard',278,92)+
    use('chair',139,54)+use('table',93,128)+use('monitor',105,140)+use('chair',143,217,.85)+use('flask',24,211)),
-  gallery:room(654,40,336,348,'隔壁房间',[46,111,180,245].map(x=>use('frame',x,30)).join('')+
+  gallery:room(654,40,336,348,'隔壁房间','<g transform="translate(5 294) rotate(-90) scale(.87 1)">'+[40,95,208,263].map(x=>use('frame',x,21)).join('')+
    use('cupboard',20,115)+use('cupboard',270,115)+use('table',93,111)+use('flask',111,125)+
-   use('chair',96,218,.86)+use('chair',190,218,.86)),
-  lab:room(410,40,208,348,'隐藏研究室',use('table',29,50)+use('monitor',42,59)+use('flask',43,165)+use('flask',91,165)+use('flask',139,165)),
+   use('chair',96,218,.86)+use('chair',190,218,.86)+'</g>'),
+  lab:room(374,40,208,348,'隐藏研究室',use('table',29,50)+use('monitor',42,59)+use('flask',43,165)+use('flask',91,165)+use('flask',139,165)),
   basement:room(188,516,652,192,'地下室',use('cupboard',22,38)+use('cupboard',82,38)+use('table',251,30)+use('monitor',265,42)+
    use('cupboard',520,38)+use('cupboard',580,38))
  };
- function stairs(){return '<g aria-label="已发现的入口"><rect x="482" y="274" width="64" height="40" rx="3" fill="#75533d" stroke="#513927" stroke-width="4"/><path d="M495 282h38m-38 10h38m-38 10h38" stroke="#e2b178" stroke-width="4"/></g>'}
+ function stairs(){return '<g aria-label="已发现的入口"><rect x="446" y="274" width="64" height="40" rx="3" fill="#75533d" stroke="#513927" stroke-width="4"/><path d="M459 282h38m-38 10h38m-38 10h38" stroke="#e2b178" stroke-width="4"/></g>'}
  const door=x=>`<path d="M${x-30} 389h60" stroke="#eac798" stroke-width="19"/><path d="M${x-31} 380v20m62-20v20" stroke="#73452e" stroke-width="6"/>`;
  const corridor=seen=>seen.gallery?'<path d="M206 396V452H822V396" fill="none" stroke="#805737" stroke-width="29" stroke-linejoin="round"/><path d="M206 396V452H822V396" fill="none" stroke="#e8bd86" stroke-width="21" stroke-linejoin="round"/>':'';
- const connection=()=>'<path d="M514 393V510" stroke="#f6e7c9" stroke-width="16"/><path d="M514 399V508" stroke="#973e34" stroke-width="6" stroke-dasharray="8 7"/><path d="M499 492l15 16 15-16" stroke="#973e34" stroke-width="6" fill="none"/>';
+ // Open both facing walls at the gap between the two pairs of paintings.
+ const passage=`<g pointer-events="none">
+  <path d="M576 169H661V237H576Z" fill="#815338"/>
+  <path d="M575 176H662V230H575Z" fill="#e8bd86"/>
+  <path d="M590 177V229M608 177V229M628 177V229M646 177V229" stroke="#bd895b" stroke-width="2"/>
+  <path d="M579 180H658" stroke="#ffdda3" stroke-width="4"/>
+  <path d="M582 168V184M582 222V238M654 168V184M654 222V238" stroke="#694532" stroke-width="7"/>
+ </g>`;
+ const connection=()=>'<path d="M478 393V510" stroke="#f6e7c9" stroke-width="16"/><path d="M478 399V508" stroke="#973e34" stroke-width="6" stroke-dasharray="8 7"/><path d="M463 492l15 16 15-16" stroke="#973e34" stroke-width="6" fill="none"/>';
  function marker(room){
-  const [x,y]={clinic:[206,414],gallery:[822,414],lab:[514,414],basement:[154,623]}[room];
+  const [x,y]={clinic:[206,414],gallery:[822,414],lab:[478,414],basement:[154,623]}[room];
   return `<g class="map-position" transform="translate(${x} ${y})" pointer-events="none"><path d="M0 20 Q-23 -2 -23 -14a23 23 0 1 1 46 0 Q23 -2 0 20" fill="#ac4339" stroke="#fff1c9" stroke-width="5"/><path d="M-12 -14H12M0 -26V-2" stroke="#fff0cf" stroke-width="6"/></g>`;
  }
- return {defs,rooms,stairs,door,corridor,connection,marker};
+ return {defs,rooms,stairs,door,corridor,passage,connection,marker};
 })();
 ;
 /* clinic-map.js */
@@ -4934,7 +5552,7 @@ window.ClinicMap=(()=>{
   const rooms=['clinic','gallery','lab','basement'].filter(id=>seen[id]);
   let drawing=art.defs+art.corridor(seen);
   for(const room of rooms){drawing+=`<g class="map-room${room===here?' current-room':''}" role="button" tabindex="0" data-room="${room}" aria-label="${names[room]}${room===here?'，当前位置':'，已探索'}" aria-current="${room===here?'location':'false'}">${art.rooms[room]}${room==='lab'&&routes.stairs?art.stairs():''}</g>`}
-  drawing+=art.door(206)+(seen.gallery?art.door(822):'')+(seen.lab?art.door(514):'');
+  drawing+=art.door(206)+(seen.gallery?art.door(822):'')+(seen.lab&&seen.gallery?art.passage:'')+(seen.lab&&(routes.stairs||seen.basement)?art.door(478):'');
   if(seen.basement)drawing+=art.connection();drawing+=art.marker(here);
   modal.innerHTML='<i class="map-corner corner-nw" aria-hidden="true"></i><i class="map-corner corner-ne" aria-hidden="true"></i><i class="map-corner corner-sw" aria-hidden="true"></i><i class="map-corner corner-se" aria-hidden="true"></i><header class="map-heading"><div><small>能力调适诊所</small><h1 id="clinic-map-title">诊所平面图</h1></div><button type="button" class="ch2-button map-close" aria-label="关闭地图">返回</button></header><div class="clinic-floorplan"><svg xmlns="http://www.w3.org/2000/svg" viewBox="'+vb+'" aria-label="已探索房间与通道">'+drawing+'</svg></div><footer><span class="map-current"><i aria-hidden="true">◆</i> 当前位置 · '+names[here]+'</span><span>点击房间前往 · 仅显示已探索区域</span></footer>';
   modal.querySelector('.map-close').onclick=close;
@@ -4962,7 +5580,7 @@ window.OldAnalyzerUI=(()=>{
   shell.querySelector('h1').textContent=deviceName;
   shell.querySelector('.terminal-body').setAttribute('aria-label',title);
   const add=(text,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=()=>{if(!GameClock.paused&&!NarrativeDialogue.active)fn()};shell.querySelector('nav').append(b)};
-  if(home)add('主面板',home);if(close)add('关闭设备',close);
+  if(home&&view!=='oldHome')add('返回主面板',home);if(close)add('关闭设备',close);
   return shell;
  }
  function module({type,title,description,locked=false,onClick}){const b=document.createElement('button');b.type='button';b.className='instrument-module';b.dataset.module=type;b.disabled=locked;b.innerHTML=icon(type)+'<strong></strong><small></small>';b.querySelector('strong').textContent=title;b.querySelector('small').textContent=description;b.onclick=onClick;return b}
@@ -4995,7 +5613,10 @@ window.MachineActivity=(()=>{
   if(kind==='printer')ClinicAudio.printer();else ClinicAudio.analyzer();
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   // 机械声让身体短暂摇摆。独立的 rotate 不抢占悬浮、穿墙或淡出的属性。
-  const reaction=GameClock.animate(img,[{rotate:'0deg'},{rotate:'-2deg'},{rotate:'1.6deg'},{rotate:'-.8deg'},{rotate:'0deg'}],{duration:950,easing:'ease-in-out'});
+  const alpha=Number(getComputedStyle(img).opacity);
+  const reaction=GameClock.animate(img,[1,.24,.92,.48,1,.16,.8,1].map((value,i)=>({
+   opacity:alpha*value,translate:(i===1?'-4px':i===3?'3px':i===5?'-2px':'0')+' 0'
+  })),{duration:1160,easing:'ease-in-out'});
   try{await reaction.finished}catch{}finally{reaction.cancel()}
  }
  return {react};
@@ -5173,20 +5794,52 @@ window.Chapter4Endings=(()=>{
   const label=document.createElement('span');label.className='ending-seal';label.setAttribute('aria-label','未解锁');
   label.append(emblem(8),'？？？');el.append(label);
  }
- function open(){
-  const bank=read(),page=document.createElement('article');page.className='c4-ending-book';
+ // Preview variants use the same treatment rules as a completed game.
+ function previewBank(){
+  const bank={achievements:{selfHealer:true}};
+  // Number of stable doses, or -1 for a final permanent treatment.
+  for(const [v,n] of [[4,4],[2,2],[0,4],[4,0],[0,0],[-1,4],[4,-1],[-1,-1]]){
+   const records=Array.from({length:8},(_,i)=>{
+    const round=i+1,count=round%2?v:n,stable=Math.ceil(round/2)<=count;
+    const ids=round>=7?FinalTreatment.sets[round][count<0?2:stable?0:1]:
+     [stable?1:2,...(round<3?[round===1?3:8]:ThirdChapterConfig[round].aux)];
+    const formula=ids.map(id=>({id,ml:FinalTreatment.doses[id]}));
+    return {round,patient:round%2?'Vitra':'Nox',medicine:stable?'stabilizer':'suppressant',formula};
+   });
+   const result=FinalTreatment.endings(records),entry={records,result};
+   for(const who of ['vitra','nox','career']){
+    const id=idFor(who,result);
+    (bank[id]??={versions:{}}).versions[version(id,entry)]??=entry;
+   }
+  }
+  return bank;
+ }
+ function preview(){
+  const bank=previewBank(),query=new URLSearchParams(location.search),id=query.get('ending');
+  if(!entries.some(e=>e[0]===id))return open(bank);
+  const options=Object.values(bank[id].versions);
+  const entry=options[Number(query.get('variant'))]||options[0];
+  const step=id.startsWith('vitra')?'endVitra':id.startsWith('nox')?'endNox':id==='career-bad'?'inherit':'newClinic';
+  return Chapter3.start({checkpoint:{step:'c4-'+step,chapter4:true,round:8,extended:true,dialogueMoved:true,previewEnding:true,records:entry.records,endings:entry.result}});
+ }
+ function open(previews=null){
+  const bank=previews||read(),page=document.createElement('article');page.className='c4-ending-book';
   const button=(label,onClick)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=onClick;return b};
   function catalog(){
    page.classList.add("catalog");page.replaceChildren();
    const h=document.createElement('h1');
-   h.textContent='结局回顾　'+entries.filter(([id])=>Object.keys(variants(bank[id],id)).length).length+' / 7';page.append(h);
+   h.textContent=previews?'结局预览':'结局回顾　'+entries.filter(([id])=>Object.keys(variants(bank[id],id)).length).length+' / 7';page.append(h);
    let category;
    for(const [index,[id,who,title]] of entries.entries()){
     if(category!==who){const heading=document.createElement('h2');heading.textContent=category=who;page.append(heading)}
+    const launch=(index,item)=>{
+     if(!previews)return play(id,title,item);
+     location.assign('?mode=explore&demo=endings&ending='+id+'&variant='+index);
+    };
     const saved=Object.entries(variants(bank[id],id)),b=button(saved.length?title:'',()=>{
-     if(saved.length===1){play(id,title,saved[0][1]);return}
+     if(saved.length===1){launch(0,saved[0][1]);return}
      page.classList.remove("catalog");page.replaceChildren();const h=document.createElement('h2');h.textContent=title;page.append(h);
-     for(const [label,item] of saved)page.append(button(label.replace('使用 239','使用永久调适').replace('239 永久调适','永久调适'),()=>play(id,title,item)));
+     for(const [index,[label,item]] of saved.entries())page.append(button(label.replace('使用 239','使用永久调适').replace('239 永久调适','永久调适'),()=>launch(index,item)));
      page.append(button('返回',catalog));
     });
     b.disabled=!saved.length;
@@ -5201,7 +5854,7 @@ window.Chapter4Endings=(()=>{
   }
   catalog();InventoryUI.read('结局回顾',page);
  }
- return {open,record,merge,achieved,goodCount,achievement,description};
+ return {open:()=>open(),preview,record,merge,achieved,goodCount,achievement,description};
 })();
 ;
 /* chapter4.js */
@@ -5245,13 +5898,21 @@ window.Chapter4=(()=>{
  function memoryShot(root){
   const shot=document.createElement('div');shot.className='c4-memory-shot';
   const frame=document.createElement('div');frame.className='c4-memory-frame';frame.setAttribute('aria-hidden','true');
+  // One tiny, repeating emulsion layer for the whole reel, independent of the stills.
+  const tile=document.createElement('canvas');tile.width=192;tile.height=144;
+  const grain=tile.getContext('2d');
+  for(let i=0;i<2800;i++){
+   grain.fillStyle=i%2?'#fff1':'#0002';
+   grain.fillRect(Math.random()*192,Math.random()*144,i%63?1:3,1);
+  }
+  const dust=document.createElement('i');dust.style.backgroundImage='url('+tile.toDataURL()+')';
+  frame.append(dust);
   root.append(shot,frame);return shot;
  }
- function memoryCut(shot){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  // The next shot appears beneath a fading curtain. Let the gate shift as the picture becomes visible.
-  const delay=document.querySelector('#scene-curtain').hidden?0:420;
-  GameClock.animate(shot,[{translate:'0 0'},{translate:'-3px 2px',offset:.2},{translate:'2px -1px',offset:.48},{translate:'0 0'}],{duration:240,delay,easing:'ease-out'});
+ function memoryCut(shot,duration=175){
+  HorrorScore.cue('reel');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return Promise.resolve();
+  return GameClock.animate(shot,[{opacity:0},{opacity:1}],{duration,easing:'ease-out'}).finished.catch(()=>{});
  }
  function compareSheets(left,right){
   const spread=document.createElement('div');spread.className='c4-comparison';
@@ -5266,7 +5927,7 @@ window.Chapter4=(()=>{
  function labelSymbols(){return [2,3,9].map(n=>RegisterScene.symbolMarkup(MedicineRegisterData.rows[n-1])).join('')}
  function sampleCard(){
   const card=document.createElement('figure');card.className='c4-sample';
-  const bottle=new Image();bottle.src=bottleArt;bottle.alt='零号历史留样，竖立的琥珀色短玻璃瓶，瓶口塞着软木塞，瓶身裹着微微落灰的旧纸签';const label=document.createElement('span');label.className='case-marks';
+  const bottle=new Image();bottle.fetchPriority='high';bottle.decoding='sync';bottle.src=bottleArt;bottle.alt='零号历史留样，直立的琥珀色玻璃瓶，瓶口塞着软木塞，瓶身横贴着微微落灰的旧纸签';const label=document.createElement('span');label.className='case-marks';
   label.innerHTML=labelSymbols();
   card.append(bottle,label);
   return card;
@@ -5295,34 +5956,204 @@ window.Chapter4=(()=>{
   const lens=document.createElement('div');
   lens.className='terminal-approach';lens.dataset.distance=distance;
   lens.classList.toggle('terminal-powered',powered);
-  lens.setAttribute('aria-hidden','true');root.prepend(lens);
+  lens.setAttribute('aria-hidden' ,'true');root.prepend(lens);
   return lens;
  }
- function welcomeScreen(root,later,finish){
-  const screen=document.createElement('div');screen.className='c4-welcome';
-  screen.innerHTML='<svg viewBox="0 0 1000 400" preserveAspectRatio="none" role="img" aria-label="欢迎回家"><text x="500" y="341" text-anchor="middle" textLength="950" lengthAdjust="spacingAndGlyphs"></text></svg>';
-  const text=screen.querySelector('text');
-  const letters=Array.from('欢迎回家',letter=>{
-   const span=document.createElementNS(text.namespaceURI,'tspan');
-   span.textContent=letter;span.style.opacity='0';text.append(span);return span;
-  });
-  root.append(screen);
-  // Syllable onsets in terminal-welcome.wav, following the introductory “通过验证”.
-  const cues=[1.28,1.49,1.70,1.94],duration=3.51;
-  const voice=TerminalVoice.play('welcome');
-  let shown=0;
-  function sync(){
-   const time=voice.currentTime;
-   while(shown<cues.length&&time>=cues[shown])letters[shown++].style.opacity='1';
-   if(voice.ended){finish();return}
-   if(voice.error||voice.paused){
-    // Keep the same cutscene timing when the browser cannot play the recording.
-    for(let i=shown;i<cues.length;i++)later((cues[i]-time)*1000,()=>{letters[i].style.opacity='1'});
-    later(Math.max(0,duration-time)*1000,finish);return;
-   }
-   later(25,sync);
+ // Synthesized in the existing audio graph. No permission or media input.
+ function terminalHit(kind){
+  if(kind!=='memory')HorrorScore.cue('impact');
+  const ctx=ClinicAudio.context,level=ChapterAudio.level('sfx');
+  if(!ctx||ctx.state!=='running'||!level)return;
+  const sharp=kind==='red',echo=kind==='memory',rate=ctx.sampleRate;
+  const buffer=ctx.createBuffer(1,rate*(sharp?.42:.86),rate),data=buffer.getChannelData(0);
+  let phase=0,noise=0;
+  for(let i=0;i<data.length;i++){
+   const t=i/rate,r=Math.random()*2-1;
+   noise+=.18*(r-noise);
+   phase+=2*Math.PI*(sharp?730+1520*Math.exp(-20*t)+90*Math.sin(97*t):46+175*Math.exp(-30*t))/rate;
+   const metal=Math.sin(phase)+.42*Math.sin(phase*1.519)+.24*Math.sin(phase*3.11);
+   data[i]=Math.min(1,t*700)*(.62*Math.tanh(metal*(sharp?1:2.7))*Math.exp(-(sharp?15:7)*t)
+     +.36*r*Math.exp(-58*t)+noise*Math.exp(-6*t));
   }
-  later(25,sync);
+  const src=ctx.createBufferSource(),gain=ctx.createGain();
+  src.buffer=buffer;src.playbackRate.value=echo?.72:1;
+  gain.gain.value=level*(echo?.34:sharp?.43:.66);
+  src.connect(gain).connect(ctx.destination);src.start();
+ }
+ // Count visible frames, not wall time. A blocked frame must not consume the
+ // rest of the buildup, and a hidden tab must never advance to the reveal.
+ function terminalTimeline(root,element,initial,paint,done){
+  let last=null,time=initial,frame,stopped=false;
+  function resume(){last=null}
+  function cleanup(){
+   if(stopped)return;
+   stopped=true;cancelAnimationFrame(frame);observer.disconnect();
+   document.removeEventListener('visibilitychange',resume);
+   window.removeEventListener('game:pause',resume);
+   element.removeEventListener('close',cleanup);
+   if(element.classList.contains('c4-signal'))ChapterMusic.terminalCut(false);
+  }
+  function detached(){
+   if(root.hidden||!element.isConnected||!element.open){cleanup();return true}
+   return false;
+  }
+  function tick(now){
+   if(stopped||detached())return;
+   if(document.hidden||GameClock.paused)last=null;
+   else{
+    if(last!==null)time+=Math.min(50,Math.max(0,now-last));
+    last=now;
+    if(paint(time)){cleanup();done();return}
+   }
+   frame=requestAnimationFrame(tick);
+  }
+  const observer=new MutationObserver(detached);
+  observer.observe(root,{childList:true,attributes:true,attributeFilter:['hidden']});
+  document.addEventListener('visibilitychange',resume);
+  window.addEventListener('game:pause',resume);
+  element.addEventListener('close',cleanup,{once:true});
+  frame=requestAnimationFrame(tick);
+ }
+ const refusalStall=1750;
+ function welcomeScreen(root,finish,refused){
+  const dialog=document.createElement('dialog'),canvas=document.createElement('canvas');
+  dialog.className='c4-signal';dialog.setAttribute('aria-label','身份验证');
+  dialog.oncancel=e=>e.preventDefault();
+  dialog.append(canvas);root.append(dialog);dialog.showModal();
+  ChapterMusic.terminalCut(true);
+  const c=canvas.getContext('2d',{alpha:false}),random=Math.random;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // All offsets include the time spent in the unresponsive dialog.
+  const wallStart=refusalStall+950,wallEnd=wallStart+3000;
+  const gateAt=wallEnd+450,welcomeDuration=3000;
+  let hit=refused?Infinity:1800,confirmed=false;
+  function showConsent(){
+   const gate=document.createElement('button');
+   gate.type='button';gate.className='c4-force-consent';
+   gate.innerHTML='<span>同意</span>'+
+    '<svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">'+
+    '<path d="M10 7V3M5 9L2 6M15 9L18 6"/>'+
+    '<path fill="#240003" d="M8 21V10h4v4h4v1h4v2h4v9l-3 4H11l-8-9 2-2 3 2zM12 14v4m4-3v4m4-2v3"/></svg>';
+   gate.onkeydown=e=>{if(e.repeat)e.preventDefault()};
+   gate.onclick=()=>{
+    if(GameClock.paused||confirmed||!dialog.open)return;
+    confirmed=true;gate.remove();draw(0);
+   };
+   dialog.append(gate);gate.focus({preventScroll:true});
+   terminalHit('consent');
+  }
+  const initial=refused?refusalStall:0;
+  let struck=false,rising=false;
+  let w,h,wall,signal,hero,count;
+  const consent='同意';
+  const moving=[];
+  const typeface='"Songti SC","STSong","SimSun",serif';
+  const layer=()=>{const a=document.createElement('canvas');a.width=w;a.height=h;return a.getContext('2d')};
+  function compose(){
+   const scale=Math.min(1.5,1440/Math.max(innerWidth,innerHeight));
+   w=canvas.width=Math.round(innerWidth*scale);h=canvas.height=Math.round(innerHeight*scale);
+   signal=layer();hero=layer();
+   if(refused){wall=layer();count=0;moving.length=0}
+   const rows=w<h?['欢迎','回家']:['欢迎回家'];
+   hero.font='900 200px '+typeface;
+   const m=hero.measureText(rows[0]),height=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;
+   const gap=height*1.03;
+   hero.translate(w/2,h/2);
+   hero.scale(w*.946/m.width,Math.min(h*.84,w*(rows.length===1?.47:1.75))/(height+gap*(rows.length-1)));
+   hero.fillStyle=hero.strokeStyle='#ff151d';hero.lineWidth=2;hero.lineJoin='round';
+   hero.shadowColor='#ff0015';hero.shadowBlur=13;
+   rows.forEach((text,i)=>{
+    const y=m.actualBoundingBoxAscent-height/2+(i-(rows.length-1)/2)*gap;
+    hero.strokeText(text,-m.width/2,y);hero.fillText(text,-m.width/2,y);
+   });
+  }
+  function stamp(ctx,word,jump){
+   const {x,y,size,angle,color,vertical}=word;
+   ctx.save();ctx.translate(x+jump*size,y);ctx.rotate(angle);
+   ctx.font='bold '+size+'px '+typeface;
+   ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';
+   for(let i=0;i<consent.length;i++){
+    const d=(i-.5)*size*.98;
+    const slip=size*(word.slips[i]+(word.split===i?jump*.78:0));
+    ctx.fillText(consent[i],vertical?slip:d,vertical?d:slip);
+   }
+   ctx.restore();
+  }
+  function infect(t){
+   const word={
+    x:count<=3?w*(.22+.56*random()):random()*w,
+    y:count<=3?h*(.20+.6*random()):random()*h,
+    size:Math.round(Math.min(w,h)*(count<=6?.083+.036*random():.034+.105*random()**2)),
+    vertical:random()<.26,angle:(random()-.5)*(random()<.74?.68:2.25),
+    color:['#980109','#f61213','#c50913','#ff2821','#71000a'][Math.floor(random()*5)],
+    slips:Array.from({length:consent.length},()=>random()*.15-.075),next:t+random()*140,jump:0
+   };
+   // Bake the older impressions into the wall. Only the newest clusters twitch.
+   if(reduced||random()<.52)stamp(wall,word,0);
+   else{
+    if(moving.length>=46)stamp(wall,moving.shift(),0);
+    moving.push(word);
+   }
+  }
+  function letterWall(t){
+   const progress=Math.min(1,(t-wallStart)/(wallEnd-wallStart));
+   const density=Math.min(2,Math.max(1,Math.max(w/h,h/w)/1.78));
+   const target=Math.ceil((1+22*progress+470*progress**2.4)*density);
+   while(count<target){infect(t);count++}
+   signal.drawImage(wall.canvas,0,0);
+   for(const word of moving){
+    if(progress>.23&&t>=word.next){
+     word.jump=word.jump?0:(random()-.5)*(1.1+progress);
+     word.split=Math.floor(random()*consent.length);
+     word.next=t+(word.jump?23+random()*55:50+random()*210);
+    }
+    stamp(signal,word,word.jump);
+   }
+  }
+  function draw(t){
+   c.fillStyle='#000';c.fillRect(0,0,w,h);
+   const impact=t>=hit&&t<hit+welcomeDuration,age=t-hit;
+   const wallVisible=refused&&!confirmed&&t>=wallStart&&t<gateAt;
+   if(wallVisible&&!rising){rising=true;HorrorScore.cue('rise')}
+   if(!wallVisible&&!impact)return;
+   signal.fillStyle='#000';signal.fillRect(0,0,w,h);
+   if(wallVisible)letterWall(t);
+   else{
+    const zoom=reduced?1:age<20?.56:age<47?.88:age<92?1.055:1;
+    const kick=reduced?0:Math.max(0,1-age/240);
+    signal.save();signal.translate(w*(.5+kick*(random()-.5)*.052),h*(.5+kick*(random()-.5)*.055));
+    signal.scale(zoom,zoom);
+    if(!reduced&&age<135){
+     signal.shadowColor='#823259';signal.shadowOffsetX=w*.009*kick;
+    }
+    signal.globalAlpha=1;signal.drawImage(hero.canvas,-w/2,-h/2);signal.restore();
+   }
+   c.drawImage(signal.canvas,0,0);
+   if(!reduced&&(impact?age<210:t>wallStart+700)){
+    for(let i=0;i<(impact?6:15);i++){
+     const y=random()*h,bh=1+random()*h*.023,dx=(random()-.5)*w*(impact?.055:.13);
+     c.drawImage(signal.canvas,0,y,w,bh,dx,y,w,bh);
+    }
+   }
+   c.fillStyle='#0002';for(let y=0;y<h;y+=4)c.fillRect(0,y,w,1);
+  }
+  let vw=innerWidth,vh=innerHeight;
+  compose();draw(initial);
+  terminalTimeline(root,dialog,initial,t=>{
+   if(vw!==innerWidth||vh!==innerHeight){vw=innerWidth;vh=innerHeight;compose()}
+   // Continue jitter and tearing at full density right up to the forced choice.
+   if(refused&&t>=gateAt&&!confirmed){
+    if(!dialog.querySelector('.c4-force-consent'))showConsent();
+    return false;
+   }
+   if(confirmed&&hit===Infinity)hit=t+1050;
+   const onset=!struck&&t>=hit;
+   if(onset){
+    struck=true;dialog.setAttribute('aria-label','欢迎回家');terminalHit('red');
+   }
+   draw(onset?hit:t);
+   return t>=hit+welcomeDuration+1750;
+  },finish);
  }
  const frames=[
   ['seaside/memory-1.png','我曾经也住在歪歪镇。那时候，我每天和街上的怪物们一起玩。'],
@@ -5333,13 +6164,13 @@ window.Chapter4=(()=>{
   ['seaside/memory-6.png','他们把我带进地下实验室，反复检查我的能力有没有恢复。后来我在镜子里，已经看不到原来那对尖牙了。'],
   ['seaside/memory-7.png','能力永久抑制成功。人类化改造完成。开始清除原始记忆。']
  ];
- const newClinic='seaside/independent-home.png',trialTown='seaside/town.png';
+ const newClinic='seaside/independent-home.png',trialTown='seaside/trial-town.png';
  const childPhoto=()=>GameState.flags.pharmacistGender==='female'?'seaside/child-f.png':'seaside/child-m.png';
  const adultPhoto=()=>GameState.flags.pharmacistGender==='female'?'seaside/pharmacist-female.png':'seaside/pharmacist-male.png';
  function warmNext(s){
   switch(s){
-   case 'title':case 'enter':case 'case':PixelArt.warm('seaside/folio.png');break;
-   case 'earlyPage':case 'sample':case 'samplePickup':PixelArt.warm(bottleArt);break;
+   case 'title':case 'enter':case 'case':PixelArt.warm('seaside/folio.png',bottleArt);break;
+   case 'earlyPage':case 'sample':case 'samplePickup':PixelArt.prepare(bottleArt,'high');break;
    case 'identityForm':case 'badge':PixelArt.warm('seaside/staff.png',adultPhoto());break;
    case 'welcome':case 'desktop':PixelArt.warm(childPhoto(),adultPhoto(),'seaside/page.png');break;
    case 'faces':PixelArt.warm('seaside/page.png',frames[0][0]);break;
@@ -5415,7 +6246,7 @@ window.Chapter4=(()=>{
    case 'testOld':case 'testNew':{
     const key=s==='testOld'?'old':'modern';
     const pending=showPage(analysisPanel(key));
-    later(2500,()=>{pending.remove();showPage(sheet(key),button('收起',()=>{
+    later(2500,()=>{HorrorScore.cue('clue');pending.remove();showPage(sheet(key),button('收起',()=>{
      if(!state.zeroTests.includes(key))state.zeroTests.push(key);
      keep(key,'tests');
     }))});break;
@@ -5449,6 +6280,7 @@ window.Chapter4=(()=>{
     dossier(root,sheet('identity'));
     const thought={id:'ch3-'+state.round+'-c4-badge-0',speaker:'player',text:'（这不是我们诊所的工作人员编号吗？）'};
     NarrativeDialogue.hold(thought,{repeat:true});
+    HorrorScore.react(thought.id);
     DialogueJournal.record(thought);
     break;
    }
@@ -5495,34 +6327,46 @@ window.Chapter4=(()=>{
    }
    case 'permission':{
     terminalView(root,'near',true);
-    const field=document.createElement('div');field.className='c4-pressure';field.setAttribute('aria-hidden','true');root.append(field);
+    TerminalVoice.stop();
     const box=document.createElement('dialog');box.className='c4-camera';box.setAttribute('aria-labelledby','camera-title');
-    box.innerHTML='<header><span class="camera-window-icon" aria-hidden="true"></span>oddlynormal·见怪不怪</header><div class="camera-request"><span class="camera-device" aria-hidden="true"></span><div><h1 id="camera-title">oddlynormal·见怪不怪 正在申请访问你的摄像头</h1><p>用于终端身份识别。</p></div></div><nav></nav>';
-    let accepted=false;
-    const yes=button('同意',()=>{
-     if(accepted)return;accepted=true;
-     if(box.open)box.close();
-     state.cameraAllowed=true;to('welcome');
-    },'camera-allow');
-    const no=button('拒绝',deny,'camera-refuse');
-    function impression(){
-     const word=document.createElement('span');word.textContent='同意';
-     word.style.cssText='left:'+Math.random()*94+'%;top:'+Math.random()*93+'%;font-size:'+(3+Math.random()*10)+'vmin';
-     if(field.childElementCount>=48)field.firstChild.remove();field.append(word);
+    box.innerHTML='<header><span class="camera-window-icon" aria-hidden="true"></span>见怪不怪</header><div class="camera-request"><span class="camera-device" aria-hidden="true"></span><h1 id="camera-title">见怪不怪正在访问你的摄像头</h1></div><nav></nav>';
+    box.oncancel=e=>e.preventDefault();
+    const yes=button('同意',()=>choose(true),'camera-allow');
+    const no=button('拒绝',()=>choose(false),'camera-refuse');
+    // Only a final choice commits the branch. Keep unfinished attempts on a checkpoint.
+    let attempts=[1,2,3].includes(state.cameraAttempts)?state.cameraAttempts:0;
+    box.dataset.attempts=attempts;
+    function commit(allow){
+     yes.disabled=no.disabled=true;
+     state.cameraAllowed=allow;state.cameraDenied=!allow;
+     delete state.cameraAttempts;
+     box.close();to('welcome');
     }
-    function deny(){
+    function choose(allow){
+     if(!box.open||yes.disabled||GameClock.paused)return;
+     if(allow){commit(true);return}
      if(no.disabled)return;
-     no.disabled=true;state.cameraDenied=true;field.classList.add('denied');
-     box.close();root.append(yes);box.remove();yes.classList.add('c4-demand');yes.focus();save();
-     for(let i=0;i<6;i++)impression();
-     function repeat(){if(!field.isConnected)return;impression();later(180,repeat)}
-     later(180,repeat);
+     const final=attempts===3;
+     no.disabled=true;
+     yes.disabled=final;
+     box.classList.add('stalled');
+     box.setAttribute('aria-busy','true');
+     const wait=final?refusalStall:800+attempts*220;
+     terminalTimeline(root,box,0,t=>t>=wait,()=>{
+      if(final){commit(false);return}
+      state.cameraAttempts=++attempts;
+      box.dataset.attempts=attempts;
+      box.classList.remove('stalled');
+      box.removeAttribute('aria-busy');
+      no.disabled=false;
+      no.focus({preventScroll:true});
+      save();
+     });
     }
-    box.querySelector('nav').append(yes,no);root.append(box);box.show();yes.focus();
-    if(state.cameraDenied)deny();break;
+    box.querySelector('nav').append(yes,no);root.append(box);box.showModal();yes.focus();break;
    }
    case 'scan':to('welcome');break;
-   case 'welcome':welcomeScreen(root,later,()=>to('desktop'));break;
+   case 'welcome':welcomeScreen(root,()=>to('desktop'),state.cameraDenied&&!state.cameraAllowed);break;
    case 'desktop':{
     const lens=terminalView(root,'desktop',true);
     lens.removeAttribute('aria-hidden');
@@ -5541,42 +6385,51 @@ window.Chapter4=(()=>{
     desktop.append(wrap);lens.append(desktop);Promise.all([...wrap.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))).then(()=>{if(state.step==='c4-faces')speak([['player','（！！！）'],['player','（怎么可能……这个人是我……吗？？）']],'evidenceFlash')});break}
    case 'evidenceFlash':{
     const shot=memoryShot(root),flash=document.createElement('div');flash.className='c4-flashback';shot.append(flash);
-    const cut=content=>{flash.replaceChildren(content);memoryCut(shot)};
+    const cut=content=>{flash.classList.remove('sealed');flash.replaceChildren(content);memoryCut(shot)};
     const photo=(src,alt)=>{const img=new Image();img.src=src;img.alt=alt;return img};
     const marks=paper('<h1>最终治疗</h1>'+treatment239);
     const pair=document.createElement('div');pair.className='c4-comparison';pair.append(sheet('modern'),sheet('old'));
     const child=photo(childPhoto(),'零号童年档案照');
     const stamp=document.createElement('b');stamp.textContent='变成人类';
-    cut(marks);
-    later(740,()=>cut(photo('seaside/page.png','旧指南')));
+    const guide=photo('seaside/page.png','旧指南'),adult=photo(adultPhoto(),'当前工作人员照片');
+    adult.className='c4-flash-present';
+    for(const img of [guide,child,adult,...pair.querySelectorAll('img')])img.decode().catch(()=>{});
+    PixelArt.prepare(frames[0][0],'low');
+    terminalHit('memory');cut(marks);
+    later(740,()=>cut(guide));
     later(1480,()=>cut(pair));
     later(2320,()=>cut(sheet('zero')));
     later(3100,()=>cut(child));
-    later(3600,()=>flash.append(stamp));
-    later(4470,()=>{const adult=photo(adultPhoto(),'当前工作人员照片');adult.className='c4-flash-present';cut(adult)});
+    later(3560,()=>{terminalHit('memory');flash.append(stamp)});
+    later(4050,()=>flash.classList.add('sealed'));
+    later(4470,()=>cut(adult));
     later(5500,async()=>{
      await PixelArt.prepare(frames[0][0]);
      if(shot.isConnected&&state.step==='c4-evidenceFlash')to('memory');
     });break;
    }
    case 'memory':{
-    const i=state.memoryIndex||0;
-    if(i>=frames.length){state.memoryIndex=0;to('realization');break}
-    const [src,text]=frames[i];bg(src);root.dataset.memoryFrame=i;
-    const shot=memoryShot(root),ready=PixelArt.prepare(src);
-    const nextReady=PixelArt.prepare(frames[i+1]?.[0]||art,'low');
-    const entry={id:'ch3-'+state.round+'-c4-memory-'+i,speaker:i===6?'电脑记录':'回忆',text};
+    const shot=memoryShot(root);
+    const current=()=>shot.isConnected&&state.step==='c4-memory';
+    const prepare=i=>{
+     const img=new Image();img.alt='';img.decoding='async';img.src=frames[i][0];
+     return img.decode().then(()=>img,()=>null);
+    };
     (async()=>{
-     const current=()=>shot.isConnected&&state.step==='c4-memory';
-     await ready;if(!current())return;
-     memoryCut(shot);
-     await NarrativeDialogue.say(entry);if(!current())return;
+     let i=state.memoryIndex||0,ready=i<frames.length&&prepare(i);
+     for(;i<frames.length;i++){
+      const img=await ready;if(!current())return;
+      ready=i+1<frames.length&&prepare(i+1);
+      state.memoryIndex=i;root.dataset.memoryFrame=i;save();
+      if(img){
+       const previous=shot.lastElementChild;shot.append(img);
+       await memoryCut(img,340);previous?.remove();if(!current())return;
+      }
+      await NarrativeDialogue.say({id:'ch3-'+state.round+'-c4-memory-'+i,speaker:i===6?'电脑记录':'回忆',text:frames[i][1]});
+      if(!current())return;
+     }
      await NarrativeDialogue.hide();if(!current())return;
-     // 慢网和快速点按时，等下张画面解码后再揭幕。
-     await SceneCurtain.cover(async()=>{
-      await nextReady;if(!current())return;
-      state.memoryIndex=i+1;to('memory');
-     });
+     state.memoryIndex=0;to('realization');
     })();break;
    }
    case 'realization':{
@@ -5584,8 +6437,23 @@ window.Chapter4=(()=>{
     speak([['player','（我原来是只怪物。他们把我的能力和记忆消除了，把我登记成新的身份……然后让我用同样的方法治疗其他怪物。）'],['player','（他们重开这家诊所，是想让同样的事情发生在更多怪物身上。）'],['player','……'],['player','（我该怎么办？）']],'tomorrow');break;
    }
    case 'tomorrow':SceneCurtain.title('第二天',()=>{}).then(()=>to('arrivalThought'));break;
-   case 'arrivalThought':speak([['player','（有人来复诊了……我先去工作吧……）']],'returnAppointment');break;
-   case 'returnAppointment':VisitAppointment.deliver(7,()=>nextVisit(7));break;
+   case 'arrivalThought':to('returnAppointment');break;
+   case 'returnAppointment':{
+    const reaction=[['player','（有人来复诊了……我先去工作吧……）']];
+    let accepted=false;
+    const react=()=>{
+     if(state.arrivalThoughtSeen)return;
+     state.arrivalThoughtSeen=true;save();
+     a.linesInline(reaction,()=>{if(accepted)nextVisit(7)});
+    };
+    VisitAppointment.deliver(7,()=>{
+     accepted=true;
+     if(state.arrivalThoughtSeen)nextVisit(7);
+     else later(400,react);
+    });
+    if(!state.arrivalThoughtSeen)a.idle(1050,react);
+    break;
+   }
    case 'lastAppointment':VisitAppointment.deliver(8,()=>nextVisit(8));break;
    case 'doseReport':ComputerScene.open('report');break;
    case 'visitsComplete':SceneCurtain.title('几天后',()=>{},{reveal:'fade'}).then(()=>to('endVitra'));break;
@@ -5603,7 +6471,8 @@ window.Chapter4=(()=>{
     const name=vitra?'Vitra':'Nox',outcome=end[who],good=outcome==='recovered';
     const title=vitra?(good?'完好无损':'最安全的员工'):(good?'自由穿行':'请走正门');
     async function proceed(){
-     await departPatient();await SceneCurtain.title(name+' · '+title,()=>{},{reveal:'fade'});
+     await departPatient();HorrorScore.cue(good?'ending':'dread');await SceneCurtain.title(name+' · '+title,()=>{},{reveal:'fade'});
+     if(state.previewEnding&&GameState.mode==='explore'){location.replace('?mode=explore&demo=endings');return}
      Chapter4Endings.record(who,end);
      if(inHistoryReplay&&state.replayEnding===who)JournalReplay.exit();else to(vitra?'endNox':'career');
     }
@@ -5628,7 +6497,19 @@ window.Chapter4=(()=>{
     speak([['player','以前他们决定了我的一切，一直在操控我……'],['player','但现在，我可以自己决定要不要继续留在这里。']],'personnel');break;
    }
    case 'personnel':{
-    const manage=paper('<h1>工作人员管理系统</h1><p>工作人员编号　STIN20213303</p>');
+    const manage=paper(`<header><span>能力调适诊所　／　人事管理</span><span>离职申请</span></header>
+     <h1>辞职申请书</h1>
+     <div class="resign-staff"><img alt="工作人员证件照"><dl>
+      <div><dt>申请人</dt><dd class="staff-name"></dd></div>
+      <div><dt>工作编号</dt><dd>STIN20213303</dd></div>
+      <div><dt>现任岗位</dt><dd>药剂师</dd></div>
+     </dl></div>
+     <p>医疗管理部门：</p>
+     <p>经慎重考虑，我决定辞去能力调适诊所药剂师一职。今后，我希望由自己决定如何行医，也希望患者能自己选择接受怎样的治疗。</p>
+     <p>离岗前，我会逐一核对在诊患者的病历、处方和复诊安排，清点药剂与留样，按规定办理工作交接。恳请批准。</p>
+     <footer>申请人　<span class="staff-name"></span></footer>`,'resignation');
+    manage.querySelector('img').src=adultPhoto();
+    manage.querySelectorAll('.staff-name').forEach(el=>el.textContent=GameState.pharmacistName||'药剂师');
     showPage(manage,button('提交辞职申请',async()=>{
      if(manage.dataset.submitted)return;manage.dataset.submitted='true';
      if(!inHistoryReplay){state.resigned=true;save()}
@@ -5647,8 +6528,7 @@ window.Chapter4=(()=>{
    }
    case 'trialSign':{
     bg(trialTown);
-    const sign=document.createElement('div');sign.className='c4-shop-sign';sign.innerHTML='<h1>怪物能力诊所</h1><p>试营业中</p>';root.append(sign);
-    later(2600,()=>to('final'));break;
+    later(4900,()=>to('final'));break;
    }
    case 'inherit':SceneCurtain.title('几周后',()=>{},{reveal:'fade'}).then(()=>to('investigation'));break;
    case 'investigation':
@@ -5662,14 +6542,25 @@ window.Chapter4=(()=>{
     const trial=!state.legacyCareer&&end.career==='new'&&!Chapter4Endings.goodCount(end);
     const title=end.career==='revoked'?'零号的继承者':trial?'试营业':'新的开始';
     const card=document.createElement('div');card.className='c4-credits';
-    card.innerHTML='<p>'+(trial?'特殊结局':'结局')+'</p><h1>'+title+'</h1>';root.append(card);
-    later(2400,()=>{
+    card.dataset.career=end.career;
+    const backdrop=new Image();backdrop.className='ending-scene';backdrop.alt='';
+    backdrop.src=end.career==='revoked'?art:newClinic;
+    root.append(backdrop);
+    card.innerHTML='<p>'+(trial?'特殊结局':'结局')+'</p><h1>'+title+'</h1>';
+    const outcomes=document.createElement('div');outcomes.className='ending-outcomes';
+    for(const [key,name,good,bad] of [['vitra','Vitra','完好无损','最安全的员工'],['nox','Nox','自由穿行','请走正门']]){
+     const item=document.createElement('span');
+     item.textContent=name+' · '+(end[key]==='recovered'?good:bad);outcomes.append(item);
+    }
+    card.append(outcomes);root.append(card);HorrorScore.cue(end.career==='revoked'?'erase':'ending');
+    later(9200,()=>{
+     const preview=GameState.mode==='explore'&&['trial','endings'].includes(new URLSearchParams(location.search).get('demo'));
      if(inHistoryReplay){JournalReplay.exit();return}
-     const finish=()=>{if(Chapter4Endings.record('career',end))location.reload()};
-     if(!trial||Chapter4Endings.achieved()){finish();return}
+     const finish=()=>{if(preview){location.replace('?mode=explore&demo=endings');return}if(Chapter4Endings.record('career',end))location.reload()};
+     if(!trial||(!preview&&Chapter4Endings.achieved())){finish();return}
      const reward=button('',finish,'c4-reward');
      reward.innerHTML='<span>隐藏成就已解锁</span><strong>'+Chapter4Endings.achievement+'</strong><span>'+Chapter4Endings.description+'</span>';
-     root.append(reward);reward.focus();
+     card.hidden=true;root.append(reward);HorrorScore.cue('done');reward.focus();
     });break;
    }
   }
@@ -5723,7 +6614,26 @@ window.Chapter3=(()=>{
  function cancel(){version++;for(const t of timers)GameClock.clearTimeout(t);timers=[];root.querySelectorAll('button').forEach(b=>b.disabled=true)}
  function later(ms,fn){const v=version;const id=GameClock.setTimeout(()=>{timers=timers.filter(t=>t!==id);if(active&&v===version)fn()},ms);timers.push(id)}
  function idle(ms,fn){const v=version;let t=0;const tick=()=>{if(v!==version)return;if(!document.hidden&&!ClinicMap.active&&!ClinicMap.visiting&&!RoomExplore.reviewing&&!GameClock.paused&&!NarrativeDialogue.active&&!InventoryUI.active&&!InventoryUI.readerActive&&!ComputerScene.active&&!Dispensary.active&&!StoryPrompt.active)t+=250;if(t>=ms)fn();else later(250,tick)};later(250,tick)}
- function go(step,line=0){cancel();state.step=step;state.line=line;save();render()}
+ function go(step,line=0){
+  const change=()=>{cancel();state.step=step;state.line=line;save();render()};
+  if(step!=='c4-final'&&step!=='c4-trialSign'){change();return}
+  if(document.querySelector('.ending-curtain'))return;
+  const v=version,veil=document.createElement('dialog');
+  veil.className='ending-curtain';veil.setAttribute('aria-label','结局转场');
+  veil.oncancel=e=>e.preventDefault();document.body.append(veil);veil.showModal();
+  const fade=async(from,to,ms)=>{
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    await GameClock.animate(veil,[{opacity:from},{opacity:to}],{duration:ms,easing:'ease-in-out'}).finished;
+   veil.style.opacity=to;
+  };
+  (async()=>{
+   try{
+    await fade(0,1,1150);
+    if(!active||v!==version)return;
+    change();await GameClock.wait(420);await fade(1,0,1200);
+   }finally{veil.remove()}
+  })();
+ }
  function button(text,fn,cls='ch2-button'){const b=document.createElement('button');b.type='button';b.textContent=text;b.className=cls;b.onclick=()=>{if(!GameClock.paused&&!busy&&!NarrativeDialogue.active)fn()};return b}
  function point(text,id,fn,glow=true){
   const b=button('',fn,'ch3-point'+(glow?' marked':''));
@@ -5734,7 +6644,7 @@ window.Chapter3=(()=>{
  function labPoint(name,open,glow=true){
   return point(name,'lab',open,glow);
  }
- function hint(text){SceneTask.show(text)}
+ function hint(text){SceneTask.show(text,[],text.includes('打开病历')?{persistent:true,placement:'top'}:{})}
  function bg(src){root.style.setProperty('--third-art',src?'url("'+src+'")':'none');root.classList.toggle('has-scenery',!!src);root.classList.toggle('research-lamp-on',src===floorArt)}
  function actions(...buttons){const nav=document.createElement('nav');nav.className='ch3-actions';nav.append(...buttons);root.append(nav);return nav}
  function paper(html,cls=''){const p=document.createElement('article');p.className='ch3-paper '+cls;p.innerHTML=html;return p}
@@ -5752,8 +6662,9 @@ window.Chapter3=(()=>{
   if(state.step==='complete'){state.step='c4-title';state.chapter4=true;state.dialogueMoved=true}
   state.records=state.records.map(r=>Object.freeze({...r,formula:Object.freeze((r.formula||[]).map(x=>Object.freeze({...x})))}));
   if(!inHistoryReplay&&checkpoint){
-   if(state.step==='c4-permission')state.cameraDenied=false;
-   if(state.step==='c4-welcome'||state.step==='c4-scan')state.step='c4-desktop';
+   // An interrupted terminal choice must not skip straight to the archive.
+   if(state.step==='c4-welcome'||state.step==='c4-scan')state.step='c4-permission';
+   if(state.step==='c4-permission'){state.cameraDenied=false;state.cameraAllowed=false}
   }
   if(origin?.dose&&!record(2))state.records.push(origin.dose);
   if(checkpoint?.first&&!GameState.sample)GameState.recordFirstDose(checkpoint.first);
@@ -5927,8 +6838,8 @@ window.Chapter3=(()=>{
   switch(s){
    case 'title':SceneCurtain.title('第三章',()=>{state.step='arrival';state.line=0;save();return render({deferArrival:true})}).then(()=>{if(active&&state.step==='arrival')lines(intro(),state.round===5?'medical':'observe')});break;
    case 'arrival':if(deferArrival){busy=true;return patientReady}lines(intro(),state.round===5?'medical':'observe');break;
-   case 'observe':if(state.round===4){point('查看 Nox 的伤口','wound',()=>WoundView.open(()=>go('medical')),true);idle(2200,()=>hint('点击 Nox 身体右下方的伤口，放大查看。'))}else{point('打开电脑','computer',()=>ComputerScene.open());idle(2200,()=>hint('点击电脑，记录本次症状。'))}break;
-   case 'medical':point('打开电脑','computer',()=>ComputerScene.open());idle(2200,()=>hint('点击电脑，记录本次症状。'));break;
+   case 'observe':if(state.round===4){point('查看 Nox 的伤口','wound',()=>WoundView.open(()=>go('medical')),true);idle(2200,()=>hint('点击 Nox 身体右下方的伤口，放大查看。'))}else{point('打开电脑','computer',()=>ComputerScene.open());hint('点击电脑打开病历，记录本次症状。')}break;
+   case 'medical':point('打开电脑','computer',()=>ComputerScene.open());hint('点击电脑打开病历，记录本次症状。');break;
    case 'brew':point('打开配药柜','dispensary',()=>Dispensary.open());point('查看电脑病历','computer',()=>ComputerScene.open(),false);idle(2200,()=>hint('根据病症和药剂手册，在配药柜中完成配药。'));break;
    case 'dose':break;
    case 'treated':{
@@ -5978,15 +6889,16 @@ window.Chapter3=(()=>{
    case 'vitraAppointment':VisitAppointment.deliver(5,()=>nextVisit(5));break;
    case 'appointment':VisitAppointment.deliver(6,()=>nextVisit(6));break;
    case 'mail':
+    point('打开电脑查看新邮件','computer',()=>ComputerScene.open('home'));
     VisitAppointment.notify('permanent',permanentMail(),()=>{state.mailRead=true;go('mailThought')});
     break;
    case 'mailThought':lines([['player','重新启用？也就是说，这种治疗方法以前就已经使用过了？'],['player','之前发现的零号计划，研究目标也是消除怪物能力……这两件事会不会有什么联系？']],'archiveMap');break;
-   case 'archiveMap':bg(null);map('archiveLab');hint('点击左上角地图，前往隐藏研究室查阅历史实验记录。');break;
+   case 'archiveMap':bg(null);point('打开电脑查看邮件','computer',()=>ComputerScene.open('home'),false);map('archiveLab');hint('点击左上角地图，前往隐藏研究室查阅历史实验记录。');break;
    case 'archiveLab':ClinicMap.show({...mapOptions('lab'),travel:()=>go('archiveLab'),back:()=>go('archiveMap')});labPoint('查看旧分析仪历史记录',()=>go('oldHome'));break;
    case 'archives':{const b=computerWindow('历史研究档案');for(const [name,moved] of [['01　能力控制治疗',false],['02　抑制药剂反应记录',false],['03　Project Zero',true],['04　治疗对象病历',true]])b.append(button(name+'　'+(moved?'原始档案已转移':'已归档'),()=>{if(moved){state.triedArchive=true;go('transferred')}else ItemNotice.show('已归档')}));b.append(button('设备维护与档案转移记录',()=>go('transferRecord')));break}
-   case 'transferred':{const b=computerWindow('原始档案已转移');b.innerHTML='<p>原始档案已转移至封存区，本设备无法读取。</p>';b.append(button('设备维护与档案转移记录',()=>go('transferRecord')));if(!state.transferThought){state.transferThought=true;linesInline([['player','为什么这两份档案被转移了？哪有还有封存区？']],()=>idle(10000,()=>linesInline([['player','既然档案被转移过，应该会留下相关记录吧。']])))}else idle(10000,()=>linesInline([['player','既然档案被转移过，应该会留下相关记录吧。']]));break}
-   case 'transferRecord':{const b=computerWindow('设备维护与档案转移记录');b.innerHTML='<p>研究项目终止后，Project Zero的原始数据及病历已停止电子调阅，相关纸质档案仍保存在本研究室的地下诊疗室。</p><p>如需查阅原始资料，请在本设备中申请调阅。</p>';b.append(button('申请调阅',()=>{if(!state.extended)return;state.permission=true;go('permission')}));linesInline([['player','这里居然还有一个地下空间……那些被封存的实验记录肯定就在那里了吧。']]);break}
-   case 'permission':{const b=computerWindow('调阅申请已确认');b.innerHTML='<p>地下通道正在开启……</p>';ClinicFoley.play('reel',.38);later(700,()=>ClinicFoley.play('wood-door',.75));later(1600,()=>{b.innerHTML='<p>地下通道已开启，通行权限正常。</p>';b.append(button('关闭旧分析仪',()=>go('floor')));linesInline([['player','什么声音？']])});break}
+   case 'transferred':{const b=computerWindow('原始档案已转移');b.innerHTML='<p>原始档案已转移至封存区，本设备无法读取。</p>';b.append(button('设备维护与档案转移记录',()=>go('transferRecord')),button('返回历史研究档案',()=>go('archives')));if(!state.transferThought){state.transferThought=true;linesInline([['player','为什么这两份档案被转移了？哪有还有封存区？']],()=>idle(10000,()=>linesInline([['player','既然档案被转移过，应该会留下相关记录吧。']])))}else idle(10000,()=>linesInline([['player','既然档案被转移过，应该会留下相关记录吧。']]));break}
+   case 'transferRecord':{const b=computerWindow('设备维护与档案转移记录');b.innerHTML='<p>研究项目终止后，Project Zero的原始数据及病历已停止电子调阅，相关纸质档案仍保存在本研究室的地下诊疗室。</p><p>如需查阅原始资料，请在本设备中申请调阅。</p>';b.append(button('返回历史研究档案',()=>go('archives')),button('申请调阅',()=>{if(!state.extended)return;state.permission=true;go('permission')}));linesInline([['player','这里居然还有一个地下空间……那些被封存的实验记录肯定就在那里了吧。']]);break}
+   case 'permission':{const b=computerWindow('调阅申请已确认');b.innerHTML='<p>地下通道正在开启……</p>';ClinicFoley.play('reel',.38);later(700,()=>ClinicFoley.play('wood-door',.75));later(1600,()=>{b.innerHTML='<p>地下通道已开启，通行权限正常。</p>';linesInline([['player','什么声音？']],()=>hint('点击右上角「关闭设备」，查看声音传来的地方。'))});break}
    case 'floor':floorPuzzle();break;
    case 'passageStatus':{const b=computerWindow('通道状态');b.innerHTML='<p>地下通道已开启，通行权限正常。</p>';b.append(button('返回研究室',()=>go('floor')));linesInline([['player','入口已经打开了，通行权限也没有问题……']]);break}
 
@@ -6018,42 +6930,35 @@ window.Chapter3=(()=>{
    el.append(img);root.append(el);
   }
   sprite(entrance,hatchArt);ResearchRoom.place(entrance,hatch);
-  entrance.hidden=!cleared();
+  // 门板从开始就在杂物下方。移开杂物只解锁交互，不改变门板的外观。
+  entrance.inert=!cleared();
   function overlap(){
    const a=card.getBoundingClientRect(),b=entrance.getBoundingClientRect();
    // 只挡住门框边缘时允许进入，挂号单本身的透明留白也不拦截入口。
    const x=b.left+.50*b.width,y=b.top+.54*b.height;
    return x>a.left&&x<a.right&&y>a.top&&y<a.bottom;
   }
-  function settle(lifting,carry,snap=false){
+  function settle(lifting,snap=false){
    const arranged=ResearchRoom.positions(lifting?[...state.removed,lifting]:state.removed,raise);
    for(const p of arranged){
     if(lifting===p.id)continue;
-    const el=nodes.get(p.id),before={left:el.style.left,top:el.style.top};
+    const el=nodes.get(p.id);
+    if(state.removed.includes(p.id)){el.hidden=true;el.disabled=true;el.style.display='none';continue}
+    const before={left:el.style.left,top:el.style.top};
     ResearchRoom.place(el,p);
-    if(state.removed.includes(p.id)&&!el.disabled){
-     el.disabled=true;el.dataset.landed=p.id;delete el.dataset.clutter;
-     el.setAttribute('aria-label','已移开的'+p.name);
-    }
     const after={left:el.style.left,top:el.style.top};
     if(snap||!before.left||reduced.matches||(before.left===after.left&&before.top===after.top))continue;
     for(const a of el.getAnimations())a.cancel();
-    if(carry===p.id){
-     // 搬至左侧空地，落在桌脚或手推车前，不让物件突然消失。
-     const y=Math.max(1,Math.min(parseFloat(before.top),parseFloat(after.top))-8);
-     GameClock.animate(el,[{...before,zIndex:16},{top:y+'%',zIndex:16,offset:.36},{...after,zIndex:p.z}],{duration:480,easing:'ease-in-out'});
-    }else{
-     // 下层木箱被抽走时，上层物品一起落到下一个支撑面。
-     GameClock.animate(el,[before,after],{duration:210,easing:'ease-in'});
-    }
+    // 下层木箱被抽走时，上层物品一起落到下一个支撑面。
+    GameClock.animate(el,[before,after],{duration:210,easing:'ease-in'});
    }
   }
   function movePiece(id){
    if(!ready||state.removed.includes(id))return;
-   state.removed.push(id);settle(null,id);save();
+   state.removed.push(id);settle();save();
    if(!cleared())return;
-   entrance.hidden=false;
-   if(!reduced.matches)GameClock.animate(entrance,[{clipPath:'inset(0 0 99% 0)'},{clipPath:'inset(0)'}],{duration:450,easing:'ease-in-out'});
+   HorrorScore.cue('hatch');
+   entrance.inert=false;
   }
   const clamp=(v,max)=>Math.max(0,Math.min(v,max));
   // 初次出现与停留时使用同一张标准挂号单。只在特殊画幅露出整个入口时补足遮挡。
@@ -6072,7 +6977,7 @@ window.Chapter3=(()=>{
    origin={view,left:c.left-view.left,top:c.top-view.top,width:c.width,height:c.height};
    // 矮屏时只给未移走的杂物留抓取空间，入口和对白框仍在原位。
    const nextRaise=clamp(721-(c.top-r.top)*941/r.height,160);
-   if(!grabbed&&raise!==nextRaise){raise=nextRaise;settle(null,null,true)}
+   if(!grabbed&&raise!==nextRaise){raise=nextRaise;settle(null,true)}
    const saved=state.dialoguePosition;
    if(saved)placeCard(saved[0]*view.width,saved[1]*view.height);
    else placeCard(origin.left,Math.min(origin.top,r.top-view.top+r.height*(hatch.y+hatch.h*.55)/941));
@@ -6106,7 +7011,9 @@ window.Chapter3=(()=>{
     const dropped=e.type==='pointerup'&&!GameClock.paused;
     if(id){
      const travel=Math.hypot(e.clientX-g.x,e.clientY-g.y);
-     if(dropped&&travel>=Math.max(12,el.offsetWidth*.35))movePiece(id);
+     const rect=el.getBoundingClientRect(),margin=Math.max(28,Math.min(innerWidth,innerHeight)*.08);
+     const edge=rect.left<=margin||rect.right>=innerWidth-margin||rect.top<=margin||rect.bottom>=innerHeight-margin;
+     if(dropped&&travel>10&&edge)movePiece(id);
      else settle();
     }else if(dropped){state.dialoguePosition=g.position;save()}else layout();
    };
@@ -6120,7 +7027,7 @@ window.Chapter3=(()=>{
   settle();
   function keepThought(){
    if(floorVersion!==version)return;
-   NarrativeDialogue.hold({id:'ch3-floor-note-0',speaker:'player',text:'入口应该就在这些杂物下面。先把挡路的东西搬开吧……'});
+   NarrativeDialogue.hold({id:'ch3-floor-note-0',speaker:'player',text:'把挡路的杂物拖到画面边缘，找出下面的入口。'});
    card.dataset.kind='speech';card.dataset.floorPuzzle='true';card.tabIndex=0;
    ready=true;layout();drag(card);
    card.onkeydown=e=>{
@@ -6140,7 +7047,7 @@ window.Chapter3=(()=>{
   labPoint('确认地下通道状态',()=>go('passageStatus'),false);
   if(!state.floorIntroduced){
    state.floorIntroduced=true;save();
-   linesInline([['player','入口应该就在这些杂物下面。先把挡路的东西搬开吧……']],keepThought,{keep:true});
+   linesInline([['player','把挡路的杂物拖到画面边缘，找出下面的入口。']],keepThought,{keep:true});
    layout();
   }else keepThought();
  }
@@ -6216,19 +7123,23 @@ window.VisitAppointment=(()=>{
    else ItemNotice.show('暂时没有新邮件。');
    return;
   }
+  ComputerScene.openLetter(takeLetter());
+  window.dispatchEvent(new Event('statechange'));
+ }
+ function takeLetter(){
   const message=pending;
   ItemNotice.dismissMail();
   const {id,title,sender,subject,html}=message;
+  if(id.startsWith('visit-'))GameState.flags.lastVisitLetter=id;
   lastLetter={id,title,sender,subject,html};GameState.flags.lastReadLetter=id;sync();
-  ComputerScene.openLetter({...message,accept(){
+  return {...message,accept(){
    if(message!==pending)return;
    clear();message.accept();
-  }});
-  window.dispatchEvent(new Event('statechange'));
+  }};
  }
  function notify(id,letter,accept,action='继续'){
   pending={id,...letter,accept,action};sync();PixelArt.prepare('seaside/monitor.png','low');
-  if(icon.classList.contains('unread')){ClinicAudio.mail();ItemNotice.show('收到一封新邮件。')}
+  if(icon.classList.contains('unread')){ClinicAudio.mail();ItemNotice.show((id.startsWith('visit-')?letter.subject.split(' · ')[0]+' 复诊预约　':'')+'收到一封新邮件。')}
  }
  function appointment(round){
   const {name:patient,kind}=ThirdChapterVisits[round],visit=kind.split('·').at(-1).trim();
@@ -6238,12 +7149,27 @@ window.VisitAppointment=(()=>{
    '<dl class="mail-visit"><div><dt>患者</dt><dd>'+patient+'</dd></div><div><dt>就诊日期</dt><dd>'+date+'</dd></div><div><dt>预约时间</dt><dd>'+time+'</dd></div></dl>'
   };
  }
+ // Only an outstanding invitation carries the live, single-use consultation action.
+ const awaitingVisit=()=>pending?.id.startsWith('visit-')===true;
+ function desktopVisit(){
+  if(awaitingVisit()){
+   const letter=takeLetter();
+   window.dispatchEvent(new Event('statechange'));
+   return letter;
+  }
+  const id=GameState.flags.lastVisitLetter||GameState.flags.lastReadLetter;
+  if(/^visit-[3-8]$/.test(id))return {...appointment(Number(id.slice(6))),action:'返回'};
+ }
  function deliver(round,accept){
   notify('visit-'+round,appointment(round),accept,'准备接诊');
  }
  icon.onclick=open;
  window.addEventListener('chapter:stage',sync);window.addEventListener('computer-mail-opened',sync);sync();
- return {deliver,notify,clear,open};
+ return {deliver,notify,clear,open,desktopVisit,
+  get awaitingVisit(){return awaitingVisit()},
+  get hasVisit(){return awaitingVisit()||/^visit-[3-8]$/.test(GameState.flags.lastVisitLetter||GameState.flags.lastReadLetter)},
+  get unreadVisit(){return awaitingVisit()&&pending.id!==GameState.flags.lastReadLetter},
+  permanent:()=>pending?.id==='permanent'?takeLetter():null};
 })();
 window.PatientEmotion=(()=>{
  // 按剧本中两条初诊用药分支、后续问诊和各处方的患者台词顺序排练。
@@ -6851,7 +7777,7 @@ window.GameSaves=(()=>{
   const back=target();if(!back||back.disabled||back.hidden)return;
   let blank=false;
   if($('#register-scene:not([hidden])'))blank=!!e.target.closest('#register-scene')&&!e.target.closest('.register-paper');
-  else if($('#dispensary:not([hidden])'))blank=e.target.matches('#dispensary,.bench-layout');
+  else if($('#dispensary:not([hidden])'))return; // 配药柜只能主动返回，空白处不触发退出。
   else if($('#cabinet-scene:not([hidden])')){const r=$('.cabinet-frame').getBoundingClientRect(),x=(e.clientX-r.left)/r.width;blank=e.target.matches('#cabinet-scene,.cabinet-frame,#cabinet-view')&&(x<.18||x>.84)}
   else if($('#chapter-two:not([hidden])'))blank=e.target.matches('#chapter-two,.ch2-overlay,.ch2-paper-overlay');
   else blank=e.target.matches('#modal[open],#dialogue-journal[open],#history-player[open],#title-screen.title-subpage');
@@ -6865,7 +7791,7 @@ window.GameSaves=(()=>{
 // It never owns input, awards inventory, or advances a story step.
 (()=>{
  const cue=document.createElement('aside');cue.id='recipe-cue';cue.popover='manual';cue.setAttribute('aria-hidden','true');cue.dataset.noSnapshot='';
- cue.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#38282c" d="M10 2h4v4h4v4h4v4h-4v4h-4v4h-4v-6H0V8h10z"/><path fill="#b28a55" d="M12 4h2v4h4v4h2v2h-4v4h-4v-4H2v-4h10z"/><path fill="#f5dfac" d="M12 6h2v4h4v2h-6V10H2v2h10z"/></svg>';
+ cue.innerHTML='<svg viewBox="0 0 42 32" aria-hidden="true" fill="#ffe2a0" stroke="#71462d" stroke-width="2" stroke-linejoin="round"><path d="M2 19Q13 12 26 13L23 4Q31 6 40 17Q31 27 21 29L26 20Q16 17 3 23Z"/><path d="M9 18Q21 14 32 17" fill="none" stroke="#fff4cf" stroke-linecap="round"/></svg>';
  document.body.append(cue);let pending=false,observedTarget=null;
  const layoutObserver=new ResizeObserver(()=>request());
  function update(){
@@ -6909,6 +7835,129 @@ window.GameSaves=(()=>{
   });
 })();
 ;
+/* puzzle-help.js */
+// Keep the answers separate from the playable controls, even while reading a saved game.
+(() => {
+ if(inHistoryReplay)return;
+ const button=document.createElement('button');
+ button.id='puzzle-help';button.type='button';button.hidden=true;
+ button.setAttribute('aria-label','查看解谜教程');button.setAttribute('aria-haspopup','dialog');
+ button.innerHTML='?<span role="status" hidden>暂时没思路？点这里查看解谜教程。</span>';
+ const tip=button.querySelector('span');
+ document.querySelector('#game-menu .menu-heading').prepend(button);
+
+ function page(title,diagram,copy,turn=''){
+  const sheet=document.createElement('article');
+  sheet.className='puzzle-sheet';
+  sheet.innerHTML='<small>解谜教程'+(turn?'　·　'+(turn==='next'?'1 / 2':'2 / 2'):'')+'</small>'+
+   '<h2 id="craft-tutorial-title">'+title+'</h2><div class="puzzle-diagram">'+diagram+'</div>'+
+   '<p>'+copy+'</p><nav>'+(turn==='back'?'<button data-guide-page="0">上一页</button>':'')+
+   '<button data-guide-close>返回解谜</button>'+(turn==='next'?'<button data-guide-page="1">下一页 · 查看答案</button>':'')+'</nav>';
+  return sheet;
+ }
+ function lockGuide(){
+  const code=CabinetPuzzle.combination();
+  const sheet=page('档案柜密码','', '把中间一排调到 <strong>'+code.join(' ')+'</strong>，再点「开锁」。');
+  sheet.classList.add('lock-guide');
+  const lock=document.querySelector('#lock-wheels').cloneNode(true);
+  lock.removeAttribute('id');lock.className='pixel-lock';lock.removeAttribute('style');lock.hidden=false;
+  lock.querySelectorAll('button').forEach(b=>b.remove());
+  lock.querySelectorAll('.number-strip').forEach((strip,i)=>{
+   strip.style.transform='translateY(-20%)';
+   strip.replaceChildren(...[-2,-1,0,1,2].map(offset=>{
+    const n=document.createElement('span');n.textContent=(code[i]+offset+10)%10;return n;
+   }));
+  });
+  sheet.querySelector('.puzzle-diagram').append(lock);
+  return [sheet];
+ }
+ function galleryGuide(){
+  return [page('画框的顺序','<div class="guide-frames">'+Chapter2.paintings.map(({src,name},i)=>
+   '<figure><img alt="'+name+'" src="'+src+'"><figcaption>'+(i+1)+' · '+name+'</figcaption></figure>').join('')+'</div>',
+   '从左到右按上图排列。拖动两幅画交换位置，也可以点开一幅画，选「移动这幅画」，再点另一幅。')];
+ }
+ function lampGuide(){
+  const [project,goal]=Chapter2.recordAnswers;
+  return [page('拼出实验记录','<div class="guide-ink">'+['开灯','关灯','合起来'].map((label,i)=>
+   '<figure><b>'+goal[0]+'</b><figcaption>'+label+'</figcaption></figure>').join('')+'</div>',
+   '打开台灯，点桌上的纸。再点台灯切换明暗，把同一位置的两半笔画拼起来。两种光线都看过后，点「整理记录」。','next'),
+   page('完整记录','<dl class="guide-record"><dt>研究项目</dt><dd>'+project+'</dd><dt>研究目标变更记录</dt><dd>'+goal+'</dd></dl>',
+   '回到「整理记录」，把上面两行分别填入对应的空格，再提交核对。','back')];
+ }
+ function floorGuide(){
+  const sheet=page('找出地下室入口','<div class="guide-floor"><figure><div></div><figcaption>移开杂物</figcaption></figure><figure><div></div><figcaption>露出入口</figcaption></figure></div>',
+   '把右边的六件杂物逐件拖到画面边缘再松手。按住下方的药剂师对话框往上拖，让出右下角，再点地板上的入口。');
+  sheet.querySelectorAll('.guide-floor figure>div').forEach((crop,i)=>{
+   const room=document.createElement('div');room.style.backgroundImage='url("'+ResearchRoom.floorArt+'")';
+   ResearchRoom.decorate(room,!!i);crop.append(room);
+  });
+  return [sheet];
+ }
+ function badgeGuide(){
+  return [page('核对工作人员编号','<div class="guide-badge"><img src="seaside/staff.png" alt="工作证"><div>工作编号<strong>STIN20213303</strong></div></div>',
+   '点左下角的背包，打开「工作证」。把证上的工作编号和身份转换记录里的工作人员编号逐位对照。')];
+ }
+ const guides={lock:lockGuide,frames:galleryGuide,lamp:lampGuide,floor:floorGuide,badge:badgeGuide};
+ function current(){
+  if(CabinetScene.active&&CabinetScene.view==='lock'&&GameState.flags.reportCollected&&!GameState.flags.cabinetUnlocked)return 'lock';
+  if(Chapter2.active){
+   if(Chapter2.step==='frames')return 'frames';
+   if(!Chapter2.recordDone&&['lamp','papers','paperDiscovery','ink','record','discovery','answers'].includes(Chapter2.step))return 'lamp';
+  }
+  if(Chapter3.active){
+   if(Chapter3.step==='floor')return 'floor';
+   if(Chapter3.step==='c4-badge')return 'badge';
+  }
+  return null;
+ }
+ function playable(id){
+  if(!id||document.hidden||GameClock.paused||InventoryUI.active||InventoryUI.readerActive||DialogueJournal.active||
+   StoryPrompt.active||NarrativeDialogue.active||ClinicMap.active||ClinicMap.travelling||ClinicMap.visiting||
+   window.RoomExplore?.reviewing||Dispensary.active||ComputerScene.active||document.querySelector('dialog[open],#menu-actions:not([hidden])'))return false;
+  if(id==='lock')return !CabinetPuzzle.busy;
+  if(id==='floor')return !!document.querySelector('#dialogue[data-floor-puzzle]');
+  if(id==='lamp')return ['lamp','papers','record','answers'].includes(Chapter2.step);
+  return true;
+ }
+
+ // The invitation is shared across puzzles and reloads. Preview sessions do not consume the story invitation.
+ const seenKey=clinicStoragePrefix+'puzzleHelp.intro.'+GameState.mode;
+ let encountered=false;
+ try{encountered=!!localStorage.getItem(seenKey)}catch{}
+ let id=null,first=false,elapsed=0,last=null,timer;
+ function sync(){
+  const next=current();
+  if(next!==id){
+   id=next;elapsed=0;last=null;first=false;
+   clearInterval(timer);if(id)timer=setInterval(sync,250);
+  }
+  const visible=playable(id),now=performance.now();
+  if(visible&&!encountered){
+   first=id!=='floor';encountered=true;
+   try{localStorage.setItem(seenKey,'1')}catch{}
+  }
+  if(visible&&last!==null)elapsed+=now-last;
+  last=visible?now:null;
+  if(button.hidden===visible)button.hidden=!visible;
+  const invite=visible&&first&&elapsed>=30000&&elapsed<38000;
+  if(tip.hidden===invite)tip.hidden=!invite;
+  button.classList.toggle('puzzle-pulse',visible&&elapsed>=60000);
+ }
+ button.onclick=()=>{
+  if(!id||id!==current()||!playable(id))return;
+  if(CraftTutorial.showPuzzle(guides[id]())){
+   first=false;elapsed=0;last=null;sync();
+  }
+ };
+ const observer=new MutationObserver(sync);
+ for(const node of document.querySelectorAll('#chapter-two,#chapter-three,#cabinet-scene,#cabinet-unlock,#dialogue,#menu-actions')){
+  observer.observe(node,{attributes:true,attributeFilter:['data-step','hidden','data-floor-puzzle','data-passive']});
+ }
+ observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+ for(const event of ['cabinet:viewchange','cabinet-closed','statechange','visibilitychange','pageshow'])window.addEventListener(event,sync,true);
+ sync();
+})();
+;
 /* seaside.js */
 // 本地美术快速试玩。未指定 demo 时保留完整游戏流程。
 (() => {
@@ -6916,6 +7965,13 @@ window.GameSaves=(()=>{
  if (!demo || window.self !== window.top || GameState.mode !== 'explore') return;
  const showDemo=async()=>{
   const visit=(step,round=3)=>Chapter3.start({checkpoint:{step,round,chapter4:step.startsWith('c4-'),dialogueMoved:step.startsWith('c4-')}});
+  if(demo==='experimentFile'||demo==='staffPuzzle'){
+   GameState.addItem({id:'badge',name:'工作证',icon:'seaside/staff.png',inspect:Chapter1.badge});
+   if(demo==='staffPuzzle')return visit('c4-badge',6);
+  }
+  if(['memory','evidenceFlash','recognition','tests','personnel','returnAppointment','experimentFile','testOld'].includes(demo))return visit('c4-'+demo,6);
+  if(demo==='old-guide'){await visit('medical',4);return OldGuide.open(false)}
+  if(['galleryArrival','ink','secret'].includes(demo))return Chapter2.start({checkpoint:{step:demo,lit:demo==='ink',seenLit:demo==='ink',line:0}});
   if(demo==='vitra') return visit('arrival');
   if(demo==='profile'){await Chapter2.start({checkpoint:{step:'arrival',line:0}});document.querySelector('#chapter-two .ch2-ghost').src='seaside/nox-side.png';return;}
   if(demo==='wound') return visit('arrival',4);
@@ -6924,6 +7980,9 @@ window.GameSaves=(()=>{
   if(demo==='cross') return Chapter2.start({checkpoint:{step:'crossing',line:0}});
   if(['frames','entrance','lamp','papers'].includes(demo)) return Chapter2.start({checkpoint:{step:demo,lit:demo==='papers',solved:demo==='entrance'}});
   if(demo==='floor') return Chapter3.start({checkpoint:{step:'floor',round:6,clutterVersion:6,floorIntroduced:true}});
+  if(demo==='endings')return Chapter4Endings.preview();
+  if(demo==='trial')return Chapter3.start({checkpoint:{step:'c4-newClinic',round:8,chapter4:true,dialogueMoved:true,extended:true,endings:{career:'new',vitra:'suppressed',nox:'suppressed',permanentRounds:[]}}});
+  if(demo==='identity')return visit('c4-permission',6);
   if(demo==='archive') return visit('c4-case',6);
   if(demo==='mail') return ComputerScene.open('mail');
   if(demo==='guide') return ComputerScene.open('guide');
@@ -6936,10 +7995,18 @@ window.GameSaves=(()=>{
   }
   if(demo==='prepare'){GameState.setStage('prepare');return Dispensary.open()}
   if(['brew','measure','pipe','filter','heat','cork','labels'].includes(demo)){
-   await visit('brew',6);
+   const requested=Number(new URLSearchParams(location.search).get('round'));
+   const round=demo==='pipe'&&Number.isInteger(requested)&&BrewBoards[requested]?requested:requested===8?8:6;
+   if(round===1)GameState.setStage('prepare');
+   else if(round===2)await Chapter2.start({checkpoint:{step:'brew',name:'药剂师'}});
+   else if(round>=7)await Chapter3.start({checkpoint:{step:'brew',round,chapter4:true,extended:true,dialogueMoved:true}});
+   else await visit('brew',round);
    if(demo==='brew')return Dispensary.open();
-   const board=BrewBoards[6],step=({filter:1,heat:2,cork:3,labels:3})[demo]||0;
-   Dispensary.revisit({brewingVersion:2,phase:demo==='measure'?'stock':demo,activeId:demo==='measure'?1:null,tubes:demo==='measure'?{}:{1:{ml:3,ok:true},4:{ml:1,ok:true},5:{ml:3,ok:true},8:{ml:2,ok:true}},cells:board.layout.slice(),step:Math.min(step,board.routes.length-1),heatResult:['cork','labels'].includes(demo)?'完成':'',pending:null});
+   const board=BrewBoards[round],step=({filter:1,heat:2,cork:3,labels:3})[demo]||0;
+   const ml=[0,3,3,2,1,3,4,2,2,1];
+   const aux=round>=3?ThirdChapterConfig[round].aux:[round===2?8:3];
+   const tubes=Object.fromEntries([1,...aux].map(id=>[id,{ml:ml[id],ok:true}]));
+   Dispensary.revisit({brewingVersion:2,initialDirection:round>=7?'stabilizer':null,phase:demo==='measure'?'stock':demo,activeId:demo==='measure'?1:null,tubes:demo==='measure'?{}:tubes,cells:board.layout.slice(),step:Math.min(step,board.routes.length-1),heatResult:['cork','labels'].includes(demo)?'完成':'',pending:null});
    return;
   }
   if(demo==='intro'){const film=ClinicHistory.create(()=>location.href='index.html',{replay:true,log:false});const screen=document.getElementById('title-screen');screen.className='film-screen';screen.hidden=false;screen.replaceChildren(film.element);return}
@@ -7028,6 +8095,48 @@ window.GameSaves=(()=>{
   if(!action.disabled)action.click();
  },true);
 })();
+
+// Space is owned by the reading layer only. Never forward auto-repeat to a newly focused choice.
+window.DialogueSkip=(()=>{
+ let owner=null,timer=null,active=false;
+ function reading(){
+  if(document.hidden||GameClock.paused||DialogueJournal.active||CraftTutorial.active||
+     document.querySelector('#menu-actions:not([hidden]),.story-transition,#scene-curtain:not([hidden])'))return null;
+  const modal=document.querySelector('dialog[open]:modal');
+  if(modal&&modal.id!=='inventory-reader')return null;
+  if(NarrativeDialogue.active){
+   const next=document.getElementById('conversation-next');
+   return !modal||modal.contains(next)?next:null;
+  }
+  return modal?modal.querySelector('.history-advance'):document.querySelector('#title-screen.film-screen:not([hidden]) .history-advance');
+ }
+ function stop(){clearTimeout(timer);active=false;owner=null}
+ function step(){
+  if(!owner||owner!==reading()){stop();return}
+  active=true;
+  if(owner.id==='conversation-next')NarrativeDialogue.next();
+  else if(!owner.hasAttribute('aria-disabled'))owner.click();
+  timer=setTimeout(step,180);
+ }
+ window.addEventListener('keydown',e=>{
+  if(e.code!=='Space'||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.target.closest('input,select,textarea,[contenteditable=true]'))return;
+  if(!e.repeat&&!owner){
+   owner=reading();
+   if(!owner)return;
+   timer=setTimeout(step,380);
+  }
+  if(owner){e.preventDefault();e.stopImmediatePropagation()}
+ },true);
+ window.addEventListener('keyup',e=>{
+  if(e.code!=='Space'||!owner)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const short=!active&&owner===reading()?owner:null;
+  stop();short?.click();
+ },true);
+ for(const type of ['blur','game:pause','pointerdown','pagehide'])window.addEventListener(type,stop,true);
+ document.addEventListener('visibilitychange',stop);
+ return {get active(){return active}};
+})();
 ;
 /* room-explore.js */
 // 任务热点优先。回访只使用本次存档已经取得的物品和记录。
@@ -7038,7 +8147,7 @@ window.RoomExplore=(()=>{
  function known(id){
   const f=GameState.flags;
   switch(id){
-   case 'computer':return f.emailOpened||f.guideCollected;
+   case 'computer':return f.emailOpened||f.guideCollected||VisitAppointment.hasVisit||['c4-returnAppointment','c4-lastAppointment'].includes(window.Chapter3?.step);
    case 'medicine_register':return f.registerCollected||f.registerRead;
    case 'filing_cabinet':return f.cabinetUnlocked;
    case 'dispensary':return f.basicRead;
@@ -7113,6 +8222,9 @@ window.RoomExplore=(()=>{
  }
  function lab(root,lit=true){
   const scene=root.querySelector('.ch2-scenery');
+  if(!scene&&!root.querySelector('.lamp-shade')){
+   const shade=document.createElement('div');shade.className='lamp-shade';root.append(shade);
+  }
   function illuminate(on){
    if(scene){
     scene.classList.toggle('clutter-dark-room',!on);
@@ -7135,7 +8247,7 @@ window.RoomExplore=(()=>{
  }
  function visit(root,room,seen,travel){
   if(room==='clinic')clinic(root);
-  if(room==='gallery'&&seen.lab)point(root,'entrance','进入隐藏研究室',()=>travel('lab'));
+  if(room==='gallery'&&seen.lab)point(root,'entrance','进入隐藏研究室',()=>Chapter2.openLabDoor(root,()=>travel('lab')));
   if(room==='lab'){
    lab(root);
    if(seen.basement)point(root,'hatch','进入地下室',()=>travel('basement'));
@@ -7168,6 +8280,8 @@ window.HudTour=(()=>{
    tip.innerHTML='<strong>'+title+'</strong><span>'+copy+'</span>';layer.append(tip);
    return [document.getElementById(id),tip,side];
   });
+  const shortcut=document.createElement('div');
+  shortcut.className='tour-skip';shortcut.textContent='长按空格快进对话';layer.append(shortcut);
   const events=new AbortController();
   function close(){
    events.abort();observer.disconnect();layer.remove();active=null;

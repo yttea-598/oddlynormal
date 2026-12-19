@@ -3,7 +3,7 @@
 :is(#chapter-two,.map-gallery) .secret-recess{
  left:13.995215%;width:72.009569%;top:15.196599%;height:69.606801%;
  overflow:hidden;perspective:none;pointer-events:none;
- background:radial-gradient(ellipse 18% 37% at 50% 106%,#352421,transparent 100%),linear-gradient(#080609,#101015 68%,#1d1718 100%)!important
+ background:#704a35!important
 }
 :is(#chapter-two,.map-gallery) .secret-panel{
  transform-style:flat;backface-visibility:visible;image-rendering:auto;
@@ -25,3 +25,53 @@
 :is(#chapter-two,.map-gallery) .secret-panel.hinge-right .gallery-frame:nth-child(1){left:2.083056%}
 :is(#chapter-two,.map-gallery) .secret-panel.hinge-right .gallery-frame:nth-child(2){left:37.842193%}
 #chapter-two .painting-rail:has(.frame-spacer){pointer-events:none}
+/* Project the original gallery's matte paneling and floor onto a shallow alcove. */
+.secret-recess .short-hall{
+ position:absolute;inset:0 auto 0 50%;width:29.568106%;translate:-50% 0;
+ container-type:inline-size;pointer-events:none;overflow:hidden
+}
+.short-hall .hall-space{
+ position:absolute;inset:0;perspective:200cqw;perspective-origin:50% 44%;
+ --paint:url('seaside/gallery-wall.png');
+ --shade:#291b2096;
+}
+.hall-space>div{position:absolute;background-repeat:no-repeat}
+.hall-left,.hall-right{
+ top:0;height:100%;width:70cqw;
+ background:linear-gradient(to right,transparent,var(--shade)),var(--paint) 18% 48%/573% 144%;
+}
+.hall-left{left:0;transform-origin:left;transform:rotateY(90deg)}
+.hall-right{right:0;transform-origin:right;transform:rotateY(-90deg);
+ background-image:linear-gradient(to left,transparent,var(--shade)),var(--paint)}
+.hall-ceiling,.hall-floor{
+ left:0;width:100%;height:70cqw;
+ background:linear-gradient(to bottom,#30202288,transparent),var(--paint) center bottom/198% 680%;
+}
+.hall-floor{bottom:0;transform-origin:bottom;transform:rotateX(90deg)}
+.hall-ceiling{top:0;transform-origin:top;transform:rotateX(-90deg);
+ background:linear-gradient(to bottom,#30202233,#30202299),var(--paint) 42% 38%/572% 210%}
+.hall-end{
+ inset:0;transform:translateZ(-70cqw);
+ background:linear-gradient(#33212870,#37222155),var(--paint) 59% 48%/573% 144%;
+}
+.hall-end .hall-jamb{
+ position:absolute;inset:9% 11% 1%;overflow:hidden;perspective:250cqw;
+ box-shadow:0 0 0 1.4cqw #38221c,0 0 0 5cqw #694432,0 0 0 5.8cqw #492f25;
+ background:#493739
+}
+.hall-jamb .lab-door{
+ position:absolute;inset:0;transform-origin:left center;
+ background:linear-gradient(#291b203d,#33212622),var(--paint) 38.95% 47%/534% 148%;
+ box-shadow:inset 1cqw 1cqw 3cqw #2d201d70;
+}
+.lab-door i{
+ position:absolute;top:52%;right:6%;width:7%;height:12%;border-radius:1cqw;
+ background:#6d4c34;outline:.65cqw solid #503522;
+}
+.lab-door i::before,.lab-door i::after{content:"";position:absolute}
+.lab-door i::before{right:-9%;width:264%;height:21%;top:16%;background:#af8050;border-radius:1cqw;box-shadow:0 .8cqw #4c3326}
+.lab-door i::after{left:35%;top:60%;height:23%;width:30%;background:#362920;border-radius:45%}
+.hall-jamb>img{
+ position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+ filter:brightness(.48) saturate(.76);image-rendering:auto
+}

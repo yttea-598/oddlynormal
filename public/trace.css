@@ -6,7 +6,7 @@
  outline:none;
  filter:drop-shadow(0 0 .14cqw #fffdf4) drop-shadow(0 0 .4cqw #fffdf4be)!important
 }
-#chapter-three[data-step=floor] .floor-hatch{filter:drop-shadow(0 0 .34cqw #fffdf4ba)!important}
+#chapter-three[data-step=floor] .floor-hatch[inert]::before{pointer-events:none}
 #cabinet-scene #cabinet-old-guide:not(:disabled)::before{
  inset:4% 29% 0% 29%;transform:rotate(23deg);border-radius:3px;
  filter:none;background:transparent;opacity:1;box-shadow:0 0 .3vw .15vw #fffdf6,0 0 .7vw .18vw #fff8e9c9;

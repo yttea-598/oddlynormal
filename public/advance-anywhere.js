@@ -61,3 +61,45 @@
   if(!action.disabled)action.click();
  },true);
 })();
+
+// Space is owned by the reading layer only. Never forward auto-repeat to a newly focused choice.
+window.DialogueSkip=(()=>{
+ let owner=null,timer=null,active=false;
+ function reading(){
+  if(document.hidden||GameClock.paused||DialogueJournal.active||CraftTutorial.active||
+     document.querySelector('#menu-actions:not([hidden]),.story-transition,#scene-curtain:not([hidden])'))return null;
+  const modal=document.querySelector('dialog[open]:modal');
+  if(modal&&modal.id!=='inventory-reader')return null;
+  if(NarrativeDialogue.active){
+   const next=document.getElementById('conversation-next');
+   return !modal||modal.contains(next)?next:null;
+  }
+  return modal?modal.querySelector('.history-advance'):document.querySelector('#title-screen.film-screen:not([hidden]) .history-advance');
+ }
+ function stop(){clearTimeout(timer);active=false;owner=null}
+ function step(){
+  if(!owner||owner!==reading()){stop();return}
+  active=true;
+  if(owner.id==='conversation-next')NarrativeDialogue.next();
+  else if(!owner.hasAttribute('aria-disabled'))owner.click();
+  timer=setTimeout(step,180);
+ }
+ window.addEventListener('keydown',e=>{
+  if(e.code!=='Space'||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.target.closest('input,select,textarea,[contenteditable=true]'))return;
+  if(!e.repeat&&!owner){
+   owner=reading();
+   if(!owner)return;
+   timer=setTimeout(step,380);
+  }
+  if(owner){e.preventDefault();e.stopImmediatePropagation()}
+ },true);
+ window.addEventListener('keyup',e=>{
+  if(e.code!=='Space'||!owner)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const short=!active&&owner===reading()?owner:null;
+  stop();short?.click();
+ },true);
+ for(const type of ['blur','game:pause','pointerdown','pagehide'])window.addEventListener(type,stop,true);
+ document.addEventListener('visibilitychange',stop);
+ return {get active(){return active}};
+})();

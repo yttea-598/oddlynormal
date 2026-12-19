@@ -62,19 +62,23 @@ window.VisitAppointment=(()=>{
    else ItemNotice.show('暂时没有新邮件。');
    return;
   }
+  ComputerScene.openLetter(takeLetter());
+  window.dispatchEvent(new Event('statechange'));
+ }
+ function takeLetter(){
   const message=pending;
   ItemNotice.dismissMail();
   const {id,title,sender,subject,html}=message;
+  if(id.startsWith('visit-'))GameState.flags.lastVisitLetter=id;
   lastLetter={id,title,sender,subject,html};GameState.flags.lastReadLetter=id;sync();
-  ComputerScene.openLetter({...message,accept(){
+  return {...message,accept(){
    if(message!==pending)return;
    clear();message.accept();
-  }});
-  window.dispatchEvent(new Event('statechange'));
+  }};
  }
  function notify(id,letter,accept,action='继续'){
   pending={id,...letter,accept,action};sync();PixelArt.prepare('assets/computer-lock-000.png','low');
-  if(icon.classList.contains('unread')){ClinicAudio.mail();ItemNotice.show('收到一封新邮件。')}
+  if(icon.classList.contains('unread')){ClinicAudio.mail();ItemNotice.show((id.startsWith('visit-')?letter.subject.split(' · ')[0]+' 复诊预约　':'')+'收到一封新邮件。')}
  }
  function appointment(round){
   const {name:patient,kind}=ThirdChapterVisits[round],visit=kind.split('·').at(-1).trim();
@@ -84,12 +88,27 @@ window.VisitAppointment=(()=>{
    '<dl class="mail-visit"><div><dt>患者</dt><dd>'+patient+'</dd></div><div><dt>就诊日期</dt><dd>'+date+'</dd></div><div><dt>预约时间</dt><dd>'+time+'</dd></div></dl>'
   };
  }
+ // Only an outstanding invitation carries the live, single-use consultation action.
+ const awaitingVisit=()=>pending?.id.startsWith('visit-')===true;
+ function desktopVisit(){
+  if(awaitingVisit()){
+   const letter=takeLetter();
+   window.dispatchEvent(new Event('statechange'));
+   return letter;
+  }
+  const id=GameState.flags.lastVisitLetter||GameState.flags.lastReadLetter;
+  if(/^visit-[3-8]$/.test(id))return {...appointment(Number(id.slice(6))),action:'返回'};
+ }
  function deliver(round,accept){
   notify('visit-'+round,appointment(round),accept,'准备接诊');
  }
  icon.onclick=open;
  window.addEventListener('chapter:stage',sync);window.addEventListener('computer-mail-opened',sync);sync();
- return {deliver,notify,clear,open};
+ return {deliver,notify,clear,open,desktopVisit,
+  get awaitingVisit(){return awaitingVisit()},
+  get hasVisit(){return awaitingVisit()||/^visit-[3-8]$/.test(GameState.flags.lastVisitLetter||GameState.flags.lastReadLetter)},
+  get unreadVisit(){return awaitingVisit()&&pending.id!==GameState.flags.lastReadLetter},
+  permanent:()=>pending?.id==='permanent'?takeLetter():null};
 })();
 window.PatientEmotion=(()=>{
  // 按剧本中两条初诊用药分支、后续问诊和各处方的患者台词顺序排练。

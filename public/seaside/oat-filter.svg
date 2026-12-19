@@ -46,10 +46,10 @@
 </g>
 <g fill="#d9ab79"><ellipse cx="57" cy="108" rx="7.5" ry="3"/><ellipse cx="440" cy="143" rx="8" ry="3"/></g>
 <!-- Retort clamp attached to left post; spout touches rod start. -->
-<g transform="translate(0 56)">
+<g transform="translate(0 10)">
 <rect x="53" y="75" width="95" height="13" rx="4" fill="url(#flat)"/>
 <path d="M56 74L148 120" fill="none" stroke="#885637" stroke-width="17"/>
-<g transform="translate(211 68) rotate(24) translate(-122 0)">
+<g transform="translate(183 57) rotate(24) translate(-122 0)">
  <path d="M2 2H122L110 15V102Q110 115 53 115Q-1 115 -1 102V12Z" fill="url(#glass)" stroke="#dabe9e" stroke-width="4"/>
  <path d="M5 52L105 7L119 2L106 17V100Q104 110 55 110Q5 110 5 99Z" fill="url(#liquid)"/>
  <ellipse cx="55" cy="29.8" rx="54" ry="5" transform="rotate(-24 55 29.8)" fill="#e7b477"/>
@@ -73,16 +73,21 @@
 <path d="M258 315V388Q272 397 285 388V315Z" stroke="#d7b79a" fill="url(#glass)" stroke-width="4"/>
 <path d="M242 353Q271 362 301 353" stroke="#e3c6a5" fill="none" stroke-width="6"/>
 <!-- Glass cone above the receiving flask. The paper never projects beyond the glass rim. -->
+<g transform="translate(272 320) scale(.82 .68) translate(-272 -320)">
 <path d="M153 172Q264 183 391 172L285 320Q275 325 258 320Z" fill="url(#glass)" stroke="#e0c4a4" stroke-width="6"/>
 <ellipse cx="272" cy="172" rx="118" ry="17" fill="#926e5a" stroke="#dabea3" stroke-width="7"/>
 <path d="M184 196Q273 211 360 196L278 308Q272 312 265 308Z" fill="#dcc4a3"/>
 <path d="M201 204L269 303L222 205M253 205L271 307L274 206M317 205L275 303L345 201" fill="#c6a481"/>
 <path d="M184 196Q261 171 360 196Q269 219 184 196" fill="#e3caac"/>
 <path d="M197 197Q277 181 349 197Q282 212 197 197" fill="#ad835e"/>
-<path d="M211 124L246 218" fill="none" stroke="#d5bd9e" stroke-width="16"/>
-<path d="M211 124L246 218" fill="none" stroke="#f0dec1" stroke-width="7" stroke-opacity=".69"/>
+</g>
+<path d="M183 67L276 270" fill="none" stroke="#d5bd9e" stroke-width="16"/>
+<path d="M183 67L276 270" fill="none" stroke="#f0dec1" stroke-width="7" stroke-opacity=".69"/>
+<g transform="translate(272 320) scale(.82 .68) translate(-272 -320)">
 <path d="M163 177Q272 202 382 177" fill="none" stroke="#e1c4a4" stroke-width="6"/>
 <path d="M222 212L260 260L282 295L322 214Q270 227 222 212" fill="#eed9bd" opacity=".39"/>
+</g>
+<g transform="translate(0 17)">
 <path d="M334 274H442" fill="none" stroke="#916044" stroke-width="14"/>
 <path d="M334 270H442" fill="none" stroke="#c48e58" stroke-width="5"/>
 <rect x="423" y="251" width="34" height="44" rx="6" fill="url(#brass)"/>
@@ -90,6 +95,7 @@
 <rect x="463" y="258" width="12" height="28" rx="5" fill="url(#brass)"/>
 <path d="M216 263Q272 285 334 263L334 279Q269 298 216 279Z" fill="url(#flat)"/>
 <path d="M217 263Q272 282 333 263" stroke="#d5aa79" fill="none" stroke-width="4"/>
+</g>
 </g>
 </svg>
 

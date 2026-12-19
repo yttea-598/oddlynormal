@@ -132,3 +132,17 @@ body .journal-page :is(.journal-line,.journal-entry){text-shadow:none}
 
 }
 
+
+/* Keep item names legible on both the parchment card and its dark highlight. */
+#inventory-panel #inventory .inventory-item{
+ background:transparent;color:#603a29;
+}
+#inventory-panel #inventory .inventory-item>span{
+ color:inherit;text-shadow:none;
+}
+#inventory-panel #inventory .inventory-item:is(:hover,:active,:focus-visible){
+ background:#604436;color:#fff2ce;
+}
+#inventory-panel #inventory .inventory-item:focus-visible{
+ outline:2px solid #ffd38d;outline-offset:-4px;
+}

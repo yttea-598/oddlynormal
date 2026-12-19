@@ -18,7 +18,26 @@ window.Chapter3=(()=>{
  function cancel(){version++;for(const t of timers)GameClock.clearTimeout(t);timers=[];root.querySelectorAll('button').forEach(b=>b.disabled=true)}
  function later(ms,fn){const v=version;const id=GameClock.setTimeout(()=>{timers=timers.filter(t=>t!==id);if(active&&v===version)fn()},ms);timers.push(id)}
  function idle(ms,fn){const v=version;let t=0;const tick=()=>{if(v!==version)return;if(!document.hidden&&!ClinicMap.active&&!ClinicMap.visiting&&!RoomExplore.reviewing&&!GameClock.paused&&!NarrativeDialogue.active&&!InventoryUI.active&&!InventoryUI.readerActive&&!ComputerScene.active&&!Dispensary.active&&!StoryPrompt.active)t+=250;if(t>=ms)fn();else later(250,tick)};later(250,tick)}
- function go(step,line=0){cancel();state.step=step;state.line=line;save();render()}
+ function go(step,line=0){
+  const change=()=>{cancel();state.step=step;state.line=line;save();render()};
+  if(step!=='c4-final'&&step!=='c4-trialSign'){change();return}
+  if(document.querySelector('.ending-curtain'))return;
+  const v=version,veil=document.createElement('dialog');
+  veil.className='ending-curtain';veil.setAttribute('aria-label','结局转场');
+  veil.oncancel=e=>e.preventDefault();document.body.append(veil);veil.showModal();
+  const fade=async(from,to,ms)=>{
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    await GameClock.animate(veil,[{opacity:from},{opacity:to}],{duration:ms,easing:'ease-in-out'}).finished;
+   veil.style.opacity=to;
+  };
+  (async()=>{
+   try{
+    await fade(0,1,1150);
+    if(!active||v!==version)return;
+    change();await GameClock.wait(420);await fade(1,0,1200);
+   }finally{veil.remove()}
+  })();
+ }
  function button(text,fn,cls='ch2-button'){const b=document.createElement('button');b.type='button';b.textContent=text;b.className=cls;b.onclick=()=>{if(!GameClock.paused&&!busy&&!NarrativeDialogue.active)fn()};return b}
  function point(text,id,fn,glow=true){
   const b=button('',fn,'ch3-point'+(glow?' marked':''));
@@ -29,7 +48,7 @@ window.Chapter3=(()=>{
  function labPoint(name,open,glow=true){
   return point(name,'lab',open,glow);
  }
- function hint(text){SceneTask.show(text)}
+ function hint(text){SceneTask.show(text,[],text.includes('打开病历')?{persistent:true,placement:'top'}:{})}
  function bg(src){root.style.setProperty('--third-art',src?'url("'+src+'")':'none');root.classList.toggle('has-scenery',!!src);root.classList.toggle('research-lamp-on',src===floorArt)}
  function actions(...buttons){const nav=document.createElement('nav');nav.className='ch3-actions';nav.append(...buttons);root.append(nav);return nav}
  function paper(html,cls=''){const p=document.createElement('article');p.className='ch3-paper '+cls;p.innerHTML=html;return p}
@@ -47,8 +66,9 @@ window.Chapter3=(()=>{
   if(state.step==='complete'){state.step='c4-title';state.chapter4=true;state.dialogueMoved=true}
   state.records=state.records.map(r=>Object.freeze({...r,formula:Object.freeze((r.formula||[]).map(x=>Object.freeze({...x})))}));
   if(!inHistoryReplay&&checkpoint){
-   if(state.step==='c4-permission')state.cameraDenied=false;
-   if(state.step==='c4-welcome'||state.step==='c4-scan')state.step='c4-desktop';
+   // An interrupted terminal choice must not skip straight to the archive.
+   if(state.step==='c4-welcome'||state.step==='c4-scan')state.step='c4-permission';
+   if(state.step==='c4-permission'){state.cameraDenied=false;state.cameraAllowed=false}
   }
   if(origin?.dose&&!record(2))state.records.push(origin.dose);
   if(checkpoint?.first&&!GameState.sample)GameState.recordFirstDose(checkpoint.first);
@@ -222,8 +242,8 @@ window.Chapter3=(()=>{
   switch(s){
    case 'title':SceneCurtain.title('第三章',()=>{state.step='arrival';state.line=0;save();return render({deferArrival:true})}).then(()=>{if(active&&state.step==='arrival')lines(intro(),state.round===5?'medical':'observe')});break;
    case 'arrival':if(deferArrival){busy=true;return patientReady}lines(intro(),state.round===5?'medical':'observe');break;
-   case 'observe':if(state.round===4){point('查看 Nox 的伤口','wound',()=>WoundView.open(()=>go('medical')),true);idle(2200,()=>hint('点击 Nox 身体右下方的伤口，放大查看。'))}else{point('打开电脑','computer',()=>ComputerScene.open());idle(2200,()=>hint('点击电脑，记录本次症状。'))}break;
-   case 'medical':point('打开电脑','computer',()=>ComputerScene.open());idle(2200,()=>hint('点击电脑，记录本次症状。'));break;
+   case 'observe':if(state.round===4){point('查看 Nox 的伤口','wound',()=>WoundView.open(()=>go('medical')),true);idle(2200,()=>hint('点击 Nox 身体右下方的伤口，放大查看。'))}else{point('打开电脑','computer',()=>ComputerScene.open());hint('点击电脑打开病历，记录本次症状。')}break;
+   case 'medical':point('打开电脑','computer',()=>ComputerScene.open());hint('点击电脑打开病历，记录本次症状。');break;
    case 'brew':point('打开配药柜','dispensary',()=>Dispensary.open());point('查看电脑病历','computer',()=>ComputerScene.open(),false);idle(2200,()=>hint('根据病症和药剂手册，在配药柜中完成配药。'));break;
    case 'dose':break;
    case 'treated':{
@@ -273,15 +293,16 @@ window.Chapter3=(()=>{
    case 'vitraAppointment':VisitAppointment.deliver(5,()=>nextVisit(5));break;
    case 'appointment':VisitAppointment.deliver(6,()=>nextVisit(6));break;
    case 'mail':
+    point('打开电脑查看新邮件','computer',()=>ComputerScene.open('home'));
     VisitAppointment.notify('permanent',permanentMail(),()=>{state.mailRead=true;go('mailThought')});
     break;
    case 'mailThought':lines([['player','重新启用？也就是说，这种治疗方法以前就已经使用过了？'],['player','之前发现的零号计划，研究目标也是消除怪物能力……这两件事会不会有什么联系？']],'archiveMap');break;
-   case 'archiveMap':bg(null);map('archiveLab');hint('点击左上角地图，前往隐藏研究室查阅历史实验记录。');break;
+   case 'archiveMap':bg(null);point('打开电脑查看邮件','computer',()=>ComputerScene.open('home'),false);map('archiveLab');hint('点击左上角地图，前往隐藏研究室查阅历史实验记录。');break;
    case 'archiveLab':ClinicMap.show({...mapOptions('lab'),travel:()=>go('archiveLab'),back:()=>go('archiveMap')});labPoint('查看旧分析仪历史记录',()=>go('oldHome'));break;
    case 'archives':{const b=computerWindow('历史研究档案');for(const [name,moved] of [['01　能力控制治疗',false],['02　抑制药剂反应记录',false],['03　Project Zero',true],['04　治疗对象病历',true]])b.append(button(name+'　'+(moved?'原始档案已转移':'已归档'),()=>{if(moved){state.triedArchive=true;go('transferred')}else ItemNotice.show('已归档')}));b.append(button('设备维护与档案转移记录',()=>go('transferRecord')));break}
-   case 'transferred':{const b=computerWindow('原始档案已转移');b.innerHTML='<p>原始档案已转移至封存区，本设备无法读取。</p>';b.append(button('设备维护与档案转移记录',()=>go('transferRecord')));if(!state.transferThought){state.transferThought=true;linesInline([['player','为什么这两份档案被转移了？哪有还有封存区？']],()=>idle(10000,()=>linesInline([['player','既然档案被转移过，应该会留下相关记录吧。']])))}else idle(10000,()=>linesInline([['player','既然档案被转移过，应该会留下相关记录吧。']]));break}
-   case 'transferRecord':{const b=computerWindow('设备维护与档案转移记录');b.innerHTML='<p>研究项目终止后，Project Zero的原始数据及病历已停止电子调阅，相关纸质档案仍保存在本研究室的地下诊疗室。</p><p>如需查阅原始资料，请在本设备中申请调阅。</p>';b.append(button('申请调阅',()=>{if(!state.extended)return;state.permission=true;go('permission')}));linesInline([['player','这里居然还有一个地下空间……那些被封存的实验记录肯定就在那里了吧。']]);break}
-   case 'permission':{const b=computerWindow('调阅申请已确认');b.innerHTML='<p>地下通道正在开启……</p>';ClinicFoley.play('reel',.38);later(700,()=>ClinicFoley.play('wood-door',.75));later(1600,()=>{b.innerHTML='<p>地下通道已开启，通行权限正常。</p>';b.append(button('关闭旧分析仪',()=>go('floor')));linesInline([['player','什么声音？']])});break}
+   case 'transferred':{const b=computerWindow('原始档案已转移');b.innerHTML='<p>原始档案已转移至封存区，本设备无法读取。</p>';b.append(button('设备维护与档案转移记录',()=>go('transferRecord')),button('返回历史研究档案',()=>go('archives')));if(!state.transferThought){state.transferThought=true;linesInline([['player','为什么这两份档案被转移了？哪有还有封存区？']],()=>idle(10000,()=>linesInline([['player','既然档案被转移过，应该会留下相关记录吧。']])))}else idle(10000,()=>linesInline([['player','既然档案被转移过，应该会留下相关记录吧。']]));break}
+   case 'transferRecord':{const b=computerWindow('设备维护与档案转移记录');b.innerHTML='<p>研究项目终止后，Project Zero的原始数据及病历已停止电子调阅，相关纸质档案仍保存在本研究室的地下诊疗室。</p><p>如需查阅原始资料，请在本设备中申请调阅。</p>';b.append(button('返回历史研究档案',()=>go('archives')),button('申请调阅',()=>{if(!state.extended)return;state.permission=true;go('permission')}));linesInline([['player','这里居然还有一个地下空间……那些被封存的实验记录肯定就在那里了吧。']]);break}
+   case 'permission':{const b=computerWindow('调阅申请已确认');b.innerHTML='<p>地下通道正在开启……</p>';ClinicFoley.play('reel',.38);later(700,()=>ClinicFoley.play('wood-door',.75));later(1600,()=>{b.innerHTML='<p>地下通道已开启，通行权限正常。</p>';linesInline([['player','什么声音？']],()=>hint('点击右上角「关闭设备」，查看声音传来的地方。'))});break}
    case 'floor':floorPuzzle();break;
    case 'passageStatus':{const b=computerWindow('通道状态');b.innerHTML='<p>地下通道已开启，通行权限正常。</p>';b.append(button('返回研究室',()=>go('floor')));linesInline([['player','入口已经打开了，通行权限也没有问题……']]);break}
 
@@ -313,42 +334,35 @@ window.Chapter3=(()=>{
    el.append(img);root.append(el);
   }
   sprite(entrance,hatchArt);ResearchRoom.place(entrance,hatch);
-  entrance.hidden=!cleared();
+  // 门板从开始就在杂物下方。移开杂物只解锁交互，不改变门板的外观。
+  entrance.inert=!cleared();
   function overlap(){
    const a=card.getBoundingClientRect(),b=entrance.getBoundingClientRect();
    // 只挡住门框边缘时允许进入，挂号单本身的透明留白也不拦截入口。
    const x=b.left+.50*b.width,y=b.top+.54*b.height;
    return x>a.left&&x<a.right&&y>a.top&&y<a.bottom;
   }
-  function settle(lifting,carry,snap=false){
+  function settle(lifting,snap=false){
    const arranged=ResearchRoom.positions(lifting?[...state.removed,lifting]:state.removed,raise);
    for(const p of arranged){
     if(lifting===p.id)continue;
-    const el=nodes.get(p.id),before={left:el.style.left,top:el.style.top};
+    const el=nodes.get(p.id);
+    if(state.removed.includes(p.id)){el.hidden=true;el.disabled=true;el.style.display='none';continue}
+    const before={left:el.style.left,top:el.style.top};
     ResearchRoom.place(el,p);
-    if(state.removed.includes(p.id)&&!el.disabled){
-     el.disabled=true;el.dataset.landed=p.id;delete el.dataset.clutter;
-     el.setAttribute('aria-label','已移开的'+p.name);
-    }
     const after={left:el.style.left,top:el.style.top};
     if(snap||!before.left||reduced.matches||(before.left===after.left&&before.top===after.top))continue;
     for(const a of el.getAnimations())a.cancel();
-    if(carry===p.id){
-     // 搬至左侧空地，落在桌脚或手推车前，不让物件突然消失。
-     const y=Math.max(1,Math.min(parseFloat(before.top),parseFloat(after.top))-8);
-     GameClock.animate(el,[{...before,zIndex:16},{top:y+'%',zIndex:16,offset:.36},{...after,zIndex:p.z}],{duration:480,easing:'ease-in-out'});
-    }else{
-     // 下层木箱被抽走时，上层物品一起落到下一个支撑面。
-     GameClock.animate(el,[before,after],{duration:210,easing:'ease-in'});
-    }
+    // 下层木箱被抽走时，上层物品一起落到下一个支撑面。
+    GameClock.animate(el,[before,after],{duration:210,easing:'ease-in'});
    }
   }
   function movePiece(id){
    if(!ready||state.removed.includes(id))return;
-   state.removed.push(id);settle(null,id);save();
+   state.removed.push(id);settle();save();
    if(!cleared())return;
-   entrance.hidden=false;
-   if(!reduced.matches)GameClock.animate(entrance,[{clipPath:'inset(0 0 99% 0)'},{clipPath:'inset(0)'}],{duration:450,easing:'ease-in-out'});
+   HorrorScore.cue('hatch');
+   entrance.inert=false;
   }
   const clamp=(v,max)=>Math.max(0,Math.min(v,max));
   // 初次出现与停留时使用同一张标准挂号单。只在特殊画幅露出整个入口时补足遮挡。
@@ -367,7 +381,7 @@ window.Chapter3=(()=>{
    origin={view,left:c.left-view.left,top:c.top-view.top,width:c.width,height:c.height};
    // 矮屏时只给未移走的杂物留抓取空间，入口和对白框仍在原位。
    const nextRaise=clamp(721-(c.top-r.top)*941/r.height,160);
-   if(!grabbed&&raise!==nextRaise){raise=nextRaise;settle(null,null,true)}
+   if(!grabbed&&raise!==nextRaise){raise=nextRaise;settle(null,true)}
    const saved=state.dialoguePosition;
    if(saved)placeCard(saved[0]*view.width,saved[1]*view.height);
    else placeCard(origin.left,Math.min(origin.top,r.top-view.top+r.height*(hatch.y+hatch.h*.55)/941));
@@ -401,7 +415,9 @@ window.Chapter3=(()=>{
     const dropped=e.type==='pointerup'&&!GameClock.paused;
     if(id){
      const travel=Math.hypot(e.clientX-g.x,e.clientY-g.y);
-     if(dropped&&travel>=Math.max(12,el.offsetWidth*.35))movePiece(id);
+     const rect=el.getBoundingClientRect(),margin=Math.max(28,Math.min(innerWidth,innerHeight)*.08);
+     const edge=rect.left<=margin||rect.right>=innerWidth-margin||rect.top<=margin||rect.bottom>=innerHeight-margin;
+     if(dropped&&travel>10&&edge)movePiece(id);
      else settle();
     }else if(dropped){state.dialoguePosition=g.position;save()}else layout();
    };
@@ -415,7 +431,7 @@ window.Chapter3=(()=>{
   settle();
   function keepThought(){
    if(floorVersion!==version)return;
-   NarrativeDialogue.hold({id:'ch3-floor-note-0',speaker:'player',text:'入口应该就在这些杂物下面。先把挡路的东西搬开吧……'});
+   NarrativeDialogue.hold({id:'ch3-floor-note-0',speaker:'player',text:'把挡路的杂物拖到画面边缘，找出下面的入口。'});
    card.dataset.kind='speech';card.dataset.floorPuzzle='true';card.tabIndex=0;
    ready=true;layout();drag(card);
    card.onkeydown=e=>{
@@ -435,7 +451,7 @@ window.Chapter3=(()=>{
   labPoint('确认地下通道状态',()=>go('passageStatus'),false);
   if(!state.floorIntroduced){
    state.floorIntroduced=true;save();
-   linesInline([['player','入口应该就在这些杂物下面。先把挡路的东西搬开吧……']],keepThought,{keep:true});
+   linesInline([['player','把挡路的杂物拖到画面边缘，找出下面的入口。']],keepThought,{keep:true});
    layout();
   }else keepThought();
  }

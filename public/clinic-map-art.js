@@ -41,20 +41,28 @@ window.ClinicMapArt=(()=>{
  const rooms={
   clinic:room(38,40,336,348,'诊疗室',use('carpet',69,34)+use('cupboard',16,44)+use('cupboard',278,92)+
    use('chair',139,54)+use('table',93,128)+use('monitor',105,140)+use('chair',143,217,.85)+use('flask',24,211)),
-  gallery:room(654,40,336,348,'隔壁房间',[46,111,180,245].map(x=>use('frame',x,30)).join('')+
+  gallery:room(654,40,336,348,'隔壁房间','<g transform="translate(5 294) rotate(-90) scale(.87 1)">'+[40,95,208,263].map(x=>use('frame',x,21)).join('')+
    use('cupboard',20,115)+use('cupboard',270,115)+use('table',93,111)+use('flask',111,125)+
-   use('chair',96,218,.86)+use('chair',190,218,.86)),
-  lab:room(410,40,208,348,'隐藏研究室',use('table',29,50)+use('monitor',42,59)+use('flask',43,165)+use('flask',91,165)+use('flask',139,165)),
+   use('chair',96,218,.86)+use('chair',190,218,.86)+'</g>'),
+  lab:room(374,40,208,348,'隐藏研究室',use('table',29,50)+use('monitor',42,59)+use('flask',43,165)+use('flask',91,165)+use('flask',139,165)),
   basement:room(188,516,652,192,'地下室',use('cupboard',22,38)+use('cupboard',82,38)+use('table',251,30)+use('monitor',265,42)+
    use('cupboard',520,38)+use('cupboard',580,38))
  };
- function stairs(){return '<g aria-label="已发现的入口"><rect x="482" y="274" width="64" height="40" rx="3" fill="#75533d" stroke="#513927" stroke-width="4"/><path d="M495 282h38m-38 10h38m-38 10h38" stroke="#e2b178" stroke-width="4"/></g>'}
+ function stairs(){return '<g aria-label="已发现的入口"><rect x="446" y="274" width="64" height="40" rx="3" fill="#75533d" stroke="#513927" stroke-width="4"/><path d="M459 282h38m-38 10h38m-38 10h38" stroke="#e2b178" stroke-width="4"/></g>'}
  const door=x=>`<path d="M${x-30} 389h60" stroke="#eac798" stroke-width="19"/><path d="M${x-31} 380v20m62-20v20" stroke="#73452e" stroke-width="6"/>`;
  const corridor=seen=>seen.gallery?'<path d="M206 396V452H822V396" fill="none" stroke="#805737" stroke-width="29" stroke-linejoin="round"/><path d="M206 396V452H822V396" fill="none" stroke="#e8bd86" stroke-width="21" stroke-linejoin="round"/>':'';
- const connection=()=>'<path d="M514 393V510" stroke="#f6e7c9" stroke-width="16"/><path d="M514 399V508" stroke="#973e34" stroke-width="6" stroke-dasharray="8 7"/><path d="M499 492l15 16 15-16" stroke="#973e34" stroke-width="6" fill="none"/>';
+ // Open both facing walls at the gap between the two pairs of paintings.
+ const passage=`<g pointer-events="none">
+  <path d="M576 169H661V237H576Z" fill="#815338"/>
+  <path d="M575 176H662V230H575Z" fill="#e8bd86"/>
+  <path d="M590 177V229M608 177V229M628 177V229M646 177V229" stroke="#bd895b" stroke-width="2"/>
+  <path d="M579 180H658" stroke="#ffdda3" stroke-width="4"/>
+  <path d="M582 168V184M582 222V238M654 168V184M654 222V238" stroke="#694532" stroke-width="7"/>
+ </g>`;
+ const connection=()=>'<path d="M478 393V510" stroke="#f6e7c9" stroke-width="16"/><path d="M478 399V508" stroke="#973e34" stroke-width="6" stroke-dasharray="8 7"/><path d="M463 492l15 16 15-16" stroke="#973e34" stroke-width="6" fill="none"/>';
  function marker(room){
-  const [x,y]={clinic:[206,414],gallery:[822,414],lab:[514,414],basement:[154,623]}[room];
+  const [x,y]={clinic:[206,414],gallery:[822,414],lab:[478,414],basement:[154,623]}[room];
   return `<g class="map-position" transform="translate(${x} ${y})" pointer-events="none"><path d="M0 20 Q-23 -2 -23 -14a23 23 0 1 1 46 0 Q23 -2 0 20" fill="#ac4339" stroke="#fff1c9" stroke-width="5"/><path d="M-12 -14H12M0 -26V-2" stroke="#fff0cf" stroke-width="6"/></g>`;
  }
- return {defs,rooms,stairs,door,corridor,connection,marker};
+ return {defs,rooms,stairs,door,corridor,passage,connection,marker};
 })();

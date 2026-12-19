@@ -25,24 +25,24 @@
     "sha256": "a4c2fd35e028d8ccff590484fe82aac41efb470e52902266907205fc77cf0d29"
   },
   "seaside/art-1.png": {
-    "source": "9d94b7275e4124a907fbac052c934327f4c61aa8d4a22fd6d45c610caa3d3588",
+    "source": "cd3b52756e09869d06e9a0075339f24e3f818fd11be0adb75faed77ae7c706fa",
     "file": "art-1.webp",
-    "sha256": "2a3ace00e24e09e3d6cb704aee071de5b228f711ec2bfb349944dd510551a807"
+    "sha256": "b281a41b739136ec9884ea081ece6cc8d23c6ab9757844dc6148711dd49787f1"
   },
   "seaside/art-2.png": {
-    "source": "a43eddb89a712bb8f7fe1801f2b050c8e095e7f3c6f247239ccf5e41630eafda",
+    "source": "a98b1ef2c12c3436fb8acba445b6670bfb793d0db849387b8ab8933ff3c008fe",
     "file": "art-2.webp",
-    "sha256": "ff961c2a33f4f85d360ed9cdbf7df0d68be9fe2a2392e9df70893acce7045829"
+    "sha256": "99e1f495e839e525709887b32323606fc6346b165094cb0fa7910cb8dd249b15"
   },
   "seaside/art-3.png": {
-    "source": "a7b70b405ba7dc7471f68421d39744481a0be1c2a0201a10fcb00ac652a036e1",
+    "source": "012e5f074397655c6bc720e3f08a69db4aa6c527d03e66d364457ae6ad367277",
     "file": "art-3.webp",
-    "sha256": "f6a988cc538d8a4b795af71fdd7d7d97a34d38a927dc789dedaf4dcd0b1636ae"
+    "sha256": "c8cac084ec93c76348101255a08ed13964c902e6584c62ee1027e733788ec5b4"
   },
   "seaside/art-4.png": {
-    "source": "1a8ed4554f615ba2a14981ec9f756e414b08f310f5b2eb6a0d646b809b85b7aa",
+    "source": "9418be1c7a6f631f110e1f49cf5b5edfdf4761816d1eab730f941c524c39c265",
     "file": "art-4.webp",
-    "sha256": "9b2433b2eaddb8cb59b59f1bc51ed4d6cbdd49faaae75a26555e2f5db6afba7b"
+    "sha256": "334c7a628cc7119fcb47630c3d77c5175c7b7eea9d4da620102d446b4d37c4a6"
   },
   "seaside/badge.png": {
     "source": "2cfc8df4ae2cdb6eab5f20fac84c3318463e085d3bd5988b79d78cfdaa264f33",
@@ -220,9 +220,9 @@
     "sha256": "dd0e9738f60702147ebbccb3004162a2e786f4b0b4f86a6a13adac2ea8d1ce45"
   },
   "seaside/goggles.png": {
-    "source": "7b8413e003a4d48f8724d05db167809866b7d248d2979396c9b678e007e5b194",
+    "source": "1210b42ff9ae545af4fe6e3fbe2e9a51dafdbdf51db38a6a31b458f7499e99a5",
     "file": "goggles.webp",
-    "sha256": "fb303b53d165e9cfd0cac0234e6b6037a461b69bed244f9a795a8950dfaefe58"
+    "sha256": "1f0cf84c4b708bdfbfc8fcebf75d5e4d02de77916608410787b3a815d55ad8c1"
   },
   "seaside/green.png": {
     "source": "3c5d8fdcd97383540ed3c44365ef060c046720b4b45e8360eba94a4d5443126e",
@@ -538,5 +538,10 @@
     "source": "ca26f58a38a0f23ea0af7531c84a998ed80f350f1733ff22b759931c3598c63d",
     "file": "zero.webp",
     "sha256": "4970492a81b6a989630bd13324ae6d9cdc4c4543dfa5e6ce22f4af8a7a53ff0f"
+  },
+  "seaside/trial-town.png": {
+    "source": "694f97ef902a4ad7d230113a87e12f1e1853f6f4fdacbfad810e11d8a058481c",
+    "file": "trial-town.webp",
+    "sha256": "8e71b97815e885a839ce84179e7c70b951aff2d898a722ce980f499e3ece417e"
   }
 }

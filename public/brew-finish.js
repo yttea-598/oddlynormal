@@ -10,7 +10,7 @@ window.BrewFinish=(()=>{
   document.addEventListener('visibilitychange',resetTime,listener);
   function tick(now){
    const dt=Math.max(0,Math.min(.08,(now-last)/1000));last=now;
-   if(focused&&!document.hidden&&!GameClock.paused)update(dt);
+   if(focused&&!document.hidden&&!GameClock.paused&&dt)update(dt);
    if(!stopped)id=requestAnimationFrame(tick);
   }
   id=requestAnimationFrame(tick);
@@ -29,13 +29,13 @@ window.BrewFinish=(()=>{
   '<defs><clipPath id="flask-interior"><path d="M181 547L232 448H310L361 547Q361 571 274 571Q181 571 181 547Z"/></clipPath></defs>'+
   '<g clip-path="url(#flask-interior)"><rect class="drain-pool" x="175" width="190" fill="#b35d03" opacity=".85"/></g>'+
   '<path class="filter-drop" d="M274 396l-3 6v3h6v-3z"/>'+
-  '<path class="drain-stream" d="M211 124L246 218" fill="none" stroke="#c89855" stroke-width="3"/>'+
-  '<path class="drain-splash" d="M246 218l-8-6m12 7 8-3m-10 6 3 5" fill="none" stroke="#e6b38a" stroke-width="2"/>'+
+  '<path class="drain-stream" d="M183 67L276 270" fill="none" stroke="#c89855" stroke-width="3"/>'+
+  '<path class="drain-splash" d="M276 270l-8-6m12 7 8-3m-10 6 3 5" fill="none" stroke="#e6b38a" stroke-width="2"/>'+
   '<g class="drain-target"><circle fill="#a8d6a72e" stroke="#bbecae" stroke-width="4"/><circle r="2.5" fill="#edf6dd"/></g></svg>';
   body.prepend(board);
   const svg=board.querySelector('svg'),target=board.querySelector('.drain-target'),ring=target.firstElementChild,score=board.querySelector('output'),meter=board.querySelector('b');
   // Keep the original timing units for saved runs. Draw and hit-test on the same rod.
-  const rodX=()=>211+35*s/length,rodY=()=>124+94*s/length;
+  const rodX=()=>183+93*s/length,rodY=()=>67+203*s/length;
   // The displayed radius is also the hit radius. On retry only the current pass restarts.
   const touchScale=matchMedia('(pointer: coarse)').matches?1.2:1;
   function circle(){
@@ -59,9 +59,12 @@ window.BrewFinish=(()=>{
    if(rest&&t>=nextRest){restLeft=rest;nextRest=t+.75+Math.random()*.45}
    const hold=Math.min(restLeft,dt);restLeft-=hold;
    const ds=Math.min(length-s,base*(1+variation*Math.sin(5.4*t))*(dt-hold));s+=ds;
+   if(!ds)return;
    circle();
    const hit=pointer!==null&&onTarget();if(hit)good+=ds;
-   board.dataset.flow=hit?'good':'warn';score.textContent=s?(100*good/s).toFixed(1)+'%':'—';
+   const flow=hit?'good':'warn',value=s?(100*good/s).toFixed(1)+'%':'—';
+   if(board.dataset.flow!==flow)board.dataset.flow=flow;
+   if(score.textContent!==value)score.textContent=value;
    if(s<length)return;
    const passed=good/length>=threshold;
    if(passed){successes++;collected();ClinicAudio.crystal()}
@@ -84,11 +87,26 @@ window.BrewFinish=(()=>{
    if(complete)return;ready();score.textContent='—';say('本次引流已复位。按住杯嘴旁的绿色圆圈重新开始。');
   },snapshot:()=>({successes,s,good,t,restLeft,nextRest,r,tracking})};
  }
+ // Keep feedback local to the strike. Neither the hitbox nor the moving pointer shifts.
+ const quietMotion=matchMedia('(prefers-reduced-motion: reduce)');
+ function confirmStrike(target,mechanism,step){
+  ClinicAudio.craftCue(step);
+  if(!target.isConnected)return;
+  GameClock.animate(target,[{boxShadow:'inset 0 0 0 3px #fff2b7',backgroundColor:'#bbe89a'},{boxShadow:'inset 0 0 0 0 #fff2b700'}],{duration:230,easing:'ease-out'});
+  if(quietMotion.matches)return;
+  GameClock.animate(mechanism,[{translate:'0 0'},{translate:'0 2px'},{translate:'0 -1px'},{translate:'0 0'}],{duration:145});
+  if(step){
+   const spark=document.createElement('span');spark.className='seal-hit';spark.setAttribute('aria-hidden','true');
+   target.append(spark);
+   const flash=GameClock.animate(spark,[{transform:'scale(.45)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.22},{transform:'translateY(-18%) scale(.98)',opacity:1,offset:.65},{transform:'translateY(-34%)',opacity:0}],{duration:310});
+   flash.onfinish=flash.oncancel=()=>spark.remove();
+  }
+ }
  const keys=['KeyD','KeyF','KeyJ','KeyK','Space'];
  const keyName=code=>code==='Space'?'空格':code.slice(3);
  const corkRounds=[
-  ['sss',1.28,.35],['ssss',1.12,.33],['shss',1.05,.31],['shssh',.98,.29],
-  ['shdssh',.92,.27],['shdssd',.86,.25],['shdscd',.82,.23],['shdsscd',.78,.21]
+  ['sss',1.20,.32],['ssss',1.08,.30],['shss',1.00,.28],['shssh',.91,.255],
+  ['shdssh',.85,.235],['shdssd',.79,.215],['shdscd',.73,.19],['shdsscd',.67,.165]
  ];
  function cork({body,round,say,done,saved}){
   const [types,interval,tolerance]=corkRounds[round-1],held=new Set(),poolPick=a=>a[Math.floor(Math.random()*a.length)];
@@ -107,51 +125,63 @@ window.BrewFinish=(()=>{
   const station=document.createElement('section');station.className='cork-station';
   station.innerHTML='<div class="seal-bench"><div class="seal-bottle"><i class="seal-stopper"></i><i class="seal-neck"></i><i class="seal-glass"></i></div><output></output></div><div class="seal-track"><i class="seal-zone"></i></div><div class="seal-keys"></div>';
   body.prepend(station);const track=station.querySelector('.seal-track'),zone=station.querySelector('.seal-zone'),keyRow=station.querySelector('.seal-keys');
-  zone.style.width=(tolerance*70)+'%';
+  // Keep the hit line stationary and move all notes on one composited layer.
+  const belt=document.createElement('div');belt.className='seal-belt';track.append(belt);
+  const travel=35;
+  zone.style.width=(2*tolerance*travel)+'%';
   for(const note of notes){
    const mark=document.createElement('b');mark.className='seal-note';mark.dataset.type=note.type;
    mark.textContent=note.type==='d'?note.pair.map(keyName).join(' + '):keyName(note.pair[0]);
    if(note.type==='h'||note.type==='c'){
-    const tail=document.createElement('i');tail.className='seal-sustain';tail.style.width=(35*(note.type==='h'?.65:.72))+'%';track.append(tail);note.tail=tail;
-    if(note.type==='c'){const second=document.createElement('b');second.className='seal-note';second.textContent='→ '+keyName(note.pair[1]);note.second=second;track.append(second)}
+    const tail=document.createElement('i');tail.className='seal-sustain';tail.style.width=(travel*(note.type==='h'?.65:.72))+'%';belt.append(tail);note.tail=tail;
+    if(note.type==='c'){const second=document.createElement('b');second.className='seal-note';second.textContent='→ '+keyName(note.pair[1]);note.second=second;belt.append(second)}
    }
-   track.append(mark);note.mark=mark;
+   belt.append(mark);note.mark=mark;
+   mark.style.left=(24+note.at*travel)+'%';
+   if(note.tail)note.tail.style.left=mark.style.left;
+   if(note.second)note.second.style.left=(24+(note.at+.72)*travel)+'%';
   }
   const counter=station.querySelector('output');
+  // A single compositor animation carries the whole sequence. The game clock
+  // remains authoritative on pauses, retries, slow frames and saved checkpoints.
+  const press=station.querySelector('.seal-bottle');
+  const motion=GameClock.animate(belt,[{transform:'translate3d(0,0,0)'},{transform:'translate3d('+(-at*travel)+'%,0,0)'}],{duration:at*1000,fill:'both'});
+  function syncMotion(){
+   motion.currentTime=time*1000;
+   if(!document.hasFocus()||document.hidden||GameClock.paused||finished)motion.pause();
+   else if(motion.playState!=='running')motion.play();
+  }
   let lastIndex=-1;
   function paint(){
    if(index!==lastIndex){
     lastIndex=index;counter.textContent=finished?'封装成功':'瓶塞 '+index+' / '+notes.length;
-    station.style.setProperty('--pressed',(index/notes.length)*18+'px');
-   }
-   notes.forEach((note,i)=>{
-    const x=24+(note.at-time)*35;
-    if(note.mark.hidden!==(i<index)){
+    press.style.setProperty('--pressed',(index/notes.length)*18+'px');
+    notes.forEach((note,i)=>{
+     if(note.mark.hidden===(i<index))return;
      note.mark.hidden=i<index;
      if(note.tail)note.tail.hidden=i<index;
      if(note.second)note.second.hidden=i<index;
-    }
-    if(i<index)return;
-    note.mark.style.left=x+'%';
-    if(note.tail)note.tail.style.left=x+'%';
-    if(note.second)note.second.style.left=(x+.72*35)+'%';
-   });
+    });
+   }
+
+  }
+  function paintKeys(){
    for(const el of keyRow.children){
     const pressed=String(held.has(el.dataset.key));
     if(el.getAttribute('aria-pressed')!==pressed)el.setAttribute('aria-pressed',pressed);
    }
   }
   function reset(message='跟随指令，在绿色区域内按下对应键。'){
-   if(finished)return;index=0;time=0;pressedAt=null;held.clear();say(message);paint()
+   if(finished)return;index=0;time=0;pressedAt=null;held.clear();paintKeys();say(message);paint();syncMotion()
   }
   function fail(){reset('瓶塞滑开了。跟随新一遍指令，再试一次。')}
   function seatCork(){
-   finished=true;index=notes.length;held.clear();paint();
+   finished=true;index=notes.length;held.clear();paintKeys();paint();syncMotion();
    say('瓶塞已压紧。');
   }
   function hit(){
-   ClinicAudio.wheel();index++;pressedAt=null;
-   if(index===notes.length)seatCork();
+   index++;pressedAt=null;confirmStrike(zone,press,index);
+   if(index===notes.length){seatCork();HorrorScore.cue('sealed')}
    else {paint();say('瓶塞压入了一点。')}
   }
   function tick(dt){
@@ -160,7 +190,10 @@ window.BrewFinish=(()=>{
     if(holdRemaining<=0){clock.stop();done()}
     return;
    }
-   time+=dt;const n=notes[index];
+   time+=dt;
+   const shown=motion.currentTime/1000;
+   if(Math.abs(shown-time)>.045)syncMotion();
+   const n=notes[index];
    if(n.type==='h'&&pressedAt!==null&&time-pressedAt>=.65){hit();return}
    let deadline=n.at+tolerance;
    if(pressedAt!==null){
@@ -168,11 +201,11 @@ window.BrewFinish=(()=>{
     if(n.type==='c')deadline+=.72;
     if(n.type==='d')deadline=Math.min(deadline,pressedAt+.18);
    }
-   if(time>deadline){fail();return}paint();
+   if(time>deadline)fail();
   }
   function down(key){
    if(GameClock.paused||finished||held.has(key))return;
-   held.add(key);const n=notes[index],delta=time-n.at;
+   held.add(key);paintKeys();const n=notes[index],delta=time-n.at;
    if(n.type==='c'&&pressedAt!==null){
     if(key===n.pair[1]&&held.has(n.pair[0])&&Math.abs(delta-.72)<=tolerance)hit();else fail();return;
    }
@@ -186,12 +219,17 @@ window.BrewFinish=(()=>{
   }
   function up(key){
    if(finished||!held.delete(key))return;
+   paintKeys();
    if(pressedAt!==null&&notes[index].pair.includes(key)){
     if(notes[index].type==='h'&&time-pressedAt>=.65)hit();else fail();
    }
    paint();
   }
   const clock=runClock(tick,()=>{if(held.size)reset('按键已释放，重新对准判定区。')});
+  for(const event of ['blur','focus','game:pause','visibilitychange']){
+   (event==='visibilitychange'?document:window).addEventListener(event,syncMotion,clock.listener);
+  }
+  clock.listener.signal.addEventListener('abort',()=>motion.cancel(),{once:true});
   for(const code of keys){
    const b=document.createElement('button');b.type='button';b.textContent=keyName(code);b.dataset.key=code;
    b.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();b.setPointerCapture(e.pointerId);down(code)};
@@ -204,7 +242,7 @@ window.BrewFinish=(()=>{
   }else{
    reset();
    if(Number.isInteger(saved?.index)&&saved.index>=0&&saved.index<notes.length&&Number.isFinite(saved.time)){
-    index=saved.index;time=Math.max(0,Math.min(saved.time,notes[index].at-.7));paint();
+    index=saved.index;time=Math.max(0,Math.min(saved.time,notes[index].at-.7));paint();syncMotion();
    }
   }
   return {stop:clock.stop,reset,skip(){if(!finished)seatCork()},
@@ -253,10 +291,11 @@ window.BrewFinish=(()=>{
   const reference=station.firstChild,tray=station.children[1],pages=station.lastChild;
   const ref=ticket(target,'div',patient),bottle=bottleView(config.bottle);
   reference.append(ref);station.append(bottle);body.prepend(station);
-  const count=round<=2?8:round<=6?16:32;
+  const roundCount=Math.round(4*2**(4*(round-1)/7));
+  let count=roundCount;
   let finished=false,order,first=0,capacity=0;
-  // Each set contains the same eight symbols. The second set changes the
-  // direction, the third the number, the fourth both. Colour is never the only clue.
+  // Mix eight symbols with direction and number variants. The first entry
+  // alone matches all fields. Keep partial pages aligned to full rows.
   function candidate(i){
    const v=target.slice(),set=Math.floor(i/8);
    v[1]=(v[1]+i)%fields[1].length;
@@ -271,7 +310,10 @@ window.BrewFinish=(()=>{
    pages.hidden=capacity>=count;
    pages.firstChild.disabled=first===0;pages.lastChild.disabled=first+capacity>=count;
    pages.querySelector('output').textContent=(1+first/capacity)+' / '+Math.ceil(count/capacity);
-   Array.from(tray.children).forEach((el,i)=>el.hidden=i<first||i>=first+capacity);
+   Array.from(tray.children).forEach((el,i)=>{
+    const hide=i<first||i>=first+capacity;
+    if(el.hidden!==hide)el.hidden=hide;
+   });
   }
   function layout(){
    if(finished)return;
@@ -279,14 +321,14 @@ window.BrewFinish=(()=>{
    const columns=width>=580?4:2;
    const max=columns===4&&height>=360?32:columns===4&&height>=205?16:8;
    capacity=Math.min(count,max);
-   tray.style.setProperty('--rows',capacity/columns);
+   tray.style.setProperty('--rows',Math.ceil(capacity/columns));
    tray.style.setProperty('--side-cols',columns/2);
    page(first);
   }
   pages.firstChild.onclick=()=>page(first-capacity);
   pages.lastChild.onclick=()=>page(first+capacity);
   const observer=new ResizeObserver(layout);observer.observe(station);
-  function affix(){
+  function affix(skipped=false){
    if(finished)return;
    finished=true;observer.disconnect();
    // Keep the bottle in its original slot during the animation, on output and after a save.
@@ -298,12 +340,16 @@ window.BrewFinish=(()=>{
     const dx=start.x+start.width/2-end.x-end.width/2,dy=start.y+start.height/2-end.y-end.height/2;
     GameClock.animate(bottle,[{transform:'translate('+dx+'px,'+dy+'px) scale('+start.width/end.width+')'},{transform:'none'}],{duration:320,easing:'ease-out'});
    }
-   ClinicAudio.crystal();done();
+   if(!skipped)HorrorScore.cue('done');
+   done();
   }
   function reset(restore){
    if(finished)return;
-   const keep=Array.isArray(restore?.order)&&restore.order.length===count&&
-    new Set(restore.order).size===count&&restore.order.every(i=>Number.isInteger(i)&&i>=0&&i<count);
+   // Preserve a saved tray even when the difficulty curve has changed.
+   const size=restore?.order?.length;
+   const keep=Array.isArray(restore?.order)&&size>=4&&size<=64&&
+    new Set(restore.order).size===size&&restore.order.every(i=>Number.isInteger(i)&&i>=0&&i<size);
+   count=keep?size:roundCount;
    order=keep?restore.order.slice():shuffle(Array.from({length:count},(_,i)=>i));
    first=keep&&Number.isInteger(restore.first)?restore.first:0;
    tray.replaceChildren();
@@ -317,7 +363,7 @@ window.BrewFinish=(()=>{
    layout();say('从候选标签中选出与目标完全相同的一张。');
   }
   reset(saved);
-  return {stop(){finished=true;observer.disconnect()},reset,skip:affix,snapshot:()=>({order,first})};
+  return {stop(){finished=true;observer.disconnect()},reset,skip:()=>affix(true),snapshot:()=>({order,first})};
  }
- return {filter,cork,labels,packaged,doseIcon,compoundBottle};
+ return {filter,cork,labels,confirmStrike,packaged,doseIcon,compoundBottle};
 })();

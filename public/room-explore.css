@@ -11,8 +11,3 @@ dialog.revisit-shell::backdrop{background:transparent}
 #cabinet-scene #cabinet-filed-report[role=button]:is(:focus-visible,:hover){filter:drop-shadow(0 0 5px #fff)}
 #cabinet-scene #cabinet-old-guide.reviewed:not(:hover,:focus-visible)::before{opacity:0;animation:none}
 .secret-recess.opened .secret-panel button.gallery-frame{pointer-events:auto!important;cursor:zoom-in}
-/* 熄灯不改变场景裁切或静物的坐标。 */
-#chapter-three.research-lamp-on.revisit-dark::after,.map-visit-frame.map-lab.revisit-dark::after{
- content:"";position:absolute;inset:0;width:100%;height:100%;border-radius:0;transform:none;
- background:#120e18;opacity:.36;z-index:3;pointer-events:none
-}
