@@ -392,7 +392,8 @@ window.Chapter4=(()=>{
   const next={title:'enter',tomorrow:'arrivalThought',visitsComplete:'endVitra',inherit:'investigation'}[s];
   if(next){
    ClinicMap.hide();warmNext(s);
-   SceneCurtain.title(labels[s],()=>go('c4-'+next));
+   // “两周后”在患者回访前。“几周后”属于撤销资格结局。
+   SceneCurtain.title(labels[s],()=>go('c4-'+next),{ending:s==='inherit'});
    return true;
   }
   if(s!=='vitraCard'&&s!=='noxCard')return false;
@@ -413,7 +414,7 @@ window.Chapter4=(()=>{
    Chapter4Endings.record(who,end);
    if(exitReplay)JournalReplay.exit();
    else go(vitra?'c4-endNox':investigate?'c4-investigation':'c4-career');
-  });
+  },{ending:true});
   return true;
  }
  function clinicSign(){
@@ -730,7 +731,7 @@ window.Chapter4=(()=>{
      if(manage.dataset.submitted)return;manage.dataset.submitted='true';
      if(!inHistoryReplay){state.resigned=true;save()}
      const ready=Promise.all([PixelArt.prepare(newClinic),PixelArt.prepare(plaque)]);
-     await SceneCurtain.title('半年后',async()=>{await ready;to('newClinic')});
+     await SceneCurtain.title('半年后',async()=>{await ready;to('newClinic')},{ending:true});
     })));break;
    }
    case 'newClinic':{

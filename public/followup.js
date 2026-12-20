@@ -11,7 +11,21 @@ window.SceneCurtain=(()=>{
  // Change the artwork only at full opacity. Dialogue and entrance cues wait
  // for the scene to be visible, even if the new scene starts while covered.
  let visible=Promise.resolve();
- async function title(text,change=()=>{},{delayBefore=0}={}){
+ async function typeCaption(heading,caption){
+  // 先翻译完整字幕，再像对白一样给未打出的字留位，避免居中标题左右移动。
+  const letters=Array.from(ClinicText(caption));
+  heading.setAttribute('aria-busy','true');
+  for(let i=1;i<=letters.length;i++){
+   await GameClock.wait(ClinicLanguage.en?60:210);
+   heading.dataset.tail=letters.slice(i).join('');
+   heading.textContent=letters.slice(0,i).join('');
+  }
+  heading.removeAttribute('aria-busy');
+  await GameClock.wait(1200);
+  heading.textContent='';
+  delete heading.dataset.tail;
+ }
+ async function title(text,change=()=>{},{delayBefore=0,ending=false}={}){
   let release;
   visible=new Promise(resolve=>{release=resolve});
   SceneTask.hide();InventoryUI.close();const card=document.createElement('div');card.className='story-transition';card.style.opacity='0';card.setAttribute('role','status');const heading=document.createElement('h1');card.append(heading);document.body.append(card);
@@ -24,6 +38,7 @@ window.SceneCurtain=(()=>{
    await opacity(card,0,1,text?650:360);
    for(const caption of Array.isArray(text)?text:[text]){
     if(!caption)continue;
+    if(!ending){await typeCaption(heading,caption);continue}
     heading.style.opacity='0';heading.textContent=caption;
     await opacity(heading,0,1,650);
     await GameClock.wait(900);

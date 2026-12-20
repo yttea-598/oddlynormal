@@ -4866,7 +4866,21 @@ window.SceneCurtain=(()=>{
  // Change the artwork only at full opacity. Dialogue and entrance cues wait
  // for the scene to be visible, even if the new scene starts while covered.
  let visible=Promise.resolve();
- async function title(text,change=()=>{},{delayBefore=0}={}){
+ async function typeCaption(heading,caption){
+  // 先翻译完整字幕，再像对白一样给未打出的字留位，避免居中标题左右移动。
+  const letters=Array.from(ClinicText(caption));
+  heading.setAttribute('aria-busy','true');
+  for(let i=1;i<=letters.length;i++){
+   await GameClock.wait(ClinicLanguage.en?60:210);
+   heading.dataset.tail=letters.slice(i).join('');
+   heading.textContent=letters.slice(0,i).join('');
+  }
+  heading.removeAttribute('aria-busy');
+  await GameClock.wait(1200);
+  heading.textContent='';
+  delete heading.dataset.tail;
+ }
+ async function title(text,change=()=>{},{delayBefore=0,ending=false}={}){
   let release;
   visible=new Promise(resolve=>{release=resolve});
   SceneTask.hide();InventoryUI.close();const card=document.createElement('div');card.className='story-transition';card.style.opacity='0';card.setAttribute('role','status');const heading=document.createElement('h1');card.append(heading);document.body.append(card);
@@ -4879,6 +4893,7 @@ window.SceneCurtain=(()=>{
    await opacity(card,0,1,text?650:360);
    for(const caption of Array.isArray(text)?text:[text]){
     if(!caption)continue;
+    if(!ending){await typeCaption(heading,caption);continue}
     heading.style.opacity='0';heading.textContent=caption;
     await opacity(heading,0,1,650);
     await GameClock.wait(900);
@@ -9220,7 +9235,8 @@ window.Chapter4=(()=>{
   const next={title:'enter',tomorrow:'arrivalThought',visitsComplete:'endVitra',inherit:'investigation'}[s];
   if(next){
    ClinicMap.hide();warmNext(s);
-   SceneCurtain.title(labels[s],()=>go('c4-'+next));
+   // “两周后”在患者回访前。“几周后”属于撤销资格结局。
+   SceneCurtain.title(labels[s],()=>go('c4-'+next),{ending:s==='inherit'});
    return true;
   }
   if(s!=='vitraCard'&&s!=='noxCard')return false;
@@ -9241,7 +9257,7 @@ window.Chapter4=(()=>{
    Chapter4Endings.record(who,end);
    if(exitReplay)JournalReplay.exit();
    else go(vitra?'c4-endNox':investigate?'c4-investigation':'c4-career');
-  });
+  },{ending:true});
   return true;
  }
  function clinicSign(){
@@ -9558,7 +9574,7 @@ window.Chapter4=(()=>{
      if(manage.dataset.submitted)return;manage.dataset.submitted='true';
      if(!inHistoryReplay){state.resigned=true;save()}
      const ready=Promise.all([PixelArt.prepare(newClinic),PixelArt.prepare(plaque)]);
-     await SceneCurtain.title('半年后',async()=>{await ready;to('newClinic')});
+     await SceneCurtain.title('半年后',async()=>{await ready;to('newClinic')},{ending:true});
     })));break;
    }
    case 'newClinic':{

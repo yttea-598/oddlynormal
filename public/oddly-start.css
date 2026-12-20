@@ -6291,7 +6291,9 @@ html:lang(en) #chapter-three .resignation h1{letter-spacing:.02em}
 }
 #inventory-reader[data-type=old-guide] .archive-book .archive-leaf .folio-turn.backward{left:0;right:auto}
 
-#conversation-line[data-tail]::after{content:attr(data-tail);visibility:hidden;pointer-events:none}
+.story-transition h1[data-tail]{white-space:pre}
+.story-transition h1[data-tail]:lang(en){font-size:min(clamp(32px,calc(4 * var(--unitW)),72px),calc(7 * var(--unitW)))}
+#conversation-line[data-tail]::after,.story-transition h1[data-tail]::after{content:attr(data-tail);visibility:hidden;pointer-events:none}
 
 
 #chapter-two.research-desk:is([data-step=formula],[data-step=research]) .desk-actions{left:auto;right:10%;bottom:12%;transform:none}
