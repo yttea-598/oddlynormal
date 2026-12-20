@@ -17,7 +17,7 @@ window.Chapter3=(()=>{
  function save(){if(active&&!GameState.restoring)window.dispatchEvent(new Event('chapter3:checkpoint'))}
  function cancel(){version++;for(const t of timers)GameClock.clearTimeout(t);timers=[];root.querySelectorAll('button').forEach(b=>b.disabled=true)}
  function later(ms,fn){const v=version;const id=GameClock.setTimeout(()=>{timers=timers.filter(t=>t!==id);if(active&&v===version)fn()},ms);timers.push(id)}
- function idle(ms,fn){const v=version;let t=0;const tick=()=>{if(v!==version)return;if(!document.hidden&&!ClinicMap.active&&!ClinicMap.visiting&&!RoomExplore.reviewing&&!GameClock.paused&&!NarrativeDialogue.active&&!InventoryUI.active&&!InventoryUI.readerActive&&!ComputerScene.active&&!Dispensary.active&&!StoryPrompt.active)t+=250;if(t>=ms)fn();else later(250,tick)};later(250,tick)}
+ function idle(ms,fn,canCount=()=>true){const v=version;let t=0;const tick=()=>{if(v!==version)return;if(!document.hidden&&!ClinicMap.active&&!ClinicMap.visiting&&!RoomExplore.reviewing&&!GameClock.paused&&!NarrativeDialogue.active&&!InventoryUI.active&&!InventoryUI.readerActive&&!ComputerScene.active&&!Dispensary.active&&!StoryPrompt.active&&canCount())t+=250;if(t>=ms)fn();else later(250,tick)};later(250,tick)}
  function go(step,line=0){
   const change=()=>{cancel();state.step=step;state.line=line;save();render()};
   if(step!=='c4-final'&&step!=='c4-trialSign'){change();return}
@@ -358,44 +358,31 @@ window.Chapter3=(()=>{
   let ready=false,grabbed=null,origin,raise=0;
   const cleared=()=>pieces.every(p=>state.removed.includes(p.id));
   const obstructed=()=>!state.dialoguePosition||overlap();
-  let sinceProgress=0,stageHint=0,blockedClicks=0;
-  function resetHints(){
-   sinceProgress=stageHint=blockedClicks=0;delete entrance.dataset.guided;SceneTask.hide();
-  }
-  function nudge(el){
-   if(el&&!reduced.matches)GameClock.animate(el,[0,-4,4,-3,2,0].map(x=>({translate:x+'px 0'})),{duration:420});
-  }
-  function blockedHint(){
-   if(!ready||!cleared()||!obstructed()||GameClock.paused||NarrativeDialogue.active)return;
-   blockedClicks++;
-   SceneTask.show(blockedClicks===1?'好像还有什么东西挡住了入口……':'按住下方的对话框，往上拖一拖。',[],{placement:'top'});
-   nudge(card);stageHint=Math.max(stageHint,1);
-  }
-  // Count playable time only. Each successful move starts the next reminder from zero.
-  function guidance(){
-   if(floorVersion!==version||!ready)return;
-   if(!grabbed){
-    sinceProgress++;
-    if(sinceProgress===8&&stageHint<1){
-     stageHint=1;
-     if(!cleared())SceneTask.show('按住杂物，拖到画面边缘再松手。',[],{placement:'top'});
-     else if(obstructed())blockedHint();
-     else SceneTask.show('点击地板上的入口。',[],{placement:'top'});
-    }else if(sinceProgress===16&&stageHint<2){
-     stageHint=2;
-     if(cleared()&&obstructed())blockedHint();
-     else if(!cleared())nudge([...nodes.values()].reverse().find(e=>!e.hidden));
-    }else if(sinceProgress===24&&stageHint<3){
-     stageHint=3;entrance.dataset.guided='';
-     if(cleared()&&obstructed())nudge(card);
-     else if(!cleared())nudge([...nodes.values()].find(e=>!e.hidden));
-    }
+  const thought={id:'ch3-floor-note-0',speaker:'player',text:'（好像有东西挡住了……）'};
+  let reminder=null,sway=null;
+  function syncReminders(){
+   if(!ready||!cleared()||!obstructed()){
+    reminder=null;sway?.cancel();return;
    }
-   idle(1000,guidance);
+   if(reminder)return;
+   // Begin a fresh ten-second interval on the last item or a restored obstruction.
+   const cycle=reminder={};
+   function schedule(retype){
+    idle(10000,()=>{
+     if(reminder!==cycle||!ready)return;
+     if(retype)NarrativeDialogue.hold(thought,{typeOnce:true});
+     else if(!reduced.matches){
+      // Add a small sideways movement without replacing the card's drag offset.
+      sway=GameClock.animate(card,[0,-3,3,-2,1,0].map(x=>({transform:'translateX('+x+'px)'})),
+       {duration:480,easing:'ease-in-out',composite:'add'});
+     }
+     schedule(!retype);
+    },()=>!grabbed&&!document.querySelector('dialog[open],#menu-actions:not([hidden])'));
+   }
+   schedule(false);
   }
   const entrance=button('',()=>{
-   if(!ready||!cleared())return;
-   if(obstructed()){blockedHint();return}
+   if(!ready||!cleared()||obstructed())return;
    entrance.disabled=true;enterBasement();
   },'floor-hatch');
   entrance.setAttribute('aria-label','通往地下诊疗室的入口');
@@ -429,10 +416,10 @@ window.Chapter3=(()=>{
   }
   function movePiece(id){
    if(!ready||state.removed.includes(id))return;
-   state.removed.push(id);settle();resetHints();save();
+   state.removed.push(id);settle();save();
    if(!cleared())return;
    HorrorScore.cue('hatch');
-   entrance.inert=false;
+   entrance.inert=false;syncReminders();
   }
   const clamp=(v,max)=>Math.max(0,Math.min(v,max));
   // 初次出现与停留时使用同一张标准挂号单。只在特殊画幅露出整个入口时补足遮挡。
@@ -455,12 +442,14 @@ window.Chapter3=(()=>{
    const saved=state.dialoguePosition;
    if(saved)placeCard(saved[0]*view.width,saved[1]*view.height);
    else placeCard(origin.left,Math.min(origin.top,r.top-view.top+r.height*(hatch.y+hatch.h*.55)/941));
+   syncReminders();
   }
   function drag(el,id){
    let grab;
    el.onpointerdown=e=>{
     if(!ready||grabbed||e.button!==0||GameClock.paused||NarrativeDialogue.active||el.disabled)return;
     e.preventDefault();
+    if(!id)sway?.cancel();
     const a=el.getBoundingClientRect(),area=id?root.getBoundingClientRect():origin.view;
     grab={pointer:e.pointerId,x:e.clientX,y:e.clientY,left:id?el.offsetLeft:a.left-area.left,top:id?el.offsetTop:a.top-area.top,area,moved:false};
     grabbed=el;el.setPointerCapture(e.pointerId);
@@ -481,13 +470,7 @@ window.Chapter3=(()=>{
    el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{
     if(!grab||grab.pointer!==e.pointerId)return;
     const g=grab;grabbed=grab=null;
-    if(!g.moved){
-     if(!id&&e.type==='pointerup'){
-      const r=entrance.getBoundingClientRect();
-      if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)blockedHint();
-     }
-     return;
-    }
+    if(!g.moved)return;
     const dropped=e.type==='pointerup'&&!GameClock.paused;
     if(id){
      const travel=Math.hypot(e.clientX-g.x,e.clientY-g.y);
@@ -495,7 +478,7 @@ window.Chapter3=(()=>{
      const edge=rect.left<=margin||rect.right>=innerWidth-margin||rect.top<=margin||rect.bottom>=innerHeight-margin;
      if(dropped&&travel>10&&edge)movePiece(id);
      else settle();
-    }else if(dropped){state.dialoguePosition=g.position;resetHints();save()}else layout();
+    }else if(dropped){state.dialoguePosition=g.position;syncReminders();save()}else layout();
    };
   }
   for(const p of pieces){
@@ -507,19 +490,19 @@ window.Chapter3=(()=>{
   settle();
   function keepThought(){
    if(floorVersion!==version)return;
-   NarrativeDialogue.hold({id:'ch3-floor-note-0',speaker:'player',text:'杂物好像把前往通道的路挡住了，先把杂物移到两边吧。'});
-   card.dataset.kind='speech';card.dataset.floorPuzzle='true';card.tabIndex=0;
-   ready=true;layout();drag(card);idle(1000,guidance);
+   NarrativeDialogue.hold(thought);
+   card.dataset.floorPuzzle='true';card.tabIndex=0;
+   ready=true;layout();drag(card);
    card.onkeydown=e=>{
     const step={ArrowLeft:[-24,0],ArrowRight:[24,0],ArrowUp:[0,-24],ArrowDown:[0,24]}[e.key];
     if(!step||GameClock.paused||grabbed)return;
     e.preventDefault();
     const r=card.getBoundingClientRect();
-    state.dialoguePosition=placeCard(r.left-origin.view.left+step[0],r.top-origin.view.top+step[1]);resetHints();save();
+    state.dialoguePosition=placeCard(r.left-origin.view.left+step[0],r.top-origin.view.top+step[1]);syncReminders();save();
    };
   }
   NarrativeDialogue.puzzleCleanup=()=>{
-   ready=false;window.removeEventListener('resize',layout);
+   ready=false;syncReminders();window.removeEventListener('resize',layout);
    delete card.dataset.floorPuzzle;card.removeAttribute('tabindex');
    card.onpointerdown=card.onpointermove=card.onpointerup=card.onpointercancel=card.onlostpointercapture=card.onkeydown=null;
   };
@@ -527,7 +510,7 @@ window.Chapter3=(()=>{
   labPoint('确认地下通道状态',()=>go('passageStatus'),false);
   if(!state.floorIntroduced){
    state.floorIntroduced=true;save();
-   linesInline([['player','杂物好像把前往通道的路挡住了，先把杂物移到两边吧。']],keepThought,{keep:true});
+   linesInline([[thought.speaker,thought.text]],keepThought,{keep:true});
    layout();
   }else keepThought();
  }

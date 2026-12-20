@@ -1,0 +1,212 @@
+/* Same monitor inset as the patient chart. All lengths follow the screen, not the window. */
+:is(#computer-scene,.c4-mail-memory) {
+ --post-ink:#304359;
+ --post-teal:#25585c;
+ --post-red:#aa4033;
+ --post-paper:#fff2d9;
+ --post-rule:#d9b994;
+ --post-trim:repeating-linear-gradient(120deg,#cf6049 0 2.3cqw,#ffedc5 2.3cqw 4.4cqw,#438581 4.4cqw 6.7cqw,#ffedc5 6.7cqw 8.8cqw);
+}
+#computer-scene .mail-copy[hidden]{display:none!important}
+:is(#computer-scene #computer-mail-text,.c4-mail-memory .memory-mail) :is(.mail-copy,#computer-document),
+#computer-scene #computer-report .computer-report-content>.visit-note{
+ background:var(--post-paper);color:var(--post-ink);
+}
+:is(#computer-scene #computer-mail-text,.c4-mail-memory .memory-mail) .mail-heading,
+#computer-scene #computer-mail-text #computer-document .document-bar,
+#computer-scene #computer-report .visit-heading{
+ position:relative;display:flex;align-items:center;gap:1.7cqw;
+ margin:-2cqw -3.25cqw 1.1cqw;padding:0 11.4cqw .7cqw 4.4cqw!important;
+ border:0;background:var(--post-teal);color:#fff2d5;min-height:10.5cqw;
+}
+:is(#computer-scene #computer-mail-text,.c4-mail-memory .memory-mail) .mail-heading::after,
+#computer-scene #computer-mail-text .document-bar::after,
+#computer-scene #computer-report .visit-heading::after{
+ content:'';position:absolute;inset:auto 0 0;height:.72cqw;background:var(--post-trim)
+}
+:is(#computer-scene #computer-mail-text,.c4-mail-memory .memory-mail) .mail-heading h2,
+#computer-scene #computer-mail-text .document-bar h1,
+#computer-scene #computer-report .visit-heading h1{
+ font:4.4cqw/1.15 IPix!important;color:#fff2d5;letter-spacing:.035em;text-shadow:0 .24cqw #193c40
+}
+:is(#computer-scene #computer-mail-text,.c4-mail-memory .memory-mail) .mail-heading svg{display:none}
+:is(#computer-scene,.c4-mail-memory) .mail-heading::before{
+ content:'';width:6.25cqw;height:6.25cqw;background:url('seaside/letter.png') center/contain no-repeat;flex:none
+}
+:is(#computer-scene #computer-mail-text,.c4-mail-memory .memory-mail) .mail-heading small{font:2.4cqw/1.4 IPix;color:#ffdb94}
+#computer-scene #computer-mail-text #mail-close{
+ z-index:2;inset:4.64cqw 6.15cqw auto auto!important;width:5.15cqw!important;height:5.15cqw!important;
+ font:3.5cqw/1 IPix!important;border-radius:50%;background:#ffd6a1!important;color:#803021!important;
+ border:.25cqw solid #f9e8bf;box-shadow:0 .37cqw #163e3f;cursor:pointer
+}
+#computer-scene #computer-mail-text #mail-close:is(:hover,:focus-visible){color:white!important;background:var(--post-red)!important}
+
+/* Correspondence. Portraits, dates and availability come from the visit itself. */
+#computer-scene .mail-index{pointer-events:auto}
+#computer-scene .inbox-rows{
+ overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;
+ scrollbar-color:#af7954 transparent;touch-action:pan-y
+}
+#computer-scene .inbox-rows button{
+ display:grid;width:100%;grid-template-columns:7.8cqw 17cqw 1fr auto 1.7cqw;gap:1.45cqw;align-items:center;
+ text-align:left;padding:.62cqw 1.6cqw;border:0;border-bottom:1px solid var(--post-rule);border-radius:0;
+ background:transparent;box-shadow:none;color:var(--post-ink);font:2.6cqw/1.3 IPix;cursor:pointer
+}
+#computer-scene .inbox-rows button::after{
+ content:'';width:1cqw;height:1cqw;border:solid #94674b;border-width:.31cqw .31cqw 0 0;transform:rotate(45deg)
+}
+#computer-scene .postmark{
+ display:block;width:100%;aspect-ratio:74/50;
+ background-position:center;background-size:contain;background-repeat:no-repeat
+}
+#computer-scene .mail-from{font-size:1.14em;color:#236573}
+#computer-scene [data-patient=Vitra] .mail-from{color:#9c462d}
+#computer-scene .notice .postmark{
+ background-image:url('seaside/letter.png');background-size:68% auto
+}
+#computer-scene .notice .mail-from{font-size:.97em;color:#87502b}
+#computer-scene .inbox-rows small{font:2.25cqw/1.3 IPix;color:#7e5a46}
+#computer-scene .inbox-rows button.pending{
+ background:#fbe0a4;border-color:#d49854;box-shadow:inset .65cqw 0 #bb503d;
+ border-radius:1cqw;margin-bottom:.4cqw;padding-block:1.42cqw;color:#652e22
+}
+#computer-scene .pending small{
+ color:#fff5dc;background:#326463;padding:.38cqw 1.35cqw;border-radius:.68cqw
+}
+#computer-scene .pending.unread small{background:var(--post-red)}
+#computer-scene .inbox-rows button:is(:hover,:focus-visible){
+ background:#d2e7dc;box-shadow:inset .58cqw 0 #347873;outline-offset:-.35cqw
+}
+#computer-scene .inbox-rows .pending:is(:hover,:focus-visible){background:#ffce81;box-shadow:inset .65cqw 0 var(--post-red)}
+#computer-scene .few-letters .inbox-rows button{grid-template-columns:10.6cqw 17cqw 1fr auto 1.7cqw;padding-block:1.6cqw}
+#computer-scene .few-letters::after{
+ content:'';pointer-events:none;flex:1;min-height:0;
+ background:url('seaside/hud-mail.svg') center/12cqw auto no-repeat,
+ linear-gradient(#ab784a,#ab784a) 25% center/20cqw 1px no-repeat,
+ linear-gradient(#ab784a,#ab784a) 75% center/20cqw 1px no-repeat;opacity:.26
+}
+
+/* Open letters and clinic appointments. */
+:is(#computer-scene #computer-mail-text,.c4-mail-memory .memory-mail) .mail-copy .mail-meta{
+ display:flex;justify-content:space-between;gap:.45em;flex-wrap:wrap;
+ border-bottom:1px solid var(--post-rule);padding:.8cqw .35cqw 1.6cqw;
+ color:var(--post-teal);font-size:2.45cqw!important
+}
+:is(#computer-scene,.c4-mail-memory) .mail-meta span{color:#885442}
+:is(#computer-scene #computer-mail-text,.c4-mail-memory .memory-mail) .mail-letter{color:#443630;padding-top:1.55cqw}
+:is(#computer-scene #computer-mail-text,.c4-mail-memory .memory-mail) .mail-letter strong{color:var(--post-red)}
+:is(#computer-scene #computer-mail-text,.c4-mail-memory .memory-mail) .mail-letter .hint-emphasis{background:linear-gradient(transparent 55%,#ffda89 55%)}
+#computer-scene #computer-mail-text .appointment-body{font-size:2.7cqw}
+#computer-scene #computer-mail-text .visit-details{border:0;padding-left:0}
+#computer-scene .appointment-body .visit-details p{text-wrap:balance}
+#computer-scene .appointment-body .visit-details p:first-child{font-size:1.15em;color:var(--post-teal)}
+#computer-scene :is(.mail-letter,#computer-report) .visit-patient>div{
+ position:relative;background:#ffdfac;border:.64cqw solid #fffcf1;outline:1px solid #ba9064;box-shadow:.35cqw .5cqw #a2724b55
+}
+#computer-scene :is(.mail-letter,#computer-report) .visit-patient>div:has([alt=Nox]){
+ background:#a9cfce;outline-color:#5d9695
+}
+#computer-scene .visit-patient figcaption{justify-content:center}
+#computer-scene :is(.appointment-body,#computer-report) .visit-patient figcaption strong{color:var(--post-teal)}
+#computer-scene .appointment-body .mail-visit{
+ display:grid;grid-template-columns:1.7fr 1fr;align-items:center;margin:2.7cqw 0 0;
+ background:#d7e8d9;padding:1.75cqw 2.1cqw;border:1px solid #85afa0;
+ border-radius:1.15cqw;box-shadow:0 .42cqw #47726533
+}
+#computer-scene .mail-visit>div+div{border-left:1px dashed #638e80;padding-left:2.1cqw}
+#computer-scene .mail-visit dt{color:#346358}
+#computer-scene .mail-visit dd{color:#153e48;font-size:3.2cqw;line-height:1.22;white-space:nowrap}
+#computer-scene .mail-visit>div+div dd{color:#9c3627;letter-spacing:.035em}
+#computer-scene #computer-mail-text .mail-controls:not([hidden]){
+ padding:1.75cqw .7cqw .35cqw;border-color:var(--post-rule)
+}
+#computer-scene #computer-mail-text .mail-controls .mail-accept{
+ --button-fill:#306764;--button-press:#1c4342;
+ font:2.86cqw/1.35 IPix;padding:1.05cqw 2.6cqw!important;border:1px solid var(--button-press)!important;
+ background:var(--button-fill)!important;color:#fff5db!important;border-radius:1.12cqw!important;cursor:pointer;
+ box-shadow:inset 0 .23cqw #ffffff40,0 .53cqw var(--button-press)!important
+}
+#computer-scene #computer-mail-text .mail-controls .primary{--button-fill:var(--post-red);--button-press:#762b21}
+#computer-scene .mail-accept.primary::after{content:'▸';margin-left:1.25cqw;color:#ffdd94}
+#computer-scene .mail-accept:is(:hover,:focus-visible){filter:brightness(1.14)}
+#computer-scene .mail-accept:active{translate:0 .3cqw}
+#computer-scene #computer-mail-text #mail-attachment{
+ color:#224b50;background:#d8ebe0;border:1px solid #68978b!important;
+ box-shadow:0 .38cqw #68978b;border-radius:1cqw;padding:1.6cqw 2cqw;gap:1.8cqw
+}
+#computer-scene #mail-attachment>svg{flex-basis:3.1cqw;height:3.7cqw;color:var(--post-teal)}
+#computer-scene #mail-attachment .attachment-label{font-size:2.75cqw}
+#computer-scene #mail-attachment .attachment-open{font-size:3.4cqw;color:var(--post-teal)}
+#computer-scene #computer-mail-text #mail-attachment:is(:hover,:focus-visible){background:#bfe1d1}
+#computer-scene #computer-mail-text #attachment-hint{margin-top:1.6cqw!important}
+:is(#computer-scene #computer-mail-text,.c4-mail-memory .memory-mail) .mail-formula>div{background:#e0ecd9;border-color:#86ada1}
+:is(#computer-scene #computer-mail-text,.c4-mail-memory .memory-mail) .mail-formula>div:nth-child(2){background:#f4e0e6;border-color:#c99aab}
+:is(#computer-scene #computer-mail-text,.c4-mail-memory .memory-mail) .mail-formula>div:last-child{background:#dce8ec;border-color:#88a9bd}
+
+/* Attached guide and records keep the original scrolling sections and navigation. */
+#computer-scene #computer-mail-text #computer-document .document-bar{
+ position:absolute;inset:0 0 auto;width:100%;height:11cqw;margin:0
+}
+#computer-scene #computer-mail-text .document-bar img{width:5.3cqw;height:6cqw}
+#computer-scene #computer-mail-text #computer-document #work-guide{
+ inset:13cqw 3.25cqw 3cqw 4cqw!important;scrollbar-color:#50837c #e5d1ad
+}
+#computer-scene #work-guide h2{color:var(--post-teal)}
+#computer-scene #work-guide h2::before{background:#48877a}
+#computer-scene #work-guide h2::after{background:#96b8aa}
+#computer-scene #work-guide strong{color:#9d3c2c}
+#computer-scene #work-guide .guide-keypoint{background:#ffe1a2;border-color:#c16a33}
+#computer-scene #computer-report .visit-heading{padding-right:4.4cqw!important}
+#computer-scene #computer-report .visit-heading h1{display:flex;align-items:center;gap:1.6cqw}
+#computer-scene #computer-report .visit-heading h1::before{
+ content:'';width:6cqw;height:6cqw;background:url('seaside/blue-folder.png') center/contain no-repeat
+}
+#computer-scene .visit-heading span{color:#ffdb94}
+#computer-scene #computer-report .visit-details{border-color:#90b8ab}
+#computer-scene #computer-report .visit-details h2{color:var(--post-teal)}
+#computer-scene #computer-report .visit-details .symptoms-line{color:#983423}
+#computer-scene #computer-report .visit-sign{border-color:var(--post-rule)}
+#computer-scene #computer-report .record-nav .record-link[aria-current=true]{
+ color:#fff5da!important;background:#2d6764!important;border-color:#234c4e!important;box-shadow:0 2px #234c4e!important
+}
+
+/* Two familiar objects on the clinic's textured wallpaper. */
+#computer-scene #computer-home:not([hidden]){
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ padding:0!important;isolation:isolate
+}
+#computer-scene #computer-home::after{
+ content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:radial-gradient(#fae0a928 .13cqw,transparent .19cqw) 0 0/3.5cqw 3.5cqw,
+ linear-gradient(150deg,#22736bba,#2d4155a3 80%);
+ box-shadow:inset 0 0 8cqw #10293955
+}
+#computer-scene #computer-home h1{
+ display:flex;align-items:center;gap:3cqw;color:#ffedc6;letter-spacing:.13em;
+ font:5.2cqw/1.28 IPix!important;text-shadow:0 .45cqw #203644
+}
+#computer-scene #computer-home h1::before,#computer-scene #computer-home h1::after{
+ content:'';width:13cqw;height:1.65cqw;background:#f6c471;
+ clip-path:polygon(0 50%,85% 41%,91% 0,100% 50%,91% 100%,85% 59%)
+}
+#computer-scene #computer-home h1::after{transform:scaleX(-1)}
+#computer-scene #computer-home .desktop-apps{margin-top:6.8cqw;gap:5cqw;justify-content:center}
+#computer-scene #computer-home .desktop-apps button{
+ position:relative;justify-content:center;width:26cqw;height:26cqw;padding:0;
+ background:#ffe6b8!important;color:#71352a;font-size:3.5cqw!important;
+ border:.4cqw solid #fff2d4!important;border-radius:2.6cqw!important;
+ box-shadow:0 .85cqw #b87e51,0 1.5cqw 1.1cqw #14293d6b;cursor:pointer
+}
+#computer-scene #computer-home .desktop-apps #desktop-records{
+ background:#c5e2d7!important;color:#254d57;border-color:#e4f1df!important;
+ box-shadow:0 .85cqw #628a84,0 1.5cqw 1.1cqw #14293d6b
+}
+#computer-scene #computer-home .desktop-folder-icon{width:15cqw;height:13cqw;animation:none;filter:drop-shadow(0 .5cqw .2cqw #512b2450)}
+#computer-scene #computer-home #desktop-mail.unread-mail::after,#computer-scene #computer-home #desktop-records small{
+ position:absolute;inset:-2.4cqw -1.5cqw auto auto;margin:0;padding:.72cqw 1.55cqw;
+ border:.3cqw solid #ffedc7;border-radius:1cqw;font:2.5cqw/1.12 IPix;
+ background:var(--post-red);color:#fff5da;box-shadow:0 .4cqw #79382e
+}
+#computer-scene #computer-home .desktop-apps button:is(:hover,:focus-visible){
+ outline:.38cqw solid #f9c269;outline-offset:.85cqw;filter:brightness(1.04)
+}

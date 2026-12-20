@@ -45,16 +45,34 @@ ${WorkGuide.html}</article></div>
   currentLetter=null;$('.mail-letter').removeAttribute('tabindex');setView('inbox');
  }
  function listMessages(){
-  inbox.innerHTML='<header class="mail-heading"><h2>收件箱</h2></header><div class="inbox-rows"></div>';
-  const list=inbox.querySelector('.inbox-rows');
   const messages=VisitAppointment.inbox();
   if(!VisitAppointment.waitingForDesk)messages.push({title:firstMail.title,sender:'医疗管理部门'});
+  inbox.innerHTML='<header class="mail-heading"><h2>收件箱</h2><small>共 '+messages.length+' 封</small></header><div class="inbox-rows"></div>';
+  const list=inbox.querySelector('.inbox-rows');
+  inbox.classList.toggle('few-letters',messages.length<=4);
   for(const msg of messages){
    const row=document.createElement('button');row.type='button';
-   const from=document.createElement('small'),subject=document.createElement('span');
-   from.textContent=msg.sender;subject.textContent=msg.id?.startsWith('visit-')?msg.title+' · '+msg.subject:msg.title;
-   if(msg.pending)row.classList.add('pending');
-   row.append(from,subject);list.append(row);
+   const round=msg.id?.startsWith('visit-')?Number(msg.id.slice(6)):null;
+   const visit=ThirdChapterVisits[round];
+   const unread=msg.pending&&msg.id!==GameState.flags.lastReadLetter;
+   row.innerHTML='<span class="postmark" aria-hidden="true"></span><span class="mail-from"></span><span class="mail-subject"></span><small></small>';
+   const tag=row.querySelector('small');
+   row.querySelector('.mail-from').textContent=visit?.name||msg.sender;
+   row.querySelector('.mail-subject').textContent=visit?msg.title+' · '+visit.kind.split(' · ')[1]:msg.title;
+   if(visit){
+    row.dataset.patient=visit.name;
+    tag.textContent=VisitRecords.dates[round].split(' ')[0].split('年')[1];
+    row.title=msg.sender+' · '+msg.subject+' · '+VisitRecords.dates[round];
+   }else{
+    row.classList.add('notice');
+    tag.textContent=msg.id?'通知':'附件';
+   }
+   if(msg.pending){
+    row.classList.add('pending');
+    row.classList.toggle('unread',unread);
+    tag.textContent=unread?'未读':visit?'待接诊':'待处理';
+   }
+   list.append(row);
    row.onclick=()=>{
     if(view!=='inbox'||GameClock.paused||StoryPrompt.active||closing)return;
     if(!msg.id){setView('mail');return}
@@ -99,10 +117,13 @@ ${WorkGuide.html}</article></div>
    window.Chapter2?.active&&['arrival','medical','brew','dose','treated'].includes(Chapter2.step));
   if(readingArchive)records.hidden=!visitingNow&&!VisitRecords.samples().length;
   $('#mail-close').setAttribute('aria-label',view==='guide'?'关闭附件，返回邮件':view==='inbox'?(VisitAppointment.waitingForDesk?'关闭收件箱':'返回电脑主页'):'返回收件箱');
-  const pendingMail=VisitAppointment.unreadVisit||window.Chapter3?.active&&Chapter3.step==='mail'&&view!=='third-mail';$('#desktop-mail').classList.toggle('unread-mail',pendingMail);$('#desktop-mail').setAttribute('aria-label',VisitAppointment.unreadVisit?'邮件：新的复诊预约':pendingMail?'邮件：新的永久调适通知':'邮件');
+  const newNotice=window.Chapter3?.active&&Chapter3.step==='mail'&&view!=='third-mail'&&GameState.flags.lastReadLetter!=='permanent';
+  $('#desktop-mail').classList.toggle('unread-mail',VisitAppointment.unreadVisit||newNotice);
+  $('#desktop-mail').setAttribute('aria-label',VisitAppointment.unreadVisit?'邮件：新的复诊预约':newNotice?'邮件：新的永久调适通知':'邮件');
   if(view==='letter'){
    renderMail(currentLetter);
    const next=document.createElement('button');next.type='button';next.className='mail-accept';
+   next.classList.toggle('primary',!!currentLetter.accept);
    next.textContent=currentLetter.action;
    next.onclick=()=>{if(!active||closing||view!=='letter'||GameClock.paused||StoryPrompt.active)return;
     if(!currentLetter.accept)return showInbox();
@@ -172,15 +193,6 @@ ${WorkGuide.html}</article></div>
   SceneMotion.exit(layer,leave);
  }
  $('#mail-attachment').onclick=()=>setView('guide');$('#mail-close').onclick=back;$('#desktop-mail').onclick=showInbox;$('#computer-back').onclick=back;
- // 仅电脑外部房间背景退出；屏幕、显示器边框及底座不会误触返回。
- const frame=layer.querySelector('.computer-frame');let press=null;
- layer.addEventListener('pointerdown',e=>press=[e.clientX,e.clientY]);
- layer.addEventListener('click',e=>{
-  if(e.target.closest('button,article,#computer-home'))return;
-  if(press&&Math.hypot(e.clientX-press[0],e.clientY-press[1])>8)return;
-  const r=frame.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
-  if(e.target===layer||x<.095||x>.89||y<.008)back();
- });
  function checkRead(){if(readingArchive)return;
   if(!active||view!=='guide'||GameClock.paused||!guide.clientHeight)return;
   const atEnd=guide.scrollHeight-guide.scrollTop-guide.clientHeight<=2;

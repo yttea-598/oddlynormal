@@ -36,6 +36,7 @@ async function check(page){
  await firstChapter('email');
  await click('#clinic-mail');
  await page.locator('.mail-index:visible').waitFor();
+ assert.equal(await page.locator('.mail-index .mail-heading small').innerText(),'共 0 封');
  assert.equal(await page.locator('.inbox-rows button,#mail-attachment:visible,#clinic-mail.unread').count(),0);
  await click('#mail-close');
  await page.waitForFunction(()=>!ComputerScene.active);
@@ -65,6 +66,15 @@ async function check(page){
  await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
  assert.equal(await tip.count(),0);
 
+ // Real clicks halfway between the visible screen and either edge. The background art
+ // can extend well past the window, so percentages of the art aren't usable hit tests.
+ async function beside(side,expected){
+  const screen=await page.locator('#computer-scene :is(#computer-home,#computer-mail-text,#computer-report):visible').boundingBox();
+  const x=side==='left'?screen.x/2:(screen.x+screen.width+page.viewportSize().width)/2;
+  await page.mouse.click(x,screen.y+screen.height/2);
+  if(expected==='closed')await page.waitForFunction(()=>!ComputerScene.active);
+  else assert.equal(await page.evaluate(()=>ComputerScene.view),expected,'点击电脑'+side+'空白处');
+ }
  async function start(step,round){
   await page.goto(new URL('?mode=explore&demo=room',url).href);
   await page.waitForFunction(()=>!!window.Chapter3);
@@ -94,9 +104,9 @@ async function check(page){
   await click('#desktop-records');
   await page.locator('#computer-report .visit-note').waitFor();
   assert.equal(await page.evaluate(()=>JournalReplay.capture().computer),undefined);
-  await back();
+  await beside('right','home');
   await page.locator('#computer-home:visible').waitFor();
-  await back();
+  await beside('left','closed');
   await page.waitForFunction(()=>!ComputerScene.active&&!RoomExplore.reviewing);
   assert.deepEqual(await page.evaluate(()=>Chapter3.bookmark().intakes),[]);
  }
@@ -122,8 +132,40 @@ async function check(page){
  assert.equal(await page.evaluate(()=>Chapter3.step),'medical');
  await back();
  await page.waitForFunction(()=>Chapter3.step==='brew');
+ // A new department notice also has a "continue" shortcut. Clicking outside
+ // must return to the inbox without accepting the notice or moving the plot.
+ await start('mail',6);
+ await click('#clinic-mail');
+ await page.locator('.mail-accept.primary').waitFor();
+ await beside('left','inbox');
+ assert.equal(await page.evaluate(()=>Chapter3.step),'mail');
+ await beside('right','home');
+ assert.equal(await page.locator('#desktop-mail.unread-mail').count(),0);
+ await beside('left','closed');
+ for(const side of ['left','right']){
+  await page.goto(new URL('?mode=explore&demo=inbox',url).href);
+  await click('.inbox-rows .pending');
+  await click('.appointment-body .visit-patient');
+  assert.equal(await page.evaluate(()=>ComputerScene.view),'letter');
+  await beside(side,'inbox');
+  assert.equal(await page.locator('.inbox-rows .pending small').innerText(),'待接诊');
+  await page.locator('.inbox-rows button').last().click();
+  await click('#mail-attachment');
+  const middle=page.viewportSize().height/2;
+  await page.mouse.move(135,middle);
+  await page.mouse.down();
+  await page.mouse.move(205,middle);
+  await page.mouse.move(135,middle);
+  await page.mouse.up();
+  assert.equal(await page.evaluate(()=>ComputerScene.view),'guide');
+  await beside(side,'mail');
+  await beside(side,'inbox');
+  await beside(side,'home');
+  await beside(side,'closed');
+  assert.equal(await page.evaluate(()=>VisitAppointment.awaitingVisit),true);
+ }
  assert.deepEqual(errors,[]);
- console.log('通过：五处立绘、开场邮箱、配药柜首次指引、问诊、解锁门槛、回访及任务推进');
+ console.log('通过：五处立绘、开场邮箱、配药柜首次指引、问诊、解锁门槛、回访、任务推进及电脑左右留白逐级返回');
 }
 (async()=>{
  const browser=await chromium.launch({channel:'chrome'});
