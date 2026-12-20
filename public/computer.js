@@ -39,7 +39,7 @@ ${WorkGuide.html}</article></div>
  const report=document.createElement('section');report.id='computer-report';report.hidden=true;report.innerHTML='<div class="computer-report-content"></div>';layer.querySelector('.computer-frame').append(report);
  const records=document.createElement('button');records.id='desktop-records';records.hidden=true;records.innerHTML='<img loading="lazy" class="desktop-folder-icon" src="assets/records-folder.svg" alt=""><span>病历</span><small>新病历</small>';$('#computer-home .desktop-apps').append(records);records.onclick=()=>setView('report');
  const inbox=document.createElement('section');inbox.className='mail-copy mail-index';inbox.hidden=true;
- $('#computer-mail-text').append(inbox);
+ $('#mail-close').before(inbox);
  function showInbox(){
   if(!active||closing||StoryPrompt.active||GameClock.paused)return;
   currentLetter=null;$('.mail-letter').removeAttribute('tabindex');setView('inbox');
@@ -47,7 +47,9 @@ ${WorkGuide.html}</article></div>
  function listMessages(){
   inbox.innerHTML='<header class="mail-heading"><h2>收件箱</h2></header><div class="inbox-rows"></div>';
   const list=inbox.querySelector('.inbox-rows');
-  for(const msg of [...VisitAppointment.inbox(),{title:firstMail.title,sender:'医疗管理部门'}]){
+  const messages=VisitAppointment.inbox();
+  if(!VisitAppointment.waitingForDesk)messages.push({title:firstMail.title,sender:'医疗管理部门'});
+  for(const msg of messages){
    const row=document.createElement('button');row.type='button';
    const from=document.createElement('small'),subject=document.createElement('span');
    from.textContent=msg.sender;subject.textContent=msg.id?.startsWith('visit-')?msg.title+' · '+msg.subject:msg.title;
@@ -60,7 +62,7 @@ ${WorkGuide.html}</article></div>
     setView('letter');
    };
   }
-  list.firstElementChild.focus({preventScroll:true});
+  (list.firstElementChild||$('#mail-close')).focus({preventScroll:true});
  }
  function updateMailGuidance(){const needed=view==='mail'&&!GameState.flags.workGuideRead;$('#mail-attachment').classList.toggle('needs-reading',needed);$('#attachment-hint').hidden=!needed}
  function setView(next){if(!active||closing||StoryPrompt.active||GameClock.paused)return;applyView(next)}
@@ -69,6 +71,7 @@ ${WorkGuide.html}</article></div>
   if(view==='report'&&report.querySelector('.computer-report-content').backToList?.())return;
   if(view==='guide')return setView('mail');
   if(['mail','third-mail','letter'].includes(view))return showInbox();
+  if(view==='inbox'&&VisitAppointment.waitingForDesk)return close();
   if(['inbox','report'].includes(view))return setView('home');
   close();
  }
@@ -95,7 +98,7 @@ ${WorkGuide.html}</article></div>
    window.Chapter3?.active&&['arrival','observe','medical','brew','dose','treated','question'].includes(Chapter3.step)||
    window.Chapter2?.active&&['arrival','medical','brew','dose','treated'].includes(Chapter2.step));
   if(readingArchive)records.hidden=!visitingNow&&!VisitRecords.samples().length;
-  $('#mail-close').setAttribute('aria-label',view==='guide'?'关闭附件，返回邮件':view==='inbox'?'返回电脑主页':'返回收件箱');
+  $('#mail-close').setAttribute('aria-label',view==='guide'?'关闭附件，返回邮件':view==='inbox'?(VisitAppointment.waitingForDesk?'关闭收件箱':'返回电脑主页'):'返回收件箱');
   const pendingMail=VisitAppointment.unreadVisit||window.Chapter3?.active&&Chapter3.step==='mail'&&view!=='third-mail';$('#desktop-mail').classList.toggle('unread-mail',pendingMail);$('#desktop-mail').setAttribute('aria-label',VisitAppointment.unreadVisit?'邮件：新的复诊预约':pendingMail?'邮件：新的永久调适通知':'邮件');
   if(view==='letter'){
    renderMail(currentLetter);
@@ -148,7 +151,7 @@ ${WorkGuide.html}</article></div>
   closing=true;layer.inert=true;
   if(view==='guide')leaveGuide();
   const wasLetter=view==='letter',wasReport=visitedReport;visitedReport=false;
-  if(!wasLetter)DialogueJournal.action('离开了诊所电脑。');
+  if(!wasLetter&&!readingArchive)DialogueJournal.action('离开了诊所电脑。');
   ReadingHint.stop('computer');
   const leave=()=>{
    active=false;closing=false;layer.hidden=true;layer.inert=false;

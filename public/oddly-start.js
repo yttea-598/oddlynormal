@@ -1797,7 +1797,7 @@ ${WorkGuide.html}</article></div>
  const report=document.createElement('section');report.id='computer-report';report.hidden=true;report.innerHTML='<div class="computer-report-content"></div>';layer.querySelector('.computer-frame').append(report);
  const records=document.createElement('button');records.id='desktop-records';records.hidden=true;records.innerHTML='<img loading="lazy" class="desktop-folder-icon" src="seaside/blue-folder.png" alt=""><span>病历</span><small>新病历</small>';$('#computer-home .desktop-apps').append(records);records.onclick=()=>setView('report');
  const inbox=document.createElement('section');inbox.className='mail-copy mail-index';inbox.hidden=true;
- $('#computer-mail-text').append(inbox);
+ $('#mail-close').before(inbox);
  function showInbox(){
   if(!active||closing||StoryPrompt.active||GameClock.paused)return;
   currentLetter=null;$('.mail-letter').removeAttribute('tabindex');setView('inbox');
@@ -1805,7 +1805,9 @@ ${WorkGuide.html}</article></div>
  function listMessages(){
   inbox.innerHTML='<header class="mail-heading"><h2>收件箱</h2></header><div class="inbox-rows"></div>';
   const list=inbox.querySelector('.inbox-rows');
-  for(const msg of [...VisitAppointment.inbox(),{title:firstMail.title,sender:'医疗管理部门'}]){
+  const messages=VisitAppointment.inbox();
+  if(!VisitAppointment.waitingForDesk)messages.push({title:firstMail.title,sender:'医疗管理部门'});
+  for(const msg of messages){
    const row=document.createElement('button');row.type='button';
    const from=document.createElement('small'),subject=document.createElement('span');
    from.textContent=msg.sender;subject.textContent=msg.id?.startsWith('visit-')?msg.title+' · '+msg.subject:msg.title;
@@ -1818,7 +1820,7 @@ ${WorkGuide.html}</article></div>
     setView('letter');
    };
   }
-  list.firstElementChild.focus({preventScroll:true});
+  (list.firstElementChild||$('#mail-close')).focus({preventScroll:true});
  }
  function updateMailGuidance(){const needed=view==='mail'&&!GameState.flags.workGuideRead;$('#mail-attachment').classList.toggle('needs-reading',needed);$('#attachment-hint').hidden=!needed}
  function setView(next){if(!active||closing||StoryPrompt.active||GameClock.paused)return;applyView(next)}
@@ -1827,6 +1829,7 @@ ${WorkGuide.html}</article></div>
   if(view==='report'&&report.querySelector('.computer-report-content').backToList?.())return;
   if(view==='guide')return setView('mail');
   if(['mail','third-mail','letter'].includes(view))return showInbox();
+  if(view==='inbox'&&VisitAppointment.waitingForDesk)return close();
   if(['inbox','report'].includes(view))return setView('home');
   close();
  }
@@ -1853,7 +1856,7 @@ ${WorkGuide.html}</article></div>
    window.Chapter3?.active&&['arrival','observe','medical','brew','dose','treated','question'].includes(Chapter3.step)||
    window.Chapter2?.active&&['arrival','medical','brew','dose','treated'].includes(Chapter2.step));
   if(readingArchive)records.hidden=!visitingNow&&!VisitRecords.samples().length;
-  $('#mail-close').setAttribute('aria-label',view==='guide'?'关闭附件，返回邮件':view==='inbox'?'返回电脑主页':'返回收件箱');
+  $('#mail-close').setAttribute('aria-label',view==='guide'?'关闭附件，返回邮件':view==='inbox'?(VisitAppointment.waitingForDesk?'关闭收件箱':'返回电脑主页'):'返回收件箱');
   const pendingMail=VisitAppointment.unreadVisit||window.Chapter3?.active&&Chapter3.step==='mail'&&view!=='third-mail';$('#desktop-mail').classList.toggle('unread-mail',pendingMail);$('#desktop-mail').setAttribute('aria-label',VisitAppointment.unreadVisit?'邮件：新的复诊预约':pendingMail?'邮件：新的永久调适通知':'邮件');
   if(view==='letter'){
    renderMail(currentLetter);
@@ -1906,7 +1909,7 @@ ${WorkGuide.html}</article></div>
   closing=true;layer.inert=true;
   if(view==='guide')leaveGuide();
   const wasLetter=view==='letter',wasReport=visitedReport;visitedReport=false;
-  if(!wasLetter)DialogueJournal.action('离开了诊所电脑。');
+  if(!wasLetter&&!readingArchive)DialogueJournal.action('离开了诊所电脑。');
   ReadingHint.stop('computer');
   const leave=()=>{
    active=false;closing=false;layer.hidden=true;layer.inert=false;
@@ -7442,8 +7445,10 @@ window.VisitAppointment=(()=>{
  document.querySelector('#inventory-hud').prepend(icon);
  let pending=null,lastLetter=null;
  const welcome=()=>GameState.stage==='email'&&!GameState.flags.guideCollected;
+ // 报到时，工作流程通知先在桌上的电脑查收，再收录到随身邮箱。
+ const waitingForDesk=()=>welcome()&&!GameState.flags.emailOpened&&!GameState.flags.workGuideRead;
  function sync(){
-  const unread=pending?GameState.flags.lastReadLetter!==pending.id:welcome()&&!GameState.flags.emailOpened;
+  const unread=!!pending&&GameState.flags.lastReadLetter!==pending.id;
   icon.classList.toggle('unread',unread);
   icon.setAttribute('aria-label',unread?'收到一封新邮件，点击查看':'查看邮件');
   icon.title=unread?'收到一封新邮件':'邮件';
@@ -7454,6 +7459,7 @@ window.VisitAppointment=(()=>{
   if(GameClock.paused||ComputerScene.active||StoryPrompt.active||InventoryUI.readerActive||UI.modal.open||NarrativeDialogue.active||
     Dispensary.active||CabinetScene.active||RegisterScene.active||ClinicMap.visiting||document.querySelector('.story-transition,dialog[open]'))return;
   InventoryUI.close();
+  if(waitingForDesk()){ComputerScene.browse('inbox');return}
   if(welcome()){ComputerScene.open('mail');return}
   if(!pending){
    // Reopening a read message must never restart a consultation or trigger a story checkpoint.
@@ -7523,6 +7529,7 @@ window.VisitAppointment=(()=>{
  icon.onclick=open;
  window.addEventListener('chapter:stage',sync);window.addEventListener('computer-mail-opened',sync);sync();
  return {deliver,notify,clear,open,inbox,readMessage,
+  get waitingForDesk(){return waitingForDesk()},
   get awaitingVisit(){return awaitingVisit()},
   get hasVisit(){return awaitingVisit()||/^visit-[3-8]$/.test(GameState.flags.lastVisitLetter||GameState.flags.lastReadLetter)},
   get unreadVisit(){return awaitingVisit()&&pending.id!==GameState.flags.lastReadLetter},
@@ -7709,6 +7716,7 @@ window.TitleScreen = (() => {
   </svg>
   <div class="journal-spread">
    <img class="title-landscape" fetchpriority="high" src="${source}" alt="" draggable="false">
+   <img class="journal-vitra" src="seaside/vitra-sticker.png" alt="" draggable="false">
    <div class="journal-identity">
     <h1 aria-label="oddlynormal·见怪不怪"><img src="seaside/wordmark.svg" alt="" draggable="false"></h1>
     <div class="journal-latin" aria-hidden="true"><i></i>oddlynormal<i></i></div>
@@ -8713,10 +8721,16 @@ window.HudTour=(()=>{
  // A control can be recreated many times, including after loading a different save.
  // Share its introduction across chapters, but keep demos and replays isolated.
  const seen=new Set();
- function introduce(key,button,copy){
-  if(!button||inHistoryReplay||seen.has(key))return;
-  const storageKey='controlIntro.'+GameState.mode+'.'+key;
-  try{if(StoryStorage.getItem(storageKey)){seen.add(key);return}}catch{}
+ const storageKey=key=>'controlIntro.'+GameState.mode+'.'+key;
+ function remember(key){
+  seen.add(key);
+  try{StoryStorage.setItem(storageKey(key),'1')}catch{}
+ }
+ function introduce(key,button,copy,{cabinet=false}={}){
+  // 配药柜要单独介绍一次，旧版通用问号记录、其他谜题均不能提前消耗它。
+  const once=cabinet?'cabinetHelp':key;
+  if(!button||inHistoryReplay||seen.has(once))return;
+  try{if(StoryStorage.getItem(storageKey(once))){seen.add(once);return}}catch{}
   if(document.hidden||!button.isConnected||button.disabled||!button.getClientRects().length||
      getComputedStyle(button).visibility==='hidden')return;
   const tip=document.createElement('div');
@@ -8742,26 +8756,30 @@ window.HudTour=(()=>{
     tip.style.top=(above?r.top-tip.offsetHeight-10:r.bottom+10)+'px';
     tip.style.setProperty('--point',Math.max(16,Math.min(tip.offsetWidth-16,r.left+r.width/2-x))+'px');
    }
-   const timer=setTimeout(close,7000),observer=new ResizeObserver(layout);
+   // 选料没有倒计时，等玩家实际操作再收起气泡。
+   const timer=cabinet?null:setTimeout(close,7000),observer=new ResizeObserver(layout);
    observer.observe(button);observer.observe(tip);
    for(const type of ['pointerdown','keydown','chapter:stage','game:pause','brew:stage'])
     window.addEventListener(type,close,{capture:true,signal:events.signal});
    window.addEventListener('resize',layout,{signal:events.signal});
    layout();
   }
-  seen.add(key);
-  try{StoryStorage.setItem(storageKey,'1')}catch{}
+  remember(once);
+  if(cabinet)remember(key);
  }
  function brewingControls(){
-  if(!window.Dispensary?.active||GameClock.paused||seen.has('help')&&seen.has('skip'))return;
+  if(!window.Dispensary?.active||GameClock.paused||inHistoryReplay)return;
+  const cabinet=Dispensary.phase==='stock';
+  if(seen.has(cabinet?'cabinetHelp':'help')&&seen.has('skip'))return;
   const shelf=document.querySelector('#dispensary');
   const entering=shelf.getAnimations().find(a=>a.playState==='running'&&a.effect.getKeyframes().some(k=>'opacity' in k));
   if(entering){entering.finished.then(brewingControls,()=>{});return}
-  introduce('help',document.getElementById('brewing-help'),'点问号，查看操作说明或通关攻略。');
+  const copy=cabinet?'点「？」查看配方答案和操作教程。\n部分小游戏还可在这里选择「跳过小游戏」。':'点问号，查看操作说明或通关攻略。';
+  introduce('help',document.getElementById('brewing-help'),copy,{cabinet});
   introduce('skip',document.querySelector('#dispensary [data-act=skip]'),'点这里，再次确认即可跳过本轮加热。');
  }
  // Automatic tutorials may cover the controls on arrival. Wait until they are usable.
- for(const event of ['brew:stage','visibilitychange','game:pause'])
+ for(const event of ['brew:stage','visibilitychange','game:pause','close'])
   window.addEventListener(event,()=>requestAnimationFrame(brewingControls),true);
  return {show,introduce,hide(){active?.()}};
 })();

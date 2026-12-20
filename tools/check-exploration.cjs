@@ -26,6 +26,45 @@ async function check(page){
  }
  const click=selector=>page.locator(selector).click();
  const back=()=>click('.corner-back:popover-open');
+ // 旧存档可能已经见过别处的问号。开场邮箱和配药柜都要按实际剧情解锁。
+ async function firstChapter(stage,flags={}){
+  await Promise.all([page.waitForNavigation(),page.evaluate(([stage,flags])=>{
+   JournalReplay.open([{id:'',kind:'checkpoint',text:'',at:{stage,flags:{introComplete:true,...flags}}}],0,'小秋');
+  },[stage,flags])]);
+  await page.waitForFunction(s=>window.GameState?.stage===s,stage);
+ }
+ await firstChapter('email');
+ await click('#clinic-mail');
+ await page.locator('.mail-index:visible').waitFor();
+ assert.equal(await page.locator('.inbox-rows button,#mail-attachment:visible,#clinic-mail.unread').count(),0);
+ await click('#mail-close');
+ await page.waitForFunction(()=>!ComputerScene.active);
+ assert.deepEqual(await page.evaluate(()=>[GameState.stage,!!GameState.flags.emailOpened]),['email',false]);
+ await click('.hit[data-id=computer]');
+ await page.locator('#mail-attachment:visible').waitFor();
+ await click('#mail-close');
+ assert.match(await page.locator('.inbox-rows button').innerText(),/工作流程/);
+ await firstChapter('email',{emailOpened:true});
+ await click('#clinic-mail');
+ await page.locator('#mail-attachment:visible').waitFor();
+
+ await page.evaluate(()=>{for(const key of ['help','skip'])StoryStorage.setItem('controlIntro.story.'+key,'1')});
+ const brewFlags={guideCollected:true,registerCollected:true,basicRead:true,vitraInterviewComplete:true};
+ await firstChapter('brew',brewFlags);
+ await click('.hit[data-id=dispensary]');
+ const tip=page.locator('[data-intro=help]');
+ await tip.waitFor();
+ assert.match(await tip.innerText(),/配方答案.*教程[\s\S]*跳过小游戏/);
+ await click('#brewing-help');
+ await page.locator('#craft-tutorial[open] .ingredient-guide').first().waitFor();
+ await click('[data-guide-close]');
+ await firstChapter('brew',brewFlags);
+ await click('.hit[data-id=dispensary]');
+ await page.locator('#dispensary.bench-opaque:visible').waitFor();
+ await page.locator('#brewing-help:visible').waitFor();
+ await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+ assert.equal(await tip.count(),0);
+
  async function start(step,round){
   await page.goto(new URL('?mode=explore&demo=room',url).href);
   await page.waitForFunction(()=>!!window.Chapter3);
@@ -84,7 +123,7 @@ async function check(page){
  await back();
  await page.waitForFunction(()=>Chapter3.step==='brew');
  assert.deepEqual(errors,[]);
- console.log('通过：五处立绘、问诊、解锁门槛、回访及任务推进');
+ console.log('通过：五处立绘、开场邮箱、配药柜首次指引、问诊、解锁门槛、回访及任务推进');
 }
 (async()=>{
  const browser=await chromium.launch({channel:'chrome'});

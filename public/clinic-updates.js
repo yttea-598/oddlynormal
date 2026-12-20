@@ -38,8 +38,10 @@ window.VisitAppointment=(()=>{
  document.querySelector('#inventory-hud').prepend(icon);
  let pending=null,lastLetter=null;
  const welcome=()=>GameState.stage==='email'&&!GameState.flags.guideCollected;
+ // 报到时，工作流程通知先在桌上的电脑查收，再收录到随身邮箱。
+ const waitingForDesk=()=>welcome()&&!GameState.flags.emailOpened&&!GameState.flags.workGuideRead;
  function sync(){
-  const unread=pending?GameState.flags.lastReadLetter!==pending.id:welcome()&&!GameState.flags.emailOpened;
+  const unread=!!pending&&GameState.flags.lastReadLetter!==pending.id;
   icon.classList.toggle('unread',unread);
   icon.setAttribute('aria-label',unread?'收到一封新邮件，点击查看':'查看邮件');
   icon.title=unread?'收到一封新邮件':'邮件';
@@ -50,6 +52,7 @@ window.VisitAppointment=(()=>{
   if(GameClock.paused||ComputerScene.active||StoryPrompt.active||InventoryUI.readerActive||UI.modal.open||NarrativeDialogue.active||
     Dispensary.active||CabinetScene.active||RegisterScene.active||ClinicMap.visiting||document.querySelector('.story-transition,dialog[open]'))return;
   InventoryUI.close();
+  if(waitingForDesk()){ComputerScene.browse('inbox');return}
   if(welcome()){ComputerScene.open('mail');return}
   if(!pending){
    // Reopening a read message must never restart a consultation or trigger a story checkpoint.
@@ -119,6 +122,7 @@ window.VisitAppointment=(()=>{
  icon.onclick=open;
  window.addEventListener('chapter:stage',sync);window.addEventListener('computer-mail-opened',sync);sync();
  return {deliver,notify,clear,open,inbox,readMessage,
+  get waitingForDesk(){return waitingForDesk()},
   get awaitingVisit(){return awaitingVisit()},
   get hasVisit(){return awaitingVisit()||/^visit-[3-8]$/.test(GameState.flags.lastVisitLetter||GameState.flags.lastReadLetter)},
   get unreadVisit(){return awaitingVisit()&&pending.id!==GameState.flags.lastReadLetter},

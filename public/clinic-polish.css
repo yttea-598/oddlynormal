@@ -6,7 +6,13 @@ body .history-stage>.history-caption{
  z-index:4;color:#ffefcd;text-align:center;text-shadow:0 2px 3px black
 }
 body .history-stage .history-frame{translate:0 -5%}
-body .history-stage .history-advance span{top:3%;bottom:auto;right:50%;transform:translateX(50%);white-space:nowrap}
+/* 两行共用放映画面上方的留白，字幕播放中也给第一行留位。 */
+body .history-stage .history-advance span,
+body .history-stage .film-shortcut{
+ position:absolute;top:clamp(0px,5.5cqh - 1.5em,3%);bottom:auto;right:50%;
+ transform:translateX(50%);white-space:nowrap;font:clamp(11px,1.04vw,18px)/1.4 IPix,monospace
+}
+body .history-stage .film-shortcut{margin-top:1.6em;color:#ecd9b8;pointer-events:none;z-index:4}
 #hotspots .object-aura.next-object:is([data-aura-for=computer],[data-aura-for=medicine_register],[data-aura-for=dispensary]){
  opacity:1;filter:drop-shadow(0 0 6px #fff7df) drop-shadow(0 0 16px #ffe9a8);animation:clinic-focus 1.55s ease-in-out infinite alternate
 }
@@ -85,10 +91,8 @@ body:has(#chapter-three[data-step=c4-trialSign]:not([hidden])) :is(#inventory-hu
  background:url("seaside/dial-matte.svg") 41.1% 44%/8.3% 32% no-repeat,
             url("seaside/thermo-matte.svg") 92.3% 44%/5.1% 32% no-repeat;
 }
-.film-shortcut{position:absolute;top:3%;left:3%;color:#ecd9b8;font:clamp(12px,1.2vw,19px)/1.4 IPix,monospace;z-index:4}
 #hud-tour .tour-skip{bottom:4%;left:50%;transform:translateX(-50%)}
 #hud-tour .tour-skip:before{display:none}
-@media(max-width:700px){.film-shortcut{top:10%;left:50%;transform:translateX(-50%);white-space:nowrap}}
 
 #dispensary .bench-layout .bench-panel .bench-body.process-body>.pipe-grid{
  top:45.7%;translate:-50% -50%;height:min(61.4%,40vw)!important;

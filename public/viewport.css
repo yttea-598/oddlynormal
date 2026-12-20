@@ -53,6 +53,12 @@
  inset:50% auto auto 50%;width:var(--viewW);height:auto;aspect-ratio:1672/941;
  transform:translate(-50%,-50%);margin:0;max-width:none;max-height:none
 }
+/* 门槛特写中鞋尖在画面高度的 82% 处，两句对白单独收紧上下留白。 */
+body:has(#encounter-scene[data-shot="look-down"]:not([hidden])) #dialogue{bottom:1.4dvh}
+body:has(#encounter-scene[data-shot="look-down"]:not([hidden])) #dialogue #conversation-next:is(:enabled,:disabled){
+ min-height:min(15.3dvh,clamp(111px,11.3vw,158px));
+ padding-block:min(4%,3.3dvh) min(3%,2.2dvh)
+}
 /* 画幅过窄或过宽时，仅在剩余空间延续当前场景的柔和底色，不放大到丢失互动区。 */
 @media(aspect-ratio < 1.58),(aspect-ratio > 1.88){
  #stage:has(#background[src])::before,

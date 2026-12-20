@@ -116,7 +116,8 @@ for(const [scene,file] of Object.entries({brew:'shelves',measure:'shelves',prepa
 }
 html=require('./book-start.cjs')({html,js,css,menuFont:compressed('menu.woff2'),first:paths.get('seaside/h1.png'),wordmark,pack,views})
 if(front&&icon){
- const menuBytes=Buffer.byteLength(html)+[front,icon,wordmark].reduce((n,f)=>n+fs.statSync(path.join(out,f)).size,0)
+ const sticker=paths.get('seaside/vitra-sticker.png')||'seaside/vitra-sticker.png'
+ const menuBytes=Buffer.byteLength(html)+[front,icon,wordmark,sticker].reduce((n,f)=>n+fs.statSync(path.join(out,f)).size,0)
  console.log('Menu bytes',menuBytes,'compressed game',fs.statSync(path.join(out,pack)).size)
  if(menuBytes>181048)console.warn('Initial menu exceeds 10% of the original 1810483 bytes')
 }

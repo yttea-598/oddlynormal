@@ -4221,6 +4221,11 @@ html[data-art] body #dispensary .bench-panel .bench-body button.start-work.accen
 /* The instant menu and restored menu both use this spread. Keep real artwork
    at the outer pixels; the extra wood is only needed above/below on tall screens. */
 .journal-spread .title-landscape{mask-image:none;image-rendering:auto}
+.journal-vitra{
+ position:absolute;left:26.9%;top:72.1%;width:9.85%;height:17.5%;
+ transform:rotate(8deg);filter:drop-shadow(.11cqw .22cqw .11cqw #75371166);
+ pointer-events:none;image-rendering:auto
+}
 @media(min-aspect-ratio:1672/941){
  .journal-world .journal-spread{height:100cqh}
  .journal-world .journal-desk{display:none}
@@ -4275,6 +4280,7 @@ html[data-art] body #dispensary .bench-panel .bench-body button.start-work.accen
 /* 竖屏聚焦目录所在的右页。 */
 @media(max-aspect-ratio:1/1),(max-width:680px) and (max-aspect-ratio:6/5){
  .journal-spread{width:min(229cqw,180cqh);transform:translate(-71%,-50%)}
+ .journal-vitra{left:53.3%;top:8.7%;width:6.6%;height:auto;transform:rotate(-9deg)}
 }
 @media(prefers-reduced-motion:reduce){.journal-menu .journal-item{transition:none}}
 /* gallery-open.css */
@@ -5475,6 +5481,7 @@ body #clinic-map .map-current i{color:#a34b39}
  background:#fff0d5;border:1.5px solid #ae7048;border-radius:12px;padding:.55em .9em;
  box-shadow:0 3px 6px #48231342;
 }
+.control-intro[data-intro=help]:popover-open{white-space:pre-line;text-wrap:pretty}
 .control-intro:popover-open::before{
  content:"";position:absolute;left:var(--point);top:-6px;width:10px;height:10px;
  transform:translateX(-50%) rotate(45deg);background:#fff0d5;border:solid #ae7048;border-width:1.5px 0 0 1.5px;
@@ -5506,7 +5513,13 @@ body .history-stage>.history-caption{
  z-index:4;color:#ffefcd;text-align:center;text-shadow:0 2px 3px black
 }
 body .history-stage .history-frame{translate:0 -5%}
-body .history-stage .history-advance span{top:3%;bottom:auto;right:50%;transform:translateX(50%);white-space:nowrap}
+/* 两行共用放映画面上方的留白，字幕播放中也给第一行留位。 */
+body .history-stage .history-advance span,
+body .history-stage .film-shortcut{
+ position:absolute;top:clamp(0px,5.5cqh - 1.5em,3%);bottom:auto;right:50%;
+ transform:translateX(50%);white-space:nowrap;font:clamp(11px,calc(1.04 * var(--unitW)),18px)/1.4 IPix,monospace
+}
+body .history-stage .film-shortcut{margin-top:1.6em;color:#ecd9b8;pointer-events:none;z-index:4}
 #hotspots .object-aura.next-object:is([data-aura-for=computer],[data-aura-for=medicine_register],[data-aura-for=dispensary]){
  opacity:1;filter:drop-shadow(0 0 6px #fff7df) drop-shadow(0 0 16px #ffe9a8);animation:clinic-focus 1.55s ease-in-out infinite alternate
 }
@@ -5585,10 +5598,8 @@ body:has(#chapter-three[data-step=c4-trialSign]:not([hidden])) :is(#inventory-hu
  background:url("seaside/dial-matte.svg") 41.1% 44%/8.3% 32% no-repeat,
             url("seaside/thermo-matte.svg") 92.3% 44%/5.1% 32% no-repeat;
 }
-.film-shortcut{position:absolute;top:3%;left:3%;color:#ecd9b8;font:clamp(12px,calc(1.2 * var(--unitW)),19px)/1.4 IPix,monospace;z-index:4}
 #hud-tour .tour-skip{bottom:4%;left:50%;transform:translateX(-50%)}
 #hud-tour .tour-skip:before{display:none}
-@media(max-width:700px){.film-shortcut{top:10%;left:50%;transform:translateX(-50%);white-space:nowrap}}
 
 #dispensary .bench-layout .bench-panel .bench-body.process-body>.pipe-grid{
  top:45.7%;translate:-50% -50%;height:min(61.4%,calc(40 * var(--unitW)))!important;
@@ -5774,6 +5785,12 @@ body:has(#chapter-three[data-step=c4-trialSign]:not([hidden])) :is(#inventory-hu
 #encounter-scene .encounter-background{
  inset:50% auto auto 50%;width:var(--viewW);height:auto;aspect-ratio:1672/941;
  transform:translate(-50%,-50%);margin:0;max-width:none;max-height:none
+}
+/* 门槛特写中鞋尖在画面高度的 82% 处，两句对白单独收紧上下留白。 */
+body:has(#encounter-scene[data-shot="look-down"]:not([hidden])) #dialogue{bottom:1.4dvh}
+body:has(#encounter-scene[data-shot="look-down"]:not([hidden])) #dialogue #conversation-next:is(:enabled,:disabled){
+ min-height:min(15.3dvh,clamp(111px,11.3vw,158px));
+ padding-block:min(4%,3.3dvh) min(3%,2.2dvh)
 }
 /* 画幅过窄或过宽时，仅在剩余空间延续当前场景的柔和底色，不放大到丢失互动区。 */
 @media(aspect-ratio < 1.58),(aspect-ratio > 1.88){

@@ -49,10 +49,16 @@ window.HudTour=(()=>{
  // A control can be recreated many times, including after loading a different save.
  // Share its introduction across chapters, but keep demos and replays isolated.
  const seen=new Set();
- function introduce(key,button,copy){
-  if(!button||inHistoryReplay||seen.has(key))return;
-  const storageKey='controlIntro.'+GameState.mode+'.'+key;
-  try{if(StoryStorage.getItem(storageKey)){seen.add(key);return}}catch{}
+ const storageKey=key=>'controlIntro.'+GameState.mode+'.'+key;
+ function remember(key){
+  seen.add(key);
+  try{StoryStorage.setItem(storageKey(key),'1')}catch{}
+ }
+ function introduce(key,button,copy,{cabinet=false}={}){
+  // 配药柜要单独介绍一次，旧版通用问号记录、其他谜题均不能提前消耗它。
+  const once=cabinet?'cabinetHelp':key;
+  if(!button||inHistoryReplay||seen.has(once))return;
+  try{if(StoryStorage.getItem(storageKey(once))){seen.add(once);return}}catch{}
   if(document.hidden||!button.isConnected||button.disabled||!button.getClientRects().length||
      getComputedStyle(button).visibility==='hidden')return;
   const tip=document.createElement('div');
@@ -78,26 +84,30 @@ window.HudTour=(()=>{
     tip.style.top=(above?r.top-tip.offsetHeight-10:r.bottom+10)+'px';
     tip.style.setProperty('--point',Math.max(16,Math.min(tip.offsetWidth-16,r.left+r.width/2-x))+'px');
    }
-   const timer=setTimeout(close,7000),observer=new ResizeObserver(layout);
+   // 选料没有倒计时，等玩家实际操作再收起气泡。
+   const timer=cabinet?null:setTimeout(close,7000),observer=new ResizeObserver(layout);
    observer.observe(button);observer.observe(tip);
    for(const type of ['pointerdown','keydown','chapter:stage','game:pause','brew:stage'])
     window.addEventListener(type,close,{capture:true,signal:events.signal});
    window.addEventListener('resize',layout,{signal:events.signal});
    layout();
   }
-  seen.add(key);
-  try{StoryStorage.setItem(storageKey,'1')}catch{}
+  remember(once);
+  if(cabinet)remember(key);
  }
  function brewingControls(){
-  if(!window.Dispensary?.active||GameClock.paused||seen.has('help')&&seen.has('skip'))return;
+  if(!window.Dispensary?.active||GameClock.paused||inHistoryReplay)return;
+  const cabinet=Dispensary.phase==='stock';
+  if(seen.has(cabinet?'cabinetHelp':'help')&&seen.has('skip'))return;
   const shelf=document.querySelector('#dispensary');
   const entering=shelf.getAnimations().find(a=>a.playState==='running'&&a.effect.getKeyframes().some(k=>'opacity' in k));
   if(entering){entering.finished.then(brewingControls,()=>{});return}
-  introduce('help',document.getElementById('brewing-help'),'点问号，查看操作说明或通关攻略。');
+  const copy=cabinet?'点「？」查看配方答案和操作教程。\n部分小游戏还可在这里选择「跳过小游戏」。':'点问号，查看操作说明或通关攻略。';
+  introduce('help',document.getElementById('brewing-help'),copy,{cabinet});
   introduce('skip',document.querySelector('#dispensary [data-act=skip]'),'点这里，再次确认即可跳过本轮加热。');
  }
  // Automatic tutorials may cover the controls on arrival. Wait until they are usable.
- for(const event of ['brew:stage','visibilitychange','game:pause'])
+ for(const event of ['brew:stage','visibilitychange','game:pause','close'])
   window.addEventListener(event,()=>requestAnimationFrame(brewingControls),true);
  return {show,introduce,hide(){active?.()}};
 })();

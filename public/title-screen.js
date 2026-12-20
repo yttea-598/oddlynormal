@@ -24,6 +24,7 @@ window.TitleScreen = (() => {
   </svg>
   <div class="journal-spread">
    <img class="title-landscape" fetchpriority="high" src="${source}" alt="" draggable="false">
+   <img class="journal-vitra" src="seaside/vitra-sticker.png" alt="" draggable="false">
    <div class="journal-identity">
     <h1 aria-label="oddlynormal·见怪不怪"><img src="art-revision/title-wordmark.svg" alt="" draggable="false"></h1>
     <div class="journal-latin" aria-hidden="true"><i></i>oddlynormal<i></i></div>

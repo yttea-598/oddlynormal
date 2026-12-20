@@ -79,6 +79,11 @@
 /* The instant menu and restored menu both use this spread. Keep real artwork
    at the outer pixels; the extra wood is only needed above/below on tall screens. */
 .journal-spread .title-landscape{mask-image:none;image-rendering:auto}
+.journal-vitra{
+ position:absolute;left:26.9%;top:72.1%;width:9.85%;height:17.5%;
+ transform:rotate(8deg);filter:drop-shadow(.11cqw .22cqw .11cqw #75371166);
+ pointer-events:none;image-rendering:auto
+}
 @media(min-aspect-ratio:1672/941){
  .journal-world .journal-spread{height:100cqh}
  .journal-world .journal-desk{display:none}
@@ -133,5 +138,6 @@
 /* 竖屏聚焦目录所在的右页。 */
 @media(max-aspect-ratio:1/1),(max-width:680px) and (max-aspect-ratio:6/5){
  .journal-spread{width:min(229cqw,180cqh);transform:translate(-71%,-50%)}
+ .journal-vitra{left:53.3%;top:8.7%;width:6.6%;height:auto;transform:rotate(-9deg)}
 }
 @media(prefers-reduced-motion:reduce){.journal-menu .journal-item{transition:none}}
