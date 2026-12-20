@@ -96,6 +96,7 @@ async function check(browser,lang){
  assert.ok(Math.max(...samples)>.9&&samples.some(x=>x>0&&x<1));
  await next('ch2-ink-1');
  await page.locator('.desk-lamp').waitFor();
+ assert.equal(await page.locator('#chapter-two .ch2-point:not(.desk-lamp)').count(),0,'Only the lamp should be a hotspot on the close-up');
  assert.equal(await page.evaluate(()=>Chapter2.bookmark().seenDark),false);
  assert.equal(await button('整理记录','Reconstruct').count(),0);
  await help.click();

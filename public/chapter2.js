@@ -407,7 +407,6 @@ window.Chapter2=(()=>{
    if(state.recordDone){light();render();return}
    lampInPaper();
   },false);lamp.classList.add('desk-lamp');lamp.title=state.lit?'关闭台灯':'打开台灯';
-  point('旧药剂分析仪','overheadAnalyzer',inspectOldAnalyzer,false);
   const nav=document.createElement('nav');nav.className='desk-actions';root.append(nav);
   if(!state.recordDone&&state.seenLit&&state.seenDark)nav.append(tool('整理记录',()=>{action('开始整理实验记录。');transition('answers')}));
   if(state.recordDone&&!formula){

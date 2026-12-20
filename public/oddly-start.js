@@ -1832,8 +1832,6 @@ window.SceneTrace=(()=>{
   overheadLamp:region([14,12,371,381],
    'M66 212 C46 108 115 4 214 38 C267 -13 383 12 384 110 C386 238 187 253 184 118 Q183 86 199 59 C130 39 72 121 90 207 Q190 202 199 302 C201 422 14 424 14 302 Q14 241 66 212 Z',
    'M66 212 C46 108 115 4 214 38 C267 -13 383 12 384 110 C385 189 310 214 221 215 L182 265 Q247 406 100 395 C0 397 -21 257 66 212 Z'),
-  overheadAnalyzer:region([1332,0,340,260],
-   'M1381 0 H1672 V210 L1646 237 Q1642 242 1614 239 L1607 255 Q1606 260 1601 259 L1571 253 Q1566 252 1567 247 L1568 232 L1447 210 L1441 225 Q1440 229 1435 228 L1403 222 Q1398 221 1399 215 L1400 201 L1371 195 Q1323 185 1336 120 Q1347 63 1381 0 Z'),
   door:region([654,128,368,749],
    'M697 160 L1008 131 L1016 133 V196 H1021 V249 H1016 V725 H1021 V780 H1016 V874 L1008 876 L697 844 Z',
    'M654 128 H1022 V877 H654 Z'),
@@ -7663,7 +7661,6 @@ window.Chapter2=(()=>{
    if(state.recordDone){light();render();return}
    lampInPaper();
   },false);lamp.classList.add('desk-lamp');lamp.title=state.lit?'关闭台灯':'打开台灯';
-  point('旧药剂分析仪','overheadAnalyzer',inspectOldAnalyzer,false);
   const nav=document.createElement('nav');nav.className='desk-actions';root.append(nav);
   if(!state.recordDone&&state.seenLit&&state.seenDark)nav.append(tool('整理记录',()=>{action('开始整理实验记录。');transition('answers')}));
   if(state.recordDone&&!formula){
