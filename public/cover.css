@@ -81,7 +81,8 @@
 .journal-spread .title-landscape{mask-image:none;image-rendering:auto}
 .journal-vitra{
  position:absolute;left:26.9%;top:72.1%;width:9.85%;height:17.5%;
- transform:rotate(8deg);filter:drop-shadow(.11cqw .22cqw .11cqw #75371166);
+ transform:rotate(8deg);
+ filter:drop-shadow(.035cqw .09cqw .035cqw #ab693b88) drop-shadow(.11cqw .2cqw .13cqw #75371166);
  pointer-events:none;image-rendering:auto
 }
 @media(min-aspect-ratio:1672/941){
