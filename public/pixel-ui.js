@@ -23,6 +23,14 @@ window.PixelUI = (() => {
  settings.querySelector('.pixel-close').dataset.sceneBack='';
  let lastFocus=null,resumeAfter=false;
  function closeSettings(){if(settings.open)settings.close()}
+ const language=button(ClinicLanguage.en?'Language':'语言',ClinicLanguage.open,{secondary:true});
+ language.id='settings-language';
+ language.setAttribute('aria-haspopup','dialog');
+ language.setAttribute('aria-controls','language-picker');
+ const current=document.createElement('span');
+ current.textContent=ClinicLanguage.en?'English':'中文';
+ language.append(current);
+ settings.querySelector('.pixel-audio-options').append(language);
  for(const [key,label] of [['music','背景音乐'],['sfx','游戏音效']]){
   const row=document.createElement('label');row.className='pixel-audio-row';
   row.innerHTML=`<span>${label}</span><output for="volume-${key}"></output><input id="volume-${key}" type="range" min="0" max="100" step="1" aria-label="${label}">`;

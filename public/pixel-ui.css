@@ -68,6 +68,8 @@ button{touch-action:manipulation}
 .pixel-settings-paper h1{margin:0;font:32px/1.2 IPix}
 .pixel-close{position:absolute;top:0;right:0;width:32px;height:32px;padding:0;border:1px solid var(--ui-wood);border-radius:0;background:var(--ui-paper-shade);color:var(--ui-ink);font:28px/1 IPix}
 .pixel-close:hover{background:var(--ui-paper-light)}
+#pixel-settings #settings-language{display:flex;align-items:center;justify-content:space-between;width:100%;padding:.45em .8em}
+#settings-language span+span::after{content:'›';margin-left:.8em}
 .pixel-audio-row{display:grid;grid-template-columns:1fr auto;gap:14px;margin:24px 0}
 .pixel-audio-row output{color:var(--ui-muted);font-size:16px;font-variant-numeric:tabular-nums}
 .pixel-audio-row input{border:0;border-radius:0;box-shadow:none;grid-column:1/-1;appearance:none;height:24px;margin:0;background:transparent;cursor:pointer}

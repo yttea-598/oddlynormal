@@ -3081,6 +3081,14 @@ window.PixelUI = (() => {
  settings.querySelector('.pixel-close').dataset.sceneBack='';
  let lastFocus=null,resumeAfter=false;
  function closeSettings(){if(settings.open)settings.close()}
+ const language=button(ClinicLanguage.en?'Language':'语言',ClinicLanguage.open,{secondary:true});
+ language.id='settings-language';
+ language.setAttribute('aria-haspopup','dialog');
+ language.setAttribute('aria-controls','language-picker');
+ const current=document.createElement('span');
+ current.textContent=ClinicLanguage.en?'English':'中文';
+ language.append(current);
+ settings.querySelector('.pixel-audio-options').append(language);
  for(const [key,label] of [['music','背景音乐'],['sfx','游戏音效']]){
   const row=document.createElement('label');row.className='pixel-audio-row';
   row.innerHTML=`<span>${label}</span><output for="volume-${key}"></output><input id="volume-${key}" type="range" min="0" max="100" step="1" aria-label="${label}">`;
@@ -10454,12 +10462,23 @@ window.GameSaves=(()=>{
   try{const b=bank();const r=clone(frozen);r.createdAt=Date.now();b.manual[index]=r;StoryStorage.setItem(namespace,JSON.stringify(b));render();message('已保存至手动存档 '+(index+1)+'。')}
   catch{message('保存失败，原有存档未被覆盖。请保持此页面打开。')}
  }
+ // Changing language rebuilds the localized scene using the normal resume path.
+ // Only stage a session restore, never write to the player's manual save slots.
+ function prepareReload(r){
+  if(!r){
+   if(GameState.mode==='explore'||document.querySelector('#title-screen:not([hidden]):not(.film-screen)'))return true;
+   r=capture();
+   if(!r)return false;
+  }
+  try{sessionStorage.setItem(pendingKey,StoryStorage.pack(JSON.stringify(r)))}
+  catch{return false}
+  navigating=true;clearTimeout(timer);return true;
+ }
  function load(r){
   if(!valid(r)){if(dialog)message('这个存档无法读取，请选择其他存档。');return false}
-  try{sessionStorage.setItem(pendingKey,StoryStorage.pack(JSON.stringify(r)))}
-  catch{if(dialog)message('暂时无法读取存档，请保持此页面打开。');else ItemNotice.show('暂时无法读取存档。');return false}
+  if(!prepareReload(r)){if(dialog)message('暂时无法读取存档，请保持此页面打开。');else ItemNotice.show('暂时无法读取存档。');return false}
   // A fresh page cancels all old dialogue, animation and puzzle callbacks together.
-  navigating=true;clearTimeout(timer);const url=new URL(location.href);url.searchParams.delete('mode');url.searchParams.delete('demo');url.searchParams.delete('sceneReplay');url.hash='';location.replace(url.href);return true;
+  const url=new URL(location.href);url.searchParams.delete('mode');url.searchParams.delete('demo');url.searchParams.delete('sceneReplay');url.hash='';location.replace(url.href);return true;
  }
  function render(){
   const body=dialog.querySelector('.save-list');body.replaceChildren();dialog.querySelector('.save-confirm').hidden=true;confirmAction=null;
@@ -10542,7 +10561,7 @@ window.GameSaves=(()=>{
  document.addEventListener('click',schedule);document.addEventListener('keyup',schedule);document.addEventListener('pointerup',schedule);document.addEventListener('input',schedule);
  window.addEventListener('pagehide',checkpoint);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)checkpoint()});
- return {open,close,load,latest,chapterEntry,resumePending,newJourney,get active(){return !!dialog?.open}};
+ return {open,close,load,latest,chapterEntry,resumePending,prepareReload,newJourney,get active(){return !!dialog?.open}};
 })();
 ;
 /* scene-navigation.js */
@@ -10606,6 +10625,7 @@ window.GameSaves=(()=>{
  // Only reverse an existing navigation action. A held dialogue key, typing,
  // confirmation, and timed gameplay never become a back gesture.
  window.addEventListener('keydown',e=>{
+  if(e.target.closest?.('#settings-language'))return;
   if($('#pixel-settings[open]')&&e.code==='Space'&&!e.repeat&&!e.defaultPrevented&&!e.isComposing&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
    e.preventDefault();e.stopImmediatePropagation();target().click();return;
   }

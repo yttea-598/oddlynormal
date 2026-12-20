@@ -58,6 +58,7 @@
  // Only reverse an existing navigation action. A held dialogue key, typing,
  // confirmation, and timed gameplay never become a back gesture.
  window.addEventListener('keydown',e=>{
+  if(e.target.closest?.('#settings-language'))return;
   if($('#pixel-settings[open]')&&e.code==='Space'&&!e.repeat&&!e.defaultPrevented&&!e.isComposing&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
    e.preventDefault();e.stopImmediatePropagation();target().click();return;
   }

@@ -10,7 +10,7 @@
  const link=document.createElement('link');link.rel='preload';link.as='image';link.type='image/png';link.fetchPriority='high';link.href='seaside/cover-'+document.documentElement.dataset.cover+'.png';document.head.append(link);
  })();
  </script><title>oddlynormal·见怪不怪</title><link rel="icon" type="image/png" href="seaside/clipboard.png">
-<link rel="stylesheet" href="oddly-start.css?v=441ef1e19df6">
+<link rel="stylesheet" href="oddly-start.css?v=d328bc8d50de">
 <!-- 置于合并样式之后。保留与 viewport.css 一致的实际视口单位，在首帧前完成取景。 -->
 <link id="scene-framing" rel="stylesheet" href="framing-preview.css?v=1220-1">
 <script>
@@ -27,55 +27,75 @@
  font-family:OddlyType;src:url('seaside/oddly-type.woff2') format('woff2');
  font-display:swap;size-adjust:106.8%
 }
-#language-toggle,#language-picker button{font:normal clamp(16px,2vw,21px) OddlyType,monospace;cursor:pointer;color:#71372a;background:#ffedc8;border:2px solid #925232;border-radius:8px;padding:.55em 1em;box-shadow:0 3px #79452e}
-#language-toggle{position:fixed;left:2%;top:3%;z-index:10001;font-size:17px;display:none}
-body:has(#book-start:not([data-pending]),#title-screen.title-home:not([hidden]):not([inert])):not(:has(dialog[open])) #language-toggle{display:block}
+#language-picker button{font:normal clamp(16px,2vw,21px) OddlyType,monospace;cursor:pointer;color:#71372a;background:#ffedc8;border:2px solid #925232;border-radius:8px;padding:.55em 1em;box-shadow:0 3px #79452e}
 #language-picker{box-sizing:border-box;margin:auto;width:min(430px,93vw);padding:clamp(18px,4vw,34px);text-align:center;background:#fff0d3;color:#743b2d;border:4px double #894331;border-radius:14px;box-shadow:0 9px 35px #28121088;inset:0;position:fixed}
 #language-picker::backdrop{background:#281811ab}
-#language-picker header{font:normal clamp(28px,5vw,39px) OddlyType,monospace;color:#953c2f}
+#language-picker header{display:block;text-align:center;margin:0;padding:0;border:0;font:normal clamp(28px,5vw,39px) OddlyType,monospace;color:#953c2f}
 #language-picker p{font:17px OddlyType,monospace;margin:1em 0 1.5em}
-#language-picker [lang=zh-CN]{font-family:serif}
+#language-picker [lang=zh-CN]{font-family:Qiu16,BookMenu,"PingFang SC",sans-serif}
 #language-picker div{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-#language-picker button:hover,#language-toggle:hover{background:#ffda9b}
+#language-picker button:hover{background:#ffda9b}
+#language-picker [data-close]{position:absolute;right:6px;top:6px;padding:0;width:32px;height:32px;border:none;box-shadow:none;background:none;font:24px/1 sans-serif}
+#language-picker [role=status]:not(:empty){display:block;margin-top:1.3em;font:16px/1.5 var(--round)}
 #language-picker button:focus-visible{outline:3px solid #33716b;outline-offset:3px}
 </style>
-<button id="language-toggle" translate="no" type="button">English</button>
 <dialog id="language-picker" aria-labelledby="language-title" translate="no">
 <header>Oddly Normal</header>
 <p id="language-title"><span lang="zh-CN">选择语言</span>　·　<span lang="en">Choose a language</span></p>
 <div><button type="button" lang="zh-CN" data-lang="zh">中文</button><button type="button" lang="en" data-lang="en">English</button></div>
+<button type="button" data-close hidden>×</button>
+<span role="status"></span>
 </dialog>
 <script>
 window.ClinicLanguage=(()=>{
- const picker=document.getElementById('language-picker'),toggle=document.getElementById('language-toggle');
- const url=new URL(location.href),q=url.searchParams,key=clinicStoragePrefix+'crock.language';
+ const picker=document.getElementById('language-picker'),close=picker.querySelector('[data-close]'),status=picker.querySelector('[role=status]');
+ const q=new URLSearchParams(location.search),key=clinicStoragePrefix+'crock.language';
  const valid=value=>['en','zh'].includes(value)?value:null;
- let value=valid(q.get('lang')),pending=false;
+ const explicit=valid(q.get('lang'));
+ let current=explicit,pending=false;
  try{
   pending=!!sessionStorage.getItem(clinicStoragePrefix+'crock.saves.v1.pending');
-  value=value||valid(localStorage.getItem(key));
-  if(value&&window===window.top)localStorage.setItem(key,value);
+  current=current||valid(sessionStorage.getItem(key));
  }catch{}
- const en=value==='en';
+ const first=!current&&!pending&&window===window.top&&!['chapter','demo','sceneReplay','debug'].some(k=>q.has(k))&&q.get('mode')!=='explore';
+ try{current=current||valid(localStorage.getItem(key))}catch{}
+ const en=current==='en';
  const labels={'开始游戏':'New Game','继续游戏':'Continue','读取存档':'Load Game','结局回顾':'Endings','设置':'Settings','历史回顾':'History'};
- if(en){document.documentElement.lang='en';document.title='Oddly Normal';toggle.textContent='Language'}
- toggle.onclick=()=>picker.showModal();
- picker.oncancel=event=>{if(!value)event.preventDefault()};
+ if(en){document.documentElement.lang='en';document.title='Oddly Normal'}
+ function remember(choice){
+  try{localStorage.setItem(key,choice)}catch{}
+  try{sessionStorage.setItem(key,choice);return true}catch{return false}
+ }
+ function open(required=false){
+  status.textContent='';
+  close.hidden=required;
+  close.setAttribute('aria-label',en?'Close':'关闭');
+  picker.showModal();
+  picker.querySelector(en?'[data-lang=en]':'[data-lang=zh]').focus({preventScroll:true});
+ }
+ // Keep Escape and Space inside this modal, above the paused game and settings.
+ window.addEventListener('keydown',event=>{if(picker.open)event.stopImmediatePropagation()},true);
+ picker.oncancel=event=>{if(close.hidden)event.preventDefault()};
  picker.onclick=event=>{
+  if(!close.hidden&&(event.target===close||event.target===picker)){picker.close();return}
   const choice=valid(event.target.dataset.lang);
   if(!choice)return;
-  let saved=false;
-  try{localStorage.setItem(key,choice);saved=true}catch{}
-  if((choice==='en')===en){value=choice;picker.close();toggle.blur();return}
-  if(q.has('lang')||!saved)q.set('lang',choice);
+  if((choice==='en')===en){remember(choice);picker.close();return}
+  if(!close.hidden&&!window.GameSaves.prepareReload()){
+   status.textContent=en?'Finish this step before switching languages.':'请先完成当前操作，再切换语言。';
+   return;
+  }
+  const url=new URL(location.href);
+  if(!remember(choice)||explicit)url.searchParams.set('lang',choice);
   location.replace(url.href);
  };
- if(!value&&!pending&&window===window.top&&!['chapter','demo','sceneReplay','debug'].some(k=>q.has(k))&&q.get('mode')!=='explore')picker.showModal();
- return {en,menu:label=>en&&labels[label]||label};
+ if(explicit&&window===window.top)remember(explicit);
+ if(first)open(true);
+ return {en,open:()=>open(),menu:label=>en&&labels[label]||label};
 })();
 </script>
 <!--book-->
-<script defer src="oddly-start.js?v=652b8c4b70da"></script>
+<script defer src="oddly-start.js?v=3254cb0b110c"></script>
 <main>
 <section id="stage" aria-label="门诊场景"><div id="scene"><img id="background" alt="门诊全景" draggable="false"><img id="mug-handle-fix" data-clinic="seaside/clinic2.png" alt="" aria-hidden="true" draggable="false"><svg id="hotspots" viewBox="0 0 1672 941" preserveAspectRatio="none" aria-label="可互动物品"></svg><span id="tooltip" hidden></span><button id="inventory-bag" aria-label="打开帆布包 · 随身物品"><img data-clinic="seaside/bag.png" alt="帆布包" draggable="false"></button></div></section>
 <section id="dialogue" hidden><div id="portrait"></div><button id="dialogue-next"><b id="speaker"></b><span id="line"></span><small>点击继续 ▸</small></button></section>

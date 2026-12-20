@@ -20,7 +20,8 @@ const check=async page=>{
  };
  const checkCover=async rootSelector=>{
   await wait(rootSelector+' .art-ready .journal-item');
-  await checkType(rootSelector+' .journal-en :is(h1,.journal-item span,.journal-item em),#language-toggle',12);
+  await checkType(rootSelector+' .journal-en :is(h1,.journal-item span,.journal-item em)',11);
+  assert.equal(await page.locator('#language-toggle').count(),0);
  };
  const english=async label=>{
   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
@@ -31,13 +32,26 @@ const check=async page=>{
  await menu();
  await wait('#language-picker[open]');
  await checkType('#language-picker :is(header,[lang=en])',3);
+ await page.keyboard.press('Escape');
+ await wait('#language-picker[open]');
  await click('English');
  await wait('html[lang=en] #book-start .art-ready');
  await checkCover('#book-start');
+ const newTab=await page.context().newPage();
+ try{
+  await newTab.goto(root.href);
+  await newTab.locator('#language-picker[open]').waitFor();
+  assert.equal(await newTab.locator('html').getAttribute('lang'),'en');
+ }finally{await newTab.close()}
  assert.deepEqual(await page.locator('#book-start .journal-item').evaluateAll(a=>a.map(b=>b.getAttribute('aria-label'))),
   ['New Game','Continue','Load Game','Endings','Settings']);
  await click('Settings');
  await wait('#pixel-settings[open]');
+ await page.locator('#settings-language').click();
+ await wait('#language-picker[open]');
+ await page.keyboard.press('Escape');
+ await wait('#pixel-settings[open]');
+ assert.equal(await page.locator('#language-picker[open]').count(),0);
  await page.keyboard.press('Escape');
  await checkCover('html[data-running] #title-screen');
  console.log('English picker, instant and restored cover fonts OK');
@@ -50,6 +64,16 @@ const check=async page=>{
  await click('Continue');
  await wait('.history-stage[data-line="1"]');
  await english('resume');
+ for(const [choice,lang] of [['中文','zh-CN'],['English','en']]){
+  await page.locator('#menu-toggle').click();
+  await page.locator('#menu-settings').click();
+  await page.locator('#settings-language').click();
+  await Promise.all([page.waitForNavigation(),click(choice)]);
+  await wait('html[lang="'+lang+'"] .history-stage[data-line="1"]');
+  assert.equal(await page.locator('#language-picker[open],#pixel-settings[open],#language-toggle').count(),0);
+ }
+ await english('restored after switching languages in play');
+ console.log('In-game settings and bilingual resume OK');
  for(const chapter of [1,2,3,4]){
   await menu();
   await click('Load Game');
@@ -66,7 +90,7 @@ const check=async page=>{
  });
  await menu();await click('History');await wait('#dialogue-journal[open]');
  assert.match(await page.locator('#dialogue-journal').innerText(),/Added/);
- await menu();await click('Language');await click('中文');
+ await menu();await click('Settings');await page.locator('#settings-language').click();await click('中文');
  await wait('html[lang=zh-CN] #book-start .art-ready');
  await click('历史回顾');await wait('#dialogue-journal[open]');
  assert.match(await page.locator('#dialogue-journal').innerText(),/已收录/);
@@ -150,6 +174,9 @@ const check=async page=>{
 };
 (async()=>{
  const browser=await chromium.launch({channel:'chrome'});
- try{await check(await browser.newPage({viewport:{width:1470,height:832},reducedMotion:'reduce'}))}
+ try{
+  const context=await browser.newContext({viewport:{width:1470,height:832},reducedMotion:'reduce'});
+  await check(await context.newPage());
+ }
  finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

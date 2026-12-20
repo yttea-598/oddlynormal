@@ -25,24 +25,24 @@
     "sha256": "a4c2fd35e028d8ccff590484fe82aac41efb470e52902266907205fc77cf0d29"
   },
   "seaside/art-1.png": {
-    "source": "cd3b52756e09869d06e9a0075339f24e3f818fd11be0adb75faed77ae7c706fa",
+    "source": "51d029ee3f0ac6a274ed29214ec4063f1592b6303067e4c76b4ce385e245f140",
     "file": "art-1.webp",
-    "sha256": "b281a41b739136ec9884ea081ece6cc8d23c6ab9757844dc6148711dd49787f1"
+    "sha256": "3d8ae6a57f38d7d8beb970b43aa176a737b23d2f8f9fedc0246e82283304b864"
   },
   "seaside/art-2.png": {
-    "source": "a98b1ef2c12c3436fb8acba445b6670bfb793d0db849387b8ab8933ff3c008fe",
+    "source": "35c46765aabf0dfe95282869843e4b2ac67ee86a0e6c828df3f9229238d680ce",
     "file": "art-2.webp",
-    "sha256": "99e1f495e839e525709887b32323606fc6346b165094cb0fa7910cb8dd249b15"
+    "sha256": "2593bcbeb57e49c566c85b48f2eca88a5753b4ae5e9e5f4f7e7153aff0829e3c"
   },
   "seaside/art-3.png": {
-    "source": "012e5f074397655c6bc720e3f08a69db4aa6c527d03e66d364457ae6ad367277",
+    "source": "259b1009b6737a5ec15070cef9bd3e83e6b95f5a2d7dcd7ad6d7fe5e04eb8b79",
     "file": "art-3.webp",
-    "sha256": "c8cac084ec93c76348101255a08ed13964c902e6584c62ee1027e733788ec5b4"
+    "sha256": "dde21bd19d9f207ae2f52d32b89789075522ca95120b660ef9826778fc6a06a2"
   },
   "seaside/art-4.png": {
-    "source": "9418be1c7a6f631f110e1f49cf5b5edfdf4761816d1eab730f941c524c39c265",
+    "source": "9cbc94f599bc8e6f6a005512a53bfd722b64ee9b32146c095d1f335c4f86aa2c",
     "file": "art-4.webp",
-    "sha256": "334c7a628cc7119fcb47630c3d77c5175c7b7eea9d4da620102d446b4d37c4a6"
+    "sha256": "818fd71ac8695bfbe916901a5ed7903b70fbbe3d37a2e7fb412e8f17142a7c68"
   },
   "seaside/badge.png": {
     "source": "2cfc8df4ae2cdb6eab5f20fac84c3318463e085d3bd5988b79d78cfdaa264f33",

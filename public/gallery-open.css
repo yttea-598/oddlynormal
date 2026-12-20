@@ -34,37 +34,62 @@
  position:absolute;inset:0;perspective:200cqw;perspective-origin:50% 44%;
  --paint:url('seaside/gallery-wall.png');
  --depth:48cqw;
+ /* 四个面略伸进后墙，避免缩放时浮现细缝。 */
+ --overlap:2px;
  --shade:#2b181472;
 }
 .hall-space>div{position:absolute;background-repeat:no-repeat}
 .hall-left,.hall-right{
- top:0;height:100%;width:var(--depth);
+ top:0;height:100%;width:calc(var(--depth) + var(--overlap));
  background:linear-gradient(to right,#341f172b,var(--shade)),var(--paint) 39.28% 50%/572.60% 143.664%;
 }
 .hall-left{left:0;transform-origin:left;transform:rotateY(90deg)}
 .hall-right{right:0;transform-origin:right;transform:rotateY(-90deg);
  background-image:linear-gradient(to left,transparent,var(--shade)),var(--paint)}
 .hall-ceiling,.hall-floor{
- left:0;width:100%;height:var(--depth);
- background:linear-gradient(to bottom,#261613ab,transparent 13%),linear-gradient(to right,#24151369,transparent 14% 86%,#24151369),var(--paint) center 100%/469.66% 658%;
+ left:0;width:100%;height:calc(var(--depth) + var(--overlap))
 }
-.hall-floor{bottom:0;transform-origin:bottom;transform:rotateX(90deg)}
-.hall-ceiling{top:0;transform-origin:top;transform:rotateX(-90deg);
- background:linear-gradient(to bottom,#30202289,#30202255),var(--paint) 49% 38%/780% 550%}
+.hall-floor{
+ bottom:0;transform-origin:bottom;transform:rotateX(90deg);
+ background:
+ linear-gradient(to bottom,#28150dae,#3e251855 9%,#351c112e 45%,#381f1410 84%,#391e1636 100%),
+ linear-gradient(to right,#28171366,transparent 15% 85%,#28171366),
+ var(--paint) 50.03% 87.81%/428.92% 3140% no-repeat
+}
+.hall-ceiling{
+ top:0;transform-origin:top;transform:rotateX(-90deg);
+ background:linear-gradient(to bottom,#26150fa6,#341e1740 40%,#24130f77),
+ linear-gradient(to right,#2b190e66,transparent 13% 87%,#2b190e66),
+ var(--paint) 40% 40%/920% 550% no-repeat
+}
 .hall-end{
- inset:0;transform:translateZ(calc(-1 * var(--depth)));
- background:linear-gradient(#301b168c,#311b134a),var(--paint) 38.75% 50%/469.66% 143.664%;
+ inset:0;transform:translateZ(calc(-1 * var(--depth)));overflow:hidden;
+ background:linear-gradient(#331f1777,#311b1336),var(--paint) 38.75% 50%/469.66% 143.664% no-repeat;
  box-shadow:inset 0 1.5cqw 3cqw #21130e55
+}
+/* 门楣、门槛与门套在同一平面收口，保留门扇独立内开。 */
+.hall-end::before,.hall-end::after{
+ position:absolute;content:"";inset-inline:0;z-index:1;pointer-events:none
+}
+.hall-end::before{
+ top:0;height:2.85cqw;
+ background:linear-gradient(#2f1c1477,#663f3033 62%,#ca85514d 78%,#3d241d80),var(--paint) 50% 12.5%/470% 4100%;
+ box-shadow:0 .26cqw .55cqw #2d160faa
+}
+.hall-end::after{
+ bottom:0;height:1.45cqw;
+ background:linear-gradient(#321a1180,#c28a595e 25%,#603e2a3d 64%,#361e15a8),var(--paint) center 84.6%/470% 8200%;
+ box-shadow:0 -.14cqw .36cqw #301a1166
 }
 .hall-end .hall-jamb{
  position:absolute;inset:0 9%;overflow:hidden;perspective:250cqw;
- box-shadow:0 0 0 .65cqw #362219,0 0 1.5cqw #27180f82;
+ box-shadow:0 0 0 .42cqw #452a1c,0 0 1cqw #2a1a1080;
  background:#30221c
 }
 .hall-jamb .lab-door{
  position:absolute;inset:0;transform-origin:left center;
- background:linear-gradient(#2e1a1569,#311c1126 38%,#311c1138),var(--paint) 39.28% 50%/572.60% 143.664% no-repeat;
- box-shadow:inset 0 1.4cqw 2.4cqw #21130e66,inset 0 -.7cqw .6cqw #180f0ba6
+ background:linear-gradient(#2e1a1536,#311c111c 30%,#311c1128),var(--paint) 39.28% 50%/572.60% 143.664% no-repeat;
+ box-shadow:inset 0 1cqw 1.3cqw #21130e40,inset 0 -.25cqw .37cqw #180f0b55
 }
 .hall-jamb .lab-door::after{
  content:"";position:absolute;right:10%;top:52%;width:9.4%;aspect-ratio:1;

@@ -146,12 +146,23 @@ window.GameSaves=(()=>{
   try{const b=bank();const r=clone(frozen);r.createdAt=Date.now();b.manual[index]=r;StoryStorage.setItem(namespace,JSON.stringify(b));render();message('已保存至手动存档 '+(index+1)+'。')}
   catch{message('保存失败，原有存档未被覆盖。请保持此页面打开。')}
  }
+ // Changing language rebuilds the localized scene using the normal resume path.
+ // Only stage a session restore, never write to the player's manual save slots.
+ function prepareReload(r){
+  if(!r){
+   if(GameState.mode==='explore'||document.querySelector('#title-screen:not([hidden]):not(.film-screen)'))return true;
+   r=capture();
+   if(!r)return false;
+  }
+  try{sessionStorage.setItem(pendingKey,StoryStorage.pack(JSON.stringify(r)))}
+  catch{return false}
+  navigating=true;clearTimeout(timer);return true;
+ }
  function load(r){
   if(!valid(r)){if(dialog)message('这个存档无法读取，请选择其他存档。');return false}
-  try{sessionStorage.setItem(pendingKey,StoryStorage.pack(JSON.stringify(r)))}
-  catch{if(dialog)message('暂时无法读取存档，请保持此页面打开。');else ItemNotice.show('暂时无法读取存档。');return false}
+  if(!prepareReload(r)){if(dialog)message('暂时无法读取存档，请保持此页面打开。');else ItemNotice.show('暂时无法读取存档。');return false}
   // A fresh page cancels all old dialogue, animation and puzzle callbacks together.
-  navigating=true;clearTimeout(timer);const url=new URL(location.href);url.searchParams.delete('mode');url.searchParams.delete('demo');url.searchParams.delete('sceneReplay');url.hash='';location.replace(url.href);return true;
+  const url=new URL(location.href);url.searchParams.delete('mode');url.searchParams.delete('demo');url.searchParams.delete('sceneReplay');url.hash='';location.replace(url.href);return true;
  }
  function render(){
   const body=dialog.querySelector('.save-list');body.replaceChildren();dialog.querySelector('.save-confirm').hidden=true;confirmAction=null;
@@ -234,5 +245,5 @@ window.GameSaves=(()=>{
  document.addEventListener('click',schedule);document.addEventListener('keyup',schedule);document.addEventListener('pointerup',schedule);document.addEventListener('input',schedule);
  window.addEventListener('pagehide',checkpoint);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)checkpoint()});
- return {open,close,load,latest,chapterEntry,resumePending,newJourney,get active(){return !!dialog?.open}};
+ return {open,close,load,latest,chapterEntry,resumePending,prepareReload,newJourney,get active(){return !!dialog?.open}};
 })();
