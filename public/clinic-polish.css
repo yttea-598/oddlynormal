@@ -206,13 +206,6 @@ body:has(#chapter-three[data-step=c4-trialSign]:not([hidden])) :is(#inventory-hu
 }
 
 
-#chapter-three .clutter-count{
- position:absolute;top:12%;right:6%;z-index:12;pointer-events:none;
- padding:.42em .85em;background:#342a24e6;border:1px solid #c59a71;border-radius:.38em;
- font:clamp(13px,1.35cqw,22px)/1.35 IPix;color:#ffedce;
-}
-
-
 #computer-scene #computer-home #desktop-records{border-radius:.55cqw!important}
 #computer-scene .mail-index{pointer-events:auto}
 #computer-scene .mail-index[hidden],#computer-scene .mail-copy[hidden]{display:none!important}

@@ -406,10 +406,6 @@ window.Chapter3=(()=>{
   sprite(entrance,hatchArt);ResearchRoom.place(entrance,hatch);
   // 门板从开始就在杂物下方。移开杂物只解锁交互，不改变门板的外观。
   entrance.inert=!cleared();
-  const progress=document.createElement('output');progress.className='clutter-count';
-  progress.setAttribute('aria-label','已移开的杂物');root.append(progress);
-  const updateCount=()=>progress.textContent='已移开（'+pieces.filter(p=>state.removed.includes(p.id)).length+'/'+pieces.length+'）';
-  updateCount();
   function overlap(){
    const a=card.getBoundingClientRect(),b=entrance.getBoundingClientRect();
    // 只挡住门框边缘时允许进入，挂号单本身的透明留白也不拦截入口。
@@ -433,7 +429,7 @@ window.Chapter3=(()=>{
   }
   function movePiece(id){
    if(!ready||state.removed.includes(id))return;
-   state.removed.push(id);updateCount();settle();resetHints();save();
+   state.removed.push(id);settle();resetHints();save();
    if(!cleared())return;
    HorrorScore.cue('hatch');
    entrance.inert=false;
