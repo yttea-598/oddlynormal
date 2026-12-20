@@ -83,11 +83,17 @@ window.Chapter4=(()=>{
   return panel;
  }
  function restoreItems(state){
-  for(const key of state.evidence||[]){
+  const evidence=state.evidence||[];
+  for(const key of new Set(evidence.map(k=>k==='later'?'zero':k))){
    if(!docs[key])continue;
-   const name=key==='modern'||key==='old'?docs[key][0]+'检测报告':key==='zero'?'Patient #000 · 第一页':key==='later'?'Patient #000 · 第二页':docs[key][0];
+   const name=key==='modern'||key==='old'?docs[key][0]+'检测报告':key==='zero'?'Patient #000 病例':docs[key][0];
    GameState.addItem({id:'zero-'+key,name,icon:'assets/report-icon.svg',inspect:()=>{
-    const page=sheet(key);page.tabIndex=0;InventoryUI.read(name,page,{type:'zero-document'});
+    const page=sheet(key);page.tabIndex=0;
+    if(key==='zero'){
+     page.querySelector('h1').textContent=name;
+     if(state.evidence.includes('later'))page.insertAdjacentHTML('beforeend',docs.later[1]);
+    }
+    InventoryUI.read(name,page,{type:'zero-document'});page.scrollTop=0;
    }});
   }
  }
@@ -170,10 +176,7 @@ window.Chapter4=(()=>{
   function showConsent(){
    const gate=document.createElement('button');
    gate.type='button';gate.className='c4-force-consent';
-   gate.innerHTML='<span>同意</span>'+
-    '<svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">'+
-    '<path d="M10 7V3M5 9L2 6M15 9L18 6"/>'+
-    '<path fill="#240003" d="M8 21V10h4v4h4v1h4v2h4v9l-3 4H11l-8-9 2-2 3 2zM12 14v4m4-3v4m4-2v3"/></svg>';
+   gate.textContent='同意';
    gate.onkeydown=e=>{if(e.repeat)e.preventDefault()};
    gate.onclick=()=>{
     if(GameClock.paused||confirmed||!dialog.open)return;
@@ -370,7 +373,7 @@ window.Chapter4=(()=>{
      turn.title=toFirst?'下一页':'上一页';
      turn.setAttribute('aria-label',turn.title);
     };
-    speak([['player','（这些符号……看上去很眼熟。）'],['player','（档案柜的密码……）'],['player','（抑制、舒缓、冷却……这就是零号当时喝下的药？）'],['player','（这还有一支药剂，是不是就是他最后用的？我去检测一下。不过新的药剂分析仪和旧的药剂分析仪好像不一样，我得都检测一下。）']],'samplePickup');break;
+    speak([['player','（这些符号……看上去很眼熟。）'],['player','（档案柜的密码……）'],['player','（抑制、舒缓、冷却……这是000号当时喝下的药？）'],['player','（这还有一支药剂，是不是就是他最后用的？我去检测一下。不过新的药剂分析仪和旧的药剂分析仪好像不一样，我得都检测一下。）']],'samplePickup');break;
    }
    case 'samplePickup':
     point('查看桌上的历史留样','sample',()=>to('sampleDetail'));

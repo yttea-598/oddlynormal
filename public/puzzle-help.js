@@ -4,8 +4,7 @@
  const button=document.createElement('button');
  button.id='puzzle-help';button.type='button';button.hidden=true;
  button.setAttribute('aria-label','查看解谜教程');button.setAttribute('aria-haspopup','dialog');
- button.innerHTML='?<span role="status" hidden>暂时没思路？点这里查看解谜教程。</span>';
- const tip=button.querySelector('span');
+ button.textContent='?';
  document.querySelector('#game-menu .menu-heading').prepend(button);
 
  function page(title,diagram,copy,turn=''){
@@ -82,33 +81,28 @@
   return true;
  }
 
- // The invitation is shared across puzzles and reloads. Preview sessions do not consume the story invitation.
- const seenKey=clinicStoragePrefix+'puzzleHelp.intro.'+GameState.mode;
- let encountered=false;
- try{encountered=!!localStorage.getItem(seenKey)}catch{}
- let id=null,first=false,elapsed=0,last=null,timer;
+ let id=null,elapsed=0,last=null,timer;
  function sync(){
   const next=current();
   if(next!==id){
-   id=next;elapsed=0;last=null;first=false;
+   id=next;elapsed=0;last=null;
    clearInterval(timer);if(id)timer=setInterval(sync,250);
   }
   const visible=playable(id),now=performance.now();
-  if(visible&&!encountered){
-   first=id!=='floor';encountered=true;
-   try{localStorage.setItem(seenKey,'1')}catch{}
-  }
   if(visible&&last!==null)elapsed+=now-last;
   last=visible?now:null;
   if(button.hidden===visible)button.hidden=!visible;
-  const invite=visible&&first&&elapsed>=30000&&elapsed<38000;
-  if(tip.hidden===invite)tip.hidden=!invite;
+  if(visible){
+   HudTour.introduce('help',button,'点问号，查看当前谜题的解法。');
+   if(id==='lock'||id==='frames')
+    HudTour.introduce('skip',document.querySelector(id==='lock'?'#skip-cabinet':'.chapter-puzzle-skip'),'点这里，可以跳过这个小游戏。');
+  }
   button.classList.toggle('puzzle-pulse',visible&&elapsed>=60000);
  }
  button.onclick=()=>{
   if(!id||id!==current()||!playable(id))return;
   if(CraftTutorial.showPuzzle(guides[id]())){
-   first=false;elapsed=0;last=null;sync();
+   elapsed=0;last=null;sync();
   }
  };
  const observer=new MutationObserver(sync);

@@ -10,12 +10,17 @@ window.NarrativeDialogue=(()=>{
   return entry.speaker;
  }
  function finishPage(){const finish=resolveLine;resolveLine=null;finish?.()}
+ // Leave the unrevealed suffix in the same inline formatting context.
+ function paintLine(){
+  line.dataset.tail=characters.slice(cursor).join('');
+  line.textContent=characters.slice(0,cursor).join('');
+ }
  function reveal(){
-  GameClock.clearTimeout(timer);timer=null;cursor=characters.length;line.textContent=text;typing=false;
+  GameClock.clearTimeout(timer);timer=null;cursor=characters.length;paintLine();typing=false;
   if(endOnReveal){more.hidden=true;finishPage();return}
   more.textContent='轻点任意处继续 ▸';more.hidden=false;
  }
- function tick(){if(cursor>=characters.length){reveal();return}line.textContent+=characters[cursor++];if(endOnReveal&&cursor===characters.length){reveal();return}timer=GameClock.setTimeout(tick,26)}
+ function tick(){if(cursor>=characters.length){reveal();return}cursor++;paintLine();if(endOnReveal&&cursor===characters.length){reveal();return}timer=GameClock.setTimeout(tick,26)}
  async function showPage(entry,{host=document.body,advanceOnReveal=false}={}){
   if(!entry?.text?.trim())return;
   if(resolveLine)throw Error('上一句对话尚未完成');
@@ -27,7 +32,7 @@ window.NarrativeDialogue=(()=>{
   box.dataset.entry=entry.id||'';
   box.dataset.kind=entry.speaker==='player'&&entry.text.startsWith('（')?'thought':'speech';
   endOnReveal=advanceOnReveal;
-  const wasHidden=box.hidden;opening=wasHidden;button.disabled=false;text=entry.text;characters=Array.from(text);cursor=1;typing=true;line.textContent=characters[0];box.querySelector('#conversation-measure').textContent=text;
+  const wasHidden=box.hidden;opening=wasHidden;button.disabled=false;text=entry.text;characters=Array.from(text);cursor=1;typing=true;paintLine();box.querySelector('#conversation-measure').textContent=text;
   box.dataset.voice=entry.speaker;speaker.textContent=speakerName(entry);
   speaker.style.fontSize=Array.from(speaker.textContent).length>8?'clamp(17px,1.7vw,23px)':'';
   button.setAttribute('aria-label',speaker.textContent+'：'+text+(endOnReveal?'':'。点击继续'));more.textContent='';more.hidden=true;
@@ -83,15 +88,14 @@ window.NarrativeDialogue=(()=>{
   text=format(entry);characters=Array.from(text);cursor=characters.length;
   box.dataset.entry=entry.id||'';box.dataset.kind='thought';box.dataset.passive='true';
   box.dataset.voice=entry.speaker;speaker.textContent=speakerName(entry);
-  line.textContent=text;box.querySelector('#conversation-measure').textContent=text;
+  paintLine();box.querySelector('#conversation-measure').textContent=text;
   more.hidden=true;button.disabled=true;button.setAttribute('aria-label',speaker.textContent+'：'+text);
   if(box.parentNode!==document.body)document.body.append(box);box.hidden=false;
   if(repeat){
    // Reuse the passive frame so the bag remains operable while the thought repeats.
    function typeThought(){
     if(!box.dataset.passive||box.dataset.entry!==entry.id)return;
-    cursor++;
-    line.textContent=characters.slice(0,cursor).join('');
+    cursor++;paintLine();
     if(cursor===characters.length){
      cursor=0;timer=GameClock.setTimeout(typeThought,6000);
     }else timer=GameClock.setTimeout(typeThought,32);

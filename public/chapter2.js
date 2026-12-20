@@ -172,7 +172,7 @@ window.Chapter2=(()=>{
    for(const type of events)rail.addEventListener(type,notice);
   });
  }
- function pictureWall(){
+ function pictureWall(){PixelArt.warm('seaside/lab-door.png');
   backdrop(galleryRoom);const rail=document.createElement('div');rail.className='painting-rail';
   // 直接预览已开门的场景也要保持解谜后的顺序，不改存档中的排序。
   const solved=['secret','entrance'].includes(state.step);
@@ -196,7 +196,7 @@ window.Chapter2=(()=>{
   recess.innerHTML=`<div class="short-hall" aria-hidden="true"><div class="hall-space">
     <div class="hall-left"></div><div class="hall-right"></div>
     <div class="hall-ceiling"></div><div class="hall-floor"></div>
-    <div class="hall-end"><div class="hall-jamb"><div class="lab-door"><i></i></div></div></div>
+    <div class="hall-end"><div class="hall-jamb"><div class="lab-door"></div></div></div>
    </div></div>`;
   const glimpse=new Image();glimpse.alt="";glimpse.src=ResearchRoom.assets()[0];
   recess.querySelector(".hall-jamb").prepend(glimpse);
@@ -288,30 +288,29 @@ window.Chapter2=(()=>{
   await NarrativeDialogue.say({id:'ch2-hint-'+id,speaker:'player',text});
   await NarrativeDialogue.hide();
  }
- // A single local ink hint. The room and actual lamp state stay unchanged.
+ // Temporary light cue. Only a manual lamp switch counts as observing the second half.
  async function revealInk(){
   const sheet=root.querySelector('.desk-document.ink-lit');
   if(!sheet||state.inkHintShown)return;
   state.inkHintShown=true;save();
-  const hint=recordPaper('dark');
-  hint.classList.add('desk-document','ink-hint');
+  const hint=recordPaper('dark'),shade=document.createElement('div');
+  shade.className='ink-blackout';hint.classList.add('desk-document','ink-hint');
   hint.setAttribute('aria-hidden','true');
-  sheet.after(hint);hint.scrollTop=sheet.scrollTop;
+  sheet.after(shade,hint);
   const follow=()=>hint.scrollTop=sheet.scrollTop;
-  sheet.addEventListener('scroll',follow);
+  follow();sheet.addEventListener('scroll',follow);
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fade=(node,values)=>GameClock.animate(node,values.map(([offset,opacity])=>({offset,opacity})),{duration:5200,easing:'linear'}).finished;
   try{
-   const rows=sheet.querySelectorAll('.project-id,.ink-glyphs');
-   if(matchMedia('(prefers-reduced-motion: reduce)').matches){
-    rows.forEach(row=>row.style.opacity='0');
-    await GameClock.wait(1800);
-    rows.forEach(row=>row.style.removeProperty('opacity'));
-   }else{
-    const timing={duration:2450,easing:'ease-in-out'};
-    const fades=[...rows].map(row=>GameClock.animate(row,[{opacity:1},{opacity:0,offset:.14},{opacity:0,offset:.86},{opacity:1}],timing));
-    fades.push(GameClock.animate(hint,[{opacity:0},{opacity:0,offset:.14},{opacity:1,offset:.29},{opacity:1,offset:.71},{opacity:0,offset:.86},{opacity:0}],timing));
-    await Promise.allSettled(fades.map(a=>a.finished));
-   }
-  }finally{sheet.removeEventListener('scroll',follow);hint.remove()}
+   if(!reduced)ClinicFoley.play('switch',.45);
+   await Promise.allSettled([
+    fade(shade,[[0,0],...(reduced?[]:[[.02,.38],[.045,.08]]),[.16,.65],[.85,.65],[1,0]]),
+    fade(hint,[[0,0],[.15,0],[.38,1],[.82,1],[.93,0],[1,0]]),
+    ...[...root.querySelectorAll('.desk-document:not(.ink-hint)')].map(el=>fade(el,[[0,1],[.15,0],[.88,0],[1,1]]))
+   ]);
+  }finally{
+   sheet.removeEventListener('scroll',follow);hint.remove();shade.remove();
+  }
  }
  function recordPaper(mode){
   const paper=document.createElement('article');paper.className='lab-paper ink-'+mode;
@@ -342,6 +341,14 @@ window.Chapter2=(()=>{
  function inspectOldAnalyzer(){
   if(NarrativeDialogue.active)return;
   thought('old-analyzer','这台旧药剂分析仪积了好多灰……现在还不知道该怎么用。');
+ }
+ function reviewDesk(){
+  const desk=document.createElement('div');desk.className='review-desk research-desk';
+  const art=document.createElement('div');art.className='ch2-scenery';art.style.setProperty('--scene-art','url("'+overhead+'")');
+  const pages=[recordPaper('full'),formulary()];
+  for(const p of pages){p.classList.add('desk-document');p.tabIndex=0}
+  desk.append(art,...pages);
+  InventoryUI.read('实验记录与药方',desk,{type:'research-desk'});
  }
  function deskView(){
   root.classList.add('research-desk');
@@ -622,7 +629,7 @@ window.Chapter2=(()=>{
   const slot=state.order.indexOf(paintingNames.indexOf(name));if(slot>=0)examine(slot);
  }
  return {labAnalyzer,bookmark,reopenPainting,revisitThought,preview,saved,start,save,report,give,awaitDose:()=>transition('dose'),remix:()=>transition('brew'),
-  galleryRevisit,openLabDoor,recordItem,readFormula:()=>InventoryUI.read('辅助原料配方',formulary(),{type:'lab-archive'}),
+  galleryRevisit,openLabDoor,reviewDesk,recordItem,readFormula:()=>InventoryUI.read('辅助原料配方',formulary(),{type:'lab-archive'}),
   get paintings(){return art.map((src,i)=>({src,name:paintingNames[i]}))},
   get recordAnswers(){return ['Project Zero',fullGoal]},
   get recordDone(){return state?.recordDone},

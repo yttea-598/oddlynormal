@@ -78,7 +78,7 @@ window.CraftTutorial = (() => {
   }
   return {title:'管道连接 · 第 '+(step+1)+' 段',demo:'pipe',strip,reveal,
    targets:['.pipe-cell.inlet','.pipe-cell.outlet'],
-   text:[direction,'每点一次，管道顺时针转 90°。金框是目标。点击「教程」查看本段接通图和剩余点击次数。']};
+   text:[direction,'每点一次，管道顺时针转 90°。金框是目标。']};
  }
  function outline(){
   dialog.querySelectorAll('.tutorial-target').forEach(e=>e.remove());
@@ -107,7 +107,10 @@ window.CraftTutorial = (() => {
    const skip=PixelUI.button('跳过小游戏',()=>{});skip.dataset.skipCraft='';
    dialog.querySelector('footer').append(skip);
   }
-  dialog.showModal();outline();dialog.focus({preventScroll:true});return true;
+  dialog.showModal();outline();dialog.focus({preventScroll:true});
+  HudTour.introduce('tutorial',dialog.querySelector('[data-pipe-guide]'),'点「教程」查看接通图和旋转次数。');
+  HudTour.introduce('skip',dialog.querySelector('[data-skip-craft]'),'点「跳过小游戏」可直接进入下一步。');
+  return true;
  }
  function showPuzzle(pages){
   if(active||GameClock.paused||!pages.length)return false;

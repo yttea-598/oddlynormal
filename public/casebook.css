@@ -313,3 +313,21 @@ body #clinic-map .map-current i{color:#a34b39}
  font-size:calc(var(--length)*.117);display:flex;align-items:center;justify-content:center;gap:.18em;
  background:#f2cb92 url('seaside/zero.png') 76% 55%/273% 236% no-repeat;color:#623722;clip-path:polygon(0 4%,9% 1%,25% 3%,59% 1%,82% 3%,99% 1%,100% 51%,99% 99%,65% 97%,44% 100%,12% 98%,1% 100%);
 }
+
+/* First-use annotations never capture taps, including in timed games. */
+.control-intro{
+ pointer-events:none;color:#6d3928;font:normal clamp(13px,1.12vw,19px)/1.4 IPix,sans-serif;
+}
+.control-intro:popover-open{
+ position:fixed;inset:auto;margin:0;overflow:visible;width:max-content;max-width:80vw;
+ background:#fff0d5;border:1.5px solid #ae7048;border-radius:12px;padding:.55em .9em;
+ box-shadow:0 3px 6px #48231342;
+}
+.control-intro:popover-open::before{
+ content:"";position:absolute;left:var(--point);top:-6px;width:10px;height:10px;
+ transform:translateX(-50%) rotate(45deg);background:#fff0d5;border:solid #ae7048;border-width:1.5px 0 0 1.5px;
+}
+.control-intro.above::before{top:auto;bottom:-6px;transform:translateX(-50%) rotate(225deg)}
+#craft-tutorial .tutorial-paper footer .control-intro{
+ margin:.55em auto 0;font-size:clamp(12px,1.05vw,16px);color:#8e3726;text-wrap:balance;
+}

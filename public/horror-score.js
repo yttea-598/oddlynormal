@@ -20,6 +20,8 @@ window.HorrorScore=(()=>{
   const three=window.Chapter3,two=window.Chapter2;
   if(three?.active){
    const s=three.step||'';
+   // Chapter 2's appointment is in the lab. The same step name in chapter 3 is in the clinic.
+   if(s==='appointment'||s==='vitraAppointment')return [s,0];
    if(s==='c4-memory'){
     const frame=Number(document.querySelector('#chapter-three')?.dataset.memoryFrame)||0;
     return [s,[1,2,2,3,4,5,2][frame]||2];

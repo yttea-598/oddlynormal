@@ -14,24 +14,24 @@
 #chapter-two:is(.research-desk,[data-step=answers]):not(.unlit-desk) .ch2-scenery{
  background-image:radial-gradient(ellipse 23% 32% at 25% 37%,#ffdf9d29,transparent),var(--scene-art);
 }
-#chapter-two.research-desk.unlit-desk .desk-document:is(.formula-sheet,.ink-full)>*{visibility:hidden}
-#chapter-two.research-desk.unlit-desk .desk-document.formula-sheet{
+:is(#chapter-two,.review-desk).research-desk.unlit-desk .desk-document:is(.formula-sheet,.ink-full)>*{visibility:hidden}
+:is(#chapter-two,.review-desk).research-desk.unlit-desk .desk-document.formula-sheet{
  opacity:1;animation:none;
 }
 .map-room-visit>.map-visit-scenery[data-room=lab]{object-fit:contain}
 
 /* 原版项目名与研究目标按字符各分成两半。两种墨迹使用完全相同的字格。 */
-#chapter-two.research-desk .desk-document :is(.project-id,.ink-glyphs){
+:is(#chapter-two,.review-desk).research-desk .desk-document :is(.project-id,.ink-glyphs){
  font-size:1.78em;line-height:1.2;font-kerning:none
 }
-#chapter-two.research-desk .desk-document .project-id{white-space:nowrap}
-#chapter-two.research-desk .desk-document :is(.lab-notes,.project-id,.ink-glyphs){color:#4d3629}
-#chapter-two.research-desk .desk-document h2{color:#6d4932}
-#chapter-two.research-desk .desk-document.ink-dark :is(.project-id,.ink-glyphs){color:#b1efbd}
-#chapter-two.research-desk .desk-document .lab-notes{font-size:.94em;line-height:1.45}
-#chapter-two.research-desk .desk-document.formula-sheet dt img{object-fit:contain}
-#chapter-two.research-desk .desk-document.formula-sheet dd{font-size:1.1em}
-#chapter-two.research-desk .desk-document.formula-sheet footer{line-height:1.4;text-wrap:balance}
+:is(#chapter-two,.review-desk).research-desk .desk-document .project-id{white-space:nowrap}
+:is(#chapter-two,.review-desk).research-desk .desk-document :is(.lab-notes,.project-id,.ink-glyphs){color:#4d3629}
+:is(#chapter-two,.review-desk).research-desk .desk-document h2{color:#6d4932}
+:is(#chapter-two,.review-desk).research-desk .desk-document.ink-dark :is(.project-id,.ink-glyphs){color:#b1efbd}
+:is(#chapter-two,.review-desk).research-desk .desk-document .lab-notes{font-size:.94em;line-height:1.45}
+:is(#chapter-two,.review-desk).research-desk .desk-document.formula-sheet dt img{object-fit:contain}
+:is(#chapter-two,.review-desk).research-desk .desk-document.formula-sheet dd{font-size:1.1em}
+:is(#chapter-two,.review-desk).research-desk .desk-document.formula-sheet footer{line-height:1.4;text-wrap:balance}
 /* 抄录时让输入控件在纸的毛边内，避免窄窗里表单被场景高度裁断。 */
 #chapter-two[data-step=answers] .answer-sheet{
  border:0;outline:none;padding:3dvh clamp(27px,3.3vw,94px)!important;
@@ -60,52 +60,53 @@
  #chapter-two[data-step=answers] .lab-actions{bottom:3%}
 }
 @media(max-width:650px){
- #chapter-two.research-desk .desk-document{
+ :is(#chapter-two,.review-desk).research-desk .desk-document{
   scrollbar-color:#86592d66 transparent;scrollbar-width:thin;overscroll-behavior:contain;
   padding:1.2cqh 1cqw!important
  }
- #chapter-two.research-desk .desk-document :is(.project-id,.ink-glyphs){font-size:min(3.7cqw,1.78em)}
- #chapter-two.research-desk .desk-document.formula-sheet header{margin-bottom:.65em}
- #chapter-two.research-desk .desk-document.formula-sheet dl{margin:.45em 0}
- #chapter-two.research-desk .desk-document.formula-sheet dl>div{padding:.5em 0}
- #chapter-two.research-desk .desk-document.formula-sheet footer{padding:0;margin-bottom:0}
+ :is(#chapter-two,.review-desk).research-desk .desk-document :is(.project-id,.ink-glyphs){font-size:min(3.7cqw,1.78em)}
+ :is(#chapter-two,.review-desk).research-desk .desk-document.formula-sheet header{margin-bottom:.65em}
+ :is(#chapter-two,.review-desk).research-desk .desk-document.formula-sheet dl{margin:.45em 0}
+ :is(#chapter-two,.review-desk).research-desk .desk-document.formula-sheet dl>div{padding:.5em 0}
+ :is(#chapter-two,.review-desk).research-desk .desk-document.formula-sheet footer{padding:0;margin-bottom:0}
 }
 @media(max-width:940px),(max-height:490px){
- #chapter-two.research-desk .desk-document .lab-notes{font-size:.87em;line-height:1.35}
- #chapter-two.research-desk .desk-document section{padding:.16em 0}
- #chapter-two.research-desk .desk-document h2{margin:0 0 .34em}
- #chapter-two.research-desk .desk-document:not(.formula-sheet) footer{margin-top:0;padding-top:.35em}
+ :is(#chapter-two,.review-desk).research-desk .desk-document .lab-notes{font-size:.87em;line-height:1.35}
+ :is(#chapter-two,.review-desk).research-desk .desk-document section{padding:.16em 0}
+ :is(#chapter-two,.review-desk).research-desk .desk-document h2{margin:0 0 .34em}
+ :is(#chapter-two,.review-desk).research-desk .desk-document:not(.formula-sheet) footer{margin-top:0;padding-top:.35em}
 }
 /* 竖屏将两张纸铺开一点，保留上部台灯和开关，避免每切一次灯就要再滚动找线索。 */
 @media(max-width:650px) and (max-aspect-ratio:9/10){
+ .review-desk.research-desk{top:calc(0px - min(23vw,12dvh))}
  #chapter-two.research-desk{
   width:100vw;top:calc(50% - min(23vw,12dvh));
  }
- #chapter-two.research-desk .ch2-scenery::before{
+ :is(#chapter-two,.review-desk).research-desk .ch2-scenery::before{
   content:"";position:absolute;inset:24.9% 0 auto;pointer-events:none;
   height:calc(min(160%,50dvh,400px) + 10px);
   background:#593423 url('seaside/desk-docs.png') 100% 85%/870% 135% no-repeat
  }
- #chapter-two.research-desk.unlit-desk::before{
+ :is(#chapter-two,.review-desk).research-desk.unlit-desk::before{
   bottom:auto;height:calc(24.9% + min(160%,50dvh,400px) + 10px)
  }
- #chapter-two.research-desk .desk-document:is(.formula-sheet,.lab-paper),
- #chapter-two.research-desk .ch2-scenery::after{
+ :is(#chapter-two,.review-desk).research-desk .desk-document:is(.formula-sheet,.lab-paper),
+ :is(#chapter-two,.review-desk).research-desk .ch2-scenery::after{
   position:absolute;left:2.5%!important;top:26.5%!important;width:46.5%!important;
   height:min(160%,50dvh,400px)!important;max-height:none!important;max-width:none!important;
   background:#f0c893 url('seaside/desk-docs.png') 29.5% 80%/360% 153% no-repeat!important;
   box-shadow:1px 2px 3px #21191666!important;border-radius:3px;
  }
- #chapter-two.research-desk .desk-document:is(.formula-sheet,.lab-paper){
+ :is(#chapter-two,.review-desk).research-desk .desk-document:is(.formula-sheet,.lab-paper){
   padding:3vw 2.3vw!important;font-size:clamp(10px,2.65vw,14px)!important
  }
- #chapter-two.research-desk .ch2-scenery::after{content:"";pointer-events:none}
- #chapter-two.research-desk .ch2-scenery::after,
- #chapter-two.research-desk .desk-document.formula-sheet{
+ :is(#chapter-two,.review-desk).research-desk .ch2-scenery::after{content:"";pointer-events:none}
+ :is(#chapter-two,.review-desk).research-desk .ch2-scenery::after,
+ :is(#chapter-two,.review-desk).research-desk .desk-document.formula-sheet{
   left:51%!important;background-position:72% 80%!important
  }
- #chapter-two.research-desk.unlit-desk .desk-document:is(.formula-sheet,.lab-paper){
+ :is(#chapter-two,.review-desk).research-desk.unlit-desk .desk-document:is(.formula-sheet,.lab-paper){
   background-color:#30232e!important;background-blend-mode:multiply!important
  }
- #chapter-two.research-desk .desk-actions{top:calc(26.5% + min(160%,50dvh,400px) + 12px);bottom:auto;transform:translateX(-50%)}
+ :is(#chapter-two,.review-desk).research-desk .desk-actions{top:calc(26.5% + min(160%,50dvh,400px) + 12px);bottom:auto;transform:translateX(-50%)}
 }

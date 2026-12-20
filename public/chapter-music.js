@@ -183,7 +183,7 @@ window.ChapterMusic = (() => {
  }
  function musicLevel(){return terminalSilent||muted||document.body.classList.contains('history-showing')?0:CrockScore.level*ChapterAudio.level('music')*(window.HorrorScore?.depth ? 0 : 1)}
  function syncVolume(){if(volumeGain&&!ended){const now=context.currentTime;volumeGain.gain.cancelScheduledValues(now);volumeGain.gain.setTargetAtTime(musicLevel(),now,.22)}}
- window.addEventListener('history:sound',syncVolume);window.addEventListener('chapter:audio-mode',syncVolume);
+ window.addEventListener('history:sound',syncVolume);window.addEventListener('chapter:audio-mode',()=>{chooseMood();syncVolume()});
  function hold(param,time){if(param.cancelAndHoldAtTime)param.cancelAndHoldAtTime(time);else{const value=param.value;param.cancelScheduledValues(time);param.setValueAtTime(value,time)}}
  function chooseMood(){
   const state=window.GameState,stage=state?.stage;

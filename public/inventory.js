@@ -2,6 +2,29 @@
 window.InventoryUI=(()=>{
  const bag=document.querySelector('#inventory-bag'),hud=document.createElement('div');hud.id='inventory-hud';hud.popover='manual';hud.dataset.noSnapshot='';hud.append(bag);document.body.append(hud);
  const panel=document.createElement('div');panel.id='inventory-panel';panel.setAttribute('popover','manual');panel.innerHTML='<header><h2>随身物品</h2><button class="inventory-close" aria-label="收起">×</button></header><div id="inventory"></div>';document.body.append(panel);
+ // Small illustrated seals distinguish similar documents without changing their names.
+ const seals={
+  manual:['#826348','M20 14h8m-6 0v9l-7 10h18l-7-10v-9M19 28h10'],
+  old_guide:['#687760','M16 15q8-2 8 3 0-5 8-3v16q-8-2-8 2-1-4-8-2zM24 18v14'],
+  zero_record:['#577273','M17 16h14M17 21h9M17 27h6l4 5 6-10'],
+  'third-old-report':['#95653b','M15 32h18M17 29v-6m7 6V15m7 14V19'],
+  'zero-zero':['#ab5544','M21 15h6v6h6v6h-6v6h-6v-6h-6v-6h6z'],
+  'zero-old':['#7d594d','M15 27a9 9 0 1 1 18 0zM24 26l5-6M19 32h10'],
+  'zero-modern':['#44697a','M13 24h6l3-8 4 16 3-8h6'],
+  'zero-experiment':['#866888','M17 15h14M20 15v13a4 4 0 0 0 8 0V15M20 23h8'],
+  'zero-identity':['#9b7041','M15 20h18l-5-5M33 28H15l5 5'],
+  'zero-staff':['#455574','M20 19a4 4 0 1 0 8 0 4 4 0 1 0-8 0M16 32a8 7 0 0 1 16 0z']
+ };
+ function iconFor(item){
+  const seal=seals[item.id];if(!seal)return item.icon||'assets/guide-icon.svg';
+  const [color,mark]=seal;
+  return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 52">
+   <rect x="5" y="5" width="38" height="45" rx="4" fill="#6b4836"/>
+   <rect x="6" y="2" width="36" height="45" rx="3" fill="${color}"/>
+   <path d="M10 5v39M15 39h18" stroke="#f2cea2" opacity=".72"/>
+   <path d="${mark}" fill="none" stroke="#ffebc8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`);
+ }
  const reader=document.createElement('dialog');reader.id='inventory-reader';reader.innerHTML='<div class="item-reader-content"></div><button class="item-reader-close" aria-label="关闭资料，返回原场景">×</button>';document.body.append(reader);
  const content=reader.querySelector('.item-reader-content');let opened=false,dispose=null,onReadClose=null,returnToBag=false,previousFocus=null,dragged=null;
  function parent(){return document.querySelector('#pause-screen[open]')||reader.open&&reader||document.querySelector('#modal[open]')||document.querySelector('#name-dialog[open]')||document.querySelector('#story-prompt[open]')||document.body}
@@ -26,7 +49,7 @@ window.InventoryUI=(()=>{
   for(const item of items){
    const card=document.createElement('div');card.className='inventory-card';card.dataset.itemId=item.id;
    const b=document.createElement('button');b.className='inventory-item';b.dataset.itemId=item.id;const img=item.renderIcon?.()||new Image();
-   if(img instanceof HTMLImageElement){img.loading='lazy';img.src=item.icon||'assets/guide-icon.svg';img.alt='';img.draggable=false}
+   if(img instanceof HTMLImageElement){img.loading='lazy';img.src=iconFor(item);img.alt='';img.draggable=false}
    const label=document.createElement('span');label.textContent=item.name;b.append(img,label);b.onclick=()=>inspect(item);card.append(b);
    if(item.id==='vitra_report'){
     card.draggable=true;card.addEventListener('dragstart',e=>{if(GameClock.paused){e.preventDefault();return}dragged=item.id;e.dataTransfer.setData('application/x-clinic-item',item.id);e.dataTransfer.setData('text/plain',item.id);e.dataTransfer.effectAllowed='move';e.dataTransfer.setDragImage(img,img.width/2,img.height/2);card.classList.add('dragging');window.CabinetPuzzle?.selectReport(true)});

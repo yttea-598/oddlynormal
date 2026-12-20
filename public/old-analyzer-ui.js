@@ -8,7 +8,7 @@ window.OldAnalyzerUI=(()=>{
   shell.querySelector('h1').textContent=deviceName;
   shell.querySelector('.terminal-body').setAttribute('aria-label',title);
   const add=(text,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=()=>{if(!GameClock.paused&&!NarrativeDialogue.active)fn()};shell.querySelector('nav').append(b)};
-  if(home&&view!=='oldHome')add('返回主面板',home);if(close)add('关闭设备',close);
+  if(home&&view!=='oldHome')add(['transferred','transferRecord'].includes(view)?'返回历史研究档案':'返回主面板',home);if(close)add('关闭设备',close);
   return shell;
  }
  function module({type,title,description,locked=false,onClick}){const b=document.createElement('button');b.type='button';b.className='instrument-module';b.dataset.module=type;b.disabled=locked;b.innerHTML=icon(type)+'<strong></strong><small></small>';b.querySelector('strong').textContent=title;b.querySelector('small').textContent=description;b.onclick=onClick;return b}

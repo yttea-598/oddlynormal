@@ -80,9 +80,9 @@ body #scene-task:before,body #reading-hint:before,body #story-prompt .smoke-card
 body #printer-output{left:70.95%;top:87.4%;width:9.64%;height:8.6%;transform:skewX(15deg)}
 #chapter-two .ch2-scenery.clutter-dark-room:after{display:none}
 #chapter-two .ch2-scenery.clutter-dark-room{filter:brightness(.82)!important}
-#chapter-two.research-desk .desk-document:not(.formula-sheet){left:18.3%!important;top:25.3%!important;width:29.5%!important;max-width:29.5%!important;height:67.5%!important;max-height:67.5%!important}
-#chapter-two.research-desk .desk-document.formula-sheet{left:50.4%!important;top:25.3%!important;width:29.8%!important;max-width:29.8%!important;height:67.5%!important;max-height:67.5%!important}
-#chapter-two.research-desk .desk-document{overflow-y:auto!important}
+:is(#chapter-two,.review-desk).research-desk .desk-document:not(.formula-sheet){left:18.3%!important;top:25.3%!important;width:29.5%!important;max-width:29.5%!important;height:67.5%!important;max-height:67.5%!important}
+:is(#chapter-two,.review-desk).research-desk .desk-document.formula-sheet{left:50.4%!important;top:25.3%!important;width:29.8%!important;max-width:29.8%!important;height:67.5%!important;max-height:67.5%!important}
+:is(#chapter-two,.review-desk).research-desk .desk-document{overflow-y:auto!important}
 body #inventory-hud #clinic-mail{background:url('seaside/letter.png') center/contain no-repeat;filter:drop-shadow(1px 2px 1px #51291a4a)}
 #inventory-hud #clinic-mail svg{visibility:hidden}
 #dialogue #conversation-speaker:before{flex:none}

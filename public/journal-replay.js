@@ -132,6 +132,7 @@ window.JournalReplay=(()=>{
   if(/工作说明|附件《现行调适指南》/.test(text))return 'guide';
   if(/治疗报告|记录了 (?:Nox|Vitra) 的症状/.test(text))return 'report';
   if(/医疗管理部门的邮件/.test(text))return 'mail';
+  if(/查看了收件箱/.test(text))return 'inbox';
   if(/打开了电脑桌面/.test(text))return 'home';
  }
  async function toolsAt(at,row){
@@ -149,9 +150,10 @@ window.JournalReplay=(()=>{
   else if(title==='留样检测')AnalyzerScene.open();
   else if(title==='旧指南'){await OldGuide.open(!GameState.flags.oldGuideCollected);if(at.guidePage===1)document.querySelector('.archive-book [data-turn="1"]')?.click()}
   else if(['药方','药剂手册','旧药方','治愈与冷却配方'].includes(title)||(title==='辅助原料配方'&&at.three?.extended))Dispensary.recipe();
+  else if(title==='实验记录与药方')Chapter2.reviewDesk();
   else if(title==='零号历史留样')InventoryUI.read(title,Chapter4.sampleCard(),{type:'zero-sample'});
   else if(title){
-   const oldPage={'Patient #000':'zero-zero','Patient #000 · 早期病历':'zero-zero','Patient #000 · 后续病历':'zero-later','历史留样 · 新药剂分析仪':'zero-modern','历史留样 · 旧药剂分析仪':'zero-old'}[title];
+   const oldPage={'Patient #000':'zero-zero','Patient #000 · 早期病历':'zero-zero','Patient #000 · 后续病历':'zero-zero','Patient #000 · 第一页':'zero-zero','Patient #000 · 第二页':'zero-zero','历史留样 · 新药剂分析仪':'zero-modern','历史留样 · 旧药剂分析仪':'zero-old'}[title];
    const item=GameState.inventory.find(x=>x.name===title||x.id===oldPage||(x.id==='badge'&&['药剂师','药剂师工作证','工作证'].includes(title)));
    if(item)InventoryUI.inspect(item);
   }else if(at.bag||text==='打开了背包。')InventoryUI.open();

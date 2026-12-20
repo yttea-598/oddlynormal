@@ -175,7 +175,7 @@ window.Dispensary = (() => {
  }
  function updateDirection(){
   const note=body.querySelector('.final-direction');
-  if(note)note.textContent=({stabilizer:'对症治疗（稳定）',suppressant:'对症治疗（普通抑制）',permanent:'永久调适'})[finalDirection()]||'治疗方向未确定';
+  if(note)note.textContent=({stabilizer:'对症治疗（稳定）',suppressant:'对症治疗（普通抑制）',permanent:'永久调适'})[finalDirection()]||(initialDirection==='permanent'?'永久调适方案':initialDirection==='stabilizer'?'对症治疗方案':'治疗方向未确定');
  }
  function renderMeasuringTools(){
   const current=body.querySelector('.mixing');
@@ -548,5 +548,5 @@ window.Dispensary = (() => {
   if(phase==='transport'){step=Math.min(step+1,board.routes.length-1);stageStart=cells.slice();phase='pipe'}
   open(b.thermal,b.station);
  }
- return {bookmark,browse,revisit,secondRound,configureRound,checkpoint,open,recipe,setPatientCase,get phase(){return phase},get active(){return !shelf.hidden},clearDraft};
+ return {bottleFor:id=>bottles[id-1],bookmark,browse,revisit,secondRound,configureRound,checkpoint,open,recipe,setPatientCase,get phase(){return phase},get active(){return !shelf.hidden},clearDraft};
 })();

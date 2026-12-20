@@ -202,13 +202,7 @@ html[data-art] body #game-menu #puzzle-help {
  background:#fff1d1!important;border:2px solid #884a33!important;border-radius:50%!important;color:#85442f!important;
  box-shadow:0 2px 3px #50271140!important;font:normal calc(var(--hud-size)*.61)/1 IPix,monospace!important;
 }
-#game-menu #puzzle-help[hidden],#game-menu #puzzle-help span[hidden]{display:none!important}
-#puzzle-help span{
- position:absolute;right:0;top:calc(100% + 12px);width:max-content;max-width:56vw;white-space:normal;
- background:#fff1d6;border:2px solid #965338;border-radius:10px;padding:.65em .9em;pointer-events:none;
- font:normal clamp(14px,2.2vh,22px)/1.5 IPix,sans-serif;box-shadow:0 4px 12px #49240e40;
-}
-#puzzle-help span:before{content:'';position:absolute;right:12px;top:-7px;width:10px;height:10px;transform:rotate(45deg);background:#fff1d6;border:solid #965338;border-width:2px 0 0 2px}
+#game-menu #puzzle-help[hidden]{display:none!important}
 #game-menu #puzzle-help:hover{filter:brightness(1.08)}
 #puzzle-help.puzzle-pulse:after{content:'';position:absolute;inset:-3px;border-radius:50%;box-shadow:0 0 7px 3px #ffdf83;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){

@@ -23,38 +23,38 @@
 .crystal-grid button:hover{background:#3c5965}
 .crystal-grid button img{width:110%;height:110%}
 /* Read and switch the lamp on the desk itself; the paper is A4 in every view. */
-#chapter-two.research-desk{container-type:size}
-#chapter-two.research-desk .desk-document{position:absolute;left:50%;top:calc(50% - 3dvh);transform:translate(-50%,-50%);width:calc(84dvh * 210 / 297);height:84dvh;aspect-ratio:210/297;max-height:none;max-width:80%;margin:0;padding:4.8dvh 3.5dvh;overflow:hidden;z-index:2;box-sizing:border-box;border:0;box-shadow:none;filter:drop-shadow(4px 5px 3px #20151ca0);background:transparent url('assets/polish16/aged-paper.png') center/100% 100% no-repeat;color:#654a33;font:1.9dvh/1.55 IPix;display:flex;flex-direction:column;justify-content:flex-start}
-#chapter-two .desk-document header{text-align:center;border-bottom:1px solid #9b7958;margin:0 0 2dvh;padding:0 0 1.5dvh}
-#chapter-two .desk-document header>span{font-size:.75em;color:#8f7151}
-#chapter-two .desk-document h1{font-size:2em;line-height:1.4;margin:.3em 0 0;letter-spacing:0}
-#chapter-two .desk-document section{display:block;margin:0;padding:1.5dvh 0;border-bottom:1px solid #946b474d}
-#chapter-two .desk-document h2{font-size:.95em;margin:0 0 .55em;color:#8c6949}
-#chapter-two .desk-document .project-id{font-size:2.25em;line-height:1.4;text-align:center;margin:.2em 0}
-#chapter-two .desk-document .ink-glyphs{display:grid;grid-template-columns:repeat(7,1em);justify-content:center;gap:.2em .04em;font-size:2.2em;line-height:1.5;margin:.35em 0}
-#chapter-two .desk-document .lab-notes{font-size:.95em;line-height:1.7;gap:1dvh;flex:1 0 auto;margin:1dvh 0;padding:0;justify-content:space-evenly}
-#chapter-two .desk-document .lab-notes>div{padding-left:.6em;border-left:1px solid #a9885f80}
-#chapter-two .desk-document .lab-notes .former-goal{padding:0;border:0}
-#chapter-two .desk-document footer{font-size:.78em;margin-top:auto;padding-top:.8em;border-top:1px solid #9b7958}
+:is(#chapter-two,.review-desk).research-desk{container-type:size}
+:is(#chapter-two,.review-desk).research-desk .desk-document{position:absolute;left:50%;top:calc(50% - 3dvh);transform:translate(-50%,-50%);width:calc(84dvh * 210 / 297);height:84dvh;aspect-ratio:210/297;max-height:none;max-width:80%;margin:0;padding:4.8dvh 3.5dvh;overflow:hidden;z-index:2;box-sizing:border-box;border:0;box-shadow:none;filter:drop-shadow(4px 5px 3px #20151ca0);background:transparent url('assets/polish16/aged-paper.png') center/100% 100% no-repeat;color:#654a33;font:1.9dvh/1.55 IPix;display:flex;flex-direction:column;justify-content:flex-start}
+:is(#chapter-two,.review-desk) .desk-document header{text-align:center;border-bottom:1px solid #9b7958;margin:0 0 2dvh;padding:0 0 1.5dvh}
+:is(#chapter-two,.review-desk) .desk-document header>span{font-size:.75em;color:#8f7151}
+:is(#chapter-two,.review-desk) .desk-document h1{font-size:2em;line-height:1.4;margin:.3em 0 0;letter-spacing:0}
+:is(#chapter-two,.review-desk) .desk-document section{display:block;margin:0;padding:1.5dvh 0;border-bottom:1px solid #946b474d}
+:is(#chapter-two,.review-desk) .desk-document h2{font-size:.95em;margin:0 0 .55em;color:#8c6949}
+:is(#chapter-two,.review-desk) .desk-document .project-id{font-size:2.25em;line-height:1.4;text-align:center;margin:.2em 0}
+:is(#chapter-two,.review-desk) .desk-document .ink-glyphs{display:grid;grid-template-columns:repeat(7,1em);justify-content:center;gap:.2em .04em;font-size:2.2em;line-height:1.5;margin:.35em 0}
+:is(#chapter-two,.review-desk) .desk-document .lab-notes{font-size:.95em;line-height:1.7;gap:1dvh;flex:1 0 auto;margin:1dvh 0;padding:0;justify-content:space-evenly}
+:is(#chapter-two,.review-desk) .desk-document .lab-notes>div{padding-left:.6em;border-left:1px solid #a9885f80}
+:is(#chapter-two,.review-desk) .desk-document .lab-notes .former-goal{padding:0;border:0}
+:is(#chapter-two,.review-desk) .desk-document footer{font-size:.78em;margin-top:auto;padding-top:.8em;border-top:1px solid #9b7958}
 .project-fragment{display:inline-block}
 .ink-lit .project-fragment{clip-path:inset(0 0 50% 0)}
 .ink-dark .project-fragment{clip-path:inset(50% 0 0 0)}
 .lab-paper.ink-lit .project-id span,.lab-paper.ink-dark .project-id span{visibility:visible}
-#chapter-two.research-desk .desk-document.ink-dark{background-color:#24252a;background-blend-mode:multiply;color:#b9f2c1;mask:url('assets/polish16/aged-paper.png') center/100% 100% no-repeat}
-#chapter-two .desk-document.ink-dark :is(header,footer,h2,.lab-notes){visibility:hidden}
-#chapter-two .desk-document.ink-dark :is(.ink-glyphs,.project-id){color:#b1efbd;text-shadow:0 0 .18em #88d4a5,0 0 .5em #71d2a17a}
-#chapter-two .desk-document.ink-dark section{border-color:transparent}
-#chapter-two.research-desk .ch2-point{z-index:3}
-#chapter-two.research-desk .desk-lamp:is(:hover,:focus-visible){filter:drop-shadow(0 0 9px #e8c47f);outline:0}
+:is(#chapter-two,.review-desk).research-desk .desk-document.ink-dark{background-color:#24252a;background-blend-mode:multiply;color:#b9f2c1;mask:url('assets/polish16/aged-paper.png') center/100% 100% no-repeat}
+:is(#chapter-two,.review-desk) .desk-document.ink-dark :is(header,footer,h2,.lab-notes){visibility:hidden}
+:is(#chapter-two,.review-desk) .desk-document.ink-dark :is(.ink-glyphs,.project-id){color:#b1efbd;text-shadow:0 0 .18em #88d4a5,0 0 .5em #71d2a17a}
+:is(#chapter-two,.review-desk) .desk-document.ink-dark section{border-color:transparent}
+:is(#chapter-two,.review-desk).research-desk .ch2-point{z-index:3}
+:is(#chapter-two,.review-desk).research-desk .desk-lamp:is(:hover,:focus-visible){filter:drop-shadow(0 0 9px #e8c47f);outline:0}
 #chapter-two .desk-actions{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);display:flex;justify-content:center;gap:.6em;z-index:4;font-size:1.25cqw}
-#chapter-two .desk-document.formula-sheet{justify-content:center}
-#chapter-two .desk-document.formula-sheet header{margin-bottom:6dvh}
+:is(#chapter-two,.review-desk) .desk-document.formula-sheet{justify-content:center}
+:is(#chapter-two,.review-desk) .desk-document.formula-sheet header{margin-bottom:6dvh}
 #chapter-two .formula-sheet dt{gap:.5em;align-items:center;font-size:1.2em}
 #chapter-two .formula-sheet dt img{width:3em;height:4em;object-fit:contain;image-rendering:pixelated}
 #chapter-two .formula-sheet dt small{display:block;margin-top:.5em;font-size:.7em}
 #chapter-two .formula-sheet dl>div{padding:2dvh 0}
 #chapter-two .formula-sheet dd{font-size:1.3em;white-space:nowrap}
-#chapter-two .desk-document.formula-sheet footer{font-size:1.1em;margin:5dvh 0 0;border:0;padding:0}
+:is(#chapter-two,.review-desk) .desk-document.formula-sheet footer{font-size:1.1em;margin:5dvh 0 0;border:0;padding:0}
 /* The matching A4 archive and transcription sheets also sit at the screen center. */
 #chapter-two.document-view .lab-inspector{padding:4dvh 4vw;background:#211820a8;gap:1.5dvh}
 #chapter-two.document-view .lab-paper,#inventory-reader[data-type=lab-archive] .lab-paper{flex:none;width:calc(82dvh * 210 / 297);height:82dvh;aspect-ratio:210/297;max-width:90vw;max-height:none;padding:4dvh 3.4dvh;box-sizing:border-box;font-size:clamp(12px,1.7dvh,20px);overflow:auto;display:flex;flex-direction:column}
@@ -72,12 +72,12 @@
 @media(prefers-reduced-motion:reduce){.research-dust i{animation:none}}
 @media(max-width:700px){#chapter-two .desk-actions{font-size:12px}#chapter-two .appt-icon{font-size:14px}}
 
-#chapter-two .desk-document.ink-full header{margin-bottom:1dvh;padding-bottom:1dvh}
-#chapter-two .desk-document.ink-full h1{font-size:1.6em}
-#chapter-two .desk-document.ink-full section{padding:1dvh 0}
-#chapter-two .desk-document.ink-full :is(.project-id,.ink-glyphs){font-size:1.65em;line-height:1.4;margin:.2em 0}
-#chapter-two .desk-document.ink-full .lab-notes{font-size:.86em;line-height:1.55;flex:1 1 auto}
-#chapter-two .desk-document.ink-full footer{flex:none}
+:is(#chapter-two,.review-desk) .desk-document.ink-full header{margin-bottom:1dvh;padding-bottom:1dvh}
+:is(#chapter-two,.review-desk) .desk-document.ink-full h1{font-size:1.6em}
+:is(#chapter-two,.review-desk) .desk-document.ink-full section{padding:1dvh 0}
+:is(#chapter-two,.review-desk) .desk-document.ink-full :is(.project-id,.ink-glyphs){font-size:1.65em;line-height:1.4;margin:.2em 0}
+:is(#chapter-two,.review-desk) .desk-document.ink-full .lab-notes{font-size:.86em;line-height:1.55;flex:1 1 auto}
+:is(#chapter-two,.review-desk) .desk-document.ink-full footer{flex:none}
 #reading-hint[data-scene],#reading-hint[data-placement]{left:50%;top:50%;transform:translate(-50%,-50%);width:min(820px,92vw);padding:40px 10%;text-align:center}
 #scene-task{left:50%;top:50%;transform:translate(-50%,-50%)}
 

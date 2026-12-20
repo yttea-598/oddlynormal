@@ -46,5 +46,58 @@ window.HudTour=(()=>{
   for(const type of ['pointerdown','keydown','chapter:stage'])window.addEventListener(type,close,{capture:true,signal:events.signal});
   layout();requestAnimationFrame(layout);
  }
- return {show,hide(){active?.()}};
+ // A control can be recreated many times, including after loading a different save.
+ // Share its introduction across chapters, but keep demos and replays isolated.
+ const seen=new Set();
+ function introduce(key,button,copy){
+  if(!button||inHistoryReplay||seen.has(key))return;
+  const storageKey='controlIntro.'+GameState.mode+'.'+key;
+  try{if(StoryStorage.getItem(storageKey)){seen.add(key);return}}catch{}
+  if(document.hidden||!button.isConnected||button.disabled||!button.getClientRects().length||
+     getComputedStyle(button).visibility==='hidden')return;
+  const tip=document.createElement('div');
+  tip.className='control-intro';tip.dataset.intro=key;tip.dataset.noSnapshot='';
+  tip.setAttribute('role','status');tip.textContent=copy;
+  if(button.closest('.tutorial-paper')){
+   // Keep the instruction next to its action, inside the paused tutorial.
+   button.after(tip);
+  }else{
+   if(GameClock.paused||document.querySelector('dialog[open]'))return;
+   tip.popover='manual';document.body.append(tip);tip.showPopover();
+   const events=new AbortController();
+   function close(){
+    clearTimeout(timer);observer.disconnect();events.abort();tip.remove();
+   }
+   function layout(){
+    const r=button.getBoundingClientRect();
+    if(!r.width||!r.height||!button.isConnected){close();return}
+    const above=r.top>innerHeight/2;
+    const x=Math.max(6,Math.min(innerWidth-tip.offsetWidth-6,r.right-tip.offsetWidth));
+    tip.classList.toggle('above',above);
+    tip.style.left=x+'px';
+    tip.style.top=(above?r.top-tip.offsetHeight-10:r.bottom+10)+'px';
+    tip.style.setProperty('--point',Math.max(16,Math.min(tip.offsetWidth-16,r.left+r.width/2-x))+'px');
+   }
+   const timer=setTimeout(close,7000),observer=new ResizeObserver(layout);
+   observer.observe(button);observer.observe(tip);
+   for(const type of ['pointerdown','keydown','chapter:stage','game:pause','brew:stage'])
+    window.addEventListener(type,close,{capture:true,signal:events.signal});
+   window.addEventListener('resize',layout,{signal:events.signal});
+   layout();
+  }
+  seen.add(key);
+  try{StoryStorage.setItem(storageKey,'1')}catch{}
+ }
+ function brewingControls(){
+  if(!window.Dispensary?.active||GameClock.paused||seen.has('help')&&seen.has('skip'))return;
+  const shelf=document.querySelector('#dispensary');
+  const entering=shelf.getAnimations().find(a=>a.playState==='running'&&a.effect.getKeyframes().some(k=>'opacity' in k));
+  if(entering){entering.finished.then(brewingControls,()=>{});return}
+  introduce('help',shelf.querySelector('.craft-help'),'点问号，查看当前玩法或解谜教程。');
+  introduce('skip',document.querySelector('#dispensary [data-act=skip]'),'点这里，可以跳过本轮加热。');
+ }
+ // Automatic tutorials may cover the controls on arrival. Wait until they are usable.
+ for(const event of ['brew:stage','visibilitychange','game:pause'])
+  window.addEventListener(event,()=>requestAnimationFrame(brewingControls),true);
+ return {show,introduce,hide(){active?.()}};
 })();

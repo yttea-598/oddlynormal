@@ -113,9 +113,6 @@ body:has(#chapter-three[data-step=c4-trialSign]:not([hidden])) :is(#inventory-hu
 }
 #dispensary .heat-slide :is(.safe-band,.heat-needle){bottom:0}
 
-#computer-home #desktop-visits small{position:static;line-height:1.2;font:2.4cqw IPix,monospace;color:#ffda91}
-#computer-home #desktop-visits:has(small:not([hidden])){box-shadow:inset 0 -2px #edbd78}
-
 #dispensary .seal-hit{
  position:absolute;pointer-events:none;z-index:2;inset:16% 0;margin:auto;height:68%;aspect-ratio:1;
  background:#fff1b6;clip-path:polygon(50% 0,62% 36%,100% 50%,62% 64%,50% 100%,38% 64%,0 50%,38% 36%);
@@ -138,12 +135,12 @@ body:has(#chapter-three[data-step=c4-trialSign]:not([hidden])) :is(#inventory-hu
 }
 #chapter-two:is([data-step=entrance],[data-step=labArrival],[data-step=lamp]){background-color:#30231f}
 /* The hint overlays the text only, including on the narrow paper layout. */
-#chapter-two.research-desk .desk-document.ink-hint{
+:is(#chapter-two,.review-desk).research-desk .desk-document.ink-hint{
  background:transparent!important;pointer-events:none;overflow:hidden!important;scrollbar-width:none;
 }
-#chapter-two.research-desk .desk-document.ink-hint :is(header,footer,h2,.lab-notes){visibility:hidden}
-#chapter-two.research-desk .desk-document.ink-hint :is(.project-id,.ink-glyphs){
- color:#23614b;text-shadow:0 0 .25em #9ae4be;
+:is(#chapter-two,.review-desk).research-desk .desk-document.ink-hint :is(header,footer,h2,.lab-notes){visibility:hidden}
+:is(#chapter-two,.review-desk).research-desk .desk-document.ink-hint :is(.project-id,.ink-glyphs){
+ color:#b1efbd;text-shadow:0 0 .18em #88d4a5,0 0 .5em #71d2a17a;
 }
 #chapter-two:is(.research-desk,[data-step=answers]):not(.document-view)::before{
  content:"";position:absolute;inset:0;background:#181425;opacity:0;pointer-events:none;
@@ -173,3 +170,38 @@ body:has(#chapter-three[data-step=c4-trialSign]:not([hidden])) :is(#inventory-hu
 #chapter-three .resignation p{line-height:1.62;margin:.6em 0}
 #chapter-three .resignation p+p{text-indent:2em}
 #chapter-three .resignation footer{text-align:right;margin-top:.9em}
+
+#conversation-line[data-tail]::after{content:attr(data-tail);visibility:hidden;pointer-events:none}
+
+
+#chapter-two .ink-blackout{position:absolute;inset:0;z-index:4;background:#181425;pointer-events:none}
+#chapter-two.research-desk .desk-document.ink-hint{z-index:5;opacity:0}
+#chapter-two.research-desk[data-step=formula] .desk-actions{left:85%;bottom:12%}
+#inventory-reader[data-type=research-desk] .item-reader-content{display:grid;place-items:center;padding:0!important;overflow:auto}
+.review-desk{position:relative;isolation:isolate;width:min(100vw,177.68dvh);aspect-ratio:1672/941;container-type:size;color:#563925}
+.review-desk .ch2-scenery{image-rendering:auto}
+@media(max-aspect-ratio:9/10){
+ .review-desk{width:100vw}
+ #chapter-two.research-desk[data-step=formula] .desk-actions{left:50%;bottom:auto}
+}
+
+
+#chapter-three .clutter-count{
+ position:absolute;top:12%;right:6%;z-index:12;pointer-events:none;
+ padding:.42em .85em;background:#342a24e6;border:1px solid #c59a71;border-radius:.38em;
+ font:clamp(13px,1.35cqw,22px)/1.35 IPix;color:#ffedce;
+}
+
+
+#computer-scene #computer-home #desktop-records{border-radius:.55cqw!important}
+#computer-scene .mail-index{pointer-events:auto}
+#computer-scene .mail-index[hidden],#computer-scene .mail-copy[hidden]{display:none!important}
+#computer-scene .inbox-rows{overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin}
+#computer-scene .inbox-rows button{
+ display:grid;width:100%;grid-template-columns:32% 1fr;gap:3%;align-items:baseline;
+ text-align:left;padding:1.45cqw .7cqw;border:0;border-bottom:1px solid #c6a57c;
+ background:none;box-shadow:none;color:#49332c;font:2.7cqw/1.4 IPix;cursor:pointer
+}
+#computer-scene .inbox-rows small{font-size:.85em;color:#83604b}
+#computer-scene .inbox-rows button.pending{color:#9a3628;background:#f3d5a8}
+#computer-scene .inbox-rows button:is(:hover,:focus-visible){background:#e9c794;outline-offset:-2px}

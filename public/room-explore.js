@@ -92,9 +92,7 @@ window.RoomExplore=(()=>{
   }
   illuminate(lit);
   point(root,'lamp','开关台灯',()=>{lit=!lit;illuminate(lit);ClinicFoley.play('switch',.75)});
-  if(GameState.flags.labRecipes)point(root,'papers','查看桌上的两张纸',()=>files('实验记录与药方',[
-   acquired('zero_record'),{name:'辅助原料配方',inspect:Chapter2.readFormula}
-  ]));
+  if(GameState.flags.labRecipes)point(root,'papers','查看桌上的两张纸',Chapter2.reviewDesk);
   point(root,'lab','查看旧药剂分析仪',()=>files('旧药剂分析仪',[
    acquired('third-old-report'),GameState.flags.extendedRecipes&&{name:'配方资料',inspect:()=>Dispensary.recipe()}
   ]));

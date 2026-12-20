@@ -90,21 +90,32 @@ window.VisitAppointment=(()=>{
  }
  // Only an outstanding invitation carries the live, single-use consultation action.
  const awaitingVisit=()=>pending?.id.startsWith('visit-')===true;
- function desktopVisit(){
-  if(awaitingVisit()){
-   const letter=takeLetter();
-   window.dispatchEvent(new Event('statechange'));
-   return letter;
+ // Rebuild old letters from the script, never save callbacks or HTML in a checkpoint.
+ function inbox(){
+  const messages=[];
+  const current=window.Chapter3?.active?Chapter3.round:2;
+  const last=Math.min(8,Math.max(current,Number(GameState.flags.lastVisitLetter?.split('-')[1])||0));
+  for(let r=3;r<=last;r++)messages.push({id:'visit-'+r,...appointment(r)});
+  if(window.Chapter3?.active&&Chapter3.mailRead)messages.splice(4,0,{id:'permanent',...Chapter3.permanentMail()});
+  if(lastLetter&&lastLetter.id===GameState.flags.lastReadLetter&&!messages.some(m=>m.id===lastLetter.id))messages.push(lastLetter);
+  if(pending){
+   const i=messages.findIndex(m=>m.id===pending.id);if(i!==-1)messages.splice(i,1);
+   messages.push({id:pending.id,title:pending.title,subject:pending.subject,sender:pending.sender,pending:true});
   }
-  const id=GameState.flags.lastVisitLetter||GameState.flags.lastReadLetter;
-  if(/^visit-[3-8]$/.test(id))return {...appointment(Number(id.slice(6))),action:'返回'};
+  return messages.reverse();
+ }
+ function readMessage(message){
+  if(message.pending&&pending?.id===message.id){
+   const letter=takeLetter();window.dispatchEvent(new Event('statechange'));return letter;
+  }
+  return {...message,action:'返回收件箱'};
  }
  function deliver(round,accept){
   notify('visit-'+round,appointment(round),accept,'准备接诊');
  }
  icon.onclick=open;
  window.addEventListener('chapter:stage',sync);window.addEventListener('computer-mail-opened',sync);sync();
- return {deliver,notify,clear,open,desktopVisit,
+ return {deliver,notify,clear,open,inbox,readMessage,
   get awaitingVisit(){return awaitingVisit()},
   get hasVisit(){return awaitingVisit()||/^visit-[3-8]$/.test(GameState.flags.lastVisitLetter||GameState.flags.lastReadLetter)},
   get unreadVisit(){return awaitingVisit()&&pending.id!==GameState.flags.lastReadLetter},
@@ -156,6 +167,12 @@ window.PatientEmotion=(()=>{
   Object.assign(button.style,{left:(x+w/2-left)*100/width+'%',top:(y+h/2-top)*100/height+'%',width:w*100/width+'%',height:h*100/height+'%'});
   slot.append(svg,button);
  }
+ function faceAsset(wound,face){
+  return face==='happy'?(wound?'chapter2-art/nox-wound-smiling-full.png':'chapter2-art/nox-smiling-full.png')
+   :['sad','worried'].includes(face)?(wound?'seaside/nox-wound-worried.png':'seaside/nox-worried.png')
+   :wound?'chapter2-art/nox-wound.png':'assets/chapter2/nox.png';
+ }
+ function warmNox(wound,face){return readySprite(faceAsset(wound,face)).catch(()=>{})}
  async function nox(slot,text,override){
   if(!slot||slot.matches('.at-door'))return;
   if(slot.matches('.through-wall')){
@@ -166,9 +183,7 @@ window.PatientEmotion=(()=>{
   let sprite=sprites.get(img);
   if(!sprite){sprite={version:0};sprites.set(img,sprite);slot.style.visibility='hidden'}
   const version=++sprite.version,face=override||mood(text),wound=!!tie;
-  const asset=face==='happy'?(wound?'chapter2-art/nox-wound-smiling-full.png':'chapter2-art/nox-smiling-full.png')
-   :['sad','worried'].includes(face)?(wound?'seaside/nox-wound-worried.png':'seaside/nox-worried.png')
-   :wound?'chapter2-art/nox-wound.png':'assets/chapter2/nox.png';
+  const asset=faceAsset(wound,face);
   try{
    const source=await readySprite(asset);
    if(sprite.version!==version||!img.isConnected)return;
@@ -229,7 +244,7 @@ window.PatientEmotion=(()=>{
   });
   turn.observe(line,{childList:true});
  });
- return {mood,nox,wounded,bindWound};
+ return {mood,nox,wounded,bindWound,warmNox};
 })();
 window.WoundView={open(done){
  const dialog=document.createElement('dialog');
