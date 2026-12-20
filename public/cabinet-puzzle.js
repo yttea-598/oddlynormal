@@ -28,7 +28,7 @@ window.CabinetPuzzle=(()=>{
   if(window.Chapter2?.active||window.Chapter3?.active){sync();return}
   if(!GameState.flags.reportCollected)return;
   SceneTask.hide();sync();
-  if(GameState.flags.reportFiled){GameState.setStage('old_guide');if(GameState.flags.oldGuideCollected)SceneTask.show('请先关好柜门，再返回诊疗室。',['档案柜']);return}
+  if(GameState.flags.reportFiled){GameState.setStage('old_guide');if(GameState.flags.oldGuideCollected)SceneTask.show('请先关好柜门，再返回诊疗室。',['档案柜']);else SceneTask.show('点击柜内的指南。',['指南']);return}
   if(GameState.flags.cabinetUnlocked){GameState.setStage('archive');archiveHint();return}
   GameState.setStage('puzzle1');if(!GameState.flags.cabinetSeen){GameState.flags.cabinetSeen=true;await NarrativeDialogue.say({id:'cabinet-locked',speaker:'player',text:'柜子怎么还锁着？'});await NarrativeDialogue.hide()}
   lockHint();
@@ -64,7 +64,7 @@ window.CabinetPuzzle=(()=>{
   hintTimer=GameClock.setTimeout(tick,interval);
  }
  async function lockHint(){
-  cancelHint();SceneTask.hide();sync();if(!CabinetScene.active||!GameState.flags.reportCollected||GameState.flags.cabinetUnlocked)return;
+  cancelHint();sync();if(!CabinetScene.active||!GameState.flags.reportCollected||GameState.flags.cabinetUnlocked)return;
   if(['front','left','right'].includes(CabinetScene.view)){
    let elapsed=0;
    const check=()=>{
@@ -76,6 +76,7 @@ window.CabinetPuzzle=(()=>{
    check();return;
   }
   if(CabinetScene.view!=='lock')return;
+  SceneTask.hide();
   if((!GameState.flags.lockThought&&!GameState.restoring||NarrativeDialogue.resuming('lock-symbols'))&&!NarrativeDialogue.active){
    GameState.flags.lockThought=true;
    await NarrativeDialogue.say(lockThought);
@@ -118,9 +119,9 @@ window.CabinetPuzzle=(()=>{
  plane.addEventListener('dragenter',acceptDrag);plane.addEventListener('dragover',acceptDrag);
  plane.addEventListener('dragleave',e=>{if(!plane.contains(e.relatedTarget)){selected=false;sync()}});
  plane.addEventListener('drop',e=>{if(!allowedDrag(e)||!overShelves(e))return;e.preventDefault();e.stopPropagation();const id=e.dataTransfer.getData('application/x-clinic-item')||e.dataTransfer.getData('text/plain');archive(id,e.clientX||e.clientY?{x:e.clientX,y:e.clientY}:null)});
- guide.onclick=()=>{if(busy||GameClock.paused||StoryPrompt.active||NarrativeDialogue.active||!GameState.flags.reportFiled)return;SceneTask.hide();OldGuide.open(!GameState.flags.oldGuideCollected)};
+ guide.onclick=()=>{if(busy||GameClock.paused||StoryPrompt.active||NarrativeDialogue.active||!GameState.flags.reportFiled)return;OldGuide.open(!GameState.flags.oldGuideCollected)};
  submit.onclick=()=>unlock();
  window.addEventListener('cabinet-opened',enter);window.addEventListener('cabinet:viewchange',lockHint);window.addEventListener('cabinet:codechange',lockHint);window.addEventListener('cabinet:ready',sync);window.addEventListener('statechange',sync);
- window.addEventListener('cabinet-closed',async()=>{cancelHint();SceneTask.hide();sync();if(GameState.flags.oldGuideCollected&&GameState.flags.reportFiled&&!window.Chapter2?.active&&!window.Chapter3?.active){GameState.flags.scenes678Complete=true;GameState.setStage('scene8_complete');window.dispatchEvent(new Event('scenes678-complete'))}});
+ window.addEventListener('cabinet-closed',async()=>{cancelHint();sync();if(GameState.flags.oldGuideCollected&&GameState.flags.reportFiled&&!window.Chapter2?.active&&!window.Chapter3?.active){GameState.flags.scenes678Complete=true;GameState.setStage('scene8_complete');window.dispatchEvent(new Event('scenes678-complete'))}});
  return {combination,unlock,archive,discoverGuide,selectReport,get canFile(){return canFile()},get busy(){return busy}};
 })();

@@ -110,6 +110,7 @@
  function sync(){
   const next=current();
   if(next!==id){
+   button.dispatchEvent(new Event('puzzle:change'));
    id=next;elapsed=0;last=null;
    clearInterval(timer);if(id)timer=setInterval(sync,250);
   }

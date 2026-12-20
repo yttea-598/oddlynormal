@@ -84,4 +84,7 @@
 .ambient-lamp{left:4.5%;top:54.5%;width:9.5%;height:13%;background:radial-gradient(ellipse,#ffe8a31c,transparent 68%);animation:lantern-warmth 6.3s ease-in-out -2s infinite}
 @keyframes lantern-warmth{0%,100%{opacity:.35}38%{opacity:.75}65%{opacity:.5}80%{opacity:.68}}
 @media(prefers-reduced-motion:reduce){.clinic-ambience{display:none}}
-body:has(#inventory-reader[open]) #scene-task{visibility:hidden}
+/* 暂时离开场景时让出画面，返回后继续显示未完成的操作。 */
+body:has(dialog[open],#menu-actions:not([hidden]),#scene-curtain:not([hidden]),.story-transition) :is(#scene-task,#reading-hint),
+body:has(#computer-scene:not([hidden])) #scene-task:not([data-placement=computer]),
+body:has(#register-scene:not([hidden]),#dispensary:not([hidden]),#dialogue:not([hidden]):not([data-passive])) #scene-task{visibility:hidden}

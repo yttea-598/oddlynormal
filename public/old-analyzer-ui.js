@@ -12,6 +12,18 @@ window.OldAnalyzerUI=(()=>{
   return shell;
  }
  function module({type,title,description,locked=false,onClick}){const b=document.createElement('button');b.type='button';b.className='instrument-module';b.dataset.module=type;b.disabled=locked;b.innerHTML=icon(type)+'<strong></strong><small></small>';b.querySelector('strong').textContent=title;b.querySelector('small').textContent=description;b.onclick=onClick;return b}
+ function analysisPanel(key,title,...sample){
+  const panel=document.createElement('section');panel.className='c4-analysis';panel.dataset.instrument=key;
+  panel.setAttribute('role','status');
+  panel.innerHTML=`<h1></h1>
+   <div class="analysis-display" aria-hidden="true">
+    <div class="analysis-cell"><i></i></div>
+    <svg viewBox="0 0 180 72" preserveAspectRatio="none"><path pathLength="1" d="M0 60H15l4-3 3 3h6l5-13 4 13h6l7-41 7 41h10l5-6 3 6h9l7-26 5 26h11l4-8 4 8h10l8-49 6 49h7l4-13 4 13h20"/></svg>
+   </div><p>正在读取中</p>`;
+  panel.querySelector('h1').textContent=title;
+  panel.querySelector('.analysis-cell').prepend(...sample);
+  return panel;
+ }
  function readPaper(root,content,controls=[],next=null){
   const view=document.createElement('div');view.className='c4-reading';
   const scroll=document.createElement('div');scroll.className='c4-reading-scroll';scroll.tabIndex=0;
@@ -33,7 +45,7 @@ window.OldAnalyzerUI=(()=>{
   root.append(view);
   return view;
  }
- return {create,module,readPaper};
+ return {create,module,readPaper,analysisPanel,scanDuration:2500};
 })();
 window.MachineActivity=(()=>{
  async function react(img,kind){

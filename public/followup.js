@@ -38,11 +38,30 @@ window.SceneCurtain=(()=>{
 window.SceneTask=(()=>{
  const el=document.createElement('div');el.id='scene-task';el.className='smoke-card';el.hidden=true;el.setAttribute('role','status');document.body.append(el);
  const copy=document.createElement('span');copy.className='smoke-copy';el.append(copy);
- let expiry=null;
- function show(text,emphasis=[],{placement='center',persistent=false}={}){if(window.ComputerScene?.active||window.Dispensary?.active||window.InventoryUI?.readerActive||window.NarrativeDialogue?.active)return;GameClock.clearTimeout(expiry);expiry=persistent?null:GameClock.setTimeout(hide,2800);el.dataset.placement=placement;if(el.hidden||el.textContent!==text)DialogueJournal.notice(text);HintText.render(copy,text,emphasis);el.hidden=false;SceneMotion.enter(el)}
- function hide(){GameClock.clearTimeout(expiry);el.getAnimations().forEach(a=>a.cancel());el.hidden=true}
- document.addEventListener('pointerdown',e=>{if(e.target.closest('button,[role=button],.hotspot'))hide()},true);
- window.addEventListener('narrative:line',hide);
+ // 任务由完成操作或剧情换步结束。回访档案柜时，暂存原房间的任务。
+ const tasks=new Map();
+ const scope=()=>window.CabinetScene?.active?'cabinet':'room';
+ let current;
+ function sync(){
+  const task=tasks.get(scope());
+  if(current===task)return;
+  current=task;
+  el.getAnimations().forEach(a=>a.cancel());
+  el.hidden=!task;
+  if(!task)return;
+  el.dataset.placement=task.placement;
+  HintText.render(copy,task.text,task.emphasis);
+  SceneMotion.enter(el);
+ }
+ function show(text,emphasis=[],{placement='center'}={}){
+  const owner=scope();
+  if(tasks.get(owner)?.text!==text)DialogueJournal.notice(text);
+  tasks.set(owner,{text,emphasis,placement});
+  sync();
+ }
+ function hide(){tasks.delete(scope());sync()}
+ window.addEventListener('cabinet-opened',sync);
+ window.addEventListener('cabinet-closed',()=>{tasks.delete('cabinet');sync()});
  return {show,hide};
 })();
 window.ItemNotice=(()=>{

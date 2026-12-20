@@ -116,6 +116,7 @@ ${WorkGuide.html}</article></div>
   if(next==='report')visitedReport=true;
   $('#computer-back').setAttribute('aria-label',next==='home'?'离开电脑，返回诊疗室':'返回上一级');
   if(view==='guide'&&next!=='guide')leaveGuide();
+  if(next!==view&&['mail','guide'].includes(view))ReadingHint.stop('computer');
   view=next;
   inbox.hidden=view!=='inbox';
   if(view!=='letter'&&!readingArchive)DialogueJournal.action({inbox:'查看了收件箱。',home:'打开了电脑桌面。',mail:'查看了医疗管理部门的邮件。',guide:'打开了附件《现行调适指南》。','third-mail':'查看了永久调适方案通知。',report:window.Chapter3?.active?('查阅了 '+ThirdChapterVisits[Chapter3.round].name+' 的复诊病历。'):window.Chapter2?.active?(Chapter2.dose?'查阅了 Nox 的治疗报告。':'查看并记录了 Nox 的症状。'):GameState.sample?'查看了 Vitra 的治疗报告。':'查看并记录了 Vitra 的症状。'}[view]);
@@ -186,7 +187,7 @@ ${WorkGuide.html}</article></div>
   if(active||GameClock.paused)return;
   currentLetter=letter;open('letter');
  }
- function open(initialView,archive=false){window.SceneTask?.hide();if(active||GameClock.paused)return;readingArchive=archive;
+ function open(initialView,archive=false){if(active||GameClock.paused)return;readingArchive=archive;
   if(GameState.stage==='email')PixelArt.warm('assets/register-closeup.png');previousFocus=document.activeElement;active=true;document.querySelector('main').inert=true;layer.hidden=false;const next=window.Chapter3?.active||window.Chapter2?.active||GameState.flags.reportAvailable||GameState.flags.vitraInterviewComplete?'home':'mail';applyView(typeof initialView==='string'?initialView:next);SceneMotion.reveal(layer,$('.computer-base'),...layer.querySelectorAll('#computer-home:not([hidden]) button:not([hidden]) img,#computer-document:not([hidden]) img'));if(!readingArchive&&(initialView||next)==='mail'){GameState.flags.emailOpened=true;window.dispatchEvent(new Event('computer-mail-opened'));if(GameState.flags.workGuideRead)ReadingHint.arm('computer',layer)}}
  function close(after){
   if(!active||closing||StoryPrompt.active||GameClock.paused)return;

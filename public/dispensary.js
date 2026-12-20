@@ -84,6 +84,7 @@ window.Dispensary = (() => {
  }
  function open(savedHeat,savedStation){
   if(GameClock.paused||!shelf.hidden)return;
+  if(brewing())SceneTask.hide();
   // Prepare audio before the first timed input, including direct game previews.
   if(!browsing&&!preparing()&&!ClinicAudio.context)ClinicAudio.start();
   if(!browsing&&!preparing()){
@@ -581,7 +582,7 @@ window.Dispensary = (() => {
   const renderIcon=()=>BrewFinish.doseIcon(dose,'',bottle);
   const heading=room.querySelector('strong');
   heading.querySelector('.label-packed')?.remove();heading.prepend(renderIcon());
-  GameState.addItem({id:'pending_dose',name:compoundName(),icon:bottle,renderIcon,inspect:()=>ItemNotice.show('返回诊疗室确认给药，或重新配药。')});
+  GameState.addItem({id:'pending_dose',name:compoundName(),icon:bottle,renderIcon,inspect:()=>SceneTask.show('返回诊疗室确认给药，或重新配药。')});
  }
  function output(){
   const placed=phase==='labels'&&body.querySelector('.label-station:has(.label-packed)');
@@ -606,10 +607,10 @@ window.Dispensary = (() => {
   phase='taken';back.hidden=true;body.querySelector('[data-act=take]').disabled=true;close(true);
  }
  function clearDraft(){stopStation();initialDirection=null;activeId=null;tubes={};step=0;cells=[];stageStart=[];heatResult='';pending=null;phase='stock';stopHeat();GameClock.clearTimeout(timer);locked=false}
- room.querySelector('[data-remix]').onclick=()=>{if(GameClock.paused||!pending||alreadyGiven())return;DialogueJournal.action('决定重新配药。');room.hidden=true;GameState.removeItem('pending_dose');clearDraft();if(round>=3)Chapter3.remix();else if(round===2)Chapter2.remix();else GameState.setStage('brew');open()};
+ room.querySelector('[data-remix]').onclick=()=>{if(GameClock.paused||!pending||alreadyGiven())return;DialogueJournal.action('决定重新配药。');SceneTask.hide();room.hidden=true;GameState.removeItem('pending_dose');clearDraft();if(round>=3)Chapter3.remix();else if(round===2)Chapter2.remix();else GameState.setStage('brew');open()};
  room.querySelector('[data-dose]').onclick=()=>{
-  if(GameClock.paused||!pending||alreadyGiven())return;room.hidden=true;
-  if(round>=3){const dose=pending;if(!Chapter3.give(dose)){room.hidden=false;ItemNotice.show('药剂尚未完成本轮所需工艺，请重新配药。');return;}pending=null;GameState.removeItem('pending_dose');clearDraft();return}
+  if(GameClock.paused||!pending||alreadyGiven())return;SceneTask.hide();room.hidden=true;
+  if(round>=3){const dose=pending;if(!Chapter3.give(dose)){room.hidden=false;SceneTask.show('药剂尚未完成本轮所需工艺，请重新配药。');return;}pending=null;GameState.removeItem('pending_dose');clearDraft();return}
   if(round===2){const dose=pending;pending=null;GameState.removeItem('pending_dose');clearDraft();Chapter2.give(dose);return}
   if(!GameState.recordFirstDose(pending))return;DialogueJournal.action('将调配好的药剂交给了 Vitra。','dose-first');pending=null;
   GameState.flags.reportAvailable=true;GameState.removeItem('pending_dose');GameState.setStage('treatment');

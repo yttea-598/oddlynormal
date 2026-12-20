@@ -77,11 +77,18 @@ window.HudTour=(()=>{
    tip.popover='manual';document.body.append(tip);tip.showPopover();
    const events=new AbortController();
    function close(){
-    clearTimeout(timer);observer.disconnect();events.abort();tip.remove();
+    observer.disconnect();events.abort();tip.remove();
    }
    function layout(){
     const r=button.getBoundingClientRect();
-    if(!r.width||!r.height||!button.isConnected){close();return}
+    if(!button.isConnected){close();return}
+    // 菜单、背包和回顾会暂时隐藏谜题问号，回到同一谜题时恢复提示。
+    if(!r.width||!r.height){
+     if(button.id==='puzzle-help')tip.style.visibility='hidden';
+     else close();
+     return;
+    }
+    tip.style.visibility='';
     const above=r.top>innerHeight/2;
     const x=Math.max(6,Math.min(innerWidth-tip.offsetWidth-6,r.right-tip.offsetWidth));
     tip.classList.toggle('above',above);
@@ -89,11 +96,13 @@ window.HudTour=(()=>{
     tip.style.top=(above?r.top-tip.offsetHeight-10:r.bottom+10)+'px';
     tip.style.setProperty('--point',Math.max(16,Math.min(tip.offsetWidth-16,r.left+r.width/2-x))+'px');
    }
-   // 选料没有倒计时，等玩家实际操作再收起气泡。
-   const timer=cabinet?null:setTimeout(close,7000),observer=new ResizeObserver(layout);
+   // 问号气泡保留到打开攻略或离开当前操作。
+   const observer=new ResizeObserver(layout);
    observer.observe(button);observer.observe(tip);
-   for(const type of ['pointerdown','keydown','chapter:stage','game:pause','brew:stage'])
-    window.addEventListener(type,close,{capture:true,signal:events.signal});
+   button.addEventListener('click',close,{capture:true,signal:events.signal});
+   button.addEventListener('puzzle:change',close,{signal:events.signal});
+   for(const type of ['chapter:stage','brew:stage'])
+    window.addEventListener(type,close,{signal:events.signal});
    window.addEventListener('resize',layout,{signal:events.signal});
    layout();
   }

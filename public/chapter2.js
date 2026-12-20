@@ -132,7 +132,7 @@ window.Chapter2=(()=>{
   const step=state.step;
   queueMicrotask(()=>{
    if(ClinicMap.visiting||RoomExplore.reviewing||step!==state.step||StoryPrompt.active||InventoryUI.readerActive||Dispensary.active)return;
-   SceneTask.show(text,[],text.includes('打开病历')?{persistent:true,placement:'top'}:{});
+   SceneTask.show(text,[],{placement:step==='medical'?'computer':'center'});
   });
  }
  function backdrop(image){
@@ -513,6 +513,7 @@ window.Chapter2=(()=>{
   transition(after[stage]);
  }
  function report(){
+  if(state.step==='medical')SceneTask.hide();
   const sections=[{title:'患者自述',text:'我上次想穿过墙去拿我的杯子，结果撞了一脑袋包。',quote:true}];
   if(state.dose)sections.push({title:'给药记录 · 和谐指数 '+state.dose.harmony,text:state.dose.medicine==='stabilizer'?'稳定 3 mL ＋ 适应 2 mL。能力波动预计减少，能力强度保留。':'抑制 3 mL ＋ 适应 2 mL。穿墙能力强度预计降低。'});
   const page=PatientReport.visit({name:'Nox',species:'幽灵',portrait:nox,time:VisitRecords.dates[2],symptoms,sections});
@@ -591,7 +592,8 @@ window.Chapter2=(()=>{
    case 'medical':
     cue('点击电脑打开病历，记录本次症状。');point('打开电脑','computer',()=>ComputerScene.open());break;
    case 'brew':
-    idle(2000,()=>cue('根据本次症状，在配药柜中配制药剂。'));point('打开配药柜','dispensary',()=>Dispensary.open());break;
+    idle(2000,()=>cue('根据本次症状，在配药柜中配制药剂。'));
+    point('打开配药柜','dispensary',()=>{GameClock.clearTimeout(hintTimer);Dispensary.open()});break;
    case 'dose':break;
    case 'nextRoom':
     point('前往隔壁房间','door',()=>{action('前往隔壁房间。');roomTravel('galleryArrival')},false);

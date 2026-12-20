@@ -490,7 +490,10 @@ html.story-loading #inventory-bag,html.story-loading #inventory-hud{visibility:h
 .ambient-lamp{left:4.5%;top:54.5%;width:9.5%;height:13%;background:radial-gradient(ellipse,#ffe8a31c,transparent 68%);animation:lantern-warmth 6.3s ease-in-out -2s infinite}
 @keyframes lantern-warmth{0%,100%{opacity:.35}38%{opacity:.75}65%{opacity:.5}80%{opacity:.68}}
 @media(prefers-reduced-motion:reduce){.clinic-ambience{display:none}}
-body:has(#inventory-reader[open]) #scene-task{visibility:hidden}
+/* 暂时离开场景时让出画面，返回后继续显示未完成的操作。 */
+body:has(dialog[open],#menu-actions:not([hidden]),#scene-curtain:not([hidden]),.story-transition) :is(#scene-task,#reading-hint),
+body:has(#computer-scene:not([hidden])) #scene-task:not([data-placement=computer]),
+body:has(#register-scene:not([hidden]),#dispensary:not([hidden]),#dialogue:not([hidden]):not([data-passive])) #scene-task{visibility:hidden}
 /* first-visit.css */
 /* Fill the display while retaining the complete clinic and its interaction map. */
 #stage{position:fixed;inset:0;width:calc(100 * var(--unitW));height:calc(100 * var(--unitH));overflow:hidden;background:#201921}
@@ -2175,7 +2178,7 @@ button:focus-visible{outline:2px solid #ebc991;outline-offset:3px}
 #clinic-map .clinic-floorplan svg{display:block;height:100%;width:100%;overflow:visible}#clinic-map .map-room{cursor:pointer;outline:none}#clinic-map .map-room>*{pointer-events:none}#clinic-map .map-room .map-room-floor{pointer-events:all}#clinic-map .map-room:hover .room-outline,#clinic-map .map-room:focus-visible .room-outline{stroke:#a9895f}#clinic-map .map-room:hover .map-plaque>path,#clinic-map .map-room:focus-visible .map-plaque>path{fill:#7b625d}#clinic-map .map-room:focus-visible .room-outline{stroke-dasharray:14 5}#clinic-map .map-room[aria-current="location"]{cursor:default}#clinic-map .map-plaque text{font:26px/1 IPix;fill:#f4edda;stroke:none;letter-spacing:.04em}#clinic-map .current-room .map-plaque>path{stroke:#d8b677;stroke-width:3}
 #clinic-map footer{position:relative;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;padding:12px 0 0;min-height:0;border-top:1px solid #b5a895;background:none;color:#87766b;font:14px/1.6 IPix}#clinic-map .map-current{color:#67515b}#clinic-map .map-current i{color:#ba9358;font-style:normal;margin-right:5px}
 #clinic-map .map-corner{position:absolute;width:24px;height:24px;border:2px solid #938185;background:#eae2d2;z-index:2;pointer-events:none}.corner-nw{left:12px;top:12px;border-left:0!important;border-top:0!important;border-bottom-right-radius:23px}.corner-ne{right:12px;top:12px;border-right:0!important;border-top:0!important;border-bottom-left-radius:23px}.corner-sw{left:12px;bottom:12px;border-left:0!important;border-bottom:0!important;border-top-right-radius:23px}.corner-se{right:12px;bottom:12px;border-right:0!important;border-bottom:0!important;border-top-left-radius:23px}
-.map-room-visit{position:fixed;inset:0;width:calc(100 * var(--unitW));height:calc(100 * var(--unitH));max-width:none;max-height:none;margin:0;padding:0;border:0;background:#372a35;overflow:hidden}.map-visit-scenery{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}.map-room-visit nav{position:absolute;inset:18px 20px auto;display:flex;align-items:center;justify-content:space-between;font:22px IPix;color:#efe1c4}.map-room-visit nav>span{padding:7px 18px;background:#4d3847;border:3px double #bca483}.map-visit-paintings{position:absolute;left:25%;right:25%;top:34%;display:flex;gap:3.5%;align-items:center}.map-visit-paintings>div{width:22.5%;padding:4px;background:#725b49;border:4px double #ccb58b}.map-visit-paintings img{display:block;width:100%;image-rendering:pixelated}
+.map-room-visit{position:fixed;inset:0;width:calc(100 * var(--unitW));height:calc(100 * var(--unitH));max-width:none;max-height:none;margin:0;padding:0;border:0;background:#372a35;overflow:hidden}.map-visit-scenery{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}.map-room-visit nav{position:absolute;inset:18px 20px auto;display:flex;align-items:center;justify-content:space-between;font:22px IPix;color:#efe1c4}.map-visit-paintings{position:absolute;left:25%;right:25%;top:34%;display:flex;gap:3.5%;align-items:center}.map-visit-paintings>div{width:22.5%;padding:4px;background:#725b49;border:4px double #ccb58b}.map-visit-paintings img{display:block;width:100%;image-rendering:pixelated}
 @media(max-width:680px),(max-height:700px){#clinic-map{padding:20px 22px 17px}#clinic-map .map-heading{padding-bottom:8px;margin-bottom:0}#clinic-map .map-heading small{font-size:11px}#clinic-map h1{font-size:22px}#clinic-map .map-close{font-size:14px;padding:6px 12px}#clinic-map .clinic-floorplan{height:calc(calc(87 * var(--unitH)) - 126px);min-height:160px}#clinic-map footer{font-size:11px;padding-top:7px;margin-top:0}#clinic-map .map-corner{height:15px;width:15px}}
 /* clinic-updates.css */
 /* Requested presentation corrections; scoped to the affected chapter views. */
@@ -4807,7 +4810,6 @@ body .pixel-lock>.lock-symbols,body #lock-wheels.pixel-lock>.lock-symbols{
 #clinic-map .clinic-floorplan .map-plaque text{fill:#fff0cf}
 @media(max-width:670px){
  .map-room-visit nav{inset:12px 10px auto;gap:5px;font-size:15px;flex-wrap:nowrap}
- .map-room-visit nav>span{white-space:nowrap;padding:6px 8px}
  .map-room-visit nav>[data-return]{font-size:clamp(12px,calc(3.6 * var(--unitW)),15px);padding:7px 9px}
  #chapter-two .gallery-frame,.map-gallery .gallery-frame{
   border-width:clamp(2px,.8cqw,6px);border-image-width:clamp(2px,.8cqw,6px);padding:1px
@@ -5391,6 +5393,14 @@ html[data-art=gouache] #name-dialog #name-form .name-fields button:hover{backgro
   min-width:0!important;max-width:min(calc(88 * var(--unitW)),38em)!important;justify-content:safe center;
   font-size:clamp(16px,calc(1.44 * var(--unitW)),24px)!important;
  }
+ /* 持续显示的阅读指引放在纸张和设备标题上方。 */
+ html[data-art] body #reading-hint[data-scene],
+ html[data-art] body:has(#computer-scene:not([hidden])) #scene-task[data-placement=computer],
+ html[data-art] body:has(#chapter-three:not([hidden]):is([data-step=c4-identityForm],[data-step=permission])) #scene-task{
+  top:calc(1.5 * var(--unitH))!important;max-width:min(calc(65 * var(--unitW)),50em)!important;
+  font-size:clamp(13px,min(calc(1.45 * var(--unitW)),calc(2.4 * var(--unitH))),21px)!important;
+  padding:.52em 1.15em!important;
+ }
  html[data-art] #story-prompt[open] button.smoke-card small{
   display:flex;align-items:center;justify-content:center;gap:.46em;flex-shrink:0;
   color:#f4d7a4!important;font:normal max(13px,.72em)/1.35 var(--round)!important;
@@ -5493,9 +5503,13 @@ html[data-art=gouache] #name-dialog #name-form .name-fields button:hover{backgro
 #inventory-reader[data-type=zero-document] .item-reader-content>.c4-document{
  line-height:1.52;font-size:clamp(13px,calc(2.5 * var(--unitH)),22px);color:#513929;
 }
-#chapter-three .c4-folio .c4-document h1{font-size:1.45em;color:#793f32;border-color:#b58a62}
-#chapter-three .c4-folio .c4-document h2{margin:.48em 0 .16em;color:#843e34}
-#chapter-three .c4-folio .c4-document p{margin:.18em 0}
+#inventory-reader[data-type=zero-document] .assay-result header{border:0;padding-bottom:0}
+#chapter-three .c4-folio .c4-document h1,
+#inventory-reader[data-type=zero-document] .assay-result h1{font-size:1.45em;color:#793f32;border-color:#b58a62}
+#chapter-three .c4-folio .c4-document h2,
+#inventory-reader[data-type=zero-document] .assay-result h2{margin:.48em 0 .16em;color:#843e34}
+#chapter-three .c4-folio .c4-document p,
+#inventory-reader[data-type=zero-document] .assay-result p{margin:.18em 0}
 #chapter-three .c4-folio .paper-turn{width:6%;right:1.7%}
 #chapter-three .c4-folio .paper-turn[data-direction=previous]{left:1.7%}
 #chapter-three .c4-reading:has(.c4-compare-leaf){
@@ -5635,6 +5649,12 @@ body #clinic-map .map-current i{color:#a34b39}
 #chapter-three .analysis-marks path{animation:none;stroke:none;fill:currentColor;stroke-dasharray:none}
 #chapter-three .analysis-marks path[fill=none]{stroke:currentColor;fill:none}
 #chapter-three .analysis-cell img{image-rendering:auto}
+/* 复诊留样保持封装时的方向和标签，000 号旧瓶仍横放。 */
+#chapter-three[data-step=oldTesting] .analysis-cell .dose-icon{height:79%;width:auto}
+#chapter-three[data-step=oldTesting] .analysis-cell img{rotate:none}
+#chapter-three .analysis-cell .label-bottle.dose-icon .specimen-tag :is(b,strong){font-size:11cqw}
+#chapter-three .analysis-cell .label-bottle.dose-icon .specimen-tag span{display:block;font-size:7.2cqw;line-height:1.1}
+#chapter-three .analysis-cell i{z-index:2}
 #chapter-three .c4-mail-memory{
  top:39%;height:min(calc(61 * var(--unitH)),calc(58 * var(--unitW)));width:min(calc(83 * var(--unitH)),calc(79 * var(--unitW)));aspect-ratio:auto;border:none;
 }
@@ -5664,6 +5684,8 @@ body #clinic-map .map-current i{color:#a34b39}
   --paper-width:min(calc(91 * var(--unitW)),calc(88 * var(--unitH)));--folio-height:min(calc(115 * var(--unitW)),calc(58 * var(--unitH)))
  }
  #chapter-three .c4-folio>.c4-reading-scroll>.c4-document,#inventory-reader[data-type=zero-document] .item-reader-content>.c4-document{font-size:clamp(13px,calc(3.6 * var(--unitW)),17px);line-height:1.4}
+ #chapter-three[data-step] .c4-folio>.c4-reading-scroll:has(>.assay-result),
+ #inventory-reader[data-type=zero-document] .item-reader-content:has(>.assay-result){background-size:100% 100%!important}
  #chapter-three .c4-folio .paper-turn{width:8%;min-width:24px}
  #chapter-three .c4-terminal-desktop>.c4-faces{width:95%;margin-top:3%;gap:2%}
  #chapter-three .c4-faces figcaption{font-size:10px;text-wrap:balance;line-height:1.2}
@@ -5843,7 +5865,7 @@ html:lang(en) .personnel-screen .staff-verdict strong{letter-spacing:0;font-size
 /* The eight archive records use one printed stock, even in inventory and memory cuts.
    The texture stays fixed while the inner page can scroll on smaller screens. */
 #chapter-three[data-step] .c4-folio>.c4-reading-scroll:has(>.archive-sheet),
-#inventory-reader[data-type=zero-document] .item-reader-content{
+#inventory-reader[data-type=zero-document] .item-reader-content:has(>.archive-sheet){
  padding:0!important;background:none!important;box-shadow:1px 9px 16px #271a1e63;
 }
 #chapter-three:is([data-step=c4-testNew],[data-step=c4-testOld]) .c4-reading.c4-folio>.c4-reading-scroll:has(>.archive-sheet){

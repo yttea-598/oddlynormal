@@ -3460,8 +3460,8 @@ window.ReadingHint = (() => {
  function arm(scene,layer){
   stop();generation++;box.getAnimations().forEach(animation=>animation.cancel());box.hidden=true;fading=false;
   owner=scene;HintText.render(box.querySelector('span'),words[scene]);place();
-  function activity(){if(GameClock.paused)return;fadeOut();GameClock.clearTimeout(timer);timer=GameClock.setTimeout(show,5000)}
-  function show(){if(!owner||GameClock.paused)return;generation++;fading=false;box.getAnimations().forEach(animation=>animation.cancel());box.hidden=false;place();SceneMotion.enter(box);DialogueJournal.notice(words[scene])}
+  function activity(){if(GameClock.paused)return;GameClock.clearTimeout(timer);timer=GameClock.setTimeout(show,5000)}
+  function show(){if(!owner||GameClock.paused)return;detach?.();detach=null;box.hidden=false;place();SceneMotion.enter(box);DialogueJournal.notice(words[scene])}
   const events=['pointerdown','pointermove','keydown','wheel','scroll'];events.forEach(name=>document.addEventListener(name,activity,{passive:true,capture:true}));
   detach=()=>events.forEach(name=>document.removeEventListener(name,activity,true));activity();
  }
@@ -3710,6 +3710,7 @@ ${WorkGuide.html}</article></div>
   if(next==='report')visitedReport=true;
   $('#computer-back').setAttribute('aria-label',next==='home'?'离开电脑，返回诊疗室':'返回上一级');
   if(view==='guide'&&next!=='guide')leaveGuide();
+  if(next!==view&&['mail','guide'].includes(view))ReadingHint.stop('computer');
   view=next;
   inbox.hidden=view!=='inbox';
   if(view!=='letter'&&!readingArchive)DialogueJournal.action({inbox:'查看了收件箱。',home:'打开了电脑桌面。',mail:'查看了医疗管理部门的邮件。',guide:'打开了附件《现行调适指南》。','third-mail':'查看了永久调适方案通知。',report:window.Chapter3?.active?('查阅了 '+ThirdChapterVisits[Chapter3.round].name+' 的复诊病历。'):window.Chapter2?.active?(Chapter2.dose?'查阅了 Nox 的治疗报告。':'查看并记录了 Nox 的症状。'):GameState.sample?'查看了 Vitra 的治疗报告。':'查看并记录了 Vitra 的症状。'}[view]);
@@ -3780,7 +3781,7 @@ ${WorkGuide.html}</article></div>
   if(active||GameClock.paused)return;
   currentLetter=letter;open('letter');
  }
- function open(initialView,archive=false){window.SceneTask?.hide();if(active||GameClock.paused)return;readingArchive=archive;
+ function open(initialView,archive=false){if(active||GameClock.paused)return;readingArchive=archive;
   if(GameState.stage==='email')PixelArt.warm('seaside/ledger.png');previousFocus=document.activeElement;active=true;document.querySelector('main').inert=true;layer.hidden=false;const next=window.Chapter3?.active||window.Chapter2?.active||GameState.flags.reportAvailable||GameState.flags.vitraInterviewComplete?'home':'mail';applyView(typeof initialView==='string'?initialView:next);SceneMotion.reveal(layer,$('.computer-base'),...layer.querySelectorAll('#computer-home:not([hidden]) button:not([hidden]) img,#computer-document:not([hidden]) img'));if(!readingArchive&&(initialView||next)==='mail'){GameState.flags.emailOpened=true;window.dispatchEvent(new Event('computer-mail-opened'));if(GameState.flags.workGuideRead)ReadingHint.arm('computer',layer)}}
  function close(after){
   if(!active||closing||StoryPrompt.active||GameClock.paused)return;
@@ -4765,11 +4766,30 @@ window.SceneCurtain=(()=>{
 window.SceneTask=(()=>{
  const el=document.createElement('div');el.id='scene-task';el.className='smoke-card';el.hidden=true;el.setAttribute('role','status');document.body.append(el);
  const copy=document.createElement('span');copy.className='smoke-copy';el.append(copy);
- let expiry=null;
- function show(text,emphasis=[],{placement='center',persistent=false}={}){if(window.ComputerScene?.active||window.Dispensary?.active||window.InventoryUI?.readerActive||window.NarrativeDialogue?.active)return;GameClock.clearTimeout(expiry);expiry=persistent?null:GameClock.setTimeout(hide,2800);el.dataset.placement=placement;if(el.hidden||el.textContent!==text)DialogueJournal.notice(text);HintText.render(copy,text,emphasis);el.hidden=false;SceneMotion.enter(el)}
- function hide(){GameClock.clearTimeout(expiry);el.getAnimations().forEach(a=>a.cancel());el.hidden=true}
- document.addEventListener('pointerdown',e=>{if(e.target.closest('button,[role=button],.hotspot'))hide()},true);
- window.addEventListener('narrative:line',hide);
+ // 任务由完成操作或剧情换步结束。回访档案柜时，暂存原房间的任务。
+ const tasks=new Map();
+ const scope=()=>window.CabinetScene?.active?'cabinet':'room';
+ let current;
+ function sync(){
+  const task=tasks.get(scope());
+  if(current===task)return;
+  current=task;
+  el.getAnimations().forEach(a=>a.cancel());
+  el.hidden=!task;
+  if(!task)return;
+  el.dataset.placement=task.placement;
+  HintText.render(copy,task.text,task.emphasis);
+  SceneMotion.enter(el);
+ }
+ function show(text,emphasis=[],{placement='center'}={}){
+  const owner=scope();
+  if(tasks.get(owner)?.text!==text)DialogueJournal.notice(text);
+  tasks.set(owner,{text,emphasis,placement});
+  sync();
+ }
+ function hide(){tasks.delete(scope());sync()}
+ window.addEventListener('cabinet-opened',sync);
+ window.addEventListener('cabinet-closed',()=>{tasks.delete('cabinet');sync()});
  return {show,hide};
 })();
 window.ItemNotice=(()=>{
@@ -4917,7 +4937,7 @@ window.CabinetPuzzle=(()=>{
   if(window.Chapter2?.active||window.Chapter3?.active){sync();return}
   if(!GameState.flags.reportCollected)return;
   SceneTask.hide();sync();
-  if(GameState.flags.reportFiled){GameState.setStage('old_guide');if(GameState.flags.oldGuideCollected)SceneTask.show('请先关好柜门，再返回诊疗室。',['档案柜']);return}
+  if(GameState.flags.reportFiled){GameState.setStage('old_guide');if(GameState.flags.oldGuideCollected)SceneTask.show('请先关好柜门，再返回诊疗室。',['档案柜']);else SceneTask.show('点击柜内的指南。',['指南']);return}
   if(GameState.flags.cabinetUnlocked){GameState.setStage('archive');archiveHint();return}
   GameState.setStage('puzzle1');if(!GameState.flags.cabinetSeen){GameState.flags.cabinetSeen=true;await NarrativeDialogue.say({id:'cabinet-locked',speaker:'player',text:'柜子怎么还锁着？'});await NarrativeDialogue.hide()}
   lockHint();
@@ -4953,7 +4973,7 @@ window.CabinetPuzzle=(()=>{
   hintTimer=GameClock.setTimeout(tick,interval);
  }
  async function lockHint(){
-  cancelHint();SceneTask.hide();sync();if(!CabinetScene.active||!GameState.flags.reportCollected||GameState.flags.cabinetUnlocked)return;
+  cancelHint();sync();if(!CabinetScene.active||!GameState.flags.reportCollected||GameState.flags.cabinetUnlocked)return;
   if(['front','left','right'].includes(CabinetScene.view)){
    let elapsed=0;
    const check=()=>{
@@ -4965,6 +4985,7 @@ window.CabinetPuzzle=(()=>{
    check();return;
   }
   if(CabinetScene.view!=='lock')return;
+  SceneTask.hide();
   if((!GameState.flags.lockThought&&!GameState.restoring||NarrativeDialogue.resuming('lock-symbols'))&&!NarrativeDialogue.active){
    GameState.flags.lockThought=true;
    await NarrativeDialogue.say(lockThought);
@@ -5007,10 +5028,10 @@ window.CabinetPuzzle=(()=>{
  plane.addEventListener('dragenter',acceptDrag);plane.addEventListener('dragover',acceptDrag);
  plane.addEventListener('dragleave',e=>{if(!plane.contains(e.relatedTarget)){selected=false;sync()}});
  plane.addEventListener('drop',e=>{if(!allowedDrag(e)||!overShelves(e))return;e.preventDefault();e.stopPropagation();const id=e.dataTransfer.getData('application/x-clinic-item')||e.dataTransfer.getData('text/plain');archive(id,e.clientX||e.clientY?{x:e.clientX,y:e.clientY}:null)});
- guide.onclick=()=>{if(busy||GameClock.paused||StoryPrompt.active||NarrativeDialogue.active||!GameState.flags.reportFiled)return;SceneTask.hide();OldGuide.open(!GameState.flags.oldGuideCollected)};
+ guide.onclick=()=>{if(busy||GameClock.paused||StoryPrompt.active||NarrativeDialogue.active||!GameState.flags.reportFiled)return;OldGuide.open(!GameState.flags.oldGuideCollected)};
  submit.onclick=()=>unlock();
  window.addEventListener('cabinet-opened',enter);window.addEventListener('cabinet:viewchange',lockHint);window.addEventListener('cabinet:codechange',lockHint);window.addEventListener('cabinet:ready',sync);window.addEventListener('statechange',sync);
- window.addEventListener('cabinet-closed',async()=>{cancelHint();SceneTask.hide();sync();if(GameState.flags.oldGuideCollected&&GameState.flags.reportFiled&&!window.Chapter2?.active&&!window.Chapter3?.active){GameState.flags.scenes678Complete=true;GameState.setStage('scene8_complete');window.dispatchEvent(new Event('scenes678-complete'))}});
+ window.addEventListener('cabinet-closed',async()=>{cancelHint();sync();if(GameState.flags.oldGuideCollected&&GameState.flags.reportFiled&&!window.Chapter2?.active&&!window.Chapter3?.active){GameState.flags.scenes678Complete=true;GameState.setStage('scene8_complete');window.dispatchEvent(new Event('scenes678-complete'))}});
  return {combination,unlock,archive,discoverGuide,selectReport,get canFile(){return canFile()},get busy(){return busy}};
 })();
 ;
@@ -5804,6 +5825,7 @@ window.Dispensary = (() => {
  }
  function open(savedHeat,savedStation){
   if(GameClock.paused||!shelf.hidden)return;
+  if(brewing())SceneTask.hide();
   // Prepare audio before the first timed input, including direct game previews.
   if(!browsing&&!preparing()&&!ClinicAudio.context)ClinicAudio.start();
   if(!browsing&&!preparing()){
@@ -6301,7 +6323,7 @@ window.Dispensary = (() => {
   const renderIcon=()=>BrewFinish.doseIcon(dose,'',bottle);
   const heading=room.querySelector('strong');
   heading.querySelector('.label-packed')?.remove();heading.prepend(renderIcon());
-  GameState.addItem({id:'pending_dose',name:compoundName(),icon:bottle,renderIcon,inspect:()=>ItemNotice.show('返回诊疗室确认给药，或重新配药。')});
+  GameState.addItem({id:'pending_dose',name:compoundName(),icon:bottle,renderIcon,inspect:()=>SceneTask.show('返回诊疗室确认给药，或重新配药。')});
  }
  function output(){
   const placed=phase==='labels'&&body.querySelector('.label-station:has(.label-packed)');
@@ -6326,10 +6348,10 @@ window.Dispensary = (() => {
   phase='taken';back.hidden=true;body.querySelector('[data-act=take]').disabled=true;close(true);
  }
  function clearDraft(){stopStation();initialDirection=null;activeId=null;tubes={};step=0;cells=[];stageStart=[];heatResult='';pending=null;phase='stock';stopHeat();GameClock.clearTimeout(timer);locked=false}
- room.querySelector('[data-remix]').onclick=()=>{if(GameClock.paused||!pending||alreadyGiven())return;DialogueJournal.action('决定重新配药。');room.hidden=true;GameState.removeItem('pending_dose');clearDraft();if(round>=3)Chapter3.remix();else if(round===2)Chapter2.remix();else GameState.setStage('brew');open()};
+ room.querySelector('[data-remix]').onclick=()=>{if(GameClock.paused||!pending||alreadyGiven())return;DialogueJournal.action('决定重新配药。');SceneTask.hide();room.hidden=true;GameState.removeItem('pending_dose');clearDraft();if(round>=3)Chapter3.remix();else if(round===2)Chapter2.remix();else GameState.setStage('brew');open()};
  room.querySelector('[data-dose]').onclick=()=>{
-  if(GameClock.paused||!pending||alreadyGiven())return;room.hidden=true;
-  if(round>=3){const dose=pending;if(!Chapter3.give(dose)){room.hidden=false;ItemNotice.show('药剂尚未完成本轮所需工艺，请重新配药。');return;}pending=null;GameState.removeItem('pending_dose');clearDraft();return}
+  if(GameClock.paused||!pending||alreadyGiven())return;SceneTask.hide();room.hidden=true;
+  if(round>=3){const dose=pending;if(!Chapter3.give(dose)){room.hidden=false;SceneTask.show('药剂尚未完成本轮所需工艺，请重新配药。');return;}pending=null;GameState.removeItem('pending_dose');clearDraft();return}
   if(round===2){const dose=pending;pending=null;GameState.removeItem('pending_dose');clearDraft();Chapter2.give(dose);return}
   if(!GameState.recordFirstDose(pending))return;DialogueJournal.action('将调配好的药剂交给了 Vitra。','dose-first');pending=null;
   GameState.flags.reportAvailable=true;GameState.removeItem('pending_dose');GameState.setStage('treatment');
@@ -7184,7 +7206,7 @@ window.Chapter2=(()=>{
   const step=state.step;
   queueMicrotask(()=>{
    if(ClinicMap.visiting||RoomExplore.reviewing||step!==state.step||StoryPrompt.active||InventoryUI.readerActive||Dispensary.active)return;
-   SceneTask.show(text,[],text.includes('打开病历')?{persistent:true,placement:'top'}:{});
+   SceneTask.show(text,[],{placement:step==='medical'?'computer':'center'});
   });
  }
  function backdrop(image){
@@ -7565,6 +7587,7 @@ window.Chapter2=(()=>{
   transition(after[stage]);
  }
  function report(){
+  if(state.step==='medical')SceneTask.hide();
   const sections=[{title:'患者自述',text:'我上次想穿过墙去拿我的杯子，结果撞了一脑袋包。',quote:true}];
   if(state.dose)sections.push({title:'给药记录 · 和谐指数 '+state.dose.harmony,text:state.dose.medicine==='stabilizer'?'稳定 3 mL ＋ 适应 2 mL。能力波动预计减少，能力强度保留。':'抑制 3 mL ＋ 适应 2 mL。穿墙能力强度预计降低。'});
   const page=PatientReport.visit({name:'Nox',species:'幽灵',portrait:nox,time:VisitRecords.dates[2],symptoms,sections});
@@ -7643,7 +7666,8 @@ window.Chapter2=(()=>{
    case 'medical':
     cue('点击电脑打开病历，记录本次症状。');point('打开电脑','computer',()=>ComputerScene.open());break;
    case 'brew':
-    idle(2000,()=>cue('根据本次症状，在配药柜中配制药剂。'));point('打开配药柜','dispensary',()=>Dispensary.open());break;
+    idle(2000,()=>cue('根据本次症状，在配药柜中配制药剂。'));
+    point('打开配药柜','dispensary',()=>{GameClock.clearTimeout(hintTimer);Dispensary.open()});break;
    case 'dose':break;
    case 'nextRoom':
     point('前往隔壁房间','door',()=>{action('前往隔壁房间。');roomTravel('galleryArrival')},false);
@@ -7867,7 +7891,7 @@ window.ClinicMap=(()=>{
  }
  function visit(room){
   if(!routes||!known()[room]||(room===current()&&!routes.door))return;
-  endVisit();SceneTask.hide();
+  endVisit();
   const dialog=document.createElement('dialog');dialog.className='map-room-visit';dialog.setAttribute('aria-label',names[room]);
   const plane=document.createElement('div');plane.className='map-visit-frame map-'+room;dialog.append(plane);
   const art=new Image();art.src=roomArt(room)[0];art.alt=names[room];art.className='map-visit-scenery';art.dataset.room=room;plane.append(art);
@@ -7880,7 +7904,7 @@ window.ClinicMap=(()=>{
   }
   // 只在等待玩家操作的节点开放地图。原场景由模态框隔离，回访中的特写仍可播放。
   RoomExplore.visit(plane,room,known(),travel);
-  const nav=document.createElement('nav');nav.innerHTML='<button type="button" class="ch2-button" data-open-map aria-label="打开诊所地图">地图</button><span></span><button type="button" class="ch2-button" data-return>返回'+names[routes.current]+'</button>';if(routes.door)nav.querySelector('[data-return]').textContent='返回门前';nav.querySelector('span').textContent=names[room];dialog.append(nav);document.body.append(dialog);
+  const nav=document.createElement('nav');nav.innerHTML='<button type="button" class="ch2-button" data-open-map aria-label="打开诊所地图">地图</button><button type="button" class="ch2-button" data-return>返回'+names[routes.current]+'</button>';if(routes.door)nav.querySelector('[data-return]').textContent='返回门前';dialog.append(nav);document.body.append(dialog);
   excursion={room,dialog};dialog.showModal();
   nav.querySelector('[data-open-map]').onclick=open;nav.querySelector('[data-return]').onclick=returnVisit;dialog.oncancel=e=>{e.preventDefault();returnVisit()};
  }
@@ -7911,7 +7935,7 @@ window.ClinicMap=(()=>{
  }
  function open(){
   if(!routes||travelling||RoomExplore.reviewing||InventoryUI.readerActive||(!excursion&&(blocked()||GameClock.paused||NarrativeDialogue.active||window.StoryPrompt?.active)))return;
-  SceneTask.hide();mapFocus=document.activeElement;
+  mapFocus=document.activeElement;
   const seen=known(),here=current(),art=ClinicMapArt;
   const level=seen.basement?5:routes.stairs?4:seen.lab?3:seen.gallery?2:1;
   modal.dataset.level=level;
@@ -7951,6 +7975,18 @@ window.OldAnalyzerUI=(()=>{
   return shell;
  }
  function module({type,title,description,locked=false,onClick}){const b=document.createElement('button');b.type='button';b.className='instrument-module';b.dataset.module=type;b.disabled=locked;b.innerHTML=icon(type)+'<strong></strong><small></small>';b.querySelector('strong').textContent=title;b.querySelector('small').textContent=description;b.onclick=onClick;return b}
+ function analysisPanel(key,title,...sample){
+  const panel=document.createElement('section');panel.className='c4-analysis';panel.dataset.instrument=key;
+  panel.setAttribute('role','status');
+  panel.innerHTML=`<h1></h1>
+   <div class="analysis-display" aria-hidden="true">
+    <div class="analysis-cell"><i></i></div>
+    <svg viewBox="0 0 180 72" preserveAspectRatio="none"><path pathLength="1" d="M0 60H15l4-3 3 3h6l5-13 4 13h6l7-41 7 41h10l5-6 3 6h9l7-26 5 26h11l4-8 4 8h10l8-49 6 49h7l4-13 4 13h20"/></svg>
+   </div><p>正在读取中</p>`;
+  panel.querySelector('h1').textContent=title;
+  panel.querySelector('.analysis-cell').prepend(...sample);
+  return panel;
+ }
  function readPaper(root,content,controls=[],next=null){
   const view=document.createElement('div');view.className='c4-reading';
   const scroll=document.createElement('div');scroll.className='c4-reading-scroll';scroll.tabIndex=0;
@@ -7972,7 +8008,7 @@ window.OldAnalyzerUI=(()=>{
   root.append(view);
   return view;
  }
- return {create,module,readPaper};
+ return {create,module,readPaper,analysisPanel,scanDuration:2500};
 })();
 window.MachineActivity=(()=>{
  async function react(img,kind){
@@ -8708,14 +8744,9 @@ window.Chapter4=(()=>{
   return card;
  }
  function analysisPanel(key){
-  const panel=document.createElement('section');panel.className='c4-analysis';panel.dataset.instrument=key;
-  panel.setAttribute('role','status');
-  panel.innerHTML=`<h1>${VisitRecords.sampleLabel(null,'000号')}</h1>
-   <div class="analysis-display" aria-hidden="true">
-    <div class="analysis-cell"><img src="${bottleArt}" alt=""><span class="analysis-marks">${labelSymbols()}</span><i></i></div>
-    <svg viewBox="0 0 180 72" preserveAspectRatio="none"><path pathLength="1" d="M0 60H15l4-3 3 3h6l5-13 4 13h6l7-41 7 41h10l5-6 3 6h9l7-26 5 26h11l4-8 4 8h10l8-49 6 49h7l4-13 4 13h20"/></svg>
-   </div><p>正在读取中</p>`;
-  return panel;
+  const bottle=new Image();bottle.src=bottleArt;bottle.alt='';
+  const marks=document.createElement('span');marks.className='analysis-marks';marks.innerHTML=labelSymbols();
+  return OldAnalyzerUI.analysisPanel(key,VisitRecords.sampleLabel(null,'000号'),bottle,marks);
  }
  function restoreItems(state){
   const evidence=state.evidence||[];
@@ -9089,7 +9120,7 @@ window.Chapter4=(()=>{
    case 'testOld':case 'testNew':{
     const key=s==='testOld'?'old':'modern';
     const pending=showPage(analysisPanel(key));
-    later(2500,()=>{HorrorScore.cue('clue');pending.remove();showPage(sheet(key),button('收起',()=>{
+    later(OldAnalyzerUI.scanDuration,()=>{HorrorScore.cue('clue');pending.remove();showPage(sheet(key),button('收起',()=>{
      if(!state.zeroTests.includes(key))state.zeroTests.push(key);
      keep('tests',key);
     }))});break;
@@ -9492,7 +9523,10 @@ window.Chapter3=(()=>{
  function labPoint(name,open,glow=true){
   return point(name,'lab',open,glow);
  }
- function hint(text){SceneTask.show(text,[],text.includes('打开病历')?{persistent:true,placement:'top'}:{})}
+ function hint(text){
+  const onComputer=['reviewNew','medical'].includes(state.step)||(state.step==='observe'&&state.round!==4);
+  SceneTask.show(text,[],{placement:onComputer?'computer':'center'});
+ }
  function bg(src){
   const art=src?'url("'+src+'")':'none';
   root.style.setProperty('--third-art',art);
@@ -9506,12 +9540,14 @@ window.Chapter3=(()=>{
  function bottleImg(id){return '<img decoding="sync" fetchpriority="high" src="'+Dispensary.bottleSource(id)+'" alt="'+MedicineRegisterData.rows[id-1].name+'">'}
  function allSamples(){return [GameState.sample,...(state?.records||[])].filter((r,i,a)=>r&&a.findIndex(x=>x?.round===r.round)===i).sort((a,b)=>a.round-b.round)}
  function restoreItems(){
-  if(state.oldRead)item('third-old-report','旧分析仪扩展报告',()=>InventoryUI.read('旧分析仪扩展报告',oldReport()));
+  if(state.oldRead)item('third-old-report','旧分析仪扩展报告',()=>InventoryUI.read('旧分析仪扩展报告',oldReport(),{type:'zero-document'}));
  }
  async function start({origin=null,checkpoint=null}={}){
   if(active)return;Chapter2.stop();active=true;Clinic.prepare();
   state={...initial(),...(checkpoint||{})};
   delete state.journal;delete state.draft;
+  // 旧存档可能停在仅有一项的配方目录。
+  if(state.step==='document')state.step='recipes';
   if(state.step==='complete'){state.step='c4-title';state.chapter4=true;state.dialogueMoved=true}
   state.records=state.records.map(r=>Object.freeze({...r,formula:Object.freeze((r.formula||[]).map(x=>Object.freeze({...x})))}));
   if(!inHistoryReplay&&checkpoint){
@@ -9611,6 +9647,7 @@ window.Chapter3=(()=>{
  }
 
  function report(){
+  if(['observe','medical'].includes(state.step))SceneTask.hide();
   const visit=current(),dose=record(state.round),prior=allSamples().filter(x=>x.patient===visit.name&&x.round<state.round),sections=[];
   if(prior.length)sections.push({title:'既往诊疗记录',text:prior.map(x=>VisitRecords.dates[x.round]+' · '+(x.medicine==='stabilizer'?'稳定':'抑制')+' · 和谐指数 '+x.harmony).join('\n')});
   if(dose){sections.push({title:'处方',text:dose.formula.map(t=>MedicineRegisterData.rows[t.id-1].name+' '+t.ml+' mL').join(' ＋ ')},{title:'官方和谐指数',text:'和谐指数 '+dose.harmony+' / 100。'+(dose.round>=7?FinalTreatment.evaluation(dose):dose.medicine==='stabilizer'?'能力波动预计改善。':'能力强度预计进一步降低。')})}
@@ -9622,7 +9659,7 @@ window.Chapter3=(()=>{
   if(!base||dose.formula.length!==required.length||new Set(dose.formula.map(x=>x.id)).size!==required.length||!required.every(id=>dose.formula.some(t=>t.id===id&&t.ml===doses[id]))||dose.harmony!==cfg.harmony[base-1]||!(dose.sealed??dose.cooled)||!['完成','跳'].includes(dose.heat)||(state.round>=5&&!dose.filtered))return false;
   state.records.push(Object.freeze({...dose,formula:Object.freeze(dose.formula.map(t=>Object.freeze({...t})))}));GameState.treatmentRecords[current().name]=state.records.filter(x=>x.patient===current().name);restoreItems();go('treated');return true;
  }
- function oldReport(){const stable=record(3)?.medicine==='stabilizer';const p=paper('<header><h1>药剂检测报告</h1><p>旧分析仪 · '+VisitRecords.sampleLabel(3)+'</p></header><section><h2>和谐指数 '+(stable?88:48)+'</h2><p>'+(stable?'能力控制改善，未见新增机能损伤风险。':'能力减弱，但自主控制未改善；存在进一步视力衰退风险。')+'</p></section><section><h2>配方成分</h2><p>'+record(3).formula.map(t=>MedicineRegisterData.rows[t.id-1].name+' '+t.ml+' mL').join(' ＋ ')+'</p></section>');p.classList.add('assay-result');return p}
+ function oldReport(){const stable=record(3)?.medicine==='stabilizer';const p=paper('<header><h1>药剂检测报告</h1><p>旧分析仪 · '+VisitRecords.sampleLabel(3)+'</p></header><section><h2>和谐指数 '+(stable?88:48)+'</h2><p>'+(stable?'能力控制改善，未见新增机能损伤风险。':'能力减弱，但自主控制未改善；存在进一步视力衰退风险。')+'</p></section><section><h2>配方成分</h2><p>'+record(3).formula.map(t=>MedicineRegisterData.rows[t.id-1].name+' '+t.ml+' mL').join(' ＋ ')+'</p></section>');p.className='c4-document assay-result';return p}
  function recipePage(){return paper('<header><h1>辅助原料配方</h1></header><section class="new-recipe">'+bottleImg(7)+'<h2>♡ 治愈</h2><strong>2 mL</strong></section><section class="new-recipe">'+bottleImg(9)+'<h2>❄ 冷却</h2><strong>1 mL</strong></section><section><h2>四原料制药</h2><p>融合 → 过滤 → 加热 → 装瓶 → 封装</p><p>四种及以上原料，融合后须经过滤网，再进行加热、装瓶和封装。</p></section>')}
  function compare(){const wrap=document.createElement('div');wrap.className='guide-comparison';const newGuide=paper('<h1>现行调适指南</h1>'+WorkGuide.html);newGuide.innerHTML=newGuide.innerHTML.replace('减少特殊能力对社会环境的影响','<mark>减少特殊能力对社会环境的影响</mark>');const old=paper('<h1>治疗指南</h1><h2>治疗目的</h2><p class=guide-purpose><strong><mark>帮助患者安全控制能力，改善身体状况</mark>，减少能力失控。</strong></p><h2>配方附页</h2><section class="new-recipe">'+bottleImg(8)+'<h3>适应</h3><strong>2 mL</strong></section><p><span class="rx-code">'+RegisterScene.symbolMarkup(MedicineRegisterData.rows[7])+'8 号</span> · 辅助原料</p><p>配制方法　加热 → 装瓶 → 封装</p>');newGuide.querySelector('.guide-intro').classList.add('guide-purpose');for(const [page,kind] of [[newGuide,'current'],[old,'original']]){
     const cover=document.createElement('div');cover.className='guide-binding '+kind;
@@ -9634,7 +9671,7 @@ window.Chapter3=(()=>{
   const parent={
    oldHome:state.permission?'floor':state.round>=6?'archiveLab':'oldLab',
    transferred:'archives',transferRecord:'archives',permission:'floor',passageStatus:'floor',
-   recipes:'document',recipeThought:'document',collect:'document',oldResult:'oldSelect'
+   oldResult:'oldSelect'
   }[state.step]||'oldHome';
   const back=button('返回',()=>go(parent));
   back.dataset.sceneBack='';root.append(back);
@@ -9651,7 +9688,7 @@ window.Chapter3=(()=>{
   const b=computerWindow('主面板'),grid=document.createElement('div');grid.className='instrument-modules';
   for(const module of [
    {type:'sample',title:'留样检测',description:'读取药剂成分与身体机能反应',locked:!record(3),onClick:()=>go('oldSelect')},
-   {type:'recipes',title:'配方资料',description:state.comparison?'辅助原料与制药工艺':'核对治疗指南后开放',locked:!state.comparison,onClick:()=>go('document')},
+   {type:'recipes',title:'配方资料',description:state.comparison?'辅助原料与制药工艺':'核对治疗指南后开放',locked:!state.comparison,onClick:()=>go('recipes')},
    {type:'archives',title:'历史研究档案',description:state.round>=6?'研究记录与封存资料':'尚无调阅任务',locked:state.round<6,onClick:()=>go('archives')},
   ])grid.append(OldAnalyzerUI.module(module));b.append(grid);
  }
@@ -9687,7 +9724,7 @@ window.Chapter3=(()=>{
  }
  const {floorArt,pieces,hatchArt,clutterArt}=ResearchRoom;
  function warmNext(step){
-  if(['oldLab','oldHome','difference','compare','comparisonThought','document','recipes'].includes(step))Dispensary.prepareBottles(7,8,9);
+  if(['oldLab','oldHome','difference','compare','comparisonThought','recipes'].includes(step))Dispensary.prepareBottles(7,8,9);
   if(['days','mail','archiveMap'].includes(step))Dispensary.prepareBottles(2,3,9);
   switch(step){
    case 'title':warmVisit(state.round);break;
@@ -9731,7 +9768,12 @@ window.Chapter3=(()=>{
    case 'arrival':if(deferArrival){busy=true;return patientReady}lines(intro(),state.round===5?'medical':'observe');break;
    case 'observe':if(state.round===4){point('查看 Nox 的伤口','wound',()=>WoundView.open(()=>go('medical')),true);idle(2200,()=>hint('点击 Nox 身体右下方的伤口，放大查看。'))}else{point('打开电脑','computer',()=>ComputerScene.open());hint('点击电脑打开病历，记录本次症状。')}break;
    case 'medical':point('打开电脑','computer',()=>ComputerScene.open());hint('点击电脑打开病历，记录本次症状。');break;
-   case 'brew':point('打开配药柜','dispensary',()=>Dispensary.open());point('查看电脑病历','computer',()=>ComputerScene.open(),false);idle(2200,()=>hint('根据病症和药剂手册，在配药柜中完成配药。'));break;
+   case 'brew':{
+    let opened=false;
+    point('打开配药柜','dispensary',()=>{opened=true;Dispensary.open()});
+    point('查看电脑病历','computer',()=>ComputerScene.open(),false);
+    idle(2200,()=>{if(!opened)hint('根据病症和药剂手册，在配药柜中完成配药。')});break;
+   }
    case 'dose':break;
    case 'treated':{
     const dose=record(state.round);
@@ -9759,12 +9801,15 @@ window.Chapter3=(()=>{
    case 'oldLab':ClinicMap.show({...mapOptions('lab'),travel:()=>go('oldLab'),back:()=>go('toLab')});labPoint('检测'+VisitRecords.sampleLabel(3),()=>go('oldHome'));idle(1600,()=>hint('点击旧分析仪，检测「'+VisitRecords.sampleLabel(3)+'」。'));break;
    case 'oldHome':case 'folder':analyzerHome();break;
    case 'oldSelect':{const b=computerWindow('旧药剂分析仪');b.innerHTML='<div class=sample-chamber></div><div><h2>'+VisitRecords.sampleLabel(3)+'</h2><p>配方成分已载入</p></div>';b.firstChild.append(BrewFinish.doseIcon(record(3),'Vitra留样'));b.append(button('开始检测',()=>{go('oldTesting')}));break}
-   case 'oldTesting':{const b=computerWindow('样本检测中');b.innerHTML='<div class="sample-chamber"></div><p>正在分析身体机能反应……</p>';b.firstChild.prepend(BrewFinish.doseIcon(record(3),'正在检测留样'));ClinicAudio.printer();later(1800,()=>go('oldResult'));break}
+   case 'oldTesting':{
+    const bottle=BrewFinish.doseIcon(record(3),'正在检测留样');
+    OldAnalyzerUI.readPaper(root,OldAnalyzerUI.analysisPanel('old',VisitRecords.sampleLabel(3),bottle));
+    ClinicAudio.analyzer();later(OldAnalyzerUI.scanDuration,()=>go('oldResult'));break;
+   }
    case 'oldResult':{terminalPage(oldReport(),button('保存检测报告',()=>{const read=state.oldRead;state.oldRead=true;restoreItems();go(read?'oldHome':'difference')}));break}
    case 'difference':lines([['player','两台设备对药剂的评价正好相反……这个的评判标准到底是什么……']],'compare');break;
    case 'compare':{hint('打开左下角背包中的两份调适指南，核对其治疗目标。');break}
    case 'comparisonThought':lines([['player','两份指南的治疗目标不同：现行标准强调减少能力对外界的影响，旧标准还关注患者自己的控制和身体状况。难怪同一份留样会得到相反的评价……'],['player','旧分析仪的主面板里还有“配方资料”。回去看看，或许有改善这些身体症状的办法。']],'oldHome');break;
-   case 'document':{const b=computerWindow('配方资料');b.append(button('辅助原料配方',()=>go('recipes')));break}
    case 'recipes':case 'recipeThought':case 'collect':{
     terminalPage(recipePage(),button(state.extended?'返回主面板':'收录至药方',()=>{
      if(state.extended){go('oldHome');return}
@@ -9968,7 +10013,7 @@ window.Chapter3=(()=>{
    layout();
   }else keepThought();
  }
- window.addEventListener('patient-record-opened',({detail})=>{if(active&&state.step==='reviewNew'&&detail.round===1){state.newRead=true;save()}});
+ window.addEventListener('patient-record-opened',({detail})=>{if(active&&state.step==='reviewNew'&&detail.round===1){SceneTask.hide();state.newRead=true;save()}});
  window.addEventListener('computer-closed',()=>{if(!active)return;if(['observe','medical'].includes(state.step)&&state.intakes.includes(state.round))go('brew');else if(state.step==='reviewNew'&&state.newRead)go('missingBody');else if(state.step==='mail'&&state.mailRead)go('mailThought')});
  window.addEventListener('inventory:read',({detail})=>{if(active&&state.step==='c4-badge'&&detail.type==='staff-badge'){state.badgeChecked=true;save();later(0,()=>go('c4-recognition'))}});
  window.addEventListener('pagehide',save);window.addEventListener('narrative:line',({detail})=>{if(active&&detail.id?.startsWith('ch3-'))save()});
@@ -9995,7 +10040,7 @@ window.VisitRecords=(()=>{
   const currentNode=content.querySelector('.visit-note'),available=[...new Set([...samples().map(x=>x.round),currentRound])].filter(n=>n<=currentRound).sort((a,b)=>a-b);
   function show(n){const page=n===currentRound?currentNode:historical(n);content.replaceChildren(page);content.scrollTop=0;nav(page,n);window.dispatchEvent(new CustomEvent('patient-record-opened',{detail:{round:n,patient:name(n)}}))}
   function nav(page,n){content.backToList=null;page.querySelector('.record-nav')?.remove();const wrap=document.createElement('nav');wrap.className='record-nav';wrap.setAttribute('aria-label','按患者及日期查阅病历');
-   const add=(text,fn)=>{const b=document.createElement('button');b.type='button';b.className='record-link';b.textContent=text;b.onclick=e=>{e.stopPropagation();SceneTask.hide();fn()};wrap.append(b);return b};
+   const add=(text,fn)=>{const b=document.createElement('button');b.type='button';b.className='record-link';b.textContent=text;b.onclick=e=>{e.stopPropagation();fn()};wrap.append(b);return b};
    available.filter(k=>name(k)===name(n)).forEach(k=>{const b=add(label(k),()=>show(k));b.setAttribute('aria-current',String(k===n));});
    add('其他病历',()=>{content.backToList=()=>{nav(page,n);return true};wrap.replaceChildren();[...new Set(available.map(name))].filter(w=>w!==name(n)).forEach(w=>add(w+'病历',()=>{content.backToList=()=>{nav(page,n);page.querySelector('.record-nav button:last-child').click();return true};wrap.replaceChildren();available.filter(k=>name(k)===w).forEach(k=>add(label(k),()=>show(k)));add('返回当前病历',()=>show(n))}));add('返回当前病历',()=>show(n))});
    page.querySelector('.visit-sign').prepend(wrap);
@@ -10969,6 +11014,7 @@ window.GameSaves=(()=>{
  function sync(){
   const next=current();
   if(next!==id){
+   button.dispatchEvent(new Event('puzzle:change'));
    id=next;elapsed=0;last=null;
    clearInterval(timer);if(id)timer=setInterval(sync,250);
   }
@@ -11235,7 +11281,6 @@ window.RoomExplore=(()=>{
  }
  function inspect(id){
   if(!known(id)||GameClock.paused||review)return;
-  SceneTask.hide();
   switch(id){
    case 'medicine_register':return openLayer(id,()=>RegisterScene.open());
    case 'filing_cabinet':return openLayer(id,()=>CabinetScene.open());
@@ -11251,7 +11296,7 @@ window.RoomExplore=(()=>{
   button.type='button';button.className='revisit-point';button.setAttribute('aria-label',label);
   button.onclick=()=>{
    if(GameClock.paused||ClinicMap.travelling||review||InventoryUI.readerActive||InventoryUI.active||NarrativeDialogue.active||StoryPrompt.active||document.querySelector('#scene-curtain:not([hidden])'))return;
-   SceneTask.hide();fn();
+   fn();
   };
   root.append(button);
   if(id==='hatch')ResearchRoom.place(button,{...ResearchRoom.hatch,z:6});
@@ -11390,11 +11435,18 @@ window.HudTour=(()=>{
    tip.popover='manual';document.body.append(tip);tip.showPopover();
    const events=new AbortController();
    function close(){
-    clearTimeout(timer);observer.disconnect();events.abort();tip.remove();
+    observer.disconnect();events.abort();tip.remove();
    }
    function layout(){
     const r=button.getBoundingClientRect();
-    if(!r.width||!r.height||!button.isConnected){close();return}
+    if(!button.isConnected){close();return}
+    // 菜单、背包和回顾会暂时隐藏谜题问号，回到同一谜题时恢复提示。
+    if(!r.width||!r.height){
+     if(button.id==='puzzle-help')tip.style.visibility='hidden';
+     else close();
+     return;
+    }
+    tip.style.visibility='';
     const above=r.top>innerHeight/2;
     const x=Math.max(6,Math.min(innerWidth-tip.offsetWidth-6,r.right-tip.offsetWidth));
     tip.classList.toggle('above',above);
@@ -11402,11 +11454,13 @@ window.HudTour=(()=>{
     tip.style.top=(above?r.top-tip.offsetHeight-10:r.bottom+10)+'px';
     tip.style.setProperty('--point',Math.max(16,Math.min(tip.offsetWidth-16,r.left+r.width/2-x))+'px');
    }
-   // 选料没有倒计时，等玩家实际操作再收起气泡。
-   const timer=cabinet?null:setTimeout(close,7000),observer=new ResizeObserver(layout);
+   // 问号气泡保留到打开攻略或离开当前操作。
+   const observer=new ResizeObserver(layout);
    observer.observe(button);observer.observe(tip);
-   for(const type of ['pointerdown','keydown','chapter:stage','game:pause','brew:stage'])
-    window.addEventListener(type,close,{capture:true,signal:events.signal});
+   button.addEventListener('click',close,{capture:true,signal:events.signal});
+   button.addEventListener('puzzle:change',close,{signal:events.signal});
+   for(const type of ['chapter:stage','brew:stage'])
+    window.addEventListener(type,close,{signal:events.signal});
    window.addEventListener('resize',layout,{signal:events.signal});
    layout();
   }

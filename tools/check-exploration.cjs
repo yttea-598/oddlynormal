@@ -143,6 +143,7 @@ async function check(page){
  await click('#clinic-map-button');
  await click('#clinic-map [data-room=clinic]');
  await page.waitForFunction(()=>ClinicMap.visiting==='clinic'&&!ClinicMap.travelling);
+ assert.equal(await page.locator('.map-room-visit nav>span').count(),0);
  await revisit('.map-clinic');
  await click('.map-room-visit [data-return]');
  await page.waitForFunction(()=>!ClinicMap.visiting&&!ClinicMap.travelling);

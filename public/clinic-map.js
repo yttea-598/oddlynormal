@@ -25,7 +25,7 @@ window.ClinicMap=(()=>{
  }
  function visit(room){
   if(!routes||!known()[room]||(room===current()&&!routes.door))return;
-  endVisit();SceneTask.hide();
+  endVisit();
   const dialog=document.createElement('dialog');dialog.className='map-room-visit';dialog.setAttribute('aria-label',names[room]);
   const plane=document.createElement('div');plane.className='map-visit-frame map-'+room;dialog.append(plane);
   const art=new Image();art.src=roomArt(room)[0];art.alt=names[room];art.className='map-visit-scenery';art.dataset.room=room;plane.append(art);
@@ -38,7 +38,7 @@ window.ClinicMap=(()=>{
   }
   // 只在等待玩家操作的节点开放地图。原场景由模态框隔离，回访中的特写仍可播放。
   RoomExplore.visit(plane,room,known(),travel);
-  const nav=document.createElement('nav');nav.innerHTML='<button type="button" class="ch2-button" data-open-map aria-label="打开诊所地图">地图</button><span></span><button type="button" class="ch2-button" data-return>返回'+names[routes.current]+'</button>';if(routes.door)nav.querySelector('[data-return]').textContent='返回门前';nav.querySelector('span').textContent=names[room];dialog.append(nav);document.body.append(dialog);
+  const nav=document.createElement('nav');nav.innerHTML='<button type="button" class="ch2-button" data-open-map aria-label="打开诊所地图">地图</button><button type="button" class="ch2-button" data-return>返回'+names[routes.current]+'</button>';if(routes.door)nav.querySelector('[data-return]').textContent='返回门前';dialog.append(nav);document.body.append(dialog);
   excursion={room,dialog};dialog.showModal();
   nav.querySelector('[data-open-map]').onclick=open;nav.querySelector('[data-return]').onclick=returnVisit;dialog.oncancel=e=>{e.preventDefault();returnVisit()};
  }
@@ -69,7 +69,7 @@ window.ClinicMap=(()=>{
  }
  function open(){
   if(!routes||travelling||RoomExplore.reviewing||InventoryUI.readerActive||(!excursion&&(blocked()||GameClock.paused||NarrativeDialogue.active||window.StoryPrompt?.active)))return;
-  SceneTask.hide();mapFocus=document.activeElement;
+  mapFocus=document.activeElement;
   const seen=known(),here=current(),art=ClinicMapArt;
   const level=seen.basement?5:routes.stairs?4:seen.lab?3:seen.gallery?2:1;
   modal.dataset.level=level;

@@ -39,7 +39,6 @@ window.RoomExplore=(()=>{
  }
  function inspect(id){
   if(!known(id)||GameClock.paused||review)return;
-  SceneTask.hide();
   switch(id){
    case 'medicine_register':return openLayer(id,()=>RegisterScene.open());
    case 'filing_cabinet':return openLayer(id,()=>CabinetScene.open());
@@ -55,7 +54,7 @@ window.RoomExplore=(()=>{
   button.type='button';button.className='revisit-point';button.setAttribute('aria-label',label);
   button.onclick=()=>{
    if(GameClock.paused||ClinicMap.travelling||review||InventoryUI.readerActive||InventoryUI.active||NarrativeDialogue.active||StoryPrompt.active||document.querySelector('#scene-curtain:not([hidden])'))return;
-   SceneTask.hide();fn();
+   fn();
   };
   root.append(button);
   if(id==='hatch')ResearchRoom.place(button,{...ResearchRoom.hatch,z:6});

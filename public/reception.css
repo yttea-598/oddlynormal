@@ -140,6 +140,14 @@ html[data-art=gouache] #name-dialog #name-form .name-fields button:hover{backgro
   min-width:0!important;max-width:min(88vw,38em)!important;justify-content:safe center;
   font-size:clamp(16px,1.44vw,24px)!important;
  }
+ /* 持续显示的阅读指引放在纸张和设备标题上方。 */
+ html[data-art] body #reading-hint[data-scene],
+ html[data-art] body:has(#computer-scene:not([hidden])) #scene-task[data-placement=computer],
+ html[data-art] body:has(#chapter-three:not([hidden]):is([data-step=c4-identityForm],[data-step=permission])) #scene-task{
+  top:1.5dvh!important;max-width:min(65vw,50em)!important;
+  font-size:clamp(13px,min(1.45vw,2.4dvh),21px)!important;
+  padding:.52em 1.15em!important;
+ }
  html[data-art] #story-prompt[open] button.smoke-card small{
   display:flex;align-items:center;justify-content:center;gap:.46em;flex-shrink:0;
   color:#f4d7a4!important;font:normal max(13px,.72em)/1.35 var(--round)!important;

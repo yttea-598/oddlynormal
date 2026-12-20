@@ -52,7 +52,10 @@ window.Chapter3=(()=>{
  function labPoint(name,open,glow=true){
   return point(name,'lab',open,glow);
  }
- function hint(text){SceneTask.show(text,[],text.includes('打开病历')?{persistent:true,placement:'top'}:{})}
+ function hint(text){
+  const onComputer=['reviewNew','medical'].includes(state.step)||(state.step==='observe'&&state.round!==4);
+  SceneTask.show(text,[],{placement:onComputer?'computer':'center'});
+ }
  function bg(src){
   const art=src?'url("'+src+'")':'none';
   root.style.setProperty('--third-art',art);
@@ -66,12 +69,14 @@ window.Chapter3=(()=>{
  function bottleImg(id){return '<img decoding="sync" fetchpriority="high" src="'+Dispensary.bottleSource(id)+'" alt="'+MedicineRegisterData.rows[id-1].name+'">'}
  function allSamples(){return [GameState.sample,...(state?.records||[])].filter((r,i,a)=>r&&a.findIndex(x=>x?.round===r.round)===i).sort((a,b)=>a.round-b.round)}
  function restoreItems(){
-  if(state.oldRead)item('third-old-report','旧分析仪扩展报告',()=>InventoryUI.read('旧分析仪扩展报告',oldReport()));
+  if(state.oldRead)item('third-old-report','旧分析仪扩展报告',()=>InventoryUI.read('旧分析仪扩展报告',oldReport(),{type:'zero-document'}));
  }
  async function start({origin=null,checkpoint=null}={}){
   if(active)return;Chapter2.stop();active=true;Clinic.prepare();
   state={...initial(),...(checkpoint||{})};
   delete state.journal;delete state.draft;
+  // 旧存档可能停在仅有一项的配方目录。
+  if(state.step==='document')state.step='recipes';
   if(state.step==='complete'){state.step='c4-title';state.chapter4=true;state.dialogueMoved=true}
   state.records=state.records.map(r=>Object.freeze({...r,formula:Object.freeze((r.formula||[]).map(x=>Object.freeze({...x})))}));
   if(!inHistoryReplay&&checkpoint){
@@ -171,6 +176,7 @@ window.Chapter3=(()=>{
  }
 
  function report(){
+  if(['observe','medical'].includes(state.step))SceneTask.hide();
   const visit=current(),dose=record(state.round),prior=allSamples().filter(x=>x.patient===visit.name&&x.round<state.round),sections=[];
   if(prior.length)sections.push({title:'既往诊疗记录',text:prior.map(x=>VisitRecords.dates[x.round]+' · '+(x.medicine==='stabilizer'?'稳定':'抑制')+' · 和谐指数 '+x.harmony).join('\n')});
   if(dose){sections.push({title:'处方',text:dose.formula.map(t=>MedicineRegisterData.rows[t.id-1].name+' '+t.ml+' mL').join(' ＋ ')},{title:'官方和谐指数',text:'和谐指数 '+dose.harmony+' / 100。'+(dose.round>=7?FinalTreatment.evaluation(dose):dose.medicine==='stabilizer'?'能力波动预计改善。':'能力强度预计进一步降低。')})}
@@ -182,7 +188,7 @@ window.Chapter3=(()=>{
   if(!base||dose.formula.length!==required.length||new Set(dose.formula.map(x=>x.id)).size!==required.length||!required.every(id=>dose.formula.some(t=>t.id===id&&t.ml===doses[id]))||dose.harmony!==cfg.harmony[base-1]||!(dose.sealed??dose.cooled)||!['完成','跳'].includes(dose.heat)||(state.round>=5&&!dose.filtered))return false;
   state.records.push(Object.freeze({...dose,formula:Object.freeze(dose.formula.map(t=>Object.freeze({...t})))}));GameState.treatmentRecords[current().name]=state.records.filter(x=>x.patient===current().name);restoreItems();go('treated');return true;
  }
- function oldReport(){const stable=record(3)?.medicine==='stabilizer';const p=paper('<header><h1>药剂检测报告</h1><p>旧分析仪 · '+VisitRecords.sampleLabel(3)+'</p></header><section><h2>和谐指数 '+(stable?88:48)+'</h2><p>'+(stable?'能力控制改善，未见新增机能损伤风险。':'能力减弱，但自主控制未改善；存在进一步视力衰退风险。')+'</p></section><section><h2>配方成分</h2><p>'+record(3).formula.map(t=>MedicineRegisterData.rows[t.id-1].name+' '+t.ml+' mL').join(' ＋ ')+'</p></section>');p.classList.add('assay-result');return p}
+ function oldReport(){const stable=record(3)?.medicine==='stabilizer';const p=paper('<header><h1>药剂检测报告</h1><p>旧分析仪 · '+VisitRecords.sampleLabel(3)+'</p></header><section><h2>和谐指数 '+(stable?88:48)+'</h2><p>'+(stable?'能力控制改善，未见新增机能损伤风险。':'能力减弱，但自主控制未改善；存在进一步视力衰退风险。')+'</p></section><section><h2>配方成分</h2><p>'+record(3).formula.map(t=>MedicineRegisterData.rows[t.id-1].name+' '+t.ml+' mL').join(' ＋ ')+'</p></section>');p.className='c4-document assay-result';return p}
  function recipePage(){return paper('<header><h1>辅助原料配方</h1></header><section class="new-recipe">'+bottleImg(7)+'<h2>♡ 治愈</h2><strong>2 mL</strong></section><section class="new-recipe">'+bottleImg(9)+'<h2>❄ 冷却</h2><strong>1 mL</strong></section><section><h2>四原料制药</h2><p>融合 → 过滤 → 加热 → 装瓶 → 封装</p><p>四种及以上原料，融合后须经过滤网，再进行加热、装瓶和封装。</p></section>')}
  function compare(){const wrap=document.createElement('div');wrap.className='guide-comparison';const newGuide=paper('<h1>现行调适指南</h1>'+WorkGuide.html);newGuide.innerHTML=newGuide.innerHTML.replace('减少特殊能力对社会环境的影响','<mark>减少特殊能力对社会环境的影响</mark>');const old=paper('<h1>治疗指南</h1><h2>治疗目的</h2><p class=guide-purpose><strong><mark>帮助患者安全控制能力，改善身体状况</mark>，减少能力失控。</strong></p><h2>配方附页</h2><section class="new-recipe">'+bottleImg(8)+'<h3>适应</h3><strong>2 mL</strong></section><p><span class="rx-code">'+RegisterScene.symbolMarkup(MedicineRegisterData.rows[7])+'8 号</span> · 辅助原料</p><p>配制方法　加热 → 装瓶 → 封装</p>');newGuide.querySelector('.guide-intro').classList.add('guide-purpose');for(const [page,kind] of [[newGuide,'current'],[old,'original']]){
     const cover=document.createElement('div');cover.className='guide-binding '+kind;
@@ -194,7 +200,7 @@ window.Chapter3=(()=>{
   const parent={
    oldHome:state.permission?'floor':state.round>=6?'archiveLab':'oldLab',
    transferred:'archives',transferRecord:'archives',permission:'floor',passageStatus:'floor',
-   recipes:'document',recipeThought:'document',collect:'document',oldResult:'oldSelect'
+   oldResult:'oldSelect'
   }[state.step]||'oldHome';
   const back=button('返回',()=>go(parent));
   back.dataset.sceneBack='';root.append(back);
@@ -211,7 +217,7 @@ window.Chapter3=(()=>{
   const b=computerWindow('主面板'),grid=document.createElement('div');grid.className='instrument-modules';
   for(const module of [
    {type:'sample',title:'留样检测',description:'读取药剂成分与身体机能反应',locked:!record(3),onClick:()=>go('oldSelect')},
-   {type:'recipes',title:'配方资料',description:state.comparison?'辅助原料与制药工艺':'核对治疗指南后开放',locked:!state.comparison,onClick:()=>go('document')},
+   {type:'recipes',title:'配方资料',description:state.comparison?'辅助原料与制药工艺':'核对治疗指南后开放',locked:!state.comparison,onClick:()=>go('recipes')},
    {type:'archives',title:'历史研究档案',description:state.round>=6?'研究记录与封存资料':'尚无调阅任务',locked:state.round<6,onClick:()=>go('archives')},
   ])grid.append(OldAnalyzerUI.module(module));b.append(grid);
  }
@@ -247,7 +253,7 @@ window.Chapter3=(()=>{
  }
  const {floorArt,pieces,hatchArt,clutterArt}=ResearchRoom;
  function warmNext(step){
-  if(['oldLab','oldHome','difference','compare','comparisonThought','document','recipes'].includes(step))Dispensary.prepareBottles(7,8,9);
+  if(['oldLab','oldHome','difference','compare','comparisonThought','recipes'].includes(step))Dispensary.prepareBottles(7,8,9);
   if(['days','mail','archiveMap'].includes(step))Dispensary.prepareBottles(2,3,9);
   switch(step){
    case 'title':warmVisit(state.round);break;
@@ -291,7 +297,12 @@ window.Chapter3=(()=>{
    case 'arrival':if(deferArrival){busy=true;return patientReady}lines(intro(),state.round===5?'medical':'observe');break;
    case 'observe':if(state.round===4){point('查看 Nox 的伤口','wound',()=>WoundView.open(()=>go('medical')),true);idle(2200,()=>hint('点击 Nox 身体右下方的伤口，放大查看。'))}else{point('打开电脑','computer',()=>ComputerScene.open());hint('点击电脑打开病历，记录本次症状。')}break;
    case 'medical':point('打开电脑','computer',()=>ComputerScene.open());hint('点击电脑打开病历，记录本次症状。');break;
-   case 'brew':point('打开配药柜','dispensary',()=>Dispensary.open());point('查看电脑病历','computer',()=>ComputerScene.open(),false);idle(2200,()=>hint('根据病症和药剂手册，在配药柜中完成配药。'));break;
+   case 'brew':{
+    let opened=false;
+    point('打开配药柜','dispensary',()=>{opened=true;Dispensary.open()});
+    point('查看电脑病历','computer',()=>ComputerScene.open(),false);
+    idle(2200,()=>{if(!opened)hint('根据病症和药剂手册，在配药柜中完成配药。')});break;
+   }
    case 'dose':break;
    case 'treated':{
     const dose=record(state.round);
@@ -319,12 +330,15 @@ window.Chapter3=(()=>{
    case 'oldLab':ClinicMap.show({...mapOptions('lab'),travel:()=>go('oldLab'),back:()=>go('toLab')});labPoint('检测'+VisitRecords.sampleLabel(3),()=>go('oldHome'));idle(1600,()=>hint('点击旧分析仪，检测「'+VisitRecords.sampleLabel(3)+'」。'));break;
    case 'oldHome':case 'folder':analyzerHome();break;
    case 'oldSelect':{const b=computerWindow('旧药剂分析仪');b.innerHTML='<div class=sample-chamber></div><div><h2>'+VisitRecords.sampleLabel(3)+'</h2><p>配方成分已载入</p></div>';b.firstChild.append(BrewFinish.doseIcon(record(3),'Vitra留样'));b.append(button('开始检测',()=>{go('oldTesting')}));break}
-   case 'oldTesting':{const b=computerWindow('样本检测中');b.innerHTML='<div class="sample-chamber"></div><p>正在分析身体机能反应……</p>';b.firstChild.prepend(BrewFinish.doseIcon(record(3),'正在检测留样'));ClinicAudio.printer();later(1800,()=>go('oldResult'));break}
+   case 'oldTesting':{
+    const bottle=BrewFinish.doseIcon(record(3),'正在检测留样');
+    OldAnalyzerUI.readPaper(root,OldAnalyzerUI.analysisPanel('old',VisitRecords.sampleLabel(3),bottle));
+    ClinicAudio.analyzer();later(OldAnalyzerUI.scanDuration,()=>go('oldResult'));break;
+   }
    case 'oldResult':{terminalPage(oldReport(),button('保存检测报告',()=>{const read=state.oldRead;state.oldRead=true;restoreItems();go(read?'oldHome':'difference')}));break}
    case 'difference':lines([['player','两台设备对药剂的评价正好相反……这个的评判标准到底是什么……']],'compare');break;
    case 'compare':{hint('打开左下角背包中的两份调适指南，核对其治疗目标。');break}
    case 'comparisonThought':lines([['player','两份指南的治疗目标不同：现行标准强调减少能力对外界的影响，旧标准还关注患者自己的控制和身体状况。难怪同一份留样会得到相反的评价……'],['player','旧分析仪的主面板里还有“配方资料”。回去看看，或许有改善这些身体症状的办法。']],'oldHome');break;
-   case 'document':{const b=computerWindow('配方资料');b.append(button('辅助原料配方',()=>go('recipes')));break}
    case 'recipes':case 'recipeThought':case 'collect':{
     terminalPage(recipePage(),button(state.extended?'返回主面板':'收录至药方',()=>{
      if(state.extended){go('oldHome');return}
@@ -528,7 +542,7 @@ window.Chapter3=(()=>{
    layout();
   }else keepThought();
  }
- window.addEventListener('patient-record-opened',({detail})=>{if(active&&state.step==='reviewNew'&&detail.round===1){state.newRead=true;save()}});
+ window.addEventListener('patient-record-opened',({detail})=>{if(active&&state.step==='reviewNew'&&detail.round===1){SceneTask.hide();state.newRead=true;save()}});
  window.addEventListener('computer-closed',()=>{if(!active)return;if(['observe','medical'].includes(state.step)&&state.intakes.includes(state.round))go('brew');else if(state.step==='reviewNew'&&state.newRead)go('missingBody');else if(state.step==='mail'&&state.mailRead)go('mailThought')});
  window.addEventListener('inventory:read',({detail})=>{if(active&&state.step==='c4-badge'&&detail.type==='staff-badge'){state.badgeChecked=true;save();later(0,()=>go('c4-recognition'))}});
  window.addEventListener('pagehide',save);window.addEventListener('narrative:line',({detail})=>{if(active&&detail.id?.startsWith('ch3-'))save()});

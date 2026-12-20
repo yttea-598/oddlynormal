@@ -112,14 +112,9 @@ window.Chapter4=(()=>{
   return card;
  }
  function analysisPanel(key){
-  const panel=document.createElement('section');panel.className='c4-analysis';panel.dataset.instrument=key;
-  panel.setAttribute('role','status');
-  panel.innerHTML=`<h1>${VisitRecords.sampleLabel(null,'000号')}</h1>
-   <div class="analysis-display" aria-hidden="true">
-    <div class="analysis-cell"><img src="${bottleArt}" alt=""><span class="analysis-marks">${labelSymbols()}</span><i></i></div>
-    <svg viewBox="0 0 180 72" preserveAspectRatio="none"><path pathLength="1" d="M0 60H15l4-3 3 3h6l5-13 4 13h6l7-41 7 41h10l5-6 3 6h9l7-26 5 26h11l4-8 4 8h10l8-49 6 49h7l4-13 4 13h20"/></svg>
-   </div><p>正在读取中</p>`;
-  return panel;
+  const bottle=new Image();bottle.src=bottleArt;bottle.alt='';
+  const marks=document.createElement('span');marks.className='analysis-marks';marks.innerHTML=labelSymbols();
+  return OldAnalyzerUI.analysisPanel(key,VisitRecords.sampleLabel(null,'000号'),bottle,marks);
  }
  function restoreItems(state){
   const evidence=state.evidence||[];
@@ -493,7 +488,7 @@ window.Chapter4=(()=>{
    case 'testOld':case 'testNew':{
     const key=s==='testOld'?'old':'modern';
     const pending=showPage(analysisPanel(key));
-    later(2500,()=>{HorrorScore.cue('clue');pending.remove();showPage(sheet(key),button('收起',()=>{
+    later(OldAnalyzerUI.scanDuration,()=>{HorrorScore.cue('clue');pending.remove();showPage(sheet(key),button('收起',()=>{
      if(!state.zeroTests.includes(key))state.zeroTests.push(key);
      keep('tests',key);
     }))});break;

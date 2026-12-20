@@ -68,9 +68,13 @@
 #inventory-reader[data-type=zero-document] .item-reader-content>.c4-document{
  line-height:1.52;font-size:clamp(13px,2.5dvh,22px);color:#513929;
 }
-#chapter-three .c4-folio .c4-document h1{font-size:1.45em;color:#793f32;border-color:#b58a62}
-#chapter-three .c4-folio .c4-document h2{margin:.48em 0 .16em;color:#843e34}
-#chapter-three .c4-folio .c4-document p{margin:.18em 0}
+#inventory-reader[data-type=zero-document] .assay-result header{border:0;padding-bottom:0}
+#chapter-three .c4-folio .c4-document h1,
+#inventory-reader[data-type=zero-document] .assay-result h1{font-size:1.45em;color:#793f32;border-color:#b58a62}
+#chapter-three .c4-folio .c4-document h2,
+#inventory-reader[data-type=zero-document] .assay-result h2{margin:.48em 0 .16em;color:#843e34}
+#chapter-three .c4-folio .c4-document p,
+#inventory-reader[data-type=zero-document] .assay-result p{margin:.18em 0}
 #chapter-three .c4-folio .paper-turn{width:6%;right:1.7%}
 #chapter-three .c4-folio .paper-turn[data-direction=previous]{left:1.7%}
 #chapter-three .c4-reading:has(.c4-compare-leaf){
@@ -210,6 +214,12 @@ body #clinic-map .map-current i{color:#a34b39}
 #chapter-three .analysis-marks path{animation:none;stroke:none;fill:currentColor;stroke-dasharray:none}
 #chapter-three .analysis-marks path[fill=none]{stroke:currentColor;fill:none}
 #chapter-three .analysis-cell img{image-rendering:auto}
+/* 复诊留样保持封装时的方向和标签，000 号旧瓶仍横放。 */
+#chapter-three[data-step=oldTesting] .analysis-cell .dose-icon{height:79%;width:auto}
+#chapter-three[data-step=oldTesting] .analysis-cell img{rotate:none}
+#chapter-three .analysis-cell .label-bottle.dose-icon .specimen-tag :is(b,strong){font-size:11cqw}
+#chapter-three .analysis-cell .label-bottle.dose-icon .specimen-tag span{display:block;font-size:7.2cqw;line-height:1.1}
+#chapter-three .analysis-cell i{z-index:2}
 #chapter-three .c4-mail-memory{
  top:39%;height:min(61dvh,58vw);width:min(83dvh,79vw);aspect-ratio:auto;border:none;
 }
@@ -239,6 +249,8 @@ body #clinic-map .map-current i{color:#a34b39}
   --paper-width:min(91vw,88dvh);--folio-height:min(115vw,58dvh)
  }
  #chapter-three .c4-folio>.c4-reading-scroll>.c4-document,#inventory-reader[data-type=zero-document] .item-reader-content>.c4-document{font-size:clamp(13px,3.6vw,17px);line-height:1.4}
+ #chapter-three[data-step] .c4-folio>.c4-reading-scroll:has(>.assay-result),
+ #inventory-reader[data-type=zero-document] .item-reader-content:has(>.assay-result){background-size:100% 100%!important}
  #chapter-three .c4-folio .paper-turn{width:8%;min-width:24px}
  #chapter-three .c4-terminal-desktop>.c4-faces{width:95%;margin-top:3%;gap:2%}
  #chapter-three .c4-faces figcaption{font-size:10px;text-wrap:balance;line-height:1.2}
@@ -418,7 +430,7 @@ html:lang(en) .personnel-screen .staff-verdict strong{letter-spacing:0;font-size
 /* The eight archive records use one printed stock, even in inventory and memory cuts.
    The texture stays fixed while the inner page can scroll on smaller screens. */
 #chapter-three[data-step] .c4-folio>.c4-reading-scroll:has(>.archive-sheet),
-#inventory-reader[data-type=zero-document] .item-reader-content{
+#inventory-reader[data-type=zero-document] .item-reader-content:has(>.archive-sheet){
  padding:0!important;background:none!important;box-shadow:1px 9px 16px #271a1e63;
 }
 #chapter-three:is([data-step=c4-testNew],[data-step=c4-testOld]) .c4-reading.c4-folio>.c4-reading-scroll:has(>.archive-sheet){
