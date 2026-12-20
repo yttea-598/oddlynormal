@@ -2,6 +2,8 @@
 window.Encounter=(()=>{
  const root='assets/scene345/';
  const portraits={neutral:'assets/pixel-unified-v1/vitra-neutral.png',happy:'assets/pixel-unified-v1/vitra-happy.png',worried:'assets/pixel-unified-v1/vitra-worried.png',sad:'assets/pixel-unified-v1/vitra-sad.png',pointing:'assets/pixel-unified-v1/vitra-pointing.png'};
+ portraits.bare='seaside/vitra-bare.png';
+ portraits.holding='seaside/vitra-holding.png';
  const images={door:'assets/scene345/door-closed.png','look-down':'assets/polish17/door-look-down.png',goggles:'assets/pixel-unified-v1/broken-goggles.png'};
  const layer=document.createElement('section');layer.id='encounter-scene';layer.hidden=true;layer.setAttribute('aria-label','首次接诊');
  layer.innerHTML='<div class="encounter-visual"><img class="encounter-background" alt=""></div><button id="inspect-goggles" hidden aria-label="查看破损护目镜，点击继续"><span>轻点任意处继续 ▸</span></button>';
@@ -57,7 +59,7 @@ window.Encounter=(()=>{
    const cached=canvas(),ctx=cached.getContext('2d'),w=source.width*cached.height/source.height;
    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
    // 各立绘裁边不同。按衬衫纽扣中心定位，抬手时身体也留在椅子正中。
-   const anchor={neutral:.535,happy:.546,worried:.564,sad:.546,pointing:.517}[mood]??.5;
+   const anchor={neutral:.535,happy:.546,worried:.564,sad:.546,pointing:.517,bare:.534,holding:.534}[mood]??.5;
    ctx.drawImage(source,cached.width*.53-w*anchor,0,w,cached.height);
    const width=cached.width,h=cached.height,lap=Math.round(h*.77);
    const lower=document.createElement('canvas');lower.width=width;lower.height=h-lap;
@@ -81,15 +83,17 @@ window.Encounter=(()=>{
   // 所有镜头复用同一张已对齐的坐姿，表情切换只需一次绘制。
   ink.clearRect(0,0,surface.width,surface.height);
   ink.drawImage(ready,0,0);
-  target.dataset.mood=mood;surface.dataset.artSource=portraits[mood];surface.dataset.ready='true';
-  surface.setAttribute('aria-label','Vitra：'+({neutral:'平静',happy:'和小蛇一起开心地微笑',worried:'担忧',sad:'低落',pointing:'指着头发上的小蛇'}[mood])+'，所有小蛇佩戴双镜片护目镜');
+  const farewell={bare:'没有戴护目镜，蛇发静静地垂着',holding:'低落地捧着摘下的护目镜'}[mood];
+  target.dataset.mood=({bare:'worried',holding:'sad'})[mood]||mood;
+  surface.dataset.artSource=portraits[mood];surface.dataset.ready='true';
+  surface.setAttribute('aria-label','Vitra：'+(farewell||({neutral:'平静',happy:'和小蛇一起开心地微笑',worried:'担忧',sad:'低落',pointing:'指着头发上的小蛇'}[mood])+'，所有小蛇佩戴双镜片护目镜'));
   lastMood=mood;GameState.flags.vitraMood=mood;
   window.dispatchEvent(new CustomEvent('encounter:pose',{detail:{mood}}));
   return true;
  }
  // 两个姿势的手臂与蛇头轮廓不同，整帧替换，避免叠化时一瞬间多出手和蛇头。
  function changePose(next){
-  if(portrait.dataset.mood!==next||!surface.dataset.ready)makePortrait(portrait,next);
+  if(lastMood!==next||!surface.dataset.ready)makePortrait(portrait,next);
  }
  async function shot(next){
   if(current===next)return;

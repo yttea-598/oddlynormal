@@ -170,16 +170,10 @@
  color:#fff5da!important;background:#2d6764!important;border-color:#234c4e!important;box-shadow:0 2px #234c4e!important
 }
 
-/* Two familiar objects on the clinic's textured wallpaper. */
+/* Keep the monitor's original blue screen visible behind the desktop. */
 #computer-scene #computer-home:not([hidden]){
  display:flex;flex-direction:column;align-items:center;justify-content:center;
- padding:0!important;isolation:isolate
-}
-#computer-scene #computer-home::after{
- content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;
- background:radial-gradient(#fae0a928 .13cqw,transparent .19cqw) 0 0/3.5cqw 3.5cqw,
- linear-gradient(150deg,#22736bba,#2d4155a3 80%);
- box-shadow:inset 0 0 8cqw #10293955
+ padding:0!important
 }
 #computer-scene #computer-home h1{
  display:flex;align-items:center;gap:3cqw;color:#ffedc6;letter-spacing:.13em;

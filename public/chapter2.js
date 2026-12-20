@@ -109,7 +109,12 @@ window.Chapter2=(()=>{
   }finally{delete root.dataset.travelling}
   if(active&&state.step===step)playLines(step,sequences[step]);
  }
- function transition(step){state.step=step;state.line=0;state.pageId=null;save();render()}
+ function transition(step){
+  const change=()=>{state.step=step;state.line=0;state.pageId=null;save();render()};
+  if(step==='nextRoom'||(roomFor(step)==='desk')!==(roomFor(state.step)==='desk')){
+   SceneCurtain.transition(change);
+  }else change();
+ }
  const btn=(text,cls,click)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;if(['放回桌上','再看字迹','回到诊疗室','返回主菜单'].includes(text)){b.dataset.sceneBack='';b.dataset.sceneBackLabel=text}b.onclick=click;return b};
  function tool(text,click){return btn(text,'ch2-button',click)}
  function item(id,name,inspect){GameState.addItem({id,name,icon:'assets/report-icon.svg',inspect})}
@@ -401,6 +406,8 @@ window.Chapter2=(()=>{
   await MachineActivity.react(root.querySelector('.ch2-ghost'),'printer');
  }
  async function playLines(stage,lines){
+  await SceneCurtain.whenVisible();
+  if(!active||state.step!==stage)return;
   if(stage==='secret'){
    const door=root.querySelector('.secret-recess');
    const duration=2750;
@@ -428,7 +435,10 @@ window.Chapter2=(()=>{
     if(entering)await drift([{opacity:1},{opacity:0,transform:'translate(-8%,2%)'}],360);
     const seated=ghost();if(entering)seated.style.opacity='0';
     await PatientEmotion.nox(seated,text);if(!seated.isConnected)return;
-    backdrop(null);
+    if(entering){
+     await NarrativeDialogue.hide();
+     await SceneCurtain.transition(()=>backdrop(null));
+    }else backdrop(null);
     if(entering)await drift([{opacity:0,transform:'translate(5%,1%)'},{opacity:1,transform:'none'}],480);
     await machineReaction();
    }
@@ -527,7 +537,7 @@ window.Chapter2=(()=>{
     await Promise.all(['assets/scene345/door-closed.png','seaside/nox-right.png'].map(src=>PixelArt.prepare(src)));
     if(!active||state.step!=='title')return;
     state.step='arrival';state.line=0;state.pageId=null;save();render(null,{deferDialogue:true});
-   },{delayBefore:2400,reveal:'fade'}).then(()=>{if(active&&state.step==='arrival')playLines('arrival',sequences.arrival)});break;
+   },{delayBefore:2400}).then(()=>{if(active&&state.step==='arrival')playLines('arrival',sequences.arrival)});break;
    case 'observe':transition('medical');break;
    case 'medical':
     cue('点击电脑打开病历，记录本次症状。');point('打开电脑','computer',()=>ComputerScene.open());break;

@@ -1,5 +1,5 @@
 /* Requested presentation corrections; scoped to the affected chapter views. */
-.story-transition{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#09080b;color:#ecddbd;font-family:IPix;pointer-events:auto}.story-transition h1{font:clamp(32px,4vw,72px)/1.5 IPix;letter-spacing:.2em}
+.story-transition{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#000;color:#ecddbd;font-family:IPix;pointer-events:auto}.story-transition h1{font:clamp(32px,4vw,72px)/1.5 IPix;letter-spacing:.2em;margin:0;padding-left:.2em}
 /* A single mailbox above the satchel, including inside story rehearsals. */
 #inventory-hud #clinic-mail{position:absolute;left:11%;bottom:calc(100% + .5rem);width:78%;aspect-ratio:1.25;padding:0;border:0;background:none;box-shadow:none;cursor:pointer;display:grid;place-items:center;filter:drop-shadow(1px 3px 0 #321c3280)}
 #clinic-mail svg{width:100%;display:block}

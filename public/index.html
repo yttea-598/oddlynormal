@@ -10,7 +10,7 @@
  const link=document.createElement('link');link.rel='preload';link.as='image';link.type='image/png';link.fetchPriority='high';link.href='seaside/cover-'+document.documentElement.dataset.cover+'.png';document.head.append(link);
  })();
  </script><title>oddlynormal·见怪不怪</title><link rel="icon" type="image/png" href="seaside/clipboard.png">
-<link rel="stylesheet" href="oddly-start.css?v=69ac4d2bf425">
+<link rel="stylesheet" href="oddly-start.css?v=b5d64b9d60df">
 <!-- 置于合并样式之后。保留与 viewport.css 一致的实际视口单位，在首帧前完成取景。 -->
 <link id="scene-framing" rel="stylesheet" href="framing-preview.css?v=1216-3">
 <script>
@@ -20,7 +20,7 @@
  }
 </script>
 <body>
-<script defer src="oddly-start.js?v=63873b780c7c"></script><main>
+<script defer src="oddly-start.js?v=1f2da4b917c5"></script><main>
 <section id="stage" aria-label="门诊场景"><div id="scene"><img id="background" alt="门诊全景" draggable="false"><img id="mug-handle-fix" data-clinic="seaside/clinic2.png" alt="" aria-hidden="true" draggable="false"><svg id="hotspots" viewBox="0 0 1672 941" preserveAspectRatio="none" aria-label="可互动物品"></svg><span id="tooltip" hidden></span><button id="inventory-bag" aria-label="打开帆布包 · 随身物品"><img data-clinic="seaside/bag.png" alt="帆布包" draggable="false"></button></div></section>
 <section id="dialogue" hidden><div id="portrait"></div><button id="dialogue-next"><b id="speaker"></b><span id="line"></span><small>点击继续 ▸</small></button></section>
 <aside id="debug" hidden><h2>交互区域校准</h2><p>拖动范围移动；拖动右下角方块缩放。数值使用原图像素。</p><select id="object-select"></select><div id="fields"></div><div class="actions"><button id="save">保存配置</button><button id="export">导出 JSON</button><button id="copy">复制 JSON</button><label class="button">导入 JSON<input id="import" type="file" accept=".json" hidden></label><button id="reset">恢复默认</button><button id="story-test">切换剧情门控测试</button></div><p id="save-status" role="status"></p></aside>

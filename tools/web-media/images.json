@@ -559,5 +559,30 @@
     "source": "4ec4e11d0461450c9d99c60263ca91b8c9d6f1b04be622c06fa5daa892361a5a",
     "file": "vitra-sticker.webp",
     "sha256": "2d2f0ff3b85b09c1afc7ebfbe95b105d311f73191763c9672557b00cfadd539f"
+  },
+  "seaside/vitra-bare.png": {
+    "source": "4ed786216cdb772448950c69f804e38edceb945198d43de014a131f4265be6f9",
+    "file": "vitra-bare.webp",
+    "sha256": "37905c8b571b01e6ff01c0933ea601874b3bb45111199fa9ddf58e37baf0a868"
+  },
+  "seaside/vitra-holding.png": {
+    "source": "78bca0d367dfb7a04b3fb3f7c84c73193e59b27800e25b159a286c4f4b82bc52",
+    "file": "vitra-holding.webp",
+    "sha256": "aff89c86f81ee0309aa93ea44b4778d8de167ffd7588fecce4b5388568850f16"
+  },
+  "seaside/nox-back.png": {
+    "source": "d2e6456efe12e20ed348778a17637a95b35d149f128158aaeab4101bac14c34f",
+    "file": "nox-back.webp",
+    "sha256": "3f67697e4f1bad8ed9fde12b7a1c1cd2347dff49bc9e1b5bf864424ebb70590d"
+  },
+  "seaside/clinic-plaque.png": {
+    "source": "4fc137ba38046edc8cac7602b7d2666efe84a64e91238830cda0e6f3f0f3d12b",
+    "file": "clinic-plaque.webp",
+    "sha256": "d8a88ed9571f898643b5f0e2de7b402dc003dffc5103086bb887d1adb49dbeda"
+  },
+  "seaside/clinic-bay.png": {
+    "source": "a443fe256e5f464e6ff619035fe02b6c0af39aa52b3b251c2b57a2efe25ddc0e",
+    "file": "clinic-bay.webp",
+    "sha256": "176ac0ec4b7b5edbe494c3fb46c05a14ec6c9b759b075363a21388d8efe767da"
   }
 }

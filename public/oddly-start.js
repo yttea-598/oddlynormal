@@ -580,7 +580,7 @@ window.HintText = (() => {
 /* sound-design.js */
 // 短音效按 50ms 内的有效响度统一校准，避免只比较整段含静音的平均值。
 window.ClinicSoundDesign=(()=>{
- const durations={drop:.18,mail:.36,knock:.24,wheel:.19,printer:1.45,analyzer:1.22,unlock:.31};
+ const durations={drop:.18,mail:.36,knock:.24,doorOpen:.78,doorClose:.52,wheel:.19,printer:1.45,analyzer:1.22,unlock:.31};
  function create(context,kind){
   const rate=context.sampleRate,duration=durations[kind],buffer=context.createBuffer(1,Math.ceil(rate*duration),rate),out=buffer.getChannelData(0);
   let seed=419,noise=0,x1=0,x2=0,y1=0,y2=0;
@@ -596,6 +596,17 @@ window.ClinicSoundDesign=(()=>{
     noise=noise*.32+random*.68;
     const body=.56*Math.sin(2*Math.PI*174*t)*Math.exp(-t*32)+.24*Math.sin(2*Math.PI*391*t)*Math.exp(-t*48)+.1*Math.sin(2*Math.PI*687*t)*Math.exp(-t*65);
     out[i]=(body+noise*.65*Math.exp(-t*170))*Math.min(1,t/.0025);
+   }else if(kind==='doorOpen'){
+    // Latch, then the quiet upward pitch of a wooden hinge.
+    noise=noise*.78+random*.22;
+    const swing=Math.max(0,(t-.1)/.68),phase=2*Math.PI*(227*t+47*t*t)+.65*Math.sin(t*38);
+    out[i]=(.7*random+.4*Math.sin(t*3870))*Math.exp(-80*Math.abs(t-.048))
+     +Math.sin(Math.PI*swing)**2*(.15*Math.sin(phase)+.06*Math.sin(phase*2)+.28*noise);
+   }else if(kind==='doorClose'){
+    noise=noise*.81+random*.19;
+    const d=t-.115,latch=t-.174;
+    if(d>=0)out[i]=(.55*Math.sin(2*Math.PI*116*d)+.2*Math.sin(2*Math.PI*204*d)+noise)*Math.exp(-d*19);
+    if(latch>=0)out[i]+=(.46*random+.26*Math.sin(4850*latch))*Math.exp(-latch*88);
    }else if(kind==='wheel'){
     noise=noise*.2+random*.8;const d=t-.105;
     const slide=noise*.1*Math.sin(Math.PI*Math.min(1,t/.13))**2;
@@ -683,7 +694,8 @@ window.ClinicAudio=(()=>{
  // 每种声音只合成一次，使用同一响度标准，音效出现时让配乐轻轻让位。
  const soundBuffers=new Map();
  async function play(kind,volume=1,delay=0){
-  if(window.Chapter3?.inFourthChapter&&!['drop','mail','printer','analyzer'].includes(kind))return;unlock();if(!context||GameClock.paused||document.hidden)return;
+  if(window.Chapter3?.inFourthChapter&&!['drop','mail','printer','analyzer','knock','doorOpen','doorClose'].includes(kind))return;
+  unlock();if(!context||GameClock.paused||document.hidden)return;
   if(context.state==='suspended'){try{await context.resume()}catch{return}}
   if(context.state!=='running')return;
   let sound=soundBuffers.get(kind);if(!sound){sound=ClinicSoundDesign.create(context,kind);soundBuffers.set(kind,sound)}
@@ -693,6 +705,7 @@ window.ClinicAudio=(()=>{
  }
  function mail(){play('mail')}
  function knock(){[0,.38,.79].forEach((delay,index)=>play('knock',index===1?.85:.9,delay))}
+ function door(open){play(open?'doorOpen':'doorClose')}
  function wheel(){play('wheel',.9)}
  function printer(){return play('printer',1.1)}
  function unlockChime(){play('unlock',.95)}
@@ -721,7 +734,7 @@ window.ClinicAudio=(()=>{
   }
  }
  function burn(){if(window.Chapter3?.inFourthChapter)return null;unlock();if(!context)return null;const osc=context.createOscillator(),gain=context.createGain();osc.type='triangle';osc.frequency.value=72;gain.gain.value=.025*ChapterAudio.level('sfx');osc.connect(gain);gain.connect(context.destination);osc.start();return {stop(){osc.stop();osc.disconnect();gain.disconnect()}}}
- return {burn,craftCue,drop:()=>play('drop',.76),crystal:()=>tone(780,1120,.13),flow:()=>tone(270,580,.32,'triangle'),mail,knock,wheel,printer,analyzer:()=>play('analyzer'),unlock:unlockChime,start:unlock,get context(){return context}};
+ return {burn,craftCue,drop:()=>play('drop',.76),crystal:()=>tone(780,1120,.13),flow:()=>tone(270,580,.32,'triangle'),mail,knock,door,wheel,printer,analyzer:()=>play('analyzer'),unlock:unlockChime,start:unlock,get context(){return context}};
 })();
 ;
 /* chapter-music.js */
@@ -2302,6 +2315,8 @@ window.NarrativeDialogue=(()=>{
 window.Encounter=(()=>{
  const root='assets/scene345/';
  const portraits={neutral:'seaside/vitra-spec-neutral.png',happy:'seaside/vitra-spec-happy.png',worried:'seaside/vitra-spec-worried.png',sad:'seaside/vitra-spec-sad.png',pointing:'seaside/vitra-spec-pointing.png'};
+ portraits.bare='seaside/vitra-bare.png';
+ portraits.holding='seaside/vitra-holding.png';
  const images={door:'seaside/door.png','look-down':'seaside/shoes.png',goggles:'seaside/goggles.png'};
  const layer=document.createElement('section');layer.id='encounter-scene';layer.hidden=true;layer.setAttribute('aria-label','首次接诊');
  layer.innerHTML='<div class="encounter-visual"><img class="encounter-background" alt=""></div><button id="inspect-goggles" hidden aria-label="查看破损护目镜，点击继续"><span>轻点任意处继续 ▸</span></button>';
@@ -2357,7 +2372,7 @@ window.Encounter=(()=>{
    const cached=canvas(),ctx=cached.getContext('2d'),w=source.width*cached.height/source.height;
    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
    // 各立绘裁边不同。按衬衫纽扣中心定位，抬手时身体也留在椅子正中。
-   const anchor={neutral:.535,happy:.546,worried:.564,sad:.546,pointing:.517}[mood]??.5;
+   const anchor={neutral:.535,happy:.546,worried:.564,sad:.546,pointing:.517,bare:.534,holding:.534}[mood]??.5;
    ctx.drawImage(source,cached.width*.53-w*anchor,0,w,cached.height);
    const width=cached.width,h=cached.height,lap=Math.round(h*.77);
    const lower=document.createElement('canvas');lower.width=width;lower.height=h-lap;
@@ -2381,15 +2396,17 @@ window.Encounter=(()=>{
   // 所有镜头复用同一张已对齐的坐姿，表情切换只需一次绘制。
   ink.clearRect(0,0,surface.width,surface.height);
   ink.drawImage(ready,0,0);
-  target.dataset.mood=mood;surface.dataset.artSource=portraits[mood];surface.dataset.ready='true';
-  surface.setAttribute('aria-label','Vitra：'+({neutral:'平静',happy:'和小蛇一起开心地微笑',worried:'担忧',sad:'低落',pointing:'指着头发上的小蛇'}[mood])+'，所有小蛇佩戴双镜片护目镜');
+  const farewell={bare:'没有戴护目镜，蛇发静静地垂着',holding:'低落地捧着摘下的护目镜'}[mood];
+  target.dataset.mood=({bare:'worried',holding:'sad'})[mood]||mood;
+  surface.dataset.artSource=portraits[mood];surface.dataset.ready='true';
+  surface.setAttribute('aria-label','Vitra：'+(farewell||({neutral:'平静',happy:'和小蛇一起开心地微笑',worried:'担忧',sad:'低落',pointing:'指着头发上的小蛇'}[mood])+'，所有小蛇佩戴双镜片护目镜'));
   lastMood=mood;GameState.flags.vitraMood=mood;
   window.dispatchEvent(new CustomEvent('encounter:pose',{detail:{mood}}));
   return true;
  }
  // 两个姿势的手臂与蛇头轮廓不同，整帧替换，避免叠化时一瞬间多出手和蛇头。
  function changePose(next){
-  if(portrait.dataset.mood!==next||!surface.dataset.ready)makePortrait(portrait,next);
+  if(lastMood!==next||!surface.dataset.ready)makePortrait(portrait,next);
  }
  async function shot(next){
   if(current===next)return;
@@ -2876,7 +2893,12 @@ window.SceneCurtain=(()=>{
  }
  async function cover(change){InventoryUI.close();veil.hidden=false;veil.style.opacity='0';await fade(0,1,650);await change();await fade(1,0,750);veil.hidden=true}
  async function dim(){InventoryUI.close();veil.hidden=false;veil.style.opacity='0';await fade(0,.78,1600)}
- async function title(text,change=()=>{},{delayBefore=0,reveal='type'}={}){
+ // Change the artwork only at full opacity. Dialogue and entrance cues wait
+ // for the scene to be visible, even if the new scene starts while covered.
+ let visible=Promise.resolve();
+ async function title(text,change=()=>{},{delayBefore=0}={}){
+  let release;
+  visible=new Promise(resolve=>{release=resolve});
   SceneTask.hide();InventoryUI.close();const card=document.createElement('div');card.className='story-transition';card.style.opacity='0';card.setAttribute('role','status');const heading=document.createElement('h1');card.append(heading);document.body.append(card);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   async function opacity(element,from,to,duration){
@@ -2884,15 +2906,19 @@ window.SceneCurtain=(()=>{
   }
   try{
    if(delayBefore)await GameClock.wait(delayBefore);
-   await opacity(card,0,1,650);
-   if(reveal==='fade'){heading.style.opacity='0';heading.textContent=text;await opacity(heading,0,1,650)}
-   else{for(const char of Array.from(text)){heading.textContent+=char;ClinicFoley.play('key',.55);await GameClock.wait(reduced?35:150)}ClinicFoley.play('returnKey',.45)}
-   await GameClock.wait(800);
-   if(reveal==='fade')await opacity(heading,1,0,450);
-   await change();await opacity(card,1,0,750);
-  }finally{card.remove()}
+   await opacity(card,0,1,text?650:360);
+   for(const caption of Array.isArray(text)?text:[text]){
+    if(!caption)continue;
+    heading.style.opacity='0';heading.textContent=caption;
+    await opacity(heading,0,1,650);
+    await GameClock.wait(900);
+    await opacity(heading,1,0,450);
+   }
+   await change();
+   await opacity(card,1,0,text?750:440);
+  }finally{card.remove();release()}
  }
- return {cover,dim,title};
+ return {cover,dim,title,transition:change=>title(null,change),whenVisible:()=>visible};
 })();
 window.SceneTask=(()=>{
  const el=document.createElement('div');el.id='scene-task';el.className='smoke-card';el.hidden=true;el.setAttribute('role','status');document.body.append(el);
@@ -2909,7 +2935,7 @@ window.ItemNotice=(()=>{
  function show(text){window.DialogueJournal?.notice(text);GameClock.clearTimeout(timer);el.dataset.mail=String(text.includes('新邮件'));el.onclick=el.dataset.mail==='true'?()=>document.getElementById('clinic-mail').click():null;el.textContent=text;el.hidden=false;SceneMotion.enter(el);timer=GameClock.setTimeout(()=>SceneMotion.change(el,()=>el.hidden=true),3300)}
  window.addEventListener('inventory:added',({detail:item})=>{
   // The old analyzer report is announced once, on returning to the clinic before Nox.
-  if(GameState.restoring||item.id==='third-old-report')return;
+  if(GameState.restoring||item.id==='third-old-report'||window.Chapter3?.previewEnding)return;
   const label={badge:'工作证',vitra_report:'病历',old_guide:'旧指南'}[item.id]||item.name;
   show(item.id==='pending_dose'?'成品已放入背包':label+'已放入背包');
  });
@@ -5193,7 +5219,12 @@ window.Chapter2=(()=>{
   }finally{delete root.dataset.travelling}
   if(active&&state.step===step)playLines(step,sequences[step]);
  }
- function transition(step){state.step=step;state.line=0;state.pageId=null;save();render()}
+ function transition(step){
+  const change=()=>{state.step=step;state.line=0;state.pageId=null;save();render()};
+  if(step==='nextRoom'||(roomFor(step)==='desk')!==(roomFor(state.step)==='desk')){
+   SceneCurtain.transition(change);
+  }else change();
+ }
  const btn=(text,cls,click)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;if(['放回桌上','再看字迹','回到诊疗室','返回主菜单'].includes(text)){b.dataset.sceneBack='';b.dataset.sceneBackLabel=text}b.onclick=click;return b};
  function tool(text,click){return btn(text,'ch2-button',click)}
  function item(id,name,inspect){GameState.addItem({id,name,icon:'seaside/report.png',inspect})}
@@ -5485,6 +5516,8 @@ window.Chapter2=(()=>{
   await MachineActivity.react(root.querySelector('.ch2-ghost'),'printer');
  }
  async function playLines(stage,lines){
+  await SceneCurtain.whenVisible();
+  if(!active||state.step!==stage)return;
   if(stage==='secret'){
    const door=root.querySelector('.secret-recess');
    const duration=2750;
@@ -5512,7 +5545,10 @@ window.Chapter2=(()=>{
     if(entering)await drift([{opacity:1},{opacity:0,transform:'translate(-8%,2%)'}],360);
     const seated=ghost();if(entering)seated.style.opacity='0';
     await PatientEmotion.nox(seated,text);if(!seated.isConnected)return;
-    backdrop(null);
+    if(entering){
+     await NarrativeDialogue.hide();
+     await SceneCurtain.transition(()=>backdrop(null));
+    }else backdrop(null);
     if(entering)await drift([{opacity:0,transform:'translate(5%,1%)'},{opacity:1,transform:'none'}],480);
     await machineReaction();
    }
@@ -5611,7 +5647,7 @@ window.Chapter2=(()=>{
     await Promise.all(['seaside/door.png','seaside/nox-right.png'].map(src=>PixelArt.prepare(src)));
     if(!active||state.step!=='title')return;
     state.step='arrival';state.line=0;state.pageId=null;save();render(null,{deferDialogue:true});
-   },{delayBefore:2400,reveal:'fade'}).then(()=>{if(active&&state.step==='arrival')playLines('arrival',sequences.arrival)});break;
+   },{delayBefore:2400}).then(()=>{if(active&&state.step==='arrival')playLines('arrival',sequences.arrival)});break;
    case 'observe':transition('medical');break;
    case 'medical':
     cue('点击电脑打开病历，记录本次症状。');point('打开电脑','computer',()=>ComputerScene.open());break;
@@ -6046,12 +6082,235 @@ Object.assign(ThirdChapterVisits,{
 ThirdChapterVisits[7].ordinary=[['player','这次是普通抑制治疗，会减弱石化反应。'],['Vitra','行吧。']];
 ThirdChapterVisits[8].ordinary=[['player','这次是普通抑制治疗。它会降低你穿墙能力的强度，同时处理身体疲劳和魔力积热的问题。'],['Nox','所以不是永久消除，对吧？'],['player','不是永久调适方案，但你的穿墙能力还是会进一步减弱。'],['Nox','好吧……希望这次之后，我至少不用再担心突然掉进地板里了。']];
 ;
+/* patient-returns.js */
+// One row per spoken line. Restoring on a pharmacist reply must also restore
+// the patient's pose, including the moment Nox is on the other side of the wall.
+window.PatientReturns=(()=>{
+ const vitraArrival=[
+   ['Vitra','请问，里面有人吗？','door','knock'],
+   ['Vitra','您能先别看我的眼睛吗？','door'],
+   ['player','当然。','door'],
+ ];
+ const vitraThanks=[
+   ['Vitra','哎呀！不要乱动！','pointing','snakes'],
+   ['Vitra','你们的眼镜很贵的！','pointing'],
+   ['Vitra','虽然还是挺麻烦的，不过……','happy'],
+   ['Vitra','这样才像我嘛。','happy'],
+   ['Vitra','谢谢您，药剂师。','happy'],
+ ];
+ const noxPrinter=[
+   ['Nox','哇！','worried','printer'],
+   ['Nox','诶？还在地板上！','happy','lookDown'],
+ ];
+ const noxThanks=[
+   ['Nox','医生，您看！','happy'],
+   ['player','Nox？','away','cross'],
+   ['Nox','哈哈！这次是我自己决定的！','happy','return'],
+   ['Nox','对了，您之前被我发现的那个旧房间，现在应该已经打扫干净了吧？','neutral'],
+   ['player','……嗯。已经整理过了。','neutral','pause'],
+   ['Nox','那就好！谢谢您！','happy'],
+   ['Nox','下次再见啦！','happy'],
+ ];
+ const scripts={
+  V1:[...vitraArrival,
+   ['Vitra','您看！她们最近又开始动了。','happy','enter'],
+   ['Vitra','虽然有几条还是没有以前那么活泼，我也还不能完全控制石化，但是已经可以继续参加公司的项目了。','neutral'],
+   ['Vitra','公司让我先从一些风险比较小的工作开始做。我觉得这样挺好的。','happy'],
+   ...vitraThanks],
+  V2:[...vitraArrival,
+   ['Vitra','上周我又参加了一次产品展示会！','happy','enter'],
+   ['Vitra','这次投影灯打开的时候，我的眼睛也没有以前那么难受了。','neutral'],
+   ['Vitra','最重要的是，我已经可以在紧张的时候主动控制石化了！','happy'],
+   ...vitraThanks],
+  V3:[
+   ['Vitra','我永久通过了公司的安全评估。','neutral'],
+   ['Vitra','这次他们没有要求我额外提交什么证明。','neutral'],
+   ['Vitra','我终于可以正常工作了！','happy'],
+   ['Vitra','不过，她们最近很少醒过来。','worried'],
+   ['Vitra','偶尔还会动一下，可是比以前安静了好多。','sad'],
+   ['Vitra','医生，如果我不再继续使用抑制能力的药，她们还会恢复吗？','worried'],
+   ['player','我不能保证，但我们还可以观察和尝试其他治疗方法。','worried'],
+   ['Vitra','好……那下次再来找您吧。','sad'],
+  ],
+  V4:[
+   ['Vitra','医生，您不用避开我的眼睛了。','bare'],
+   ['Vitra','我已经不会石化任何人了。','bare'],
+   ['Vitra','公司说，我现在是整个部门最安全的员工。','bare'],
+   ['Vitra','我本来还打算月底发工资之后，给她们换几副新的。','holding'],
+   ['Vitra','现在看来好像不用了。','holding'],
+   ['Vitra','我最近还是会在早上起来的时候，下意识地帮她们找眼镜。','holding'],
+   ['Vitra','医生，我真的不能再让她们醒过来了吗？','holding'],
+   ['player','……','holding','pause'],
+   ['Vitra','没关系。','bare'],
+   ['Vitra','至少我明天可以正常上班了。','bare'],
+  ],
+  N1:[...noxPrinter,
+   ['Nox','虽然现在有时候还是穿不过去，但是我已经能感觉到自己的身体什么时候会发生变化了。','neutral'],
+   ['Nox','至少不用每次都毫无准备地撞进墙里。','happy'],
+   ...noxThanks],
+  N2:[...noxPrinter,
+   ['Nox','最近办公室的机器再怎么响，我都不会突然穿到隔壁去了！','happy'],
+   ['Nox','昨天我还特意站在墙边练习了好久。','happy'],
+   ...noxThanks],
+  N3:[
+   ['Nox','我最近总是忘记带钥匙。','neutral','knockIn'],
+   ['Nox','以前回家的时候，只要直接穿过去就可以了。','neutral'],
+   ['Nox','现在必须要走正门了。','worried'],
+   ['Nox','昨天我又试了一次，还是穿不过去。','sad'],
+   ['player','之后还有可能通过调整治疗方案改善，但目前不能确定恢复程度。','worried'],
+   ['Nox','那我还会来复诊的。','neutral'],
+   ['Nox','在那之前，看来只能先养成带钥匙的习惯了。','neutral'],
+  ],
+  N4:[
+   ['player','请进。','door','knock'],
+   ['Nox','医生，我昨天回家之后，又试了一次穿墙。','neutral','enter'],
+   ['Nox','我还是没有穿过去。','worried'],
+   ['Nox','一开始我还以为是药效还没过。','neutral'],
+   ['Nox','但现在看好像不是这样。','worried'],
+   ['Nox','我小时候第一次学会穿墙的时候，妈妈可高兴了，给我买了爱吃的乐之郎果冻！','neutral','wall'],
+   ['Nox','她还说，每只幽灵都应该学会怎么在墙里面找到方向。','neutral'],
+   ['Nox','我以前一直觉得，这种事情和漂浮一样简单。','worried'],
+   ['Nox','医生，我以后算是一只幽灵吗？','sad','pause'],
+   ['player','Nox……','sad'],
+   ['Nox','没关系啦。','neutral'],
+   ['Nox','我现在也不会突然掉进地板了。','neutral'],
+   ['Nox','啊，忘记了。','worried','stop'],
+  ]
+ };
+ // Keep the treatment rules shared with saved endings and replays.
+ function route(who,end,records){
+  const outcome=end[who],vitra=who==='vitra';
+  const n=outcome==='permanent'?4:outcome!=='recovered'?3:
+   FinalTreatment.stableCount(records,vitra?7:8)>=3?2:1;
+  return (vitra?'V':'N')+n;
+ }
+ const door='seaside/door.png';
+ const right='seaside/nox-right.png',left='seaside/nox-left.png';
+ const back='seaside/nox-back.png',side='seaside/nox-side.png';
+ async function move(el,frames,duration,easing='ease-in-out'){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const motion=GameClock.animate(el,frames,{duration,easing});
+  try{await motion.finished}catch{}finally{motion.cancel()}
+ }
+ // Recede through the lower pane, then descend out of sight behind its sill.
+ async function leaveThroughWindow(ghost){
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  await Promise.all([PixelArt.prepare(back),PixelArt.prepare(side)]);
+  if(!reduced){
+   ghost.src=side;
+   await GameClock.wait(160);
+  }
+  ghost.src=back;ghost.alt='Nox 背对着你穿过窗户，向楼下飘去';
+  const opening=document.createElement('div');
+  opening.className='nox-window-rail';
+  ghost.before(opening);
+  opening.append(ghost);
+  try{
+   await GameClock.wait(reduced?650:400);
+   if(reduced)return;
+   // Keep his head near the horizon as the distance increases. With a
+   // 28%-tall sprite this puts the tail just above the sill at 40.8%.
+   const at=(offset,x,y,size)=>({offset,transform:'translate('+x+'%,'+y+'%) scale('+size+')'});
+   const pane=at(1,6,-50,.25);
+   await move(ghost,[
+    at(0,0,0,1),at(.18,1,-8,.88),at(.42,3,-26,.61),
+    at(.68,5,-42,.37),at(.88,5.9,-49,.27),pane
+   ],1650,'linear');
+   opening.classList.add('outside');
+   await move(ghost,[
+    {...pane,offset:0},at(.28,6,-47,.23),at(.63,6,-37,.20),at(1,6,-24,.17)
+   ],920,'linear');
+  }finally{opening.remove()}
+  await GameClock.wait(330);
+ }
+ function play(who,end,{root,lines,bg}){
+  const id=route(who,end,Chapter3.allSamples()),vitra=who==='vitra';
+  const ghost=vitra?null:new Image();
+  if(ghost){
+   ghost.className='ch3-nox';ghost.alt='Nox';ghost.hidden=true;root.append(ghost);
+   PixelArt.warm(right,left);
+   if(end.nox==='recovered')PixelArt.warm(side,back);
+  }else if(id==='V4')Encounter.warmPose('holding');
+  const wall=()=>Math.round(root.clientWidth*.265);
+  const place=(x,opacity=1)=>({transform:'translateX('+x+'px)',opacity});
+  async function glide(src,start,finish,ms){
+   await PixelArt.prepare(src);
+   ghost.src=src;ghost.hidden=false;
+   await move(ghost,[start,finish],ms);
+   ghost.hidden=finish.opacity===0;
+   ghost.style.transform=finish.transform;
+  }
+  async function before([speaker,text,face,action]){
+   if(face==='door'||action==='knockIn'){
+    bg(door);
+    if(action){
+     await SceneCurtain.whenVisible();
+     ClinicAudio.knock();
+     await GameClock.wait(1040);
+    }
+    if(face==='door')return;
+   }
+   if(action==='pause')await GameClock.wait(560);
+   if(vitra){
+    if(action==='enter'){
+     await NarrativeDialogue.hide();
+     await SceneCurtain.transition(()=>{bg(null);return Encounter.pose(face)});
+    }else await Encounter.pose(face);
+    if(action==='snakes')await move(document.querySelector('#vitra-seated'),
+     [{rotate:'0deg'},{rotate:'-1.5deg'},{rotate:'1deg'},{rotate:'0deg'}],460);
+    return;
+   }
+   if(action==='enter'||action==='knockIn'){
+    await NarrativeDialogue.hide();
+    await SceneCurtain.transition(()=>bg(null));
+   }
+   const x=wall();
+   if(action==='cross'||action==='return'){
+    await NarrativeDialogue.hide();
+    if(action==='cross'){
+     await glide(right,place(0),place(x,0),820);
+     return;
+    }
+    await glide(right,place(-x,0),place(0),770);
+   }
+   if(action==='enter'||action==='knockIn'){
+    await glide(right,place(-x,0),place(0),1050);
+   }
+   if(action==='wall'||action==='stop'){
+    await NarrativeDialogue.hide();
+    await glide(right,place(0),place(x),820);
+    if(action==='stop'){await GameClock.wait(400);return}
+    await GameClock.wait(320);
+    await glide(left,place(x),place(0),700);
+   }
+   await PatientEmotion.nox(ghost,text,face);ghost.hidden=false;
+   if(action==='printer'){await SceneCurtain.whenVisible();MachineActivity.react(ghost,'printer')}
+   if(action==='lookDown')await move(ghost,[{rotate:'0deg'},{rotate:'8deg'},{rotate:'0deg'}],420);
+  }
+  async function finish(){
+   if(vitra){
+    if(end.vitra==='recovered')await GameClock.wait(520);
+    else await Encounter.leave();
+   }else if(end.nox==='recovered'){
+    await leaveThroughWindow(ghost);
+   }else if(id==='N4'){
+    // He stops at the wall and crosses the room to the door. Leave the latch audible.
+    await glide(left,place(wall()),place(-wall(),0),1480);
+    await SceneCurtain.transition(()=>bg(door));ClinicAudio.door(true);await GameClock.wait(980);
+    ClinicAudio.door(false);await GameClock.wait(710);
+   }else await SceneMotion.exit(ghost,()=>ghost.remove());
+  }
+  return lines(scripts[id],'c4-'+who+'Card',{before,finish});
+ }
+ return {play,route,farewellLine:scripts.N2.length-1};
+})();
+;
 /* chapter4-endings.js */
 // Store a treatment snapshot per performance so a replay never depends on the active journey.
 window.Chapter4Endings=(()=>{
  const storageKey='crock.endings.v1';
  const entries=[
-  ['vitra-good','Vitra','完好无损'],
+  ['vitra-good','Vitra','全员复工'],
   ['vitra-bad','Vitra','最安全的员工'],
   ['nox-good','Nox','自由穿行'],
   ['nox-bad','Nox','请走正门'],
@@ -6065,6 +6324,10 @@ window.Chapter4Endings=(()=>{
   if(who==='career')return end.career==='revoked'?'career-bad':goodCount(end)?'career-good':'career-trial';
   return who+'-'+(end[who]==='recovered'?'good':'bad');
  }
+ function caption(who,end){
+  const id=idFor(who,end),[,name,title]=entries.find(item=>item[0]===id);
+  return name+' · '+title;
+ }
  function version(id,record){
   const end=record.result,who=id.split('-')[0];
   if(who==='career'){
@@ -6072,8 +6335,8 @@ window.Chapter4Endings=(()=>{
    if(id==='career-trial')return '试营业';
    return ['旧版回访','一位患者好转','两位患者好转'][goodCount(end)];
   }
-  if(end[who]==='recovered')return FinalTreatment.stableCount(record.records,who==='vitra'?7:8)===2?'两次稳定治疗':'三至四次稳定治疗';
-  return end[who]==='permanent'?'239 永久调适':'长期普通抑制';
+  const route=PatientReturns.route(who,end,record.records);
+  return ['两次稳定治疗','三至四次稳定治疗','长期普通抑制','239 永久调适'][Number(route[1])-1];
  }
  function read(){return JSON.parse(StoryStorage.getItem(storageKey)||'{}')}
  function merge(existing,incoming,validate){
@@ -6153,11 +6416,29 @@ window.Chapter4Endings=(()=>{
  }
  function preview(){
   const bank=previewBank(),query=new URLSearchParams(location.search),id=query.get('ending');
+  const start=(step,entry,previewEnding=true,line=0)=>Chapter3.start({checkpoint:{
+   step:'c4-'+step,chapter4:true,round:8,extended:true,dialogueMoved:true,previewEnding,line,
+   records:entry.records,endings:entry.result
+  }});
+  // Jump into the same game scenes as a complete ending, with preview-only records.
+  const scene=query.get('demo')==='personnel'?'personnel':query.get('scene');
+  if(scene==='window')return start('endNox',Object.values(bank['nox-good'].versions)[0],true,PatientReturns.farewellLine);
+  if(['personnel','newClinic','trialSign'].includes(scene))return start(scene,Object.values(bank['career-trial'].versions)[0]);
+  if(['revoked','investigation'].includes(scene))return start(scene,Object.values(bank['career-bad'].versions).find(e=>e.result.permanentRounds.length===2));
+  const pair=query.get('pair');
+  if(/^[1-4]{2}$/.test(pair)){
+   const records=['vitra','nox'].flatMap((who,i)=>{
+    const group=bank[who+(pair[i]<=2?'-good':'-bad')];
+    const entry=Object.values(group.versions).find(e=>PatientReturns.route(who,e.result,e.records)[1]===pair[i]);
+    return entry.records.filter(r=>r.round%2===1-i);
+   }).sort((a,b)=>a.round-b.round);
+   return start('visitsComplete',{records,result:FinalTreatment.endings(records)},'pair');
+  }
   if(!entries.some(e=>e[0]===id))return open(bank);
   const options=Object.values(bank[id].versions);
   const entry=options[Number(query.get('variant'))]||options[0];
-  const step=id.startsWith('vitra')?'endVitra':id.startsWith('nox')?'endNox':id==='career-bad'?'inherit':'newClinic';
-  return Chapter3.start({checkpoint:{step:'c4-'+step,chapter4:true,round:8,extended:true,dialogueMoved:true,previewEnding:true,records:entry.records,endings:entry.result}});
+  const step=id.startsWith('vitra')?'endVitra':id.startsWith('nox')?'endNox':'career';
+  return start(step,entry);
  }
  function open(previews=null){
   const bank=previews||read(),page=document.createElement('article');page.className='c4-ending-book';
@@ -6191,13 +6472,13 @@ window.Chapter4Endings=(()=>{
   }
   catalog();InventoryUI.read('结局回顾',page);
  }
- return {open:()=>open(),preview,record,merge,achieved,goodCount,achievement,description};
+ return {open:()=>open(),preview,record,merge,achieved,goodCount,caption,achievement,description};
 })();
 ;
 /* chapter4.js */
 window.Chapter4=(()=>{
  const art='seaside/archive2.png?v=basement-original-1212';
- const labels={visitsComplete:'几天后',doseReport:'治疗病历',trialSign:'试营业',evidenceFlash:'封存线索',arrivalThought:'复诊来信',experimentFile:'实验报告',identityForm:'零号信息采集表',mailRecall:'方案回忆',personnel:'工作人员管理系统',title:'第四章',enter:'地下病历',case:'零号病历',earlyPage:'早期病历',caseLater:'后续病历',samplePickup:'桌上的留样',sampleDetail:'零号历史留样',experimentPage:'封存实验报告',returnAppointment:'复诊预约',sample:'历史留样',tests:'双仪器检测',testOld:'旧仪器报告',testNew:'新仪器报告',discrepancy:'历史方案',experiment:'实验报告',identity:'身份转换记录',badge:'核对工作证',recoil:'撞到主机',recognition:'身份终端',permission:'模拟身份验证',scan:'正在识别',welcome:'欢迎回家',desktop:'零号档案',faces:'身份档案',memory:'封存记忆',realization:'零号的身份',tomorrow:'第二天',lastAppointment:'最后一次复诊',endVitra:'美杜莎回访',vitraCard:'美杜莎结局',endNox:'幽灵回访',noxCard:'幽灵结局',career:'最终工作评估',careerMail:'工作评估邮件',resign:'辞职申请',newClinic:'新的诊所',inherit:'几周后',investigation:'调查通知',revoked:'执业资格',final:'旅程终点'};
+ const labels={visitsComplete:'两周后',doseReport:'治疗病历',trialSign:'试营业',evidenceFlash:'封存线索',arrivalThought:'复诊来信',experimentFile:'实验报告',identityForm:'零号信息采集表',mailRecall:'方案回忆',personnel:'工作人员管理系统',title:'第四章',enter:'地下病历',case:'零号病历',earlyPage:'早期病历',caseLater:'后续病历',samplePickup:'桌上的留样',sampleDetail:'零号历史留样',experimentPage:'封存实验报告',returnAppointment:'复诊预约',sample:'历史留样',tests:'双仪器检测',testOld:'旧仪器报告',testNew:'新仪器报告',discrepancy:'历史方案',experiment:'实验报告',identity:'身份转换记录',badge:'核对工作证',recoil:'撞到主机',recognition:'身份终端',permission:'模拟身份验证',scan:'正在识别',welcome:'欢迎回家',desktop:'零号档案',faces:'身份档案',memory:'封存记忆',realization:'零号的身份',tomorrow:'第二天',lastAppointment:'最后一次复诊',endVitra:'美杜莎回访',vitraCard:'美杜莎结局',endNox:'幽灵回访',noxCard:'幽灵结局',career:'最终工作评估',careerMail:'工作评估邮件',resign:'辞职申请',newClinic:'新的诊所',inherit:'几周后',investigation:'调查通知',revoked:'执业资格',final:'旅程终点'};
  const badgeReaction='（这怎么跟我的工作编号一样？！）';
  const titleFor=s=>labels[s.replace(/^c4-/,'')];
  const treatment239=[2,3,9].map(number=>{
@@ -6509,7 +6790,7 @@ window.Chapter4=(()=>{
   ['seaside/memory-6.png','他们把我带进地下实验室，反复检查我的能力有没有恢复。后来我在镜子里，已经看不到原来那对尖牙了。'],
   ['seaside/memory-7.png','能力永久抑制成功。人类化改造完成。开始清除原始记忆。']
  ];
- const newClinic='seaside/independent-home.png',trialTown='seaside/trial-town.png';
+ const newClinic='seaside/independent-home.png',plaque='seaside/clinic-plaque.png',trialTown='seaside/clinic-bay.png';
  const childPhoto=()=>GameState.flags.pharmacistGender==='female'?'seaside/child-f.png':'seaside/child-m.png';
  const adultPhoto=()=>GameState.flags.pharmacistGender==='female'?'seaside/pharmacist-female.png':'seaside/pharmacist-male.png';
  function warmNext(s){
@@ -6525,11 +6806,42 @@ window.Chapter4=(()=>{
    case 'careerMail':case 'investigation':Clinic.warmFor('mail');break;
    case 'doseReport':Clinic.warmFor('report');break;
    case 'endVitra':case 'vitraCard':PixelArt.warm('seaside/nox.png');break;
-   case 'resign':case 'personnel':PixelArt.warm(newClinic);break;
+   case 'resign':case 'personnel':PixelArt.warm(newClinic,plaque);break;
   }
  }
+ // Show each time jump over a single fade to black. Render the next room
+ // before lifting the curtain, so the previous scene never flashes back.
+ function interlude(state,go,departPatient){
+  const s=state.step.slice(3);
+  const next={title:'enter',tomorrow:'arrivalThought',visitsComplete:'endVitra',inherit:'investigation'}[s];
+  if(next){
+   ClinicMap.hide();warmNext(s);
+   SceneCurtain.title(labels[s],()=>go('c4-'+next));
+   return true;
+  }
+  if(s!=='vitraCard'&&s!=='noxCard')return false;
+  const end=state.endings||results(),vitra=s==='vitraCard',who=vitra?'vitra':'nox';
+  const preview=state.previewEnding&&GameState.mode==='explore';
+  const exitReplay=inHistoryReplay&&state.replayEnding===who;
+  const captions=[Chapter4Endings.caption(who,end)];
+  const investigate=!vitra&&!preview&&!exitReplay&&end.career==='revoked';
+  if(investigate)captions.push(labels.inherit);
+  if(end[who]==='recovered')HorrorScore.cue('ending');
+  SceneCurtain.title(captions,async()=>{
+   await departPatient();
+   if(preview){
+    if(vitra&&state.previewEnding==='pair')go('c4-endNox');
+    else location.replace('?mode=explore&demo=endings');
+    return;
+   }
+   Chapter4Endings.record(who,end);
+   if(exitReplay)JournalReplay.exit();
+   else go(vitra?'c4-endNox':investigate?'c4-investigation':'c4-career');
+  });
+  return true;
+ }
  function render(state,a){
-  const {root,go,bg,button,point,paper,hint,lines,later,save,nextVisit,departPatient}=a,s=state.step.slice(3);state.chapter4=true;state.evidence||=[];state.zeroTests||=[];
+  const {root,go,bg,button,point,paper,hint,lines,later,save,nextVisit}=a,s=state.step.slice(3);state.chapter4=true;state.evidence||=[];state.zeroTests||=[];
   const to=step=>go('c4-'+step),speak=(rows,next)=>lines(rows,'c4-'+next);
   const showPage=(content,...controls)=>OldAnalyzerUI.readPaper(root,content,controls);
   function departmentMail(title,html,continueStory){
@@ -6549,7 +6861,6 @@ window.Chapter4=(()=>{
   if(['returnAppointment','lastAppointment','careerMail','investigation'].includes(s))RoomExplore.clinic(root);
   warmNext(s);
   switch(s){
-   case 'title':root.classList.add('c4-black-end');SceneCurtain.title('第四章',()=>{}).then(()=>to('enter'));break;
    case 'enter':speak([['player','（桌上好像有什么东西，点开看看吧……）']],'case');break;
    case 'case':case 'experiment':{
     const report=s==='experiment';
@@ -6785,7 +7096,6 @@ window.Chapter4=(()=>{
     showPage(sheet('zero'));
     speak([['player','（我原来是只怪物。他们把我的能力和记忆消除了，把我登记成新的身份……然后让我用同样的方法治疗其他怪物。）'],['player','（他们重开这家诊所，是想让同样的事情发生在更多怪物身上。）'],['player','……'],['player','（我该怎么办？）']],'tomorrow');break;
    }
-   case 'tomorrow':SceneCurtain.title('第二天',()=>{}).then(()=>to('arrivalThought'));break;
    case 'arrivalThought':to('returnAppointment');break;
    case 'returnAppointment':{
     const reaction=[['player','（有人来复诊了……我先去工作吧……）']];
@@ -6805,36 +7115,11 @@ window.Chapter4=(()=>{
    }
    case 'lastAppointment':VisitAppointment.deliver(8,()=>nextVisit(8));break;
    case 'doseReport':ComputerScene.open('report');break;
-   case 'visitsComplete':SceneCurtain.title('几天后',()=>{},{reveal:'fade'}).then(()=>to('endVitra'));break;
-   case 'endVitra':{
-    const end=results();if(!end){hint('尚有诊疗记录未完成，请返回存档继续接诊。');break}
+   case 'endVitra':case 'endNox':{
+    const end=state.endings||results();
+    if(!end){hint('尚有诊疗记录未完成，请返回存档继续接诊。');break}
     state.endings=end;save();
-    const strong=FinalTreatment.stableCount(Chapter3.allSamples(),7)>=3;
-    const texts=end.vitra==='recovered'?['公司终于让我重新参与项目了！',strong?'虽然有些时候我还是需要戴着护目镜，但现在至少知道怎么控制它了。':'虽然我的能力还没有完全恢复，有时候也还是需要戴着护目镜，但现在已经比以前好多了。','谢谢你帮助我控制能力！']:
-     end.vitra==='permanent'?['我通过公司的安全评估了。','他们说，以后再也不用担心我把同事变成石头了。','不过……我的蛇再也没有动过。我以前还嫌它们太吵，现在倒是有点想念了。']:
-     ['我通过公司的安全评估了。','他们说，我现在已经可以安全地继续工作了。','偶尔还能感觉到她们动一下，可再也不像以前那样活泼了。我以前还嫌它们太吵，现在倒是有点想念了。'];
-    speak(texts.map(text=>['Vitra',text]),'vitraCard');break;
-   }
-   case 'vitraCard':case 'noxCard':{
-    const end=state.endings||results(),vitra=s==='vitraCard',who=vitra?'vitra':'nox';
-    const name=vitra?'Vitra':'Nox',outcome=end[who],good=outcome==='recovered';
-    const title=vitra?(good?'完好无损':'最安全的员工'):(good?'自由穿行':'请走正门');
-    async function proceed(){
-     await departPatient();HorrorScore.cue(good?'ending':'dread');await SceneCurtain.title(name+' · '+title,()=>{},{reveal:'fade'});
-     if(state.previewEnding&&GameState.mode==='explore'){location.replace('?mode=explore&demo=endings');return}
-     Chapter4Endings.record(who,end);
-     if(inHistoryReplay&&state.replayEnding===who)JournalReplay.exit();else to(vitra?'endNox':'career');
-    }
-    proceed();
-    break;
-   }
-   case 'endNox':{
-    const end=state.endings||results(),n=new Image();n.src='seaside/nox.png';n.className='ch3-nox';n.alt='Nox';root.append(n);
-    const strong=FinalTreatment.stableCount(Chapter3.allSamples(),8)>=3;
-    if(end.nox==='recovered'){
-     MachineActivity.react(n,'printer');
-     speak([['Nox','以前每次听到机器声，我都会担心自己突然掉进地板里。'],['Nox',strong?'现在好多了！虽然偶尔还是会有点不舒服，但我已经能控制住了。':'现在好多了！虽然有时候还是会控制不住，穿墙也没有以前那么轻松，但至少我已经能慢慢控制自己的能力了。'],['Nox','看！这次可是我自己决定的！']],'noxCard');
-    }else speak([['Nox','我昨天想穿过家里的墙，突然发现自己做不到了。'],['Nox',end.nox==='permanent'?'原来不会失控，也可能是因为根本没有能力了。':'以前总是担心自己会突然穿过去，现在想穿过去，反而做不到了。']],'noxCard');break;
+    PatientReturns.play(s==='endVitra'?'vitra':'nox',end,a);break;
    }
    case 'career':to(state.endings.career==='new'?'careerMail':'inherit');break;
    case 'careerMail':
@@ -6862,13 +7147,15 @@ window.Chapter4=(()=>{
     showPage(manage,button('提交辞职申请',async()=>{
      if(manage.dataset.submitted)return;manage.dataset.submitted='true';
      if(!inHistoryReplay){state.resigned=true;save()}
-     await SceneCurtain.title('辞职申请已提交',()=>{},{reveal:'fade'});to('newClinic');
+     const ready=Promise.all([PixelArt.prepare(newClinic),PixelArt.prepare(plaque)]);
+     await SceneCurtain.title('半年后',async()=>{await ready;to('newClinic')});
     }));break;
    }
    case 'newClinic':{
     bg(newClinic);
-    const p=paper('<h1>怪物能力诊所</h1><p>帮助每一位患者了解并控制自己的能力，<br>根据他们的实际需要选择治疗方式。</p>');
-    p.classList.add('c4-new-guide');root.append(p);
+    const sign=document.createElement('section');sign.className='clinic-plaque';
+    sign.innerHTML='<img alt=""><div><h1>好好诊所</h1><p>帮助每一位患者了解并控制自己的能力</p></div>';
+    sign.firstChild.src=plaque;root.append(sign);
     const rows=[['？？？','请问，这里可以看诊吗？'],['player','当然，请进。']];
     const special=!state.legacyCareer&&Chapter4Endings.goodCount(state.endings)===0;
     if(special)PixelArt.warm(trialTown);
@@ -6877,14 +7164,26 @@ window.Chapter4=(()=>{
    }
    case 'trialSign':{
     bg(trialTown);
-    later(4900,()=>to('final'));break;
+    PixelArt.prepare(trialTown).then(()=>{if(state.step==='c4-trialSign')later(6000,()=>to('final'))});break;
    }
-   case 'inherit':SceneCurtain.title('几周后',()=>{},{reveal:'fade'}).then(()=>to('investigation'));break;
    case 'investigation':
     departmentMail('关于永久调适治疗结果的调查通知',
-     '<p>近期复查发现，你负责的下列永久调适治疗记录出现不可逆的能力损伤及持续性身体异常。</p><p>'+state.endings.permanentRounds.map(n=>'第 '+n+' 轮 · '+(n===7?'Vitra':'Nox')).join('　／　')+'</p><p>经调查，相关药剂由你负责配制并确认给药。</p><p>按照诊疗管理规定，药剂师应对最终给药决定及患者后续治疗结果承担相应责任。</p><p>现决定撤销你的药剂师执业资格，并终止你在本诊所的工作。</p>',
+     '<p>近期复查发现，你负责的下列永久调适治疗记录出现不可逆的能力损伤及持续性身体异常。</p><p class="investigation-visits">'+state.endings.permanentRounds.map(n=>'<strong>'+ThirdChapterVisits[n].name+'</strong>　就诊日期　'+VisitRecords.dates[n]).join('<br>')+'</p><p>经调查，相关药剂由你负责配制并确认给药。</p><p>按照诊疗管理规定，药剂师应对最终给药决定及患者后续治疗结果承担相应责任。</p><p>现决定撤销你的药剂师执业资格，并终止你在本诊所的工作。</p>',
      ()=>speak([['player','等等……'],['player','这不是他们批准的方案吗？']],'revoked'));break;
-   case 'revoked':{const p=sheet('staff');p.insertAdjacentHTML('beforeend','<h2>工作状态：执业资格已撤销</h2>');showPage(p,button('继续',()=>to('final')));break}
+   case 'revoked':{
+    const file=document.createElement('article');file.className='staff-verdict';
+    file.innerHTML=`<header><h1>工作人员档案</h1><span>医疗管理部门</span></header>
+     <section><figure><img alt="工作人员证件照"><figcaption></figcaption></figure>
+      <dl><div><dt>工作人员编号</dt><dd>STIN20213303</dd></div>
+       <div><dt>原身份</dt><dd>Patient #000</dd></div>
+       <div><dt>原种族</dt><dd>吸血鬼</dd></div>
+       <div><dt>身份重建</dt><dd>已完成</dd></div>
+       <div><dt>记忆处理</dt><dd>已完成</dd></div></dl>
+     </section><footer>工作状态<strong>执业资格已撤销</strong></footer>`;
+    file.querySelector('img').src=adultPhoto();
+    file.querySelector('figcaption').textContent=GameState.pharmacistName||'药剂师';
+    file.append(button('继续',()=>to('final')));root.append(file);break;
+   }
    case 'final':{
     root.classList.add('c4-black-end');ClinicMap.hide();
     const end=state.endings||results();
@@ -6893,13 +7192,13 @@ window.Chapter4=(()=>{
     const card=document.createElement('div');card.className='c4-credits';
     card.dataset.career=end.career;
     const backdrop=new Image();backdrop.className='ending-scene';backdrop.alt='';
-    backdrop.src=end.career==='revoked'?art:newClinic;
+    backdrop.src=end.career==='revoked'?art:trial?trialTown:newClinic;
     root.append(backdrop);
     card.innerHTML='<p>'+(trial?'特殊结局':'结局')+'</p><h1>'+title+'</h1>';
     const outcomes=document.createElement('div');outcomes.className='ending-outcomes';
-    for(const [key,name,good,bad] of [['vitra','Vitra','完好无损','最安全的员工'],['nox','Nox','自由穿行','请走正门']]){
+    for(const key of ['vitra','nox']){
      const item=document.createElement('span');
-     item.textContent=name+' · '+(end[key]==='recovered'?good:bad);outcomes.append(item);
+     item.textContent=Chapter4Endings.caption(key,end);outcomes.append(item);
     }
     card.append(outcomes);root.append(card);HorrorScore.cue(end.career==='revoked'?'erase':'ending');
     later(9200,()=>{
@@ -6926,7 +7225,7 @@ window.Chapter4=(()=>{
   const flight=GameClock.animate(img,frames,{duration:good?2200:1500,easing:'ease-in-out',fill:'forwards'});
   try{await flight.finished}catch{}finally{flight.cancel()}
  }
- return {render,basementArt:art,restoreItems,titleFor,results,openEndings,docs,crossWall,sampleCard};
+ return {render,interlude,basementArt:art,restoreItems,titleFor,results,openEndings,docs,crossWall,sampleCard};
 })();
 
 window.addEventListener('narrative:line',({detail})=>{
@@ -6965,6 +7264,10 @@ window.Chapter3=(()=>{
  function idle(ms,fn,canCount=()=>true){const v=version;let t=0;const tick=()=>{if(v!==version)return;if(!document.hidden&&!ClinicMap.active&&!ClinicMap.visiting&&!RoomExplore.reviewing&&!GameClock.paused&&!NarrativeDialogue.active&&!InventoryUI.active&&!InventoryUI.readerActive&&!ComputerScene.active&&!Dispensary.active&&!StoryPrompt.active&&canCount())t+=250;if(t>=ms)fn();else later(250,tick)};later(250,tick)}
  function go(step,line=0){
   const change=()=>{cancel();state.step=step;state.line=line;save();render()};
+  if(['c4-resign','c4-personnel','c4-revoked','c4-realization','c4-evidenceFlash'].includes(step)){
+   busy=true;
+   SceneCurtain.transition(change);return;
+  }
   if(step!=='c4-final'&&step!=='c4-trialSign'){change();return}
   if(document.querySelector('.ending-curtain'))return;
   const v=version,veil=document.createElement('dialog');
@@ -7034,25 +7337,23 @@ window.Chapter3=(()=>{
   else if(state.step==='dose'&&!checkpoint?.draft?.pending)state.step='brew';
   if(!checkpoint)GameSaves.chapterEntry(3);save();render();
  }
- async function lines(rows,next){const v=version,stage=state.step;busy=true;
-  // 结局的语气由真实治疗结果决定。“小蛇再也没有动过”不能触发指着小蛇的动作。
-  const farewell=stage==='c4-endVitra'?(state.endings?.vitra==='recovered'?['happy','neutral','happy']:['neutral','worried','sad'])
-   :stage==='c4-endNox'?(state.endings?.nox==='recovered'?['worried','happy','happy']:['worried','sad']):[];
+ async function lines(rows,next,visit=null){const v=version,stage=state.step;busy=true;
   for(;state.line<rows.length;state.line++){
    if(v!==version)return;save();
    const [speaker,text]=rows[state.line];
-   if(speaker==='Vitra'){
-    state.mood=farewell[state.line]||PatientEmotion.mood(text);
+   if(visit)await visit.before(rows[state.line]);
+   else if(speaker==='Vitra'){
+    state.mood=PatientEmotion.mood(text);
     await Encounter.pose(state.mood);if(v!==version)return;
    }
-   if(speaker==='Nox'){
-    await PatientEmotion.nox(root.querySelector('.ch3-nox'),text,farewell[state.line]);if(v!==version)return;
+   else if(speaker==='Nox'){
+    await PatientEmotion.nox(root.querySelector('.ch3-nox'),text);if(v!==version)return;
     if([6,8].includes(state.round)&&stage==='arrival'&&state.line===1)MachineActivity.react(root.querySelector('.ch3-nox'),'analyzer');
    }
-   if(stage==='c4-endNox'&&((state.endings?.nox==='recovered'&&state.line===2)||(state.endings?.nox!=='recovered'&&state.line===1)))await Chapter4.crossWall(root.querySelector('.ch3-nox'),state.endings.nox==='recovered');
    if(v!==version)return;
+   await SceneCurtain.whenVisible();
    if(speaker==='Vitra'&&text.includes('嘶嘶'))ClinicFoley.play('hiss',.35);
-   await NarrativeDialogue.say({id:'ch3-'+state.round+'-'+stage+'-'+state.line,speaker,text});}
+   await NarrativeDialogue.say({id:'ch3-'+state.round+'-'+stage+(visit?'-visit-':'-')+state.line,speaker,text});}
   await NarrativeDialogue.hide();if(v!==version)return;
   if(stage==='treated'&&state.round>=7){
    const scheme=root.dataset.treatment,positive=root.dataset.stability==='steady';
@@ -7071,7 +7372,9 @@ window.Chapter3=(()=>{
    }
    if(v!==version)return;
   }
-  if(next==='leave'||['c4-vitraCard','c4-noxCard'].includes(next)||(stage==='treated'&&state.round!==3))await departPatient();busy=false;if(v===version)go(next);
+  if(visit)await visit.finish();
+  else if(next==='leave'||(stage==='treated'&&state.round!==3))await departPatient();
+  busy=false;if(v===version)go(next);
  }
  function intro(){const visit=current(),previous=visit.previous===1?GameState.sample:record(visit.previous),bad=previous?.medicine==='suppressant';return [[visit.name,visit.intro[0][bad?1:0]],...visit.intro.slice(1)]}
  async function departPatient(){const n=root.querySelector('.ch3-nox');if(n){await SceneMotion.exit(n,()=>n.remove())}else await Encounter.leave();state.mood=null}
@@ -7200,6 +7503,8 @@ window.Chapter3=(()=>{
   if(NarrativeDialogue.held)NarrativeDialogue.hide();
   const task=document.querySelector('#scene-task');task?.style.removeProperty('top');task?.style.removeProperty('bottom');
   VisitAppointment.clear();const v=++version;timers.forEach(t=>GameClock.clearTimeout(t));timers=[];
+  // Keep the outgoing room mounted until the title has covered it.
+  if(state.step.startsWith('c4-')&&Chapter4.interlude(state,go,departPatient))return;
   const existingNox=['arrival','observe','medical','brew','dose','treated'].includes(state.step)&&current()?.name==='Nox'&&root.querySelector('.ch3-nox');
   // 只拆卸上一步的界面。坐标、悬浮进度和表情都留在角色节点里。
   if(existingNox){for(const child of Array.from(root.children))if(child!==existingNox)child.remove()}
@@ -7463,7 +7768,7 @@ window.Chapter3=(()=>{
  window.addEventListener('computer-closed',()=>{if(!active)return;if(state.step==='c4-doseReport')go('treated');else if(['observe','medical'].includes(state.step)&&state.intakes.includes(state.round))go('brew');else if(state.step==='reviewNew'&&state.newRead)go('missingBody');else if(state.step==='mail'&&state.mailRead)go('mailThought')});
  window.addEventListener('inventory:read',({detail})=>{if(active&&state.step==='c4-badge'&&detail.type==='staff-badge'){state.badgeChecked=true;save();later(0,()=>go('c4-recognition'))}});
  window.addEventListener('pagehide',save);window.addEventListener('narrative:line',({detail})=>{if(active&&detail.id?.startsWith('ch3-'))save()});
- return {start,save,saved,legacySave,bookmark,report,warmVisit,record,allSamples,give,compareGuides,mail:openMail,permanentMail,awaitDose:()=>go('dose'),remix:()=>go('brew'),clear:()=>StoryStorage.removeItem(key),get mailRead(){return !!state?.mailRead||state?.round>=7},get hasZeroSample(){return !!state?.sampleCollected},get step(){return state?.step},get inFourthChapter(){return active&&(!!state?.chapter4||state?.round>=7||!!state?.step?.startsWith('c4-'))},get round(){return state?.round},get active(){return active}};
+ return {start,save,saved,legacySave,bookmark,report,warmVisit,record,allSamples,give,compareGuides,mail:openMail,permanentMail,awaitDose:()=>go('dose'),remix:()=>go('brew'),clear:()=>StoryStorage.removeItem(key),get previewEnding(){return GameState.mode==='explore'&&!!state?.previewEnding},get mailRead(){return !!state?.mailRead||state?.round>=7},get hasZeroSample(){return !!state?.sampleCollected},get step(){return state?.step},get inFourthChapter(){return active&&(!!state?.chapter4||state?.round>=7||!!state?.step?.startsWith('c4-'))},get round(){return state?.round},get active(){return active}};
 })();
 ;
 /* clinic-updates.js */
@@ -7908,7 +8213,7 @@ window.TitleScreen = (() => {
    action(p,'进入 第二章',()=>Chapter2.start());action(p,'历史回顾',()=>DialogueJournal.open());action(p,'回到诊疗室',()=>{root.hidden=true;document.querySelector('#scene-curtain').hidden=true;Dispensary.clearDraft();GameState.setStage('review');DialogueJournal.action('返回诊疗室。')});action(p,'返回主菜单',()=>{DialogueJournal.action('返回了主菜单。');location.reload()});return;
   }
   chapterTransition=true;root.hidden=true;document.querySelector('main').inert=true;
-  try{await NarrativeDialogue.hide();await SceneCurtain.title('第二章',()=>{},{delayBefore:2400,reveal:'fade'});await Chapter2.start({entryTitleShown:true})}finally{chapterTransition=false}
+  try{await NarrativeDialogue.hide();await SceneCurtain.title('第二章',()=>Chapter2.start({entryTitleShown:true}),{delayBefore:2400})}finally{chapterTransition=false}
  }
 
  return {open,completed,playOpening};
@@ -8450,7 +8755,8 @@ window.GameSaves=(()=>{
    GameState.addItem({id:'badge',name:'工作证',icon:'seaside/staff.png',inspect:Chapter1.badge});
    if(demo==='staffPuzzle')return visit('c4-badge',6);
   }
-  if(['memory','evidenceFlash','recognition','tests','personnel','returnAppointment','experimentFile','testOld'].includes(demo))return visit('c4-'+demo,6);
+  if(demo==='personnel')return Chapter4Endings.preview();
+  if(['memory','evidenceFlash','recognition','tests','returnAppointment','experimentFile','testOld'].includes(demo))return visit('c4-'+demo,6);
   if(demo==='old-guide'){await visit('medical',4);return OldGuide.open(false)}
   if(['galleryArrival','ink','secret'].includes(demo))return Chapter2.start({checkpoint:{step:demo,lit:demo==='ink',seenLit:demo==='ink',line:0}});
   if(demo==='answers')return Chapter2.start({checkpoint:{step:'answers',lit:false,seenLit:true,seenDark:true}});

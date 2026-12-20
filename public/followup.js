@@ -8,7 +8,12 @@ window.SceneCurtain=(()=>{
  }
  async function cover(change){InventoryUI.close();veil.hidden=false;veil.style.opacity='0';await fade(0,1,650);await change();await fade(1,0,750);veil.hidden=true}
  async function dim(){InventoryUI.close();veil.hidden=false;veil.style.opacity='0';await fade(0,.78,1600)}
- async function title(text,change=()=>{},{delayBefore=0,reveal='type'}={}){
+ // Change the artwork only at full opacity. Dialogue and entrance cues wait
+ // for the scene to be visible, even if the new scene starts while covered.
+ let visible=Promise.resolve();
+ async function title(text,change=()=>{},{delayBefore=0}={}){
+  let release;
+  visible=new Promise(resolve=>{release=resolve});
   SceneTask.hide();InventoryUI.close();const card=document.createElement('div');card.className='story-transition';card.style.opacity='0';card.setAttribute('role','status');const heading=document.createElement('h1');card.append(heading);document.body.append(card);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   async function opacity(element,from,to,duration){
@@ -16,15 +21,19 @@ window.SceneCurtain=(()=>{
   }
   try{
    if(delayBefore)await GameClock.wait(delayBefore);
-   await opacity(card,0,1,650);
-   if(reveal==='fade'){heading.style.opacity='0';heading.textContent=text;await opacity(heading,0,1,650)}
-   else{for(const char of Array.from(text)){heading.textContent+=char;ClinicFoley.play('key',.55);await GameClock.wait(reduced?35:150)}ClinicFoley.play('returnKey',.45)}
-   await GameClock.wait(800);
-   if(reveal==='fade')await opacity(heading,1,0,450);
-   await change();await opacity(card,1,0,750);
-  }finally{card.remove()}
+   await opacity(card,0,1,text?650:360);
+   for(const caption of Array.isArray(text)?text:[text]){
+    if(!caption)continue;
+    heading.style.opacity='0';heading.textContent=caption;
+    await opacity(heading,0,1,650);
+    await GameClock.wait(900);
+    await opacity(heading,1,0,450);
+   }
+   await change();
+   await opacity(card,1,0,text?750:440);
+  }finally{card.remove();release()}
  }
- return {cover,dim,title};
+ return {cover,dim,title,transition:change=>title(null,change),whenVisible:()=>visible};
 })();
 window.SceneTask=(()=>{
  const el=document.createElement('div');el.id='scene-task';el.className='smoke-card';el.hidden=true;el.setAttribute('role','status');document.body.append(el);
@@ -41,7 +50,7 @@ window.ItemNotice=(()=>{
  function show(text){window.DialogueJournal?.notice(text);GameClock.clearTimeout(timer);el.dataset.mail=String(text.includes('新邮件'));el.onclick=el.dataset.mail==='true'?()=>document.getElementById('clinic-mail').click():null;el.textContent=text;el.hidden=false;SceneMotion.enter(el);timer=GameClock.setTimeout(()=>SceneMotion.change(el,()=>el.hidden=true),3300)}
  window.addEventListener('inventory:added',({detail:item})=>{
   // The old analyzer report is announced once, on returning to the clinic before Nox.
-  if(GameState.restoring||item.id==='third-old-report')return;
+  if(GameState.restoring||item.id==='third-old-report'||window.Chapter3?.previewEnding)return;
   const label={badge:'工作证',vitra_report:'病历',old_guide:'旧指南'}[item.id]||item.name;
   show(item.id==='pending_dose'?'成品已放入背包':label+'已放入背包');
  });

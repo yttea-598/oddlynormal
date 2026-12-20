@@ -154,7 +154,7 @@ window.TitleScreen = (() => {
    action(p,'进入 第二章',()=>Chapter2.start());action(p,'历史回顾',()=>DialogueJournal.open());action(p,'回到诊疗室',()=>{root.hidden=true;document.querySelector('#scene-curtain').hidden=true;Dispensary.clearDraft();GameState.setStage('review');DialogueJournal.action('返回诊疗室。')});action(p,'返回主菜单',()=>{DialogueJournal.action('返回了主菜单。');location.reload()});return;
   }
   chapterTransition=true;root.hidden=true;document.querySelector('main').inert=true;
-  try{await NarrativeDialogue.hide();await SceneCurtain.title('第二章',()=>{},{delayBefore:2400,reveal:'fade'});await Chapter2.start({entryTitleShown:true})}finally{chapterTransition=false}
+  try{await NarrativeDialogue.hide();await SceneCurtain.title('第二章',()=>Chapter2.start({entryTitleShown:true}),{delayBefore:2400})}finally{chapterTransition=false}
  }
 
  return {open,completed,playOpening};

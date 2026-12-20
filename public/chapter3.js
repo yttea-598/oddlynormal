@@ -20,6 +20,10 @@ window.Chapter3=(()=>{
  function idle(ms,fn,canCount=()=>true){const v=version;let t=0;const tick=()=>{if(v!==version)return;if(!document.hidden&&!ClinicMap.active&&!ClinicMap.visiting&&!RoomExplore.reviewing&&!GameClock.paused&&!NarrativeDialogue.active&&!InventoryUI.active&&!InventoryUI.readerActive&&!ComputerScene.active&&!Dispensary.active&&!StoryPrompt.active&&canCount())t+=250;if(t>=ms)fn();else later(250,tick)};later(250,tick)}
  function go(step,line=0){
   const change=()=>{cancel();state.step=step;state.line=line;save();render()};
+  if(['c4-resign','c4-personnel','c4-revoked','c4-realization','c4-evidenceFlash'].includes(step)){
+   busy=true;
+   SceneCurtain.transition(change);return;
+  }
   if(step!=='c4-final'&&step!=='c4-trialSign'){change();return}
   if(document.querySelector('.ending-curtain'))return;
   const v=version,veil=document.createElement('dialog');
@@ -89,25 +93,23 @@ window.Chapter3=(()=>{
   else if(state.step==='dose'&&!checkpoint?.draft?.pending)state.step='brew';
   if(!checkpoint)GameSaves.chapterEntry(3);save();render();
  }
- async function lines(rows,next){const v=version,stage=state.step;busy=true;
-  // 结局的语气由真实治疗结果决定。“小蛇再也没有动过”不能触发指着小蛇的动作。
-  const farewell=stage==='c4-endVitra'?(state.endings?.vitra==='recovered'?['happy','neutral','happy']:['neutral','worried','sad'])
-   :stage==='c4-endNox'?(state.endings?.nox==='recovered'?['worried','happy','happy']:['worried','sad']):[];
+ async function lines(rows,next,visit=null){const v=version,stage=state.step;busy=true;
   for(;state.line<rows.length;state.line++){
    if(v!==version)return;save();
    const [speaker,text]=rows[state.line];
-   if(speaker==='Vitra'){
-    state.mood=farewell[state.line]||PatientEmotion.mood(text);
+   if(visit)await visit.before(rows[state.line]);
+   else if(speaker==='Vitra'){
+    state.mood=PatientEmotion.mood(text);
     await Encounter.pose(state.mood);if(v!==version)return;
    }
-   if(speaker==='Nox'){
-    await PatientEmotion.nox(root.querySelector('.ch3-nox'),text,farewell[state.line]);if(v!==version)return;
+   else if(speaker==='Nox'){
+    await PatientEmotion.nox(root.querySelector('.ch3-nox'),text);if(v!==version)return;
     if([6,8].includes(state.round)&&stage==='arrival'&&state.line===1)MachineActivity.react(root.querySelector('.ch3-nox'),'analyzer');
    }
-   if(stage==='c4-endNox'&&((state.endings?.nox==='recovered'&&state.line===2)||(state.endings?.nox!=='recovered'&&state.line===1)))await Chapter4.crossWall(root.querySelector('.ch3-nox'),state.endings.nox==='recovered');
    if(v!==version)return;
+   await SceneCurtain.whenVisible();
    if(speaker==='Vitra'&&text.includes('嘶嘶'))ClinicFoley.play('hiss',.35);
-   await NarrativeDialogue.say({id:'ch3-'+state.round+'-'+stage+'-'+state.line,speaker,text});}
+   await NarrativeDialogue.say({id:'ch3-'+state.round+'-'+stage+(visit?'-visit-':'-')+state.line,speaker,text});}
   await NarrativeDialogue.hide();if(v!==version)return;
   if(stage==='treated'&&state.round>=7){
    const scheme=root.dataset.treatment,positive=root.dataset.stability==='steady';
@@ -126,7 +128,9 @@ window.Chapter3=(()=>{
    }
    if(v!==version)return;
   }
-  if(next==='leave'||['c4-vitraCard','c4-noxCard'].includes(next)||(stage==='treated'&&state.round!==3))await departPatient();busy=false;if(v===version)go(next);
+  if(visit)await visit.finish();
+  else if(next==='leave'||(stage==='treated'&&state.round!==3))await departPatient();
+  busy=false;if(v===version)go(next);
  }
  function intro(){const visit=current(),previous=visit.previous===1?GameState.sample:record(visit.previous),bad=previous?.medicine==='suppressant';return [[visit.name,visit.intro[0][bad?1:0]],...visit.intro.slice(1)]}
  async function departPatient(){const n=root.querySelector('.ch3-nox');if(n){await SceneMotion.exit(n,()=>n.remove())}else await Encounter.leave();state.mood=null}
@@ -255,6 +259,8 @@ window.Chapter3=(()=>{
   if(NarrativeDialogue.held)NarrativeDialogue.hide();
   const task=document.querySelector('#scene-task');task?.style.removeProperty('top');task?.style.removeProperty('bottom');
   VisitAppointment.clear();const v=++version;timers.forEach(t=>GameClock.clearTimeout(t));timers=[];
+  // Keep the outgoing room mounted until the title has covered it.
+  if(state.step.startsWith('c4-')&&Chapter4.interlude(state,go,departPatient))return;
   const existingNox=['arrival','observe','medical','brew','dose','treated'].includes(state.step)&&current()?.name==='Nox'&&root.querySelector('.ch3-nox');
   // 只拆卸上一步的界面。坐标、悬浮进度和表情都留在角色节点里。
   if(existingNox){for(const child of Array.from(root.children))if(child!==existingNox)child.remove()}
@@ -518,5 +524,5 @@ window.Chapter3=(()=>{
  window.addEventListener('computer-closed',()=>{if(!active)return;if(state.step==='c4-doseReport')go('treated');else if(['observe','medical'].includes(state.step)&&state.intakes.includes(state.round))go('brew');else if(state.step==='reviewNew'&&state.newRead)go('missingBody');else if(state.step==='mail'&&state.mailRead)go('mailThought')});
  window.addEventListener('inventory:read',({detail})=>{if(active&&state.step==='c4-badge'&&detail.type==='staff-badge'){state.badgeChecked=true;save();later(0,()=>go('c4-recognition'))}});
  window.addEventListener('pagehide',save);window.addEventListener('narrative:line',({detail})=>{if(active&&detail.id?.startsWith('ch3-'))save()});
- return {start,save,saved,legacySave,bookmark,report,warmVisit,record,allSamples,give,compareGuides,mail:openMail,permanentMail,awaitDose:()=>go('dose'),remix:()=>go('brew'),clear:()=>StoryStorage.removeItem(key),get mailRead(){return !!state?.mailRead||state?.round>=7},get hasZeroSample(){return !!state?.sampleCollected},get step(){return state?.step},get inFourthChapter(){return active&&(!!state?.chapter4||state?.round>=7||!!state?.step?.startsWith('c4-'))},get round(){return state?.round},get active(){return active}};
+ return {start,save,saved,legacySave,bookmark,report,warmVisit,record,allSamples,give,compareGuides,mail:openMail,permanentMail,awaitDose:()=>go('dose'),remix:()=>go('brew'),clear:()=>StoryStorage.removeItem(key),get previewEnding(){return GameState.mode==='explore'&&!!state?.previewEnding},get mailRead(){return !!state?.mailRead||state?.round>=7},get hasZeroSample(){return !!state?.sampleCollected},get step(){return state?.step},get inFourthChapter(){return active&&(!!state?.chapter4||state?.round>=7||!!state?.step?.startsWith('c4-'))},get round(){return state?.round},get active(){return active}};
 })();

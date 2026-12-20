@@ -8,7 +8,8 @@
    GameState.addItem({id:'badge',name:'工作证',icon:'art-revision/staff-credential.png',inspect:Chapter1.badge});
    if(demo==='staffPuzzle')return visit('c4-badge',6);
   }
-  if(['memory','evidenceFlash','recognition','tests','personnel','returnAppointment','experimentFile','testOld'].includes(demo))return visit('c4-'+demo,6);
+  if(demo==='personnel')return Chapter4Endings.preview();
+  if(['memory','evidenceFlash','recognition','tests','returnAppointment','experimentFile','testOld'].includes(demo))return visit('c4-'+demo,6);
   if(demo==='old-guide'){await visit('medical',4);return OldGuide.open(false)}
   if(['galleryArrival','ink','secret'].includes(demo))return Chapter2.start({checkpoint:{step:demo,lit:demo==='ink',seenLit:demo==='ink',line:0}});
   if(demo==='answers')return Chapter2.start({checkpoint:{step:'answers',lit:false,seenLit:true,seenDark:true}});

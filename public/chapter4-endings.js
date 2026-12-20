@@ -2,7 +2,7 @@
 window.Chapter4Endings=(()=>{
  const storageKey='crock.endings.v1';
  const entries=[
-  ['vitra-good','Vitra','完好无损'],
+  ['vitra-good','Vitra','全员复工'],
   ['vitra-bad','Vitra','最安全的员工'],
   ['nox-good','Nox','自由穿行'],
   ['nox-bad','Nox','请走正门'],
@@ -16,6 +16,10 @@ window.Chapter4Endings=(()=>{
   if(who==='career')return end.career==='revoked'?'career-bad':goodCount(end)?'career-good':'career-trial';
   return who+'-'+(end[who]==='recovered'?'good':'bad');
  }
+ function caption(who,end){
+  const id=idFor(who,end),[,name,title]=entries.find(item=>item[0]===id);
+  return name+' · '+title;
+ }
  function version(id,record){
   const end=record.result,who=id.split('-')[0];
   if(who==='career'){
@@ -23,8 +27,8 @@ window.Chapter4Endings=(()=>{
    if(id==='career-trial')return '试营业';
    return ['旧版回访','一位患者好转','两位患者好转'][goodCount(end)];
   }
-  if(end[who]==='recovered')return FinalTreatment.stableCount(record.records,who==='vitra'?7:8)===2?'两次稳定治疗':'三至四次稳定治疗';
-  return end[who]==='permanent'?'239 永久调适':'长期普通抑制';
+  const route=PatientReturns.route(who,end,record.records);
+  return ['两次稳定治疗','三至四次稳定治疗','长期普通抑制','239 永久调适'][Number(route[1])-1];
  }
  function read(){return JSON.parse(StoryStorage.getItem(storageKey)||'{}')}
  function merge(existing,incoming,validate){
@@ -104,11 +108,29 @@ window.Chapter4Endings=(()=>{
  }
  function preview(){
   const bank=previewBank(),query=new URLSearchParams(location.search),id=query.get('ending');
+  const start=(step,entry,previewEnding=true,line=0)=>Chapter3.start({checkpoint:{
+   step:'c4-'+step,chapter4:true,round:8,extended:true,dialogueMoved:true,previewEnding,line,
+   records:entry.records,endings:entry.result
+  }});
+  // Jump into the same game scenes as a complete ending, with preview-only records.
+  const scene=query.get('demo')==='personnel'?'personnel':query.get('scene');
+  if(scene==='window')return start('endNox',Object.values(bank['nox-good'].versions)[0],true,PatientReturns.farewellLine);
+  if(['personnel','newClinic','trialSign'].includes(scene))return start(scene,Object.values(bank['career-trial'].versions)[0]);
+  if(['revoked','investigation'].includes(scene))return start(scene,Object.values(bank['career-bad'].versions).find(e=>e.result.permanentRounds.length===2));
+  const pair=query.get('pair');
+  if(/^[1-4]{2}$/.test(pair)){
+   const records=['vitra','nox'].flatMap((who,i)=>{
+    const group=bank[who+(pair[i]<=2?'-good':'-bad')];
+    const entry=Object.values(group.versions).find(e=>PatientReturns.route(who,e.result,e.records)[1]===pair[i]);
+    return entry.records.filter(r=>r.round%2===1-i);
+   }).sort((a,b)=>a.round-b.round);
+   return start('visitsComplete',{records,result:FinalTreatment.endings(records)},'pair');
+  }
   if(!entries.some(e=>e[0]===id))return open(bank);
   const options=Object.values(bank[id].versions);
   const entry=options[Number(query.get('variant'))]||options[0];
-  const step=id.startsWith('vitra')?'endVitra':id.startsWith('nox')?'endNox':id==='career-bad'?'inherit':'newClinic';
-  return Chapter3.start({checkpoint:{step:'c4-'+step,chapter4:true,round:8,extended:true,dialogueMoved:true,previewEnding:true,records:entry.records,endings:entry.result}});
+  const step=id.startsWith('vitra')?'endVitra':id.startsWith('nox')?'endNox':'career';
+  return start(step,entry);
  }
  function open(previews=null){
   const bank=previews||read(),page=document.createElement('article');page.className='c4-ending-book';
@@ -142,5 +164,5 @@ window.Chapter4Endings=(()=>{
   }
   catalog();InventoryUI.read('结局回顾',page);
  }
- return {open:()=>open(),preview,record,merge,achieved,goodCount,achievement,description};
+ return {open:()=>open(),preview,record,merge,achieved,goodCount,caption,achievement,description};
 })();

@@ -1,6 +1,6 @@
 // 短音效按 50ms 内的有效响度统一校准，避免只比较整段含静音的平均值。
 window.ClinicSoundDesign=(()=>{
- const durations={drop:.18,mail:.36,knock:.24,wheel:.19,printer:1.45,analyzer:1.22,unlock:.31};
+ const durations={drop:.18,mail:.36,knock:.24,doorOpen:.78,doorClose:.52,wheel:.19,printer:1.45,analyzer:1.22,unlock:.31};
  function create(context,kind){
   const rate=context.sampleRate,duration=durations[kind],buffer=context.createBuffer(1,Math.ceil(rate*duration),rate),out=buffer.getChannelData(0);
   let seed=419,noise=0,x1=0,x2=0,y1=0,y2=0;
@@ -16,6 +16,17 @@ window.ClinicSoundDesign=(()=>{
     noise=noise*.32+random*.68;
     const body=.56*Math.sin(2*Math.PI*174*t)*Math.exp(-t*32)+.24*Math.sin(2*Math.PI*391*t)*Math.exp(-t*48)+.1*Math.sin(2*Math.PI*687*t)*Math.exp(-t*65);
     out[i]=(body+noise*.65*Math.exp(-t*170))*Math.min(1,t/.0025);
+   }else if(kind==='doorOpen'){
+    // Latch, then the quiet upward pitch of a wooden hinge.
+    noise=noise*.78+random*.22;
+    const swing=Math.max(0,(t-.1)/.68),phase=2*Math.PI*(227*t+47*t*t)+.65*Math.sin(t*38);
+    out[i]=(.7*random+.4*Math.sin(t*3870))*Math.exp(-80*Math.abs(t-.048))
+     +Math.sin(Math.PI*swing)**2*(.15*Math.sin(phase)+.06*Math.sin(phase*2)+.28*noise);
+   }else if(kind==='doorClose'){
+    noise=noise*.81+random*.19;
+    const d=t-.115,latch=t-.174;
+    if(d>=0)out[i]=(.55*Math.sin(2*Math.PI*116*d)+.2*Math.sin(2*Math.PI*204*d)+noise)*Math.exp(-d*19);
+    if(latch>=0)out[i]+=(.46*random+.26*Math.sin(4850*latch))*Math.exp(-latch*88);
    }else if(kind==='wheel'){
     noise=noise*.2+random*.8;const d=t-.105;
     const slide=noise*.1*Math.sin(Math.PI*Math.min(1,t/.13))**2;
