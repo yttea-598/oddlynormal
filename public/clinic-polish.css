@@ -204,17 +204,3 @@ body:has(#chapter-three[data-step=c4-trialSign]:not([hidden])) :is(#inventory-hu
  .review-desk{width:100vw}
  #chapter-two.research-desk[data-step=formula] .desk-actions{left:50%;bottom:auto}
 }
-
-
-#computer-scene #computer-home #desktop-records{border-radius:.55cqw!important}
-#computer-scene .mail-index{pointer-events:auto}
-#computer-scene .mail-index[hidden],#computer-scene .mail-copy[hidden]{display:none!important}
-#computer-scene .inbox-rows{overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin}
-#computer-scene .inbox-rows button{
- display:grid;width:100%;grid-template-columns:32% 1fr;gap:3%;align-items:baseline;
- text-align:left;padding:1.45cqw .7cqw;border:0;border-bottom:1px solid #c6a57c;
- background:none;box-shadow:none;color:#49332c;font:2.7cqw/1.4 IPix;cursor:pointer
-}
-#computer-scene .inbox-rows small{font-size:.85em;color:#83604b}
-#computer-scene .inbox-rows button.pending{color:#9a3628;background:#f3d5a8}
-#computer-scene .inbox-rows button:is(:hover,:focus-visible){background:#e9c794;outline-offset:-2px}

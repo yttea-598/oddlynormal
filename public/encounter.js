@@ -93,7 +93,11 @@ window.Encounter=(()=>{
   if(portraits[next])await prepareFrame(next);
   else if(images[next])await PixelArt.prepare(images[next]);
   const initial=layer.hidden,wasPortrait=!!portraits[current],isPortrait=!!portraits[next];
-  const changeBackdrop=()=>{backdrop.hidden=false;PixelArt.assign(backdrop,images[next]);backdrop.alt=next==='goggles'?'桌面上的破损护目镜':next==='look-down'?'向下看门槛与迈入的双脚，没有镜子':'诊所门口'};
+  const changeBackdrop=()=>{
+   // Give the door shot a narrow margin so the knock never reveals the frame edge.
+   visual.style.scale=next==='door'&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'1.016':'';
+   backdrop.hidden=false;PixelArt.assign(backdrop,images[next]);backdrop.alt=next==='goggles'?'桌面上的破损护目镜':next==='look-down'?'向下看门槛与迈入的双脚，没有镜子':'诊所门口';
+  };
   layer.hidden=false;
   if(wasPortrait&&isPortrait)await changePose(next);
   else if(isPortrait){
@@ -119,12 +123,16 @@ window.Encounter=(()=>{
   if(started||active)return;started=true;active=true;GameState.setStage('vitra');document.querySelector('main').inert=true;
   const first=Math.max(0,EncounterScript.findIndex(e=>e.id===fromId));
   if(!first){await shot('door');ClinicAudio.knock();
-  // 三下敲门与音效同节奏；仅门口镜头轻震，台词与 UI 保持稳定。
+  // 三下敲门跟随原声，受力后逐次回弹。台词和操作按钮保持稳定。
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-   const taps=[0,380,790];
-   for(const delay of taps)GameClock.setTimeout(()=>{
+   const taps=[[0,1],[380,.87],[790,1.08]];
+   for(const [delay,weight] of taps)GameClock.setTimeout(()=>{
     if(current!=='door')return;
-    GameClock.animate(visual,[{transform:'translateX(0)'},{transform:'translateX(-3px)',offset:.16},{transform:'translateX(2px)',offset:.38},{transform:'translateX(-1px)',offset:.65},{transform:'translateX(0)'}],{duration:210,easing:'ease-out'});
+    const force=Math.min(10,visual.clientWidth*.0065)*weight;
+    const kick=[[0,0],[.14,-1],[.32,.68],[.53,-.4],[.75,.17],[1,0]];
+    GameClock.animate(visual,kick.map(([offset,x])=>({
+     offset,transform:'translate('+force*x+'px,'+force*x*.16+'px)',easing:'ease-out'
+    })),{duration:255});
    },delay);
   }
   await GameClock.wait(1300);

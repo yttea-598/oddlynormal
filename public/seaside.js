@@ -50,6 +50,10 @@
   }
   if(demo==='intro'){const film=ClinicHistory.create(()=>location.href='index.html',{replay:true,log:false});const screen=document.getElementById('title-screen');screen.className='film-screen';screen.hidden=false;screen.replaceChildren(film.element);return}
   if(demo==='woundview')return WoundView.open(()=>{});
+  if(demo==='knock'){
+   await StoryPrompt.show(['美杜莎初诊 · 敲门']);
+   return Encounter.start();
+  }
   if(demo==='doorstep')return Encounter.start('surprise');
   if(demo==='entry'){
    await NameEntry.open();return Chapter1.badge(()=>{});
@@ -57,11 +61,16 @@
   if(demo==='badge')return Chapter1.badge(()=>{});
   if(demo==='home')return ComputerScene.open('home');
   if(demo==='story')return Chapter1.newGame('arrival');
-  if(demo==='appointment'){
-   const n=Number(new URLSearchParams(location.search).get('round'));
-   if(n===3)return Chapter2.start({checkpoint:{step:'appointment'}});
+  if(demo==='appointment'||demo==='inbox'){
+   const n=Number(new URLSearchParams(location.search).get('round'))||(demo==='inbox'?8:6);
    const [step,round]=({4:['returnClinic',3],5:['vitraAppointment',4],7:['c4-returnAppointment',6],8:['c4-lastAppointment',7]})[n]||['appointment',5];
-   return Chapter3.start({checkpoint:{step,round,extended:true,chapter4:n>=7,dialogueMoved:n>=7,arrivalThoughtSeen:true}});
+   if(n===3)await Chapter2.start({checkpoint:{step:'appointment'}});
+   else await Chapter3.start({checkpoint:{step,round,extended:true,chapter4:n>=7,dialogueMoved:n>=7,arrivalThoughtSeen:true}});
+   if(demo==='inbox'){
+    ItemNotice.dismissMail();
+    ComputerScene.open('inbox');
+   }
+   return;
   }
   if(demo==='vitraReport'){GameState.flags.vitraInterviewComplete=true;return ComputerScene.open('report')}
   if(demo==='report'){await visit('medical',4);return ComputerScene.open('report')}

@@ -101,7 +101,7 @@
   last=visible?now:null;
   if(button.hidden===visible)button.hidden=!visible;
   if(visible)HudTour.introduce('help',button,'点问号，查看当前谜题的通关攻略。');
-  button.classList.toggle('puzzle-pulse',visible&&elapsed>=60000&&(id!=='floor'||!!document.querySelector('.floor-hatch[data-guided]')));
+  button.classList.toggle('puzzle-pulse',visible&&elapsed>=60000&&id!=='floor');
  }
  button.onclick=()=>{
   if(!id||id!==current()||!playable(id))return;

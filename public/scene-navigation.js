@@ -72,8 +72,19 @@
   e.preventDefault();e.stopImmediatePropagation();back.click();
  },true);
  // Blank-space return is bounded to the active surface, never to gameplay clicks.
+ // The painted monitor can be wider than the viewport. Only the live paper,
+ // controls and their contents should intercept clicks beside a computer view.
+ const computerBlank=el=>el.closest('#computer-scene')&&
+  !el.closest('.mail-copy,#computer-document,.visit-note,button,#computer-home h1,#game-menu,#inventory-hud');
  let press=null;
- document.addEventListener('pointerdown',e=>{press={x:e.clientX,y:e.clientY}},true);
+ // Record the top layer before the menu's own pointerdown handler can dismiss it.
+ window.addEventListener('pointerdown',e=>{
+  press={x:e.clientX,y:e.clientY,computer:computerBlank(e.target)&&!$('#menu-actions:not([hidden]),#inventory-panel:popover-open')};
+ },true);
+ document.addEventListener('pointermove',e=>{
+  if(press?.computer&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>8)press.computer=false;
+ },true);
+ document.addEventListener('pointercancel',()=>{press=null},true);
  document.addEventListener('click',e=>{
   if(e.target.matches('#pixel-settings[open]')&&e.button===0){
    if(!press||Math.hypot(e.clientX-press.x,e.clientY-press.y)<=8)target().click();
@@ -88,7 +99,8 @@
   if(bag){if(!bag.contains(e.target))InventoryUI.close();return}
   const back=target();if(!back||back.disabled||back.hidden)return;
   let blank=false;
-  if(back.closest('#chapter-three'))blank=e.target.matches('#chapter-three,.c4-reading,.c4-reading-scroll')&&!e.target.closest('article,.terminal-body');
+  if(back.id==='computer-back')blank=press?.computer&&computerBlank(e.target);
+  else if(back.closest('#chapter-three'))blank=e.target.matches('#chapter-three,.c4-reading,.c4-reading-scroll')&&!e.target.closest('article,.terminal-body');
   else if(back.closest('#clinic-map,#save-dialog,.map-room-visit'))blank=e.target===back.closest('dialog');
   else if($('#register-scene:not([hidden])'))blank=!!e.target.closest('#register-scene')&&!e.target.closest('.register-paper');
   else if($('#dispensary:not([hidden])'))return; // 配药柜只能主动返回，空白处不触发退出。

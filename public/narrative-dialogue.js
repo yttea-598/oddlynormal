@@ -81,7 +81,7 @@ window.NarrativeDialogue=(()=>{
  }
  function next(){if(GameClock.paused||opening||box.hidden||!resolveLine)return;if(typing){reveal();return}finishPage()}
  // Keep a completed thought in the same dialogue frame without capturing puzzle input.
- function hold(entry,{repeat=false}={}){
+ function hold(entry,{repeat=false,typeOnce=false}={}){
   if(resolveLine||!entry?.text)return;
   ++visibilityVersion;visibilityAnimation?.cancel();visibilityAnimation=null;
   GameClock.clearTimeout(timer);timer=null;opening=false;typing=false;
@@ -91,13 +91,13 @@ window.NarrativeDialogue=(()=>{
   paintLine();box.querySelector('#conversation-measure').textContent=text;
   more.hidden=true;button.disabled=true;button.setAttribute('aria-label',speaker.textContent+'：'+text);
   if(box.parentNode!==document.body)document.body.append(box);box.hidden=false;
-  if(repeat){
+  if(repeat||typeOnce){
    // Reuse the passive frame so the bag remains operable while the thought repeats.
    function typeThought(){
     if(!box.dataset.passive||box.dataset.entry!==entry.id)return;
     cursor++;paintLine();
     if(cursor===characters.length){
-     cursor=0;timer=GameClock.setTimeout(typeThought,6000);
+     if(repeat){cursor=0;timer=GameClock.setTimeout(typeThought,6000)}
     }else timer=GameClock.setTimeout(typeThought,32);
    }
    cursor=0;typeThought();
