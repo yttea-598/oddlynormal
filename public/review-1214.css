@@ -38,10 +38,6 @@ dialog.map-room-visit[open]{border-radius:0}
 .computer-report-content .record-link{padding:.2em 0}
 .computer-report-content .visit-heading{flex:none}
 .computer-report-content .visit-details{max-height:100%;overflow-y:auto;scrollbar-width:thin;scrollbar-gutter:stable}
-@media(max-width:800px),(max-height:540px){
- #computer-report .computer-report-content:has(.visit-note){height:74dvh}
- .computer-report-content>.visit-note>.visit-body{min-height:12em}
-}
 .port-arrow{position:absolute;width:28%;aspect-ratio:1;z-index:2;background:#fff0cf;clip-path:polygon(0 25%,100% 25%,50% 86%);pointer-events:none}
 .inlet .port-arrow{background:#ffce64}
 .port-N{left:36%;top:-5%;rotate:180deg}

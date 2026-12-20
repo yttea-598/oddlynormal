@@ -82,7 +82,11 @@ window.CabinetScene=(()=>{
 
  function near(){if(!active||leaving||closeup||interior||closingDoors||awaitingReturn||GameClock.paused||StoryPrompt.active)return;if(GameState.flags.cabinetUnlocked){showInterior();return}DialogueJournal.action('查看了柜门上的密码锁。');closeup=true;cabinetLock.classList.remove('glowing');render();detailLock.querySelector('button').focus({preventScroll:true})}
  function move(){ /* Cabinet angles are intentionally fixed to the usable front view. */ }
- back.onclick=()=>{if(StoryPrompt.active||NarrativeDialogue.active||window.CabinetPuzzle?.busy)return;if(interior)closeDoors();else close()};
+ back.onclick=()=>{if(StoryPrompt.active||NarrativeDialogue.active||window.CabinetPuzzle?.busy)return;if(interior)closeDoors();
+  else if(closeup){
+   if(busy.some(Boolean))return;
+   clearWheel();closeup=false;render();hotspot.focus({preventScroll:true});
+  }else close()};
  document.addEventListener('keydown',e=>{if(!active||UI.modal.open||window.InventoryUI?.readerActive||StoryPrompt.active||NarrativeDialogue.active||GameClock.paused)return;if(e.key==='Escape'){e.preventDefault();back.click()}});
  window.addEventListener('game:pause',event=>{if(event.detail.paused)clearWheel()});
  refresh();

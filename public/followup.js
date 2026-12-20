@@ -38,7 +38,7 @@ window.SceneTask=(()=>{
 })();
 window.ItemNotice=(()=>{
  const el=document.createElement('div');el.id='item-notice';el.hidden=true;el.setAttribute('role','status');document.querySelector('#inventory-hud').append(el);let timer;
- function show(text){GameClock.clearTimeout(timer);el.dataset.mail=String(text.includes('新邮件'));el.onclick=el.dataset.mail==='true'?()=>document.getElementById('clinic-mail').click():null;el.textContent=text;el.hidden=false;SceneMotion.enter(el);timer=GameClock.setTimeout(()=>SceneMotion.change(el,()=>el.hidden=true),3300)}
+ function show(text){window.DialogueJournal?.notice(text);GameClock.clearTimeout(timer);el.dataset.mail=String(text.includes('新邮件'));el.onclick=el.dataset.mail==='true'?()=>document.getElementById('clinic-mail').click():null;el.textContent=text;el.hidden=false;SceneMotion.enter(el);timer=GameClock.setTimeout(()=>SceneMotion.change(el,()=>el.hidden=true),3300)}
  window.addEventListener('inventory:added',({detail:item})=>{
   // The old analyzer report is announced once, on returning to the clinic before Nox.
   if(GameState.restoring||item.id==='third-old-report')return;

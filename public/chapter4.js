@@ -62,7 +62,12 @@ window.Chapter4=(()=>{
   }
   return spread;
  }
- function collect(state,key){state.evidence||=[];if(!state.evidence.includes(key))state.evidence.push(key);restoreItems(state)}
+ function collect(state,...keys){
+  const fresh=keys.filter(key=>!state.evidence.includes(key));
+  if(!fresh.length)return false;
+  state.evidence.push(...fresh);restoreItems(state);
+  return true;
+ }
  const bottleArt='chapter2-art/zero-sample.png?v=desk-vial-1212';
  function labelSymbols(){return [2,3,9].map(n=>RegisterScene.symbolMarkup(MedicineRegisterData.rows[n-1])).join('')}
  function sampleCard(){
@@ -336,11 +341,12 @@ window.Chapter4=(()=>{
     state.acknowledgedMail=s;save();continueStory();
    });
   }
-  function keep(key,next){collect(state,key);to(next)}
-  function pageTurn(key,next,label){
-   const turn=button(label,()=>keep(key,next));
-   OldAnalyzerUI.readPaper(root,sheet(key),[],turn);
+  // One cue per pickup, even for a two-page file. Restoring a scene only rebuilds inventory.
+  function pickup(added,next){
+   if(added&&!GameState.restoring)HorrorScore.cue('clue');
+   to(next);
   }
+  function keep(next,...keys){pickup(collect(state,...keys),next)}
   const clinic=['arrivalThought','personnel','visitsComplete','doseReport','tomorrow','returnAppointment','lastAppointment','endVitra','vitraCard','endNox','noxCard','career','careerMail','resign','inherit','investigation','revoked','final'].includes(s);bg(clinic?null:art);ClinicMap.hide();
   if(['case','experiment','samplePickup','returnAppointment','lastAppointment','careerMail','investigation'].includes(s))ClinicMap.show({current:clinic?'clinic':'basement',discovered:{clinic:true,gallery:true,lab:true,basement:true},stairs:true});
   if(['returnAppointment','lastAppointment','careerMail','investigation'].includes(s))RoomExplore.clinic(root);
@@ -356,10 +362,10 @@ window.Chapter4=(()=>{
     a.idle(5000,()=>hint(report?'翻开桌上的「000」病历本，查看实验报告。':'点击桌上标注“000”的旧病历。'));
     break;
    }
-   case 'earlyPage':pageTurn('zero','sample','下一页');break;
+   case 'earlyPage':OldAnalyzerUI.readPaper(root,sheet('zero'),[],button('下一页',()=>keep('sample','zero','later')));break;
    case 'caseLater':to('sample');break; // Checkpoints saved while the second page was open.
    case 'sample':{
-    for(const key of ['zero','later'])if(!state.evidence.includes(key))collect(state,key);
+    collect(state,'zero','later');
     const turn=document.createElement('button');
     turn.type='button';turn.textContent='上一页';turn.dataset.direction='previous';
     const reader=OldAnalyzerUI.readPaper(root,sheet('later'),[],turn);
@@ -379,7 +385,10 @@ window.Chapter4=(()=>{
     point('查看桌上的历史留样','sample',()=>to('sampleDetail'));
     RoomExplore.basement(root);
     a.idle(5000,()=>hint('查看病历旁横放的旧药瓶。'));break;
-   case 'sampleDetail':showPage(sampleCard(),button('收起',()=>{state.sampleCollected=true;to('tests')}));break;
+   case 'sampleDetail':showPage(sampleCard(),button('收起',()=>{
+    const fresh=!state.sampleCollected;
+    state.sampleCollected=true;pickup(fresh,'tests');
+   }));break;
    case 'tests':{
     const tests=[['old','旧药剂分析仪','testOld'],['modern','新药剂分析仪','testNew']];
     const controls=tests.map(([key,title,next])=>button(title+(state.zeroTests.includes(key)?' · 已检测':''),()=>to(next)));
@@ -391,7 +400,7 @@ window.Chapter4=(()=>{
     const pending=showPage(analysisPanel(key));
     later(2500,()=>{HorrorScore.cue('clue');pending.remove();showPage(sheet(key),button('收起',()=>{
      if(!state.zeroTests.includes(key))state.zeroTests.push(key);
-     keep(key,'tests');
+     keep('tests',key);
     }))});break;
    }
    case 'discrepancy':{
@@ -408,16 +417,16 @@ window.Chapter4=(()=>{
     speak([['player','（他们现在让我使用特别有效的新方案，原来就是为了把这种方法用在更多怪物身上，消除他们的能力。）'],['player','（这里好像还有一些资料……）']],'experimentFile');break;
    }
    case 'experimentFile':{
-    const turn=button('下一页：零号信息采集表',()=>keep('experiment','identityForm'));
+    const turn=button('下一页：零号信息采集表',()=>keep('identityForm','experiment'));
     dossier(root,sheet('experiment'),turn);break;
    }
    case 'identityForm':{
     const form=paper('<h1>000 号信息采集表</h1><dl class="c4-fields"><dt>姓名</dt><dd><span class="c4-redacted" aria-label="已涂黑">██████</span></dd><dt>编号</dt><dd>000</dd><dt>附件</dt><dd>身份转换记录、封存照片</dd></dl>');
-    const turn=button('查看身份转换记录',()=>to('identity'));dossier(root,form,turn);
+    const turn=button('查看身份转换记录',()=>keep('identity','identity'));dossier(root,form,turn);
     a.idle(10000,()=>hint('这里还有一份身份转换资料，也许可以解释 000 号的去向。'));break;
    }
    case 'identity':
-    collect(state,'experiment');keep('identity','badge');break;
+    collect(state,'experiment','identity');to('badge');break;
    case 'badge':{
     if(state.badgeChecked){to('recognition');break}
     dossier(root,sheet('identity'));
@@ -514,7 +523,7 @@ window.Chapter4=(()=>{
     const lens=terminalView(root,'desktop',true);
     lens.removeAttribute('aria-hidden');
     const box=document.createElement('div');box.className='c4-terminal-desktop';
-    const folder=button('000 档案',()=>to('faces'),'c4-folder');
+    const folder=button('000 档案',()=>keep('faces','staff'),'c4-folder');
     folder.innerHTML='<img src="assets/records-folder.svg" alt="">000 档案';
     box.append(folder);lens.append(box);break;
    }

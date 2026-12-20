@@ -22,6 +22,12 @@ async function encode(){
   const target=file.slice(0,-4)+'.webp'
   fs.writeFileSync(path.join(dest,target),data)
   table[key]={source:digest(buf),file:target,sha256:digest(data)}
+  if(file==='ledger.png'){
+   // Small paper labels never display the register's lettering or full image.
+   const paper=await sharp(buf).resize({width:640,withoutEnlargement:true}).webp({quality:84,effort:5}).toBuffer()
+   fs.writeFileSync(path.join(dest,'ledger-paper.webp'),paper)
+   table[key].paper=digest(paper)
+  }
   console.log(file,buf.length,data.length)
  }
  fs.writeFileSync(path.join(dest,'images.json'),JSON.stringify(table,null,2)+'\n')

@@ -73,10 +73,20 @@
 .journal-desk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:blur(.6px)}
 .journal-spread{
  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
- width:min(100cqw,182cqh);aspect-ratio:1672/941;container-type:size;
+ width:100cqw;aspect-ratio:1672/941;container-type:size;
  user-select:none;isolation:isolate;color:#594136
 }
-.journal-spread .title-landscape{mask-image:linear-gradient(transparent,black 1.55%,black 97.6%,transparent)}
+/* The instant menu and restored menu both use this spread. Keep real artwork
+   at the outer pixels; the extra wood is only needed above/below on tall screens. */
+.journal-spread .title-landscape{mask-image:none;image-rendering:auto}
+@media(min-aspect-ratio:1672/941){
+ .journal-world .journal-spread{height:100cqh}
+ .journal-world .journal-desk{display:none}
+ .journal-spread .title-landscape{object-fit:fill}
+}
+@media(max-aspect-ratio:1671/941){
+ .journal-spread .title-landscape{mask-image:linear-gradient(transparent,black 1.2%,black 98.8%,transparent)}
+}
 .journal-world:not(.art-ready) .journal-spread{visibility:hidden}
 .journal-identity,.journal-seal,#title-screen .journal-menu{position:absolute;mix-blend-mode:multiply}
 .journal-identity{width:25%;left:58.45%;top:14.9%;color:#833a31;pointer-events:none}
@@ -84,8 +94,8 @@
 .journal-identity img{display:block;width:100%;aspect-ratio:700/238;filter:url(#journal-ink)}
 #title-screen .journal-latin{
  display:flex;align-items:center;justify-content:center;gap:1.04cqw;
- margin-top:1.2cqh;font:600 .94cqw/1.1 Georgia,"Times New Roman",serif!important;
- letter-spacing:.33em;text-transform:none;text-indent:.37em
+ margin-top:1.2cqh;font:normal 1.38cqw/1.15 IPix,BookMenu,monospace!important;
+ letter-spacing:.13em;text-transform:none;text-indent:.13em
 }
 .journal-latin i{width:2.65cqw;height:1px;background:currentColor;position:relative}
 .journal-latin i::before{content:'';position:absolute;width:.38cqw;aspect-ratio:1;left:0;top:50%;transform:translateY(-50%) rotate(45deg);background:currentColor}

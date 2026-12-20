@@ -23,7 +23,7 @@ def ranges(codes):
   if pairs and pairs[-1][1]+1==c:pairs[-1][1]=c
   else:pairs.append([c,c])
  return ','.join('U+%X'%a if a==b else 'U+%X-%X'%(a,b) for a,b in pairs)
-writeFont('menu.woff2',set(map(ord,'开始游戏继续游戏读取存档结局回顾设置历史回顾载入中…')))
+writeFont('menu.woff2',set(map(ord,'开始游戏继续游戏读取存档结局回顾设置历史回顾载入中…oddlynormal')))
 normal=writeFont('common.woff2',common)
 assert orig.issubset(normal)
 rest=writeFont('extra.woff2',full-normal)

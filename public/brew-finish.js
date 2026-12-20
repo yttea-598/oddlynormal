@@ -2,18 +2,24 @@
 window.BrewFinish=(()=>{
  function runClock(update,interrupt){
   const events=new AbortController(),listener={signal:events.signal};
-  let last=performance.now(),focused=document.hasFocus(),id,stopped=false;
-  const resetTime=()=>{last=performance.now();interrupt()};
+  let last,focused=document.hasFocus(),id,stopped=false;
+  const active=()=>focused&&!document.hidden&&!GameClock.paused&&!stopped;
+  function resetTime(){
+   cancelAnimationFrame(id);
+   last=performance.now();
+   if(active())id=requestAnimationFrame(tick);
+   else interrupt();
+  }
   window.addEventListener('blur',()=>{focused=false;resetTime()},listener);
-  window.addEventListener('focus',()=>{focused=true;last=performance.now()},listener);
+  window.addEventListener('focus',()=>{focused=true;resetTime()},listener);
   window.addEventListener('game:pause',resetTime,listener);
   document.addEventListener('visibilitychange',resetTime,listener);
   function tick(now){
    const dt=Math.max(0,Math.min(.08,(now-last)/1000));last=now;
-   if(focused&&!document.hidden&&!GameClock.paused&&dt)update(dt);
-   if(!stopped)id=requestAnimationFrame(tick);
+   if(active()&&dt)update(dt);
+   if(active())id=requestAnimationFrame(tick);
   }
-  id=requestAnimationFrame(tick);
+  resetTime();
   return {listener,stop(){stopped=true;cancelAnimationFrame(id);events.abort()}};
  }
  function filter({body,round,say,done,saved}){
@@ -50,10 +56,13 @@ window.BrewFinish=(()=>{
   }
   function ready(){s=good=t=restLeft=0;nextRest=.7;tracking=false;pointer=null;board.removeAttribute('data-flow');circle()}
   function accuracy(){return (100*good/length).toFixed(1)+'%'}
+  let latestPointer=null;
   function point(e){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());x=p.x;y=p.y}
   function onTarget(){return Math.hypot(x-rodX(),y-rodY())<=r}
   function tick(dt){
    if(!tracking||complete)return;
+   // Coalesce high-frequency pointer samples before reading the SVG transform.
+   if(latestPointer){point(latestPointer);latestPointer=null}
    // Never charge more than one 24 fps frame for a stale pointer after a slow repaint.
    dt=Math.min(dt,1/24);t+=dt;
    if(rest&&t>=nextRest){restLeft=rest;nextRest=t+.75+Math.random()*.45}
@@ -74,13 +83,13 @@ window.BrewFinish=(()=>{
   }
   svg.onpointerdown=e=>{
    if(complete||pointer!==null||e.button!==0||GameClock.paused)return;
-   point(e);if(!tracking&&!onTarget())return;
+   latestPointer=null;point(e);if(!tracking&&!onTarget())return;
    tracking=true;pointer=e.pointerId;svg.setPointerCapture(pointer);e.preventDefault();
   };
-  svg.onpointermove=e=>{if(e.pointerId===pointer)point(e)};
+  svg.onpointermove=e=>{if(e.pointerId===pointer)latestPointer=e};
   svg.onpointerup=svg.onpointercancel=svg.onlostpointercapture=e=>{if(e.pointerId===pointer)pointer=null};
   function reset(){if(complete)return;successes=0;ready();collected();score.textContent='—';say('按住绿色圆圈，沿玻璃棒跟随。整次达到 '+threshold*100+'% 即可。')}
-  const clock=runClock(tick,()=>{pointer=null});ready();
+  const clock=runClock(tick,()=>{pointer=latestPointer=null});ready();
   if(saved?.tracking||saved?.s>0){({s,good,t,restLeft,nextRest}=saved);circle()}
   collected();score.textContent=s?(100*good/s).toFixed(1)+'%':'—';say('按住绿色圆圈，沿玻璃棒跟随。整次达到 '+threshold*100+'% 即可。');
   return {stop:clock.stop,reset,skip(){if(!complete){complete=true;done()}},retry(){
@@ -92,7 +101,9 @@ window.BrewFinish=(()=>{
  function confirmStrike(target,mechanism,step){
   ClinicAudio.craftCue(step);
   if(!target.isConnected)return;
-  GameClock.animate(target,[{boxShadow:'inset 0 0 0 3px #fff2b7',backgroundColor:'#bbe89a'},{boxShadow:'inset 0 0 0 0 #fff2b700'}],{duration:230,easing:'ease-out'});
+  const glow={boxShadow:'inset 0 0 0 3px #fff2b7',backgroundColor:step?'var(--seal-success)':'#bbe89a'};
+  const frames=step?[glow,{...glow,offset:.5}]:[glow];
+  GameClock.animate(target,[...frames,{boxShadow:'inset 0 0 0 0 #fff2b700'}],{duration:step?340:230,easing:'ease-out'});
   if(quietMotion.matches)return;
   GameClock.animate(mechanism,[{translate:'0 0'},{translate:'0 2px'},{translate:'0 -1px'},{translate:'0 0'}],{duration:145});
   if(step){
@@ -133,7 +144,8 @@ window.BrewFinish=(()=>{
    const mark=document.createElement('b');mark.className='seal-note';mark.dataset.type=note.type;
    mark.textContent=note.type==='d'?note.pair.map(keyName).join(' + '):keyName(note.pair[0]);
    if(note.type==='h'||note.type==='c'){
-    const tail=document.createElement('i');tail.className='seal-sustain';tail.style.width=(travel*(note.type==='h'?.65:.72))+'%';belt.append(tail);note.tail=tail;
+    const tail=document.createElement('i');tail.className='seal-sustain';tail.style.width=(travel*(note.type==='h'?.65:.72))+'%';note.fill=document.createElement('i');tail.append(note.fill);
+    belt.append(tail);note.tail=tail;
     if(note.type==='c'){const second=document.createElement('b');second.className='seal-note';second.textContent='→ '+keyName(note.pair[1]);note.second=second;belt.append(second)}
    }
    belt.append(mark);note.mark=mark;
@@ -172,14 +184,20 @@ window.BrewFinish=(()=>{
    }
   }
   function reset(message='跟随指令，在绿色区域内按下对应键。'){
-   if(finished)return;index=0;time=0;pressedAt=null;held.clear();paintKeys();say(message);paint();syncMotion()
+   if(finished)return;
+   zone.classList.remove('sustaining','sealed');
+   for(const animation of zone.getAnimations())animation.cancel();
+   for(const note of notes)if(note.fill)note.fill.style.transform='scaleX(0)';
+   index=0;time=0;pressedAt=null;held.clear();paintKeys();say(message);paint();syncMotion()
   }
   function fail(){reset('瓶塞滑开了。跟随新一遍指令，再试一次。')}
   function seatCork(){
+   zone.classList.remove('sustaining');zone.classList.add('sealed');
    finished=true;index=notes.length;held.clear();paintKeys();paint();syncMotion();
    say('瓶塞已压紧。');
   }
   function hit(){
+   zone.classList.remove('sustaining');
    index++;pressedAt=null;confirmStrike(zone,press,index);
    if(index===notes.length){seatCork();HorrorScore.cue('sealed')}
    else {paint();say('瓶塞压入了一点。')}
@@ -190,10 +208,17 @@ window.BrewFinish=(()=>{
     if(holdRemaining<=0){clock.stop();done()}
     return;
    }
-   time+=dt;
+   // Read the same timeline that moves the notes. Only seek after a stall
+   // long enough to lose a playable frame, never to correct normal RAF jitter.
    const shown=motion.currentTime/1000;
-   if(Math.abs(shown-time)>.045)syncMotion();
+   if(shown>=time&&shown-time<=.08)time=shown;
+   else {time+=dt;syncMotion()}
    const n=notes[index];
+   if(n.fill&&pressedAt!==null){
+    // Elapsed hold time, not the distance of the head from the marker.
+    const end=n.type==='h'?pressedAt+.65:n.at+.72;
+    n.fill.style.transform='scaleX('+Math.min(1,(time-pressedAt)/(end-pressedAt))+')';
+   }
    if(n.type==='h'&&pressedAt!==null&&time-pressedAt>=.65){hit();return}
    let deadline=n.at+tolerance;
    if(pressedAt!==null){
@@ -215,6 +240,7 @@ window.BrewFinish=(()=>{
    else if(n.type==='d'){if(pressedAt===null)pressedAt=time;else if(time-pressedAt<=.18&&n.pair.every(k=>held.has(k)))hit();else fail()}
    else if(n.type==='c'&&key===n.pair[0]&&pressedAt===null)pressedAt=time;
    else {fail();return}
+   if(n.tail&&pressedAt!==null)zone.classList.add('sustaining');
    paint();
   }
   function up(key){
@@ -291,9 +317,8 @@ window.BrewFinish=(()=>{
   const reference=station.firstChild,tray=station.children[1],pages=station.lastChild;
   const ref=ticket(target,'div',patient),bottle=bottleView(config.bottle);
   reference.append(ref);station.append(bottle);body.prepend(station);
-  const roundCount=Math.round(4*2**(4*(round-1)/7));
-  let count=roundCount;
-  let finished=false,order,first=0,capacity=0;
+  const count=8*round;
+  let finished=false,order,first=0,capacity=0,columns=2;
   // Mix eight symbols with direction and number variants. The first entry
   // alone matches all fields. Keep partial pages aligned to full rows.
   function candidate(i){
@@ -307,6 +332,12 @@ window.BrewFinish=(()=>{
   }
   function page(index){
    first=Math.floor(Math.max(0,Math.min(index,count-1))/capacity)*capacity;
+   const visible=Math.min(capacity,count-first);
+   const cols=visible===8?2:columns;
+   tray.style.setProperty('--rows',visible/cols);
+   tray.style.setProperty('--side-cols',cols/2);
+   tray.classList.toggle('paired-tags',cols===2&&visible===8);
+   tray.classList.toggle('dense-tags',cols===8);
    pages.hidden=capacity>=count;
    pages.firstChild.disabled=first===0;pages.lastChild.disabled=first+capacity>=count;
    pages.querySelector('output').textContent=(1+first/capacity)+' / '+Math.ceil(count/capacity);
@@ -318,11 +349,11 @@ window.BrewFinish=(()=>{
   function layout(){
    if(finished)return;
    const {width,height}=station.getBoundingClientRect();
-   const columns=width>=580?4:2;
-   const max=columns===4&&height>=360?32:columns===4&&height>=205?16:8;
+   // Eight more tickets per round, split equally across the two sides. Keep
+   // the text legible on small screens by paging in complete groups of eight.
+   columns=count>32&&width>=840&&height>=390?8:width>=580?4:2;
+   const max=columns===8?64:columns===4&&height>=360?32:columns===4&&height>=205?16:8;
    capacity=Math.min(count,max);
-   tray.style.setProperty('--rows',Math.ceil(capacity/columns));
-   tray.style.setProperty('--side-cols',columns/2);
    page(first);
   }
   pages.firstChild.onclick=()=>page(first-capacity);
@@ -345,11 +376,10 @@ window.BrewFinish=(()=>{
   }
   function reset(restore){
    if(finished)return;
-   // Preserve a saved tray even when the difficulty curve has changed.
+   // Reshuffle legacy trays whose size no longer matches the round.
    const size=restore?.order?.length;
-   const keep=Array.isArray(restore?.order)&&size>=4&&size<=64&&
+   const keep=Array.isArray(restore?.order)&&size===count&&
     new Set(restore.order).size===size&&restore.order.every(i=>Number.isInteger(i)&&i>=0&&i<size);
-   count=keep?size:roundCount;
    order=keep?restore.order.slice():shuffle(Array.from({length:count},(_,i)=>i));
    first=keep&&Number.isInteger(restore.first)?restore.first:0;
    tray.replaceChildren();

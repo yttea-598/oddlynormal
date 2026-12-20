@@ -40,6 +40,8 @@ npx wrangler@4 deploy --keep-vars
 - Wrangler 会自动生成并发布 `dist/`。只改源码，避免直接修改生成目录。
 - `tools/web-media/` 里的 WebP 与原始 PNG 尺寸一致，采用有损编码，透明通道无损。原图、原始字体与音频随源码保存。更新 PNG 后，构建会核对校验值，缺少匹配版本就用新原图。
 - 可选维护步骤。安装 sharp 后运行 `node tools/encode-web.cjs` 更新 WebP。安装 fonttools 和 brotli 后运行 `python3 tools/pack-font.py` 更新网页字体。重新构建并测试，再提交对应文件。
+- 网页主菜单只加载书页、题字和网站图标。安装 sharp 后运行 `node tools/encode-entry.cjs` 可从原画更新同尺寸 AVIF 封面和小图标。旧浏览器仍可使用 WebP 封面和普通脚本、样式。首次点击菜单时才下载压缩后的游戏程序，读档和回放直接进入原流程。
+- 在本机启动 `dist/` 静态服务后，安装 Playwright 并运行 `node tools/check-startup.cjs http://127.0.0.1:4173/` 可检查首次加载体积、菜单、存档和四章入口。测试使用独立的 Chrome 配置。
 - 对比首屏时用同样的网络和空缓存分别测试书页可点击、首段动画出现的时间。测试旧存档请用独立的浏览器配置。
 
 个人游戏存档保存在浏览器内。换设备前在「存档与读取」导出文件，另一台设备在「读取存档」导入。导入会覆盖目标浏览器中的现有进度，请先备份。

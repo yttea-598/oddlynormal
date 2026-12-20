@@ -27,7 +27,6 @@ html[data-art] body #dispensary .bench-body button:not(.pipe-cell,.dose-apparatu
 }
 html[data-art] body #dispensary .bench-body button:is(.accent,.start-work,[data-act=take]){color:#fff4d4!important;background:#a43f2e!important;border-color:#6f3023!important;box-shadow:inset 0 -3px #843021,0 2px 0 #502b1866!important}
 html[data-art] body #dispensary .bench-body button:enabled:not(.pipe-cell,.dose-apparatus,.specimen-tag,[data-act=pick]):hover{background:#ffdf99!important;color:#70371d!important;translate:0 -2px}
-html[data-art] body #dispensary .bench-body button.craft-help{position:absolute!important;inset:2.05dvh auto auto 83.7vw!important;display:grid;place-items:center;padding:0!important;width:calc(3.2 * var(--u))!important;height:calc(3.2 * var(--u))!important;border-radius:100%!important;font-size:calc(1.55 * var(--u))!important}
 #dispensary .bench-status{position:absolute;inset:auto auto 2.15% 36.7%;display:flex;justify-content:center;align-items:center;min-height:0;height:5.4%;width:61.7%;text-align:center;margin:0;padding:.16em .6em;color:#fff6df;background:none;border:0;font-size:max(12px,calc(1.15 * var(--u)));line-height:1.25;text-shadow:0 1px 2px #70331d,0 1px 5px #783420;overflow:visible}
 #dispensary .bench-status:empty{display:none}
 #dispensary .bench-layout .patient-order-note{
@@ -103,7 +102,6 @@ html[data-art] body #dispensary .bench-body button.craft-help{position:absolute!
  position:absolute!important;inset:80.6% auto auto 53.7%!important;display:flex;align-items:center;justify-content:center;gap:1.1vw;flex-direction:row;
  height:11%;width:36%;padding:0;margin:0;overflow:visible;container-type:normal
 }
-html[data-art] body #dispensary .bench-body .process-actions button.craft-help{position:fixed!important}
 #dispensary .bench-body.process-body>.pipe-grid{position:absolute;top:12%;left:67.35%;translate:-50% 0;display:grid;
  width:min(56vw,65.5dvh)!important;height:auto!important;max-height:none;max-width:none;aspect-ratio:1;gap:0!important;
  background:#e4b076 url('seaside/ledger.png') 50% 68%/220% 197% no-repeat!important;margin:0!important;padding:.4vw!important;

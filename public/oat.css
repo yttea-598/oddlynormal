@@ -51,12 +51,11 @@ body #printer-output{top:87.7%;left:71.2%;width:9.42%;height:8.2%}
 #dispensary .bench-panel .pipe-grid .device .device-icon img:is([src$="oat-filter.svg"],[src$="oat-heater.svg"]){filter:saturate(.78);opacity:1}
 #craft-tutorial .tutorial-demo svg{shape-rendering:geometricPrecision}
 @media(max-aspect-ratio:6/5){
- html[data-art] body #dispensary .bench-body button.craft-help{left:auto!important;right:calc(2 * var(--hud-size) + 5vw)!important;width:clamp(26px,4vw,36px)!important;height:clamp(26px,4vw,36px)!important;font-size:15px!important}
  #dispensary .bench-panel>header{left:42%}
  #dispensary .bench-panel>header h1{font-size:clamp(13px,1.9vw,19px)}
  #dispensary .bench-panel .bench-body.stock-body>nav{left:auto;width:auto;right:calc(2 * var(--hud-size) + 5.8vw + clamp(26px,4vw,36px));gap:.65vw}
  #dispensary .bench-panel .stock-body .stock-count{margin:0 .4em 0 0;font-size:clamp(10px,1.35vw,15px)}
- html[data-art] body #dispensary .bench-body.stock-body>nav button:not(.craft-help,.pipe-cell,.specimen-tag,[data-act=pick]){padding:.5em .56em!important}
+ html[data-art] body #dispensary .bench-body.stock-body>nav button:not(.pipe-cell,.specimen-tag,[data-act=pick]){padding:.5em .56em!important}
 }
 /* 招牌留在天空，避开新诊所外墙向左伸出的药瓶吊牌。 */
 .title-world .title-art .title-identity{left:8.4%;width:30%;top:max(17%,calc(50% - 31dvh))}

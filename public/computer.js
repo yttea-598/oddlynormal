@@ -1,15 +1,14 @@
 // 电脑场景只切换屏幕内容；外部房间与显示器始终使用同一张邮件底图。
 window.ComputerScene=(()=>{
- let active=false,closing=false,view='mail',previousFocus=null,scrollPosition=0;
+ let visitedReport=false,active=false,closing=false,view='mail',previousFocus=null,scrollPosition=0;
  const layer=document.createElement('section');layer.id='computer-scene';layer.hidden=true;layer.setAttribute('aria-label','诊所电脑');
  layer.innerHTML=`<div class="computer-frame"><img loading="lazy" class="computer-base" src="assets/computer-lock-000.png" alt="诊所电脑邮件界面" draggable="false">
  <div id="computer-mail-text">
- <div class="mail-sidebar"><h2>能力调适诊所</h2><span class="side-inbox">收件箱</span><span class="side-important">重要</span><span class="side-sent">已发送</span><span class="side-draft">草稿</span><span class="side-trash">回收站</span></div>
  <div class="mail-copy"><header class="mail-heading"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M2 2h28v20H2zM2 3l14 11L30 3M2 22l9-9m19 9-9-9"/></svg><h2>工作流程与现行调适标准的通知</h2></header><div class="mail-meta"><div><span>发件人：</span>医疗管理部门</div><div><span>主题：</span>关于工作流程与现行调适标准</div></div><div class="mail-letter"><p>欢迎加入能力调适诊所。</p><p>请在<strong class="hint-emphasis">首次接诊前</strong>阅读随信附上的工作说明。</p><p>每次配药都会<strong>自动留样</strong>，留样储存在<strong>药剂分析仪</strong>中。</p></div><button id="mail-attachment" class="computer-hotspot" aria-label="阅读附件：工作说明" aria-describedby="attachment-hint"><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M4 1h10l6 6v20H4zM14 1v7h6M8 13h8M8 18h8M8 22h5"/></svg><span class="attachment-label">现行调适指南.pdf（3.2 MB）</span><span class="attachment-open" aria-hidden="true">↗</span></button><span id="attachment-hint"><strong class="hint-emphasis">点击附件</strong>，阅读工作说明</span></div>
- </div><div id="computer-home" hidden><h1>能力调适诊所</h1><div class="desktop-apps"><button id="desktop-mail"><img loading="lazy" class="desktop-folder-icon" src="assets/mail-folder.svg" alt="">邮件</button></div></div>
  <div id="computer-document" hidden><header class="document-bar"><img loading="lazy" src="assets/guide-icon.svg" alt=""><h1>工作说明</h1></header><article class="guide-copy" id="work-guide" tabindex="0" aria-label="工作说明，可上下滚动阅读">
 ${WorkGuide.html}</article></div>
  <button id="mail-close" class="computer-hotspot" aria-label="关闭邮件，返回电脑主页"></button>
+ </div><div id="computer-home" hidden><h1>能力调适诊所</h1><div class="desktop-apps"><button id="desktop-mail"><img loading="lazy" class="desktop-folder-icon" src="assets/mail-folder.svg" alt="">邮件</button></div></div>
  <button id="computer-back" data-scene-back aria-label="离开电脑，返回诊疗室">‹ 返回</button>
  </div></section>`;
  document.body.append(layer);
@@ -29,11 +28,11 @@ ${WorkGuide.html}</article></div>
   const memory=document.createElement('section');memory.className='c4-mail-memory';
   memory.setAttribute('aria-label','回忆中的诊所邮箱');
   const frame=document.createElement('div');frame.className='computer-frame';
-  const sidebar=$('.mail-sidebar').cloneNode(true),copy=$('.mail-copy').cloneNode(true);
+  const copy=$('.mail-copy').cloneNode(true);
   copy.querySelector('.mail-controls').remove();copy.hidden=false;copy.querySelector('#mail-attachment').remove();copy.querySelector('#attachment-hint').remove();
   renderMail(letter,copy);
   copy.querySelector('.mail-letter').tabIndex=0;
-  const screen=document.createElement('div');screen.className='memory-mail';screen.append(sidebar,copy);
+  const screen=document.createElement('div');screen.className='memory-mail';screen.append(copy);
   frame.append($('.computer-base').cloneNode(false),screen);memory.append(frame);
   return memory;
  }
@@ -63,15 +62,19 @@ ${WorkGuide.html}</article></div>
   }
   list.firstElementChild.focus({preventScroll:true});
  }
- function up(){
-  if(view==='guide')setView('mail');
-  else if(['letter','mail','third-mail'].includes(view))showInbox();
-  else if(view==='inbox')setView('home');
-  else close();
- }
  function updateMailGuidance(){const needed=view==='mail'&&!GameState.flags.workGuideRead;$('#mail-attachment').classList.toggle('needs-reading',needed);$('#attachment-hint').hidden=!needed}
  function setView(next){if(!active||closing||StoryPrompt.active||GameClock.paused)return;applyView(next)}
+ function back(){
+  if(!active||closing||GameClock.paused||StoryPrompt.active)return;
+  if(view==='report'&&report.querySelector('.computer-report-content').backToList?.())return;
+  if(view==='guide')return setView('mail');
+  if(['mail','third-mail','letter'].includes(view))return showInbox();
+  if(['inbox','report'].includes(view))return setView('home');
+  close();
+ }
  function applyView(next){
+  if(next==='report')visitedReport=true;
+  $('#computer-back').setAttribute('aria-label',next==='home'?'离开电脑，返回诊疗室':'返回上一级');
   if(view==='guide'&&next!=='guide')leaveGuide();
   view=next;
   inbox.hidden=view!=='inbox';
@@ -144,7 +147,7 @@ ${WorkGuide.html}</article></div>
   if(!active||closing||StoryPrompt.active||GameClock.paused)return;
   closing=true;layer.inert=true;
   if(view==='guide')leaveGuide();
-  const wasLetter=view==='letter',wasReport=view==='report';
+  const wasLetter=view==='letter',wasReport=visitedReport;visitedReport=false;
   if(!wasLetter)DialogueJournal.action('离开了诊所电脑。');
   ReadingHint.stop('computer');
   const leave=()=>{
@@ -165,11 +168,16 @@ ${WorkGuide.html}</article></div>
   }
   SceneMotion.exit(layer,leave);
  }
- $('#mail-attachment').onclick=()=>setView('guide');$('#mail-close').onclick=up;$('#desktop-mail').onclick=showInbox;$('#computer-back').onclick=close;
+ $('#mail-attachment').onclick=()=>setView('guide');$('#mail-close').onclick=back;$('#desktop-mail').onclick=showInbox;$('#computer-back').onclick=back;
  // 仅电脑外部房间背景退出；屏幕、显示器边框及底座不会误触返回。
  const frame=layer.querySelector('.computer-frame');let press=null;
- frame.addEventListener('pointerdown',e=>press=[e.clientX,e.clientY]);
- frame.addEventListener('click',e=>{if(e.target.closest('button,article,#computer-home'))return;if(press&&Math.hypot(e.clientX-press[0],e.clientY-press[1])>8)return;const r=frame.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;if(x<.095||x>.89||y<.008)close()});
+ layer.addEventListener('pointerdown',e=>press=[e.clientX,e.clientY]);
+ layer.addEventListener('click',e=>{
+  if(e.target.closest('button,article,#computer-home'))return;
+  if(press&&Math.hypot(e.clientX-press[0],e.clientY-press[1])>8)return;
+  const r=frame.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+  if(e.target===layer||x<.095||x>.89||y<.008)back();
+ });
  function checkRead(){if(readingArchive)return;
   if(!active||view!=='guide'||GameClock.paused||!guide.clientHeight)return;
   const atEnd=guide.scrollHeight-guide.scrollTop-guide.clientHeight<=2;
@@ -181,6 +189,6 @@ ${WorkGuide.html}</article></div>
  }
  window.addEventListener('work-guide-read',()=>{updateMailGuidance();if(active)ReadingHint.arm('computer',layer)});
  window.addEventListener('game:pause',checkRead);guide.addEventListener('scroll',checkRead,{passive:true});new ResizeObserver(checkRead).observe(guide);
- document.addEventListener('keydown',e=>{if(!active||StoryPrompt.active||GameClock.paused)return;if(e.key==='Escape'){e.preventDefault();up()}});
+ document.addEventListener('keydown',e=>{if(!active||StoryPrompt.active||GameClock.paused)return;if(e.key==='Escape'){e.preventDefault();back()}});
  return {open,browse:(view='home')=>open(view,true),get readingArchive(){return readingArchive},openLetter,close,setView,mailMemory,get active(){return active},get view(){return view}};
 })();

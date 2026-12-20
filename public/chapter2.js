@@ -180,7 +180,7 @@ window.Chapter2=(()=>{
    const b=btn('','gallery-frame',()=>{if(suppressClick)return;if(state.step==='entrance')return viewPainting(picture);if(state.step==='frames')examine(i)});
    b.draggable=state.step==='frames';b.setAttribute('aria-label','查看画框「'+paintingNames[picture]+'」');b.dataset.slot=i;
    const img=new Image();img.src=art[picture];img.alt=paintingNames[picture];img.draggable=false;b.append(img);
-   b.ondragstart=e=>{dragFrom=i;e.dataTransfer.setData('text/plain',String(i));e.dataTransfer.effectAllowed='move';b.classList.add('moving')};
+   b.ondragstart=e=>{dragFrom=i;e.dataTransfer.setData('text/plain',String(i));e.dataTransfer.setDragImage(b,b.offsetWidth/2,b.offsetHeight/2);e.dataTransfer.effectAllowed='move';b.classList.add('moving')};
    b.ondragover=e=>{if(dragFrom!==null)e.preventDefault()};
    b.ondrop=e=>{e.preventDefault();const from=dragFrom;dragFrom=null;if(from!==null)swap(from,i)};
    b.ondragend=()=>{dragFrom=null;b.classList.remove('moving')};
@@ -244,12 +244,6 @@ window.Chapter2=(()=>{
   else render('没有反应。')
  }
  function openPassage(){selected=dragFrom=null;ItemNotice.dismiss('没有反应。');ClinicAudio.unlock();transition('secret')}
- function skipPuzzle(){
-  if(GameClock.paused||StoryPrompt.active||NarrativeDialogue.active)return;
-  if(state.step==='frames'){
-   action('跳过了画框排序小游戏。');state.order=[0,1,2,3];openPassage();
-  }
- }
  function finishRecord(){
   state.recordDone=true;state.draftAnswers=['Project Zero',fullGoal];
   ClinicAudio.unlock();action('还原了实验记录。','ch2-zero');recordItem();transition('solved');
@@ -359,6 +353,9 @@ window.Chapter2=(()=>{
   const interactive=['papers','record','research','formula'].includes(state.step);
   if(!interactive)return;
   if(!state.recordDone)observeInk();
+  if(state.step==='record'&&!state.recordDone){
+   root.append(tool('放回桌上',()=>transition('papers')));
+  }
   const lamp=point(state.lit?'关闭台灯':'打开台灯','overheadLamp',()=>{
    if(state.recordDone){light();render();return}
    lampInPaper();
@@ -376,7 +373,7 @@ window.Chapter2=(()=>{
  const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]/gu,'').replace(/[標變為]/gu,c=>({標:'标',變:'变',為:'为'})[c]);
  function answers(){
   const form=document.createElement('form');form.className='lab-paper answer-sheet';
-  form.innerHTML='<header><span>旧研究室　／　抄录</span><h1>整理实验记录</h1></header><label>研究项目名称<input name="project" autocomplete="off" required maxlength="80"></label><label>研究目标变更记录<input name="goal" autocomplete="off" required maxlength="100"></label><p class="answer-feedback" role="status"></p>';
+  form.innerHTML='<header><h1>整理实验记录</h1></header><label>研究项目名称<input name="project" autocomplete="off" required maxlength="80"></label><label>研究目标变更记录<input name="goal" autocomplete="off" required maxlength="100"></label><p class="answer-feedback" role="status"></p>';
   const fields=[...form.querySelectorAll('input')];fields.forEach((f,i)=>{f.value=state.draftAnswers[i];f.oninput=()=>{state.draftAnswers[i]=f.value;save()}});
   const nav=overlay(form);const submit=tool('整理记录',()=>form.requestSubmit());nav.append(tool('再看字迹',()=>transition('record')),submit);
   form.onsubmit=e=>{e.preventDefault();if(normalize(fields[0].value)!=='projectzero'||normalize(fields[1].value)!==fullGoal){
@@ -386,7 +383,7 @@ window.Chapter2=(()=>{
  }
  function clinicNode(stage){
   if(stage==='nextRoom'){backdrop(sideDoor);return}
-  if(stage==='arrival'&&!state.line){backdrop('assets/scene345/door-closed.png');ghost('at-door')}
+  if(stage==='arrival'&&!state.line){PixelArt.warm('seaside/nox-right.png',nox);backdrop('assets/scene345/door-closed.png');ghost('at-door')}
   else if(stage==='crossing'){const n=ghost('through-wall');if(!state.line)n.style.opacity='0'}
   else if(!['title','nextRoom','done'].includes(stage)){
    const n=ghost();
@@ -437,6 +434,7 @@ window.Chapter2=(()=>{
    }
    if(speaker==='Nox'&&effect!=='sit')await PatientEmotion.nox(root.querySelector('.ch2-ghost'),text);
    if(effect==='vanish'){
+    PixelArt.warm('seaside/nox-left.png');
     const profile=ghost(),ready=PixelArt.prepare('seaside/nox-side.png');
     await NarrativeDialogue.hide();await machineReaction();
     const url=await ready;if(!profile.isConnected)return;
@@ -449,7 +447,7 @@ window.Chapter2=(()=>{
     await NarrativeDialogue.hide();
     await Promise.all([GameClock.wait(650),PixelArt.prepare('seaside/nox-left.png')]);
     ghost('through-wall');
-    await drift([{opacity:0,transform:'translate(8%,-2%)'},{opacity:1,transform:'none'}],700);
+    await drift([{opacity:0,transform:'translate(11.11%,-4%)'},{opacity:1,transform:'none'}],700);
     ClinicFoley.play('sneeze');
    }
 
@@ -480,7 +478,7 @@ window.Chapter2=(()=>{
    case 'nextRoom':PixelArt.warm(galleryRoom,...art);break;
    case 'galleryArrival':case 'frames':
    case 'secret':case 'entrance':PixelArt.warm(...ResearchRoom.assets());break;
-   case 'labArrival':case 'lamp':PixelArt.warm(overhead);break;
+   case 'labArrival':case 'lamp':Dispensary.prepareBottles(5,4);PixelArt.warm(overhead);break;
    case 'paperDiscovery':case 'papers':PixelArt.warm(overhead,'assets/polish16/aged-paper.png');break;
    case 'learned':case 'appointment':case 'notice':Chapter3.warmVisit(3);break;
    default:Clinic.warmFor(step);
@@ -521,9 +519,6 @@ window.Chapter2=(()=>{
    backdrop(overhead);root.classList.toggle('unlit-desk',!state.lit);
   }else if(lab)backdrop(litRoom);else clinicNode(s);
   if(lab==='desk'&&s!=='answers')deskView();
-  if(s==='frames'){
-   const skip=tool('跳过小游戏',skipPuzzle);skip.classList.add('game-skip','chapter-puzzle-skip');root.append(skip);
-  }
   if(['labArrival','lamp','papers','appointment'].includes(s))point('旧药剂分析仪','lab',inspectOldAnalyzer,false);
   if(['observe','medical','brew'].includes(s))point('检测治疗留样','medicine_analyzer',()=>AnalyzerScene.open(),false);
   if(sequences[s]||s==='treated'){if(!deferDialogue)playLines(s,sequences[s]||treatmentLines());return}
@@ -557,7 +552,8 @@ window.Chapter2=(()=>{
      const v=renderVersion;
      await PixelArt.prepare(overhead,'high');
      if(v!==renderVersion||!active||GameClock.paused)return;
-     state.seenIntro=true;observeInk();action('查看了桌上的实验记录。');transition(state.lit?'ink':'discovery');
+     const viewed=state.seenIntro&&(state.lit?state.seenLit:state.seenDark);
+     state.seenIntro=true;observeInk();action('查看了桌上的实验记录。');transition(viewed?'record':state.lit?'ink':'discovery');
     },true);break;
    case 'research':
     idle(2000,()=>thought('research-2','记录旁边还压着一份辅助原料配方。'));

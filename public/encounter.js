@@ -13,6 +13,22 @@ window.Encounter=(()=>{
  const foreground=document.createElement('div');foreground.id='clinic-foreground';foreground.innerHTML='<img class="desk-foreground" alt=""><img class="foreground-mug-copy" data-clinic="assets/clinic-single-handle-source.png" alt="">';foreground.querySelector('.desk-foreground').dataset.clinic=SCENE_DEFAULTS.background;hotspots.before(foreground);
  // 黄铜夹子高出桌沿，独立前景必须包含它的完整轮廓，不能按水平桌沿截断。
  const registerClip=document.createElement('img');registerClip.id='register-clip-foreground';registerClip.alt='';registerClip.dataset.clinic=SCENE_DEFAULTS.background;hotspots.before(registerClip);
+ // Reuse the same sRGB curves for the seated canvas and the medical file.
+ // Lift ochre outlines but keep the deepest ink (eyes and mouth) distinct.
+ // The higher-resolution worried drawing has a brighter yellow midtone.
+ const palette=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ palette.setAttribute('aria-hidden','true');palette.setAttribute('width','0');palette.setAttribute('height','0');
+ palette.style.position='absolute';
+ function portraitTone(id,r,g,b){
+  const channel=(c,levels)=>'<feFunc'+c+' type="table" tableValues="'+levels.map(n=>(n/255).toFixed(4)).join(' ')+'"/>';
+  return '<filter id="'+id+'" color-interpolation-filters="sRGB"><feComponentTransfer>'+
+   channel('R',r)+channel('G',g)+channel('B',b)+'</feComponentTransfer></filter>';
+ }
+ palette.innerHTML='<defs>'+portraitTone('vitra-daylight',
+  [0,32,66,104,145,179,208,230,255],[0,34,78,120,146,166,194,224,255],[0,47,85,112,136,164,193,224,255])+
+  portraitTone('vitra-daylight-worried',
+  [0,32,66,103,144,176,199,223,248],[0,34,76,116,137,160,186,222,255],[0,47,86,108,133,164,193,224,255])+'</defs>';
+ document.body.append(palette);
  const seated=portrait;
  let active=false,started=false,current='',inspectResolve=null,inspectReady=false;
  const frames=new Map(),pendingFrames=new Map();
@@ -30,11 +46,16 @@ window.Encounter=(()=>{
   if(frames.has(mood))return Promise.resolve();
   if(pendingFrames.has(mood))return pendingFrames.get(mood);
   const task=decode(portraits[mood]).then(img=>{
-   const cached=canvas(),ctx=cached.getContext('2d'),w=img.naturalWidth*cached.height/img.naturalHeight;
+   // Use the same detail scale for the high-resolution worried pose and the four 575px originals.
+   const source=document.createElement('canvas');source.height=575;
+   source.width=Math.round(img.naturalWidth*source.height/img.naturalHeight);
+   const brush=source.getContext('2d');brush.imageSmoothingQuality='high';
+   brush.drawImage(img,0,0,source.width,source.height);
+   const cached=canvas(),ctx=cached.getContext('2d'),w=source.width*cached.height/source.height;
    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
    // 各立绘裁边不同。按衬衫纽扣中心定位，抬手时身体也留在椅子正中。
    const anchor={neutral:.535,happy:.546,worried:.564,sad:.546,pointing:.517}[mood]??.5;
-   ctx.drawImage(img,cached.width*.53-w*anchor,0,w,cached.height);
+   ctx.drawImage(source,cached.width*.53-w*anchor,0,w,cached.height);
    const width=cached.width,h=cached.height,lap=Math.round(h*.77);
    const lower=document.createElement('canvas');lower.width=width;lower.height=h-lap;
    lower.getContext('2d').drawImage(cached,0,-lap);

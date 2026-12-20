@@ -1,0 +1,12 @@
+{
+  "seaside/cover-journal.png": {
+    "file": "menu-cover.avif",
+    "source": "a4cca0d4fcd13ac7e8262ff50aa02bbda7b4900ce279198277e0cdae2eb0c321",
+    "sha256": "9c573b6e97d6a021e0bfcd90db4cfd97d2124f86afa40e663d301f499a7146bd"
+  },
+  "seaside/clipboard.png": {
+    "file": "menu-icon.png",
+    "source": "4f9af1518d749144a5248c553c2d2d1dd7ebf82562a4365660b81aa5b8cb410c",
+    "sha256": "788f6c1d40d97053259d5d7008645c54317ff91ae8cf47846318e2e46bdd44a7"
+  }
+}

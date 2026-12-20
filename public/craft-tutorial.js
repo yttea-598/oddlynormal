@@ -2,11 +2,11 @@
 window.CraftTutorial = (() => {
  const lessons={
   stock:{title:'选择原料',demo:'stock',targets:['.reagent-rack'],text:['根据症状选择一种药底和所需的辅助原料。点选药瓶，按压滴管逐一取量。','按药方核对剂量，逐一确认取量后，点击“开始制备”。']},
-  measure:{title:'原料取量',demo:'measure',targets:['.dose-apparatus','.vial-ticks','.dose-reading'],text:['点击胶头滴管，每次加入 1 mL 原料。根据配方手册取得规定剂量，再确认当前原料。取量过多时，需要重新取量。']},
+  measure:{title:'原料取量',demo:'measure',targets:['.dose-apparatus','.vial-ticks','.dose-reading'],text:['点击胶头滴管，每次加入 1 mL 原料。量杯可取 1 至 5 mL。点「确认取量」后才核对剂量。']},
   heat:{title:'药液加热',demo:'heat',targets:['.safe-band','.heat-needle','#dispensary .heat-meter'],text:['长按鼠标左键升温，松开左键自然降温。通过反复长按和松开，让白色指针尽量保持在移动的绿色区域内。','指针位于绿色区域内时，加热进度增加；偏离区域时，进度下降。进度条填满即可完成加热。'],note:'在加热区内按住左键。你可以随时点击“重置本关”重新尝试。'},
   filterFlow:{round:5,title:'连续引流',demo:'drain',text:['按住杯嘴旁的绿色圆圈，随它沿玻璃棒向下移动。偏离或松手时，圆圈会继续前进。','每次引流成功，圆圈会缩小。到达滤纸时按整条路径计算准确率。未达标可重试本次引流，已收集的药液会保留。']},
   cork:{title:'塞瓶塞',demo:'keys',text:['按键会从右侧移入绿色判定区。对准刻线时按对应的键，也可以点击屏幕按键。完成整串指令即可压紧瓶塞。']},
-  corkHold:{round:3,title:'塞瓶塞 · 长按',demo:'keys',text:['遇到有拖尾的指令，在刻线处按下并保持到拖尾结束。提前松开需重新塞瓶塞。']},
+  corkHold:{round:3,title:'塞瓶塞 · 长按',demo:'keys',text:['遇到有拖尾的指令，在刻线处按下并保持到拖尾变满。提前松开需重新塞瓶塞。']},
   corkPair:{round:5,title:'塞瓶塞 · 双键',demo:'keys',text:['两个键以加号相连时，在绿色区域内同时按下这两个键。先按的键保持到第二键按下。']},
   corkCombo:{round:7,title:'塞瓶塞 · 组合',demo:'keys',text:['遇到箭头时，在第一键到线时按住它。等箭头末端的第二键到线，再按第二键。']},
   labels:{title:'贴标签',demo:'tags',text:['对照一直显示的目标标签，核对颜色、中心符号、边框、方向和编号。点击完全相同的一张贴到药瓶上。'] }
@@ -46,7 +46,7 @@ window.CraftTutorial = (() => {
    panel.innerHTML='<div class="route-board"></div><section><small></small><h2 id="craft-tutorial-title"></h2><div class="route-from"></div><p></p><div class="route-rule"><b>2</b><span>数字表示还要点几次。<br>没有数字的格子不用转。</span></div><div class="route-controls"><button type="button" data-counts>隐藏次数</button><button type="button" data-return-pipe>返回游戏</button></div></section>';
    panel.querySelector('small').textContent='第 '+round+' 关　·　管道 '+(step+1)+' / '+board.routes.length;
    panel.querySelector('h2').textContent=from+' → '+to;
-   panel.querySelector('.route-from').replaceWith(strip);
+   panel.querySelector('.route-from').replaceWith(strip.cloneNode(true));
    panel.querySelector('p').textContent=direction;
    const diagram=panel.querySelector('.route-board');
    diagram.style.setProperty('--columns',board.size);
@@ -72,20 +72,57 @@ window.CraftTutorial = (() => {
     diagram.append(tile);
    });
    diagram.setAttribute('aria-label','本段接通图。'+instructions.join('，'));
+   active.paper=dialog.querySelector('.tutorial-paper');active.markers=active.targets;
    active.targets=[];active.showingRoute=true;
-   dialog.replaceChildren(panel);
+   dialog.replaceChildren(panel,back);
    dialog.querySelector('[data-return-pipe]').focus({preventScroll:true});
   }
   return {title:'管道连接 · 第 '+(step+1)+' 段',demo:'pipe',strip,reveal,
    targets:['.pipe-cell.inlet','.pipe-cell.outlet'],
    text:[direction,'每点一次，管道顺时针转 90°。金框是目标。']};
  }
+ // A pending skip is local to one button. Other input or a timeout cancels it.
+ let confirmation=null;
+ function cancelSkip(){
+  if(!confirmation)return;
+  const {button,timer,label}=confirmation;
+  clearTimeout(timer);button.textContent=label;delete button.dataset.confirmSkip;
+  confirmation=null;
+ }
+ function confirmSkip(button){
+  if(confirmation?.button===button){cancelSkip();return true}
+  cancelSkip();
+  const label=button.textContent;
+  button.textContent='确认跳过？';button.dataset.confirmSkip='';
+  confirmation={button,label,timer:setTimeout(cancelSkip,5000)};
+  return false;
+ }
+ window.addEventListener('pointerdown',e=>{
+  if(confirmation&&!confirmation.button.contains(e.target))cancelSkip();
+ },true);
+ window.addEventListener('keydown',e=>{
+  if(confirmation&&(!['Enter',' '].includes(e.key)||e.target!==confirmation.button))cancelSkip();
+ },true);
  function outline(){
   dialog.querySelectorAll('.tutorial-target').forEach(e=>e.remove());
   for(const selector of active?.targets||[]){for(const node of document.querySelectorAll('#dispensary '+selector.replace(/^#dispensary /,''))){
    const r=node.getBoundingClientRect();if(!r.width||!r.height)continue;
    const mark=document.createElement('i');mark.className='tutorial-target';mark.style.cssText=`left:${r.left-4}px;top:${r.top-4}px;width:${r.width+8}px;height:${r.height+8}px`;dialog.append(mark);
   }}
+ }
+ const back=document.createElement('button');
+ back.type='button';back.textContent='‹　返回';back.className='guide-back';
+ function previous(){
+  if(active.showingRoute){
+   active.showingRoute=false;active.targets=active.markers;
+   dialog.replaceChildren(active.paper,back);outline();
+   dialog.querySelector('[data-pipe-guide]').focus({preventScroll:true});return;
+  }
+  if(active.page>0){
+   active.page=0;dialog.replaceChildren(active.pages[0],back);
+   dialog.querySelector('[data-guide-page][aria-pressed=true], [data-guide-page]:not([aria-pressed])').focus({preventScroll:true});return;
+  }
+  finish(false);
  }
  function show(key,{automatic=false,round=1,targets,onSkip,pipe}={}){
   if(key==='stock'||key==='measure'||key==='pipe')onSkip=null;
@@ -101,15 +138,15 @@ window.CraftTutorial = (() => {
   if(lesson.note){const p=document.createElement('p');p.className='tutorial-note';p.textContent=lesson.note;copy.append(p)}
   if(pipe){
    dialog.querySelector('.tutorial-demo').append(lesson.strip);
-   const help=PixelUI.button('教程',()=>{});help.dataset.pipeGuide='';
+   const help=PixelUI.button('通关攻略',()=>{});help.dataset.pipeGuide='';
    dialog.querySelector('footer').append(help);
   }else if(onSkip){
    const skip=PixelUI.button('跳过小游戏',()=>{});skip.dataset.skipCraft='';
    dialog.querySelector('footer').append(skip);
   }
-  dialog.showModal();outline();dialog.focus({preventScroll:true});
-  HudTour.introduce('tutorial',dialog.querySelector('[data-pipe-guide]'),'点「教程」查看接通图和旋转次数。');
-  HudTour.introduce('skip',dialog.querySelector('[data-skip-craft]'),'点「跳过小游戏」可直接进入下一步。');
+  dialog.append(back);dialog.showModal();outline();dialog.focus({preventScroll:true});
+  HudTour.introduce('tutorial',dialog.querySelector('[data-pipe-guide]'),'点「通关攻略」查看接通图和旋转次数。');
+  HudTour.introduce('skip',dialog.querySelector('[data-skip-craft]'),'点「跳过小游戏」，再次确认后进入下一步。');
   return true;
  }
  function showPuzzle(pages){
@@ -117,17 +154,18 @@ window.CraftTutorial = (() => {
   focusBefore=document.activeElement;
   active={key:'puzzle',pages,page:0,targets:[],keepMusic:true};armed=false;
   ownedPause=true;GameClock.pause({keepMusic:true});
-  dialog.replaceChildren(pages[0]);dialog.showModal();dialog.focus({preventScroll:true});
+  dialog.replaceChildren(pages[0],back);dialog.showModal();dialog.focus({preventScroll:true});
   return true;
  }
  function activate(target){
   armed=false;
+  if(target===back||target===dialog){previous();return}
   if(active.pages){
    const turn=target.closest('[data-guide-page]');
    if(turn){
     active.page=Number(turn.dataset.guidePage);
-    dialog.replaceChildren(active.pages[active.page]);
-    dialog.querySelector('[data-guide-page]').focus({preventScroll:true});
+    dialog.replaceChildren(active.pages[active.page],back);
+    dialog.querySelector('[data-guide-page][aria-pressed=true], [data-guide-page]:not([aria-pressed])').focus({preventScroll:true});
    }else if(target===dialog||target.closest('[data-guide-close]'))finish(false);
    return;
   }
@@ -141,7 +179,9 @@ window.CraftTutorial = (() => {
    }
    if(target!==dialog&&!target.closest('[data-return-pipe]'))return;
   }
-  finish(!!target.closest('[data-skip-craft]'));
+  const skip=target.closest('[data-skip-craft]');
+  if(skip&&!confirmSkip(skip))return;
+  finish(!!skip);
  }
  function finish(skip){
   const advance=skip&&active?.onSkip;
@@ -150,7 +190,7 @@ window.CraftTutorial = (() => {
  function dismiss(){
   if(!active)return;
   if(!active.pages&&!inHistoryReplay){GameState.flags.craftTutorialSeen||={};GameState.flags.craftTutorialSeen[active.key]=true;Chapter1.save();if(window.Chapter2?.active)Chapter2.save()}
-  active=null;armed=false;closedAt=performance.now();dialog.close();dialog.replaceChildren();
+  cancelSkip();active=null;armed=false;closedAt=performance.now();dialog.close();dialog.replaceChildren();
   if(ownedPause)GameClock.resume();ownedPause=false;if(focusBefore?.isConnected)focusBefore.focus({preventScroll:true});
  }
  // Capture on window, before every game handler. The whole closing gesture is eaten;
@@ -171,10 +211,10 @@ window.CraftTutorial = (() => {
   if(!active)return;e.stopImmediatePropagation();
   if(e.key==='Tab')return;
   e.preventDefault();
-  if(!e.repeat&&e.key==='Escape')finish(false);
-  else if(!e.repeat&&['Enter',' '].includes(e.key))activate(e.target);
+  if(!e.repeat&&(e.key==='Escape'||e.code==='Space'))previous();
+  else if(!e.repeat&&e.key==='Enter')activate(e.target);
  },true);
  window.addEventListener('keyup',e=>{if(active){e.preventDefault();e.stopImmediatePropagation()}},true);
  dialog.addEventListener('cancel',e=>e.preventDefault());window.addEventListener('resize',()=>{if(active)outline()});
- return {show,showPuzzle,get active(){return !!active},get lesson(){return active?.key||null},get keepMusic(){return !!active?.keepMusic}};
+ return {show,showPuzzle,confirmSkip,get active(){return !!active},get lesson(){return active?.key||null},get keepMusic(){return !!active?.keepMusic}};
 })();

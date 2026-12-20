@@ -93,8 +93,8 @@ window.HudTour=(()=>{
   const shelf=document.querySelector('#dispensary');
   const entering=shelf.getAnimations().find(a=>a.playState==='running'&&a.effect.getKeyframes().some(k=>'opacity' in k));
   if(entering){entering.finished.then(brewingControls,()=>{});return}
-  introduce('help',shelf.querySelector('.craft-help'),'点问号，查看当前玩法或解谜教程。');
-  introduce('skip',document.querySelector('#dispensary [data-act=skip]'),'点这里，可以跳过本轮加热。');
+  introduce('help',document.getElementById('brewing-help'),'点问号，查看操作说明或通关攻略。');
+  introduce('skip',document.querySelector('#dispensary [data-act=skip]'),'点这里，再次确认即可跳过本轮加热。');
  }
  // Automatic tutorials may cover the controls on arrival. Wait until they are usable.
  for(const event of ['brew:stage','visibilitychange','game:pause'])

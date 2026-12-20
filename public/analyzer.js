@@ -17,10 +17,13 @@ window.AnalyzerScene = {
      result.textContent=sample.formula.map(x=>MedicineRegisterData.rows[x.id-1].name+' '+x.ml+' mL').join(' ＋ ');
      return;
     }
-    const med=MedicineChoices.find(x=>x.id===sample.medicine);
+    // The current machine reports compliance only. Do not reveal the old device's findings.
+    const evaluation=sample.medicine==='stabilizer'
+     ?'仍检出能力反应，未达到统一调适标准。'
+     :'能力反应降低，持续抑制可能削弱原有能力。';
     DialogueJournal.action('检测了 '+sample.patient+' 的留样，和谐指数为 '+sample.harmony+' / 100。');
     note.textContent=label+' · 检测结果';
-    result.textContent=sample.formula.map(x=>MedicineRegisterData.rows[x.id-1].name+' '+x.ml+' mL').join(' ＋ ')+'　｜　和谐指数 '+sample.harmony+' / 100。'+(sample.round>=7?FinalTreatment.evaluation(sample):med.effect);
+    result.textContent=sample.formula.map(x=>MedicineRegisterData.rows[x.id-1].name+' '+x.ml+' mL').join(' ＋ ')+'　｜　和谐指数 '+sample.harmony+' / 100。'+(sample.round>=7?FinalTreatment.evaluation(sample):evaluation);
    };choices.append(test);
   }
   if(collection&&Chapter3.hasZeroSample){

@@ -18,7 +18,7 @@
 @keyframes computer-enter{from{opacity:0;scale:1.025}to{opacity:1;scale:1}}
 @media(prefers-reduced-motion:reduce){#computer-scene{animation:none}}
 /* 将原图内烘焙的文字替换为 IPix，保留图标、窗口装饰和外部环境。 */
-#computer-mail-text{position:absolute;inset:0;pointer-events:none;font-family:IPix,monospace;color:#36223f}
+#computer-mail-text{position:absolute;inset:0;font-family:IPix,monospace;color:#36223f}
 .mail-sidebar h2{position:absolute;left:20.9%;top:29.2%;width:11.4%;height:5%;margin:0;background:#50395e;color:#f6dfb3;font-size:1.55cqw;font-weight:400;display:flex;align-items:center;white-space:nowrap}
 .mail-sidebar span{position:absolute;left:24.2%;width:8.6%;height:4%;color:#f6dfb3;background:#50395e;font-size:1.6cqw;line-height:1.4}
 .mail-sidebar .side-inbox{top:37%;background:#a774a5;width:8.1%}.side-important{top:44%}.side-sent{top:50%}.side-draft{top:56.3%}.side-trash{top:62.4%}

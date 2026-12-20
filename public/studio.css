@@ -44,6 +44,7 @@ html[data-art] body :is(.journal-page,.pause-message,#inventory-reader .recipe-b
 #computer-scene .computer-base,.c4-mail-memory .computer-base{display:block;width:100%!important;height:100%!important;object-fit:fill}
 #computer-scene :is(#computer-home,#computer-report,#computer-mail-text),.c4-mail-memory .memory-mail{
  position:absolute!important;inset:11.6% auto auto 30.4%!important;width:38.7%!important;height:53.1%!important;border-radius:7.6%/9.4%!important;
+ --screen-inset:2.25cqw 2.4cqw;
  background:#314358!important;overflow:hidden;container-type:inline-size;color:#ffedcf
 }
 #computer-scene #computer-home{background:transparent!important;padding:3.8% 2.6% 2%!important}
@@ -80,7 +81,7 @@ html[data-art] body :is(.journal-page,.pause-message,#inventory-reader .recipe-b
 #scene::after{content:'';position:absolute;left:16.54%;top:61.4%;width:15.6%;height:16.9%;pointer-events:none;background:url('seaside/desk-logo.svg') center/100% 100% no-repeat;transform:rotate(-2.1deg);border-radius:9%/14%}
 
 /* 不改病历各栏的文案或读写顺序。 */
-#computer-report .computer-report-content:has(.visit-note){padding:2.25cqw 2.4cqw;background:#34455a}
+#computer-report .computer-report-content:has(.visit-note){height:100%;padding:var(--screen-inset);background:#34455a}
 #computer-report .computer-report-content>.visit-note{font-size:clamp(13px,2.62cqw,30px);padding:2cqw 3.25cqw 1.6cqw;line-height:1.45;color:#57382f;background:#ffedcf;border-radius:6%/8%;border:0}
 #computer-report .visit-sign .record-nav{font-size:.96em}
 #computer-report .visit-heading{padding:0 .35em .5em}
@@ -146,3 +147,37 @@ body .journal-page :is(.journal-line,.journal-entry){text-shadow:none}
 #inventory-panel #inventory .inventory-item:focus-visible{
  outline:2px solid #ffd38d;outline-offset:-4px;
 }
+
+/* Mail, attachments and the chapter 4 recollection share the case file bezel. */
+:is(#computer-scene #computer-mail-text,.c4-mail-memory .memory-mail){background:#34455a}
+:is(#computer-scene #computer-mail-text,.c4-mail-memory .memory-mail) .mail-copy,
+#computer-scene #computer-mail-text #computer-document{
+ position:absolute;box-sizing:border-box;inset:var(--screen-inset)!important;
+ width:auto!important;height:auto!important;border-radius:6%/8%!important;
+ background:#ffedcf;overflow:hidden
+}
+:is(#computer-scene #computer-mail-text,.c4-mail-memory .memory-mail) .mail-copy{
+ padding:2cqw 3.25cqw 2.3cqw!important
+}
+:is(#computer-scene #computer-mail-text,.c4-mail-memory .memory-mail) .mail-heading{
+ padding:0 5cqw 1.31cqw .92cqw!important;gap:1.35cqw;border-bottom:1px solid #bda17b
+}
+:is(#computer-scene #computer-mail-text,.c4-mail-memory .memory-mail) .mail-heading h2{font-size:4.71cqw!important;line-height:1.15;color:#643d41}
+#computer-scene #computer-mail-text #mail-close{
+ inset:4.75cqw 5.65cqw auto auto!important;width:4.5cqw!important;height:4.5cqw!important;
+ font-size:3.5cqw!important;padding:0!important
+}
+#computer-scene #computer-mail-text #computer-document .document-bar{
+ inset:2cqw 3.25cqw auto;height:6.73cqw;padding:0 .92cqw 1.31cqw;display:flex;align-items:center;gap:1.1cqw;border-bottom:1px solid #bda17b
+}
+#computer-scene #computer-mail-text .document-bar img{width:3.3cqw;height:4.2cqw;object-fit:contain}
+#computer-scene #computer-mail-text #computer-document #work-guide{
+ inset:10.5cqw 3.25cqw 2.3cqw!important;padding-right:1cqw;font-size:2.8cqw!important
+}
+#computer-scene #computer-document .document-bar h1{font-size:4.71cqw;line-height:1.15;color:#643d41}
+#computer-scene .mail-copy:has(.appointment-body) .mail-meta{display:flex;justify-content:space-between;border:0}
+#computer-scene .mail-letter:has(.appointment-body){display:flex;flex-direction:column}
+#computer-scene .appointment-body{font-size:2.62cqw;line-height:1.45;grid-template-columns:minmax(0,1fr) minmax(0,2.18fr)}
+#computer-scene .appointment-body .visit-patient>div{width:100%}
+#computer-scene .appointment-body .visit-details{padding-left:1em}
+#computer-scene .mail-controls:not([hidden]){padding:1em .5em 0;border-top:1px solid #bda17b}

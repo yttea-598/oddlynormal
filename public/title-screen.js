@@ -7,10 +7,11 @@ window.TitleScreen = (() => {
  // 题字沿用游戏的 SVG，直接在书页上以红墨印出，离线同样可见。
  function journalCover(world){
   world.classList.add('journal-world');
+  const fallback='seaside/cover-journal.png',source=window.bookCoverURL||fallback;
   world.innerHTML=`<svg class="journal-desk" aria-hidden="true">
    <defs>
     <svg id="journal-grain-tile" width="240" height="78" viewBox="0 0 159 61" overflow="hidden" preserveAspectRatio="none">
-     <image href="seaside/cover-journal.png" width="1672" height="941"/>
+     <image href="${source}" width="1672" height="941"/>
     </svg>
     <pattern id="journal-grain" patternUnits="userSpaceOnUse" width="480" height="156">
      <use href="#journal-grain-tile"/>
@@ -22,7 +23,7 @@ window.TitleScreen = (() => {
    <rect fill="url(#journal-grain)" width="100%" height="100%"/>
   </svg>
   <div class="journal-spread">
-   <img class="title-landscape" fetchpriority="high" src="seaside/cover-journal.png" alt="" draggable="false">
+   <img class="title-landscape" fetchpriority="high" src="${source}" alt="" draggable="false">
    <div class="journal-identity">
     <h1 aria-label="oddlynormal·见怪不怪"><img src="art-revision/title-wordmark.svg" alt="" draggable="false"></h1>
     <div class="journal-latin" aria-hidden="true"><i></i>oddlynormal<i></i></div>
@@ -34,6 +35,16 @@ window.TitleScreen = (() => {
   <path fill="currentColor" fill-rule="evenodd" d="M33 22h14v5H33Zm1.5 7h11v3.5a14 14 0 1 1-11 0Zm3.3 9v4.4h-4.5V47h4.5v4.5h4.5V47H47v-4.6h-4.7V38Z"/>
  </svg>
   </div>`;
+  // 网页精简封面解码失败时，书页和桌面纹理一起切回原来的图片。
+  if(source!==fallback){
+   const img=world.querySelector('.title-landscape');
+   img.addEventListener('error',e=>{
+    e.stopImmediatePropagation();
+    delete window.bookCoverURL;
+    world.querySelector('.journal-desk image').setAttribute('href',fallback);
+    img.src=fallback;
+   },{once:true});
+  }
  }
  function journalEntry(menu,label,handler,disabled){
   // Safari 默认不会把焦点移到鼠标点选的按钮。弹窗关闭后应回到目录的这一行。

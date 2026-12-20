@@ -6,18 +6,48 @@ window.StoryStorage=(()=>{
  // Journal entries capture the same flags, patient records and pipe layout many
  // times. Store identical JSON subtrees once across a whole bank of slots.
  const prefix='ODDLY/1\n';
- function pack(raw){
-  if(typeof raw!=='string'||raw.length<65536)return raw;
+ function encoder(){
   const pool=[],indices=new Map();
-  const root=JSON.parse(raw,(_key,value)=>{
+  function intern(value){
    if(!value||typeof value!=='object')return value;
    const key=JSON.stringify(value);
    let index=indices.get(key);
-   if(index===undefined){index=pool.length;pool.push(value);indices.set(key,index)}
+   if(index===undefined){index=pool.length;pool.push(key);indices.set(key,index)}
    return [index];
-  });
-  const packed=prefix+JSON.stringify([root,pool]);
+  }
+  const encode=raw=>JSON.parse(raw,(_,value)=>intern(value));
+  const finish=root=>prefix+'['+JSON.stringify(root)+',['+pool.join(',')+']]';
+  return {encode,intern,finish,pool,indices};
+ }
+ function pack(raw){
+  if(typeof raw!=='string'||raw.length<65536)return raw;
+  const enc=encoder(),packed=enc.finish(enc.encode(raw));
   return packed.length<raw.length?packed:raw;
+ }
+ // Completed journal rows are immutable. Keep their pool indices between
+ // checkpoints, but never reuse the live bench, flags or dialogue position.
+ let history=null;
+ function packCurrent(record){
+  const rows=record.payload.journal;
+  if(!history||history.rows.length>rows.length||history.rows.some((row,i)=>row!==rows[i])){
+   history={rows:[],refs:[],enc:encoder()};
+  }
+  const {enc,refs}=history;
+  for(let i=refs.length;i<rows.length;i++){
+   refs.push(enc.encode(JSON.stringify(rows[i])));
+   history.rows.push(rows[i]);
+  }
+  const size=enc.pool.length;
+  try{
+   const fields=obj=>Object.fromEntries(Object.entries(obj).filter(([,v])=>v!==undefined)
+    .map(([k,v])=>[k,enc.encode(JSON.stringify(v))]));
+   const {payload,...header}=record,{journal,...live}=payload;
+   const current=enc.intern({...fields(live),journal:enc.intern(refs)});
+   return enc.finish(enc.intern({...fields(header),payload:current}));
+  }finally{
+   // Only the append-only journal survives. Transient entries must not grow the pool.
+   while(enc.pool.length>size)enc.indices.delete(enc.pool.pop());
+  }
  }
  function unpack(raw){
   if(!raw?.startsWith(prefix))return raw;
@@ -27,6 +57,7 @@ window.StoryStorage=(()=>{
   return JSON.stringify(resolve(root));
  }
  return {pack,unpack,getItem:k=>isolated?(temporary.get(k)??null):unpack(localStorage.getItem(clinicStoragePrefix+k)),
+  setCurrent:(key,r)=>isolated?temporary.set(key,JSON.stringify(r)):localStorage.setItem(clinicStoragePrefix+key,packCurrent(r)),
   setItem:(k,v)=>isolated?temporary.set(k,v):localStorage.setItem(clinicStoragePrefix+k,pack(v)),
   removeItem:k=>isolated?temporary.delete(k):localStorage.removeItem(clinicStoragePrefix+k)};
 })();

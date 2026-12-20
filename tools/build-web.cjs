@@ -1,5 +1,6 @@
 // Build the hosted copy only. public/ stays usable offline with all original artwork.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),vm=require('node:vm')
+const {gzipSync}=require('node:zlib')
 const root=path.join(__dirname,'..'),src=path.join(root,'public'),out=path.join(root,'dist'),media=path.join(__dirname,'web-media')
 require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'build-startup.cjs'),'--check'],{stdio:'inherit'})
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex')
@@ -20,15 +21,57 @@ for(const [name,v] of Object.entries(images)){
  // Preserve original basename for the game's scene-specific CSS substring selectors.
  paths.set(name,immutable(name+'.webp',data))
 }
-for(const file of fs.readdirSync(path.join(src,'seaside')).filter(f=>f.endsWith('.svg'))){
- const name='seaside/'+file;paths.set(name,immutable(name,read(name)))
+// The wordmark repeats the same three outlines across several paint layers.
+function compactTitle(svg){
+ const paths=new Map()
+ const body=svg.replace(/<path d="[^"]+"\s*\/>/g,p=>{
+  if(!paths.has(p))paths.set(p,'glyph'+paths.size)
+  return '<use href="#'+paths.get(p)+'"/>'
+ })
+ if(!paths.size||!body.includes('</title>'))return svg
+ // These glyphs came from a font on a .087 grid. Store the original integer
+ // coordinates, only when every point maps back to the same display value.
+ const defs=[...paths].map(([p,id])=>{
+  const glyph=p.replace('<path ','<path id="'+id+'" ')
+  if(!/^<path d="[MLHVQZ0-9.\s-]+"\s*\/>$/.test(p)||/stroke/.test(svg))return glyph
+  let exact=true
+  const scaled=p.replace(/[\d.]+/g,s=>{
+   const n=Math.round(Number(s)/.087)
+   if(Math.fround(n*.087)!==Math.fround(Number(s)))exact=false
+   return String(n)
+  })
+  return exact?scaled.replace('<path ','<path id="'+id+'" transform="scale(.087)" '):glyph
+ }).join('')
+ return body.replace('</title>','</title><defs>'+defs+'</defs>')
 }
+for(const file of fs.readdirSync(path.join(src,'seaside')).filter(f=>f.endsWith('.svg'))){
+ const name='seaside/'+file,data=read(name)
+ paths.set(name,immutable(name,file==='wordmark.svg'?compactTitle(data.toString()):data))
+}
+const entry=JSON.parse(compressed('entry.json'))
+function entryAsset(name){
+ const v=entry[name]
+ if(hash(read(name))!==v.source)return null
+ const data=compressed(v.file)
+ if(hash(data)!==v.sha256)throw Error('Invalid menu asset: '+name)
+ return immutable(v.file,data)
+}
+const front=entryAsset('seaside/cover-journal.png'),icon=entryAsset('seaside/clipboard.png')
 const modernFont=hash(read('seaside/qiu.ttf'))===font.ttf
 if(modernFont)paths.set('seaside/qiu.woff2',immutable('qiu.woff2',compressed('common.woff2')))
 const dynamic=pattern=>JSON.stringify(Object.fromEntries([...paths].filter(([name])=>pattern.test(name)).map(([n,p])=>[n.replace(/^seaside\//,'').replace(/\.png$/,''),p])))
 const compile=s=>s.replace(/seaside\/[\w-]+\.(?:png|svg|woff2)\b/g,n=>paths.get(n)||n)
 let html=compile(read('index.html').toString()),js=compile(read('oddly-start.js').toString())
-let css=compile(read('oddly-start.css').toString())
+let sheet=read('oddly-start.css').toString()
+const paperHash=images['seaside/ledger.png']?.paper
+if(paperHash&&paths.has('seaside/ledger.png')){
+ const paper=compressed('ledger-paper.webp')
+ if(hash(paper)!==paperHash)throw Error('Invalid paper texture')
+ // Only the zoomed paper backgrounds. Keep the document and its bleed at full size.
+ const texture=immutable('ledger-paper.webp',paper)
+ sheet=sheet.replace(/url\('seaside\/ledger\.png'\)(?= \d+% \d+%\/)/g,"url('"+texture+"')")
+}
+let css=compile(sheet)
 if(modernFont){
  const extra=immutable('extended.woff2',compressed('extra.woff2'))
  css=css.replace("url('seaside/qiu.ttf') format('truetype');font-display:swap","url('"+extra+"') format('woff2'),url('seaside/qiu.ttf') format('truetype');font-display:swap;unicode-range:"+font.rest)
@@ -37,7 +80,10 @@ if(modernFont){
 const cover=dynamic(/^seaside\/cover-/)
 const coverExpr="'seaside/cover-'+document.documentElement.dataset.cover+'.png'"
 const coverURL='('+cover+'["cover-"+document.documentElement.dataset.cover]||'+coverExpr+')'
-html=html.replace(coverExpr,coverURL).replace("link.type='image/png';","").replace('image/png" href="media/','image/webp" href="media/')
+html=html.replace(coverExpr,'window.bookCoverURL||'+coverURL)
+ .replace("link.type='image/png';",front?"if(document.documentElement.dataset.cover==='journal'){link.type='image/avif';window.bookCoverURL='"+front+"'}":"")
+if(icon)html=html.replace(/<link rel="icon"[^>]+>/,'<link rel="icon" type="image/png" href="'+icon+'">')
+else html=html.replace('image/png" href="media/','image/webp" href="media/')
 js=js.replace(coverExpr,coverURL)
 const photos=dynamic(/^seaside\/pharmacist-/)
 js=js.replace("seaside/pharmacist-'+value+'.png","'+("+photos+"['pharmacist-'+value]||'seaside/pharmacist-'+value+'.png')+'")
@@ -54,11 +100,26 @@ const boot=(file,data)=>{
 }
 js+="\n;document.documentElement.dataset.running='';document.getElementById('arrival-style')?.remove();window.finishBookStart?.();delete window.finishBookStart;\n"
 new vm.Script(js,{filename:'oddly-start.js'})
-const files=[boot('oddly-start.css',css),boot('framing-preview.css',compile(read('framing-preview.css').toString())),boot('oddly-start.js',js)]
+const framing=compile(read('framing-preview.css').toString())
+const files=[boot('oddly-start.css',css),boot('framing-preview.css',framing),boot('oddly-start.js',js)]
+// Even a plain static server can deliver the game compressed. Keep ordinary
+// scripts and styles for older browsers and local file previews.
+const pack=immutable('game.bin',gzipSync(JSON.stringify([css,framing,js]),{level:9}))
 const cache='/media/*\n  Cache-Control: public, max-age=31536000, immutable\n'
 write('_headers',cache+files.map(x=>'/'+x+'\n  Cache-Control: public, max-age=31536000, immutable\n').join(''))
 write('.assetsignore','.built-by-oddlynormal\n')
-html=require('./book-start.cjs')({html,js,css,menuFont:compressed('menu.woff2'),first:paths.get('seaside/h1.png'),wordmark:paths.get('seaside/wordmark.svg')})
+const wordmark=paths.get('seaside/wordmark.svg')
+const views={}
+for(const [scene,file] of Object.entries({brew:'shelves',measure:'shelves',prepare:'shelves',pipe:'A',heat:'A',filter:'A',cork:'A',labels:'A',doorstep:'shoes',home:'monitor',mail:'monitor',guide:'monitor',report:'monitor',appointment:'monitor',manual:'ledger'})){
+ const url=paths.get('seaside/'+file+'.png')
+ if(url)views[scene]=url
+}
+html=require('./book-start.cjs')({html,js,css,menuFont:compressed('menu.woff2'),first:paths.get('seaside/h1.png'),wordmark,pack,views})
+if(front&&icon){
+ const menuBytes=Buffer.byteLength(html)+[front,icon,wordmark].reduce((n,f)=>n+fs.statSync(path.join(out,f)).size,0)
+ console.log('Menu bytes',menuBytes,'compressed game',fs.statSync(path.join(out,pack)).size)
+ if(menuBytes>181048)console.warn('Initial menu exceeds 10% of the original 1810483 bytes')
+}
 write('index.html',html)
 for(const ref of [html,js,css].join('\n').matchAll(/media\/[a-f0-9]{16}\/[\w./-]+/g))if(!fs.existsSync(path.join(out,ref[0])))throw Error('Missing '+ref[0])
 console.log('Hosted assets',paths.size,files)

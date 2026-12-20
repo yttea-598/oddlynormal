@@ -202,7 +202,7 @@ window.ChapterMusic = (() => {
    }else wanted=['title','arrival','observe','medical','brew','dose','treated','question','leave','reviewNew','missingBody','toLab','appointment','vitraAppointment','days','mail','mailThought','archiveMap'].includes(step)?'consultation':'exploration';
    return;
   }
-  if(window.Chapter2?.active){wanted=['labArrival','darkness','lamp','paperDiscovery','papers','ink','discovery','record','answers','solved','research','formula','learned','appointment','notice','done'].includes(Chapter2.step)?'exploration':'consultation';return}
+  if(window.Chapter2?.active){wanted=['labArrival','darkness','lamp','paperDiscovery','papers','ink','discovery','record','answers','solved','research','formula','learned'].includes(Chapter2.step)?'exploration':'consultation';return}
   if(state?.flags.reportFiled||stage==='old_guide')wanted='discovery';
   else if(window.CabinetScene?.active&&!state?.flags.cabinetUnlocked&&CabinetScene.view==='lock')wanted='puzzle';
   else if(['brew','dose'].includes(stage))wanted='puzzle';
