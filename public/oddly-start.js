@@ -163,6 +163,7 @@ window.EnglishText = {
   "打开档案柜": "Open cabinet",
   "先关好柜门": "Close the doors first",
   "返回诊疗室": "Back to clinic",
+  "放下放大镜": "Put down the magnifier",
   "关好柜门": "Close cabinet",
   "打开了档案柜视图。": "Inspected the file cabinet.",
   "关闭了档案柜，返回诊疗室。": "Closed the cabinet and returned to the clinic.",
@@ -10172,7 +10173,7 @@ window.PatientEmotion=(()=>{
 window.WoundView={open(done){
  const dialog=document.createElement('dialog');
  dialog.className='wound-closeup wound-loupe';dialog.setAttribute('aria-label','放大查看 Nox 的伤口');
- dialog.innerHTML='<div class="nox-glass"><div><img alt="Nox 身体右侧的伤口"></div></div><button class="ch2-button">返回诊疗室</button>';
+ dialog.innerHTML='<div class="nox-glass"><div><img alt="Nox 身体右侧的伤口"></div></div><button class="ch2-button">放下放大镜</button>';
  const lens=dialog.querySelector('.nox-glass'),close=dialog.querySelector('button');
  let patient=document.querySelector('#chapter-three .nox-wound-pose');
  if(!patient){patient=PatientEmotion.wounded('Nox');patient.classList.add('loupe-preview');dialog.prepend(patient)}

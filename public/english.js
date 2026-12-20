@@ -162,6 +162,7 @@ window.EnglishText = {
   "打开档案柜": "Open cabinet",
   "先关好柜门": "Close the doors first",
   "返回诊疗室": "Back to clinic",
+  "放下放大镜": "Put down the magnifier",
   "关好柜门": "Close cabinet",
   "打开了档案柜视图。": "Inspected the file cabinet.",
   "关闭了档案柜，返回诊疗室。": "Closed the cabinet and returned to the clinic.",

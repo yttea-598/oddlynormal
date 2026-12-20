@@ -58,14 +58,7 @@ html:lang(en) #dispensary .treatment-sheet .treatment-count{font-size:1em}
   margin-left:8%!important
  }
 }
-@media(min-width:1001px){
- html:lang(en) #dispensary .bench-body.stock-body .mixing.has-apparatus .dose-controls>div{
-  width:96%;flex-wrap:nowrap
- }
- html:lang(en)[data-art] body #dispensary .bench-panel .bench-body .mixing.has-apparatus .dose-controls>div button[data-act]{
-  flex-basis:auto;min-width:max-content!important;width:auto!important;padding-inline:.37em!important
- }
-}
+html:lang(en) #dispensary .dose-controls{--dose-label-size:4.35cqw}
 html:lang(en) #dispensary .bench-panel .heat-zone .heat-controls small{
  max-width:100%;white-space:normal;text-wrap:balance;text-align:center
 }

@@ -160,8 +160,6 @@ html[data-art] body #dispensary .bench-panel .bench-body .label-station .label-b
  #dispensary .bench-panel .bench-body.stock-body .mixing .dose-art .vial-max{inset:40% auto auto -12%;font-size:9px}
 }
 @media(min-width:721px) and (max-width:1000px){
- #dispensary .bench-panel:has(.mixing.has-apparatus){--board-w:36%}
- #dispensary .bench-panel .bench-body.stock-body .mixing.has-apparatus .dose-controls{grid-template-columns:60.5% 39.5%}
  #dispensary .bench-panel .bench-body.stock-body .mixing.has-apparatus .dose-controls p.dose-reading{margin-left:5%}
  #dispensary .bench-panel .bench-body.stock-body .mixing.has-apparatus .dose-controls>small{margin-right:5%}
  #dispensary .bench-panel:has(.mixing.has-apparatus) .bench-status{padding-top:2.5em!important}

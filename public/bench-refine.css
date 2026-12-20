@@ -197,7 +197,16 @@ html[data-art] body #dispensary .bench-panel .bench-body button.start-work.accen
 #dispensary .bench-body.stock-body .mixing.has-apparatus .dose-controls>small{
  justify-self:end;margin-left:0;margin-right:8%;font-size:max(10px,calc(1.02 * var(--u)));margin-bottom:.56em;
 }
-#dispensary .bench-body.stock-body .mixing.has-apparatus .dose-controls>div{justify-self:center;gap:.7vw}
+/* All eight rounds share one action strip. Size the labels and hit areas from
+   its actual width, including when the game is letterboxed. */
+#dispensary .bench-body.stock-body .mixing.has-apparatus .dose-controls>div{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.5%;
+ justify-self:center;width:min(90%,60vh);container-type:inline-size;
+}
+html[data-art] body #dispensary .bench-panel .bench-body .mixing.has-apparatus .dose-controls>div button[data-act]{
+ box-sizing:border-box;width:100%;min-width:0;height:12.8cqw;padding:0!important;
+ white-space:nowrap;font-size:var(--dose-label-size,5cqw)!important;line-height:1.2;
+}
 #dispensary .bench-panel .stock-body .mixing.has-apparatus button.dose-apparatus{bottom:1%;left:-19.5%}
 #dispensary .bench-panel:has(.dose-bottle) .bench-status,
 #dispensary .bench-panel:has(.stock-body:not(.preparing,.measuring)) .bench-status{
@@ -314,8 +323,6 @@ html[data-art] body #dispensary .treatment-actions button.accent:disabled{
  html[data-art] body #dispensary .bench-panel .bench-body :is(nav,.process-actions,.dose-controls>div,.mixing) button:not(.dose-apparatus,.specimen-tag,[data-act=pick]){
   padding:.48em .48em!important;font-size:max(11px,1.38vw)!important;
  }
- #dispensary .bench-body.stock-body .mixing.has-apparatus .dose-controls>div{display:grid!important;grid-template-columns:1fr 1fr}
- #dispensary .bench-body.stock-body .mixing.has-apparatus .dose-controls>div [data-act=mix]{grid-column:1/-1}
  #dispensary .bench-panel .bench-body.process-body .process-actions{flex-wrap:wrap;align-content:center}
  #dispensary .bench-panel .bench-status{padding-inline:1em!important}
 }
@@ -330,13 +337,19 @@ html[data-art] body #dispensary .treatment-actions button.accent:disabled{
  #dispensary .bench-panel .bench-body .reagent-rack button[data-act=pick] .drawer-label{text-align:center;padding:0!important}
  #dispensary .bench-panel .bench-body.stock-body .reagent-rack button[data-act=pick]:is(.unknown,.chosen,[data-id]) .drawer-label strong{font-size:max(10px,1.67vw)!important;letter-spacing:0}
  #dispensary .bench-panel .drain-station .drain-readout>span{font-size:11px;padding:.34em}
- #dispensary .bench-panel:has(.mixing.has-apparatus){--board-w:38%}
  #dispensary .bench-panel:has(.mixing p) .bench-status{font-size:11px!important;line-height:1.25!important;padding-inline:1em!important;padding-top:3.7em!important}
- #dispensary .bench-body.stock-body .mixing.has-apparatus .dose-controls{grid-template-columns:63.86% 36.14%;grid-template-rows:25% 18% 57%}
- #dispensary .bench-body.stock-body .mixing.has-apparatus .dose-controls>small{grid-area:2/1;justify-self:center;align-self:center;margin:0}
- #dispensary .bench-body.stock-body .mixing.has-apparatus .dose-controls p.dose-reading{justify-self:center;margin:0}
- #dispensary .bench-body.stock-body .mixing.has-apparatus .dose-controls>div{grid-area:1/2/4/3;grid-template-columns:1fr}
- #dispensary .bench-panel .bench-body .dose-controls div button:not(.dose-apparatus){padding-block:.26em!important}
+ /* On phones, give the entire row the space below the dose board. */
+ #dispensary .bench-panel:has(.mixing.has-apparatus){--board-w:var(--bay-w);--board-y:80.5%;--board-h:17.6%}
+ #dispensary .bench-panel:has(.mixing.has-apparatus) .bench-status{
+  height:10.6%!important;padding:4.2vh 1em .2em!important;font-size:min(11px,2.8vh)!important;
+ }
+ #dispensary .bench-body.stock-body .mixing.has-apparatus .dose-controls{grid-template-columns:100%;grid-template-rows:26% 1fr}
+ #dispensary .bench-body.stock-body .mixing.has-apparatus .dose-controls :is(p.dose-reading,small){
+  align-self:center;margin:0 5%;font-size:min(12px,3.15vh,3.1vw);
+ }
+ #dispensary .bench-body.stock-body .mixing.has-apparatus .dose-controls>div{
+  grid-area:2/1;align-self:end;width:min(100%,48vh);
+ }
  #dispensary .bench-panel .bench-body.stock-body .mixing>p{font-size:11px}
  #dispensary .bench-panel .bench-body button.start-work{width:auto;white-space:nowrap}
  #dispensary .bench-panel .bench-body .drain-readout span{line-height:1.1}
@@ -349,7 +362,6 @@ html[data-art] body #dispensary .treatment-actions button.accent:disabled{
 
 @media(max-width:1000px) and (max-height:600px){
  #dispensary .bench-panel{--board-y:80.5%;--board-h:15.7%}
- #dispensary .bench-panel .bench-body.stock-body .mixing.has-apparatus .dose-controls>div{gap:.35vw}
  #dispensary .bench-panel .bench-status,#dispensary .bench-panel:has(.mixing p) .bench-status{line-height:1.15!important}
  #dispensary .bench-panel .bench-body .reagent-rack button[data-act=pick]::before{inset-block:19% 12%}
  #dispensary .bench-panel .bench-body .reagent-rack button[data-act=pick] .drawer-meta{margin-top:.35em!important}

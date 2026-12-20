@@ -9,7 +9,8 @@ async function check(page){
  page.setDefaultTimeout(6500);
  const go=async(phase,round)=>{
   await page.goto(new URL('?mode=explore&demo='+phase+'&round='+round,root).href);
-  await page.locator('#dispensary[data-phase='+phase+']').waitFor();
+  const active=phase==='measure'?'stock':phase;
+  await page.locator('#dispensary[data-phase='+active+']').waitFor();
   assert.equal(await page.locator('[data-act=skip],[data-skip-craft]').count(),0,'No skip buttons outside explicit help');
   if(await page.locator('#craft-tutorial[open]').count())await page.keyboard.press('Escape');
   await page.evaluate(()=>document.fonts.ready);
@@ -102,7 +103,25 @@ async function check(page){
   else await page.waitForFunction(p=>Dispensary.phase!==p,phase);
  }
  console.log('Only explicit help offers skip, with confirmation');
+ const desktop=page.viewportSize();
  for(let round=1;round<=8;round++){
+  await go('measure',round);
+  const actions=page.locator('.dose-controls>div button');
+  await actions.last().waitFor();
+  for(const [width,height] of [[1001,660],[844,390],[390,844],[desktop.width,desktop.height]]){
+   await page.setViewportSize({width,height});
+   const fits=await actions.evaluateAll(buttons=>{
+    const first=buttons[0].getBoundingClientRect();
+    return buttons.length===3&&buttons.every((button,i)=>{
+     const r=button.getBoundingClientRect();
+     return Math.abs(r.y-first.y)<1&&Math.abs(r.width-first.width)<1&&Math.abs(r.height-first.height)<1&&
+      r.width>0&&r.height>0&&r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&
+      (!i||buttons[i-1].getBoundingClientRect().right<r.left)&&button.scrollWidth<=button.clientWidth+1&&
+      button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    });
+   });
+   assert(fits,'Dose buttons must fit one row in round '+round+' at '+width+'×'+height);
+  }
   await go('pipe',round);
   const devices=await page.locator('.pipe-grid .device-icon:is([data-kind=M],[data-kind=H],[data-kind=F]) img').evaluateAll(async icons=>{
    await Promise.all(icons.map(img=>img.decode()));
