@@ -290,6 +290,24 @@ window.Chapter2=(()=>{
   await NarrativeDialogue.say({id:'ch2-hint-'+id,speaker:'player',text});
   await NarrativeDialogue.hide();
  }
+ // Repeat the arrival thought without recording another line or taking input from the lamp.
+ function dismissLampHint(){
+  if(NarrativeDialogue.held&&document.querySelector('#dialogue[data-entry="ch2-labArrival-1"]'))NarrativeDialogue.hide();
+ }
+ function waitForLamp(){
+  if(inHistoryReplay||state.lit)return;
+  const interval=8000,visibleFor=3500;
+  function remind(){
+   if(!active||state.step!=='lamp'||state.lit)return;
+   const [speaker,text]=sequences.labArrival[1];
+   NarrativeDialogue.hold({id:'ch2-labArrival-1',speaker,text},{typeOnce:true});
+   idle(visibleFor,()=>{
+    dismissLampHint();
+    idle(interval-visibleFor,remind,false);
+   },false);
+  }
+  idle(interval,remind,false);
+ }
  // Use the same paper and dimmer as a real switch, without marking the dark ink as seen.
  async function revealInk(){
   if(!active||state.step!=='ink'||!state.lit||state.inkHintShown)return;
@@ -509,7 +527,7 @@ window.Chapter2=(()=>{
  }
  function render(message,{deferDialogue=false}={}){
   const seated=['diagnosis','observe','medical','brew','dose','treated','missing'].includes(state.step)&&root.querySelector('.ch2-ghost.seated');
-  VisitAppointment.clear();renderVersion++;GameClock.clearTimeout(hintTimer);SceneTask.hide();
+  VisitAppointment.clear();renderVersion++;GameClock.clearTimeout(hintTimer);dismissLampHint();SceneTask.hide();
   // 对话时保留幽灵节点。开关灯时保留已解码的同一张画和静物，不先闪出空场景。
   // Keep the open wall and its textures mounted while the last line fades out.
   const keepWall=state.step==='entrance'&&root.dataset.step==='secret'&&root.querySelector('.secret-recess.opened');
@@ -571,6 +589,7 @@ window.Chapter2=(()=>{
     idle(9000,()=>cue('画后露出了一条通道。'));break;
    case 'lamp':
     point('台灯','lamp',()=>{if(!state.lit)light();transition('paperDiscovery')},false);
+    waitForLamp();
     break;
    case 'papers':
     point('开关台灯','lamp',()=>{light();backdrop(litRoom)},false);
@@ -657,5 +676,5 @@ window.Chapter2=(()=>{
   get intakeRead(){return !!state?.recorded},
   get recordDone(){return state?.recordDone},
   get galleryArt(){return [galleryRoom,...art]},
-  clear:()=>{try{StoryStorage.removeItem(key)}catch{}},stop:()=>{active=false;renderVersion++;GameClock.clearTimeout(hintTimer);root.hidden=true;document.body.classList.remove('in-chapter-two')},get active(){return active},get dose(){return state?.dose},get step(){return state?.step}};
+  clear:()=>{try{StoryStorage.removeItem(key)}catch{}},stop:()=>{active=false;renderVersion++;GameClock.clearTimeout(hintTimer);dismissLampHint();root.hidden=true;document.body.classList.remove('in-chapter-two')},get active(){return active},get dose(){return state?.dose},get step(){return state?.step}};
 })();

@@ -926,6 +926,8 @@ window.EnglishText = {
   "返回主面板": "Main panel",
   "关闭设备": "Power off",
   "稳定治疗": "Stabilization",
+  "抑制治疗": "Suppression",
+  "永久调适治疗": "Permanent Adjustment Therapy",
   "普通抑制治疗": "Standard suppression",
   "永久调适完成，特殊能力预计将被彻底消除。": "Permanent Adjustment complete. Powers expected to disappear.",
   "特殊能力进一步减弱。": "Powers weakened further.",
@@ -1536,15 +1538,17 @@ window.EnglishText = {
   "关灯": "Light off",
   "合起来": "Combined",
   "开灯时，纸上的字只写了一半。关灯后，发光的笔画正好补上同一个字缺失的部分。上图以第一个字为例。": "With the light on, only part of each letter is visible. In the dark, glowing strokes fill in the gaps. The first letter is shown above.",
-  "点亮台灯，查看桌上的纸。再点台灯切换明暗，把同一位置的笔画叠起来。两种光线都看过后，点「整理记录」。": "Turn on the lamp and inspect the paper. Toggle the light to match the strokes in each position. Once you’ve seen both views, select “Reconstruct”.",
+  "点台灯切换明暗，把同一位置的笔画叠起来。两种光线都看过后，点「整理记录」。": "Toggle the lamp and combine the strokes in each position. Once you’ve seen both views, select “Reconstruct”.",
   "完整记录": "Full Record",
   "项目名称写在纸张上方。「能力控制」是原来的目标，变更说明写明研究方向已经调整。把两种光线下的笔画合起来，才能读出新的目标。": "The project name is at the top. Power control was the original goal. The amendment says the goal has changed. Combine the strokes from both views to read the new goal.",
   "回到「整理记录」，亲手填入上面两行内容，再点「整理记录」提交。": "Return to “Reconstruct”, enter the two lines above, then select “Reconstruct” to submit.",
   "找出地下室入口": "Find the Basement",
   "移开杂物": "Clear the Clutter",
   "露出入口": "Reveal Entrance",
-  "系统已经确认地下通道开启、通行权限正常。清走杂物后，右下角的地板还被药剂师的对话框挡着。": "The system confirmed the passage is open and you have access. After the clutter is gone, the dialogue box still covers the floor at the bottom right.",
-  "把右侧六件杂物逐件拖到画面边缘松手。按住下方的对话框向上拖，再点露出的地板入口。": "Drag each of the six items on the right to the edge and release. Drag the dialogue box up, then select the exposed hatch.",
+  "系统已经确认地下通道开启、通行权限正常。先检查右侧堆着杂物的地方。": "The passage is open and you have access. Check the clutter on the right.",
+  "把右侧的杂物逐件拖到画面边缘，再松手。": "Drag each item on the right to the edge of the screen and release it.",
+  "杂物已经移开，右下角的地板还可能被对话框挡住。": "The clutter is gone, but the dialogue box may still cover the floor on the lower right.",
+  "把下方的对话框向上拖，再点露出的地板入口。": "Drag the dialogue box up, then select the exposed hatch.",
   "核对工作人员编号": "Check Your Employee ID",
   "《身份转换记录》写着，病人 000 的原身份已封存，诊所为其建立了工作人员档案。记录末尾的编号和你工作证上的编号完全相同。": "The Identity Change Record says Patient 000’s former identity was sealed and a staff record was created. The number at the bottom matches your employee ID exactly.",
   "点左下角的背包，打开「工作证」，对照上图核对编号。": "Open your bag at the bottom left, select “Staff ID” and compare the number with the one above.",
@@ -6076,16 +6080,18 @@ window.Dispensary = (() => {
    return !base||scheme===base;
   });
   const overlap=ids=>ids.filter(id=>tubes[id]?.ml).length;
+  // Guide labels only. Keep the selected route, ingredients and ending classification separate.
+  const guideName=scheme=>scheme==='suppressant'?(round>=7?'永久调适治疗':'抑制治疗'):FinalTreatment.names[scheme];
   const recipes=schemes.map(scheme=>{
    const ids=options.filter(set=>FinalTreatment.direction(set)===scheme).sort((a,b)=>overlap(b)-overlap(a))[0];
    const permanent=scheme==='permanent',sheet=document.createElement('article');
    sheet.className='puzzle-sheet ingredient-guide';
-   const tabs=schemes.length===1?'':schemes.map((s,i)=>'<button type="button" data-guide-recipe="'+i+'" aria-pressed="'+(s===scheme)+'">'+FinalTreatment.names[s]+'</button>').join('');
+   const tabs=schemes.length===1?'':schemes.map((s,i)=>'<button type="button" data-guide-recipe="'+i+'" aria-pressed="'+(s===scheme)+'">'+guideName(s)+'</button>').join('');
    const rows=ids.map(id=>{
     const why=permanent&&id===3?'与抑制、冷却配合，构成永久调适的固定组合。':reasons[id];
     return '<li><img src="'+bottles[id-1]+'" alt=""><b>'+stock[id-1].name+'</b><strong>'+doses[id]+' mL</strong><span>'+why+'</span></li>';
    }).join('');
-   const title=tabs?'配药攻略':FinalTreatment.names[scheme]+' · 配药攻略';
+   const title=tabs?'配药攻略':guideName(scheme)+' · 配药攻略';
    sheet.innerHTML='<small>'+patient.name+' · '+patient.kind+'</small><h2 id="craft-tutorial-title">'+title+'</h2>'+
     (tabs?'<nav aria-label="查看不同配方">'+tabs+'</nav>':'')+'<ul>'+rows+'</ul>'+
     '<p>'+(permanent?'永久调适会消除特殊能力，影响结局。':'稳定和抑制只能选一种药底。')+
@@ -6096,12 +6102,13 @@ window.Dispensary = (() => {
   CraftTutorial.showIngredientGuide(recipes);
  }
  function showBrewingHelp(automatic=false){
-  if(shelf.hidden||StoryPrompt.active||InventoryUI.readerActive)return;
+  if(shelf.hidden||help.hidden||phase!==shelf.dataset.phase||StoryPrompt.active||InventoryUI.readerActive)return;
   if(phase==='stock'&&(!brewing()||(!activeId&&automatic)))return;
   if(!automatic&&phase==='stock')return ingredientGuide();
   if(automatic&&phase==='pipe'&&step!==0)return;
-  if(phase==='pipe'&&locked)return;
-  const pipe=phase==='pipe'?{board,step,cells:cells.slice(),grid:body.querySelector('.pipe-grid'),names:devices,side}:null;
+  const grid=phase==='pipe'&&body.querySelector('.pipe-grid');
+  if(phase==='pipe'&&(locked||grid?.dataset.step!==String(step)))return;
+  const pipe=grid?{board,step,cells:cells.slice(),grid,names:devices,side}:null;
   const canSkip=['filter','heat','cork','labels'].includes(phase)&&!locked;
   release();CraftTutorial.show(guideKey(),{automatic,round,pipe,onSkip:canSkip?skipCurrentGame:null});
  }
@@ -6130,7 +6137,7 @@ window.Dispensary = (() => {
  }
  const side={N:'上',E:'右',S:'下',W:'左'};
  function pipeView(refresh=false,reset=false){
-  phase='pipe';
+  phase='pipe';help.hidden=false;
   if(!refresh){clearBody('管道制药台');back.hidden=true}
   const net=board.inspect(cells,step),ingredients=Object.keys(tubes).map(Number).sort((a,b)=>a-b);
   const grid=refresh?body.querySelector('.pipe-grid'):document.createElement('div');
@@ -6190,7 +6197,7 @@ window.Dispensary = (() => {
   const inlet=side[board.devices[net.target].in];
   if(stageChanged||reset)say(step===0?'原料向下流出。用三通合成一路，从'+inlet+'方接入烧杯。':devices[net.sources[0]]+'从'+side[board.devices[net.sources[0]].out]+'方流出，接入'+devices[net.target]+'的'+inlet+'方入口。');
   if(net.success&&!locked){
-   DialogueJournal.action('接通了'+devices[net.target]+'。');locked=true;say('管道连通，正在输送药液……');ClinicAudio.flow();
+   DialogueJournal.action('接通了'+devices[net.target]+'。');locked=true;help.hidden=true;say('管道连通，正在输送药液……');ClinicAudio.flow();
    timer=GameClock.setTimeout(()=>finishPipe(net.target),550);
   }
  }
@@ -6263,7 +6270,7 @@ window.Dispensary = (() => {
  function completeHeat(skipped=false){
   if(phase!=='heat')return;DialogueJournal.action(skipped?'跳过了本轮加热。':'完成了加热。');stopHeat();if(!skipped)HorrorScore.cue('clue');heatResult=skipped?'跳':'完成';say(skipped?'本轮加热已跳过。':'加热完成。');transport(step+1);
  }
- function transport(next){stopStation();phase='transport';body.querySelectorAll('button').forEach(b=>b.disabled=true);ClinicAudio.flow();
+ function transport(next){stopStation();phase='transport';help.hidden=true;body.querySelectorAll('button').forEach(b=>b.disabled=true);ClinicAudio.flow();
   timer=GameClock.setTimeout(()=>enterPipeStage(next),550)}
  function packaging(){
   return {round,patient:(caseOverride||cases[round]).name,formula:finalFormula(),scheme:finalDirection(),bottle:compoundBottle()};
@@ -6278,7 +6285,7 @@ window.Dispensary = (() => {
    if(kind==='filter'){DialogueJournal.action('完成了连续引流过滤。');transport(step+1)}
    else if(kind==='cork'){DialogueJournal.action('完成了瓶塞封装。');workstation('labels')}
    else{
-    DialogueJournal.action('贴上了匹配的药剂标签。');actions.inert=true;actions.remove();
+    DialogueJournal.action('贴上了匹配的药剂标签。');help.hidden=true;actions.inert=true;actions.remove();
     say('标签已贴好，封装完成。');timer=GameClock.setTimeout(output,420);
    }
   }});
@@ -6296,7 +6303,7 @@ window.Dispensary = (() => {
  }
  function output(){
   const placed=phase==='labels'&&body.querySelector('.label-station:has(.label-packed)');
-  phase='output';
+  phase='output';help.hidden=true;
   if(placed){
    stopStation();shelf.dataset.phase=phase;title('制药完成');window.dispatchEvent(new Event('brew:stage'));
   }else{
@@ -7333,6 +7340,24 @@ window.Chapter2=(()=>{
   await NarrativeDialogue.say({id:'ch2-hint-'+id,speaker:'player',text});
   await NarrativeDialogue.hide();
  }
+ // Repeat the arrival thought without recording another line or taking input from the lamp.
+ function dismissLampHint(){
+  if(NarrativeDialogue.held&&document.querySelector('#dialogue[data-entry="ch2-labArrival-1"]'))NarrativeDialogue.hide();
+ }
+ function waitForLamp(){
+  if(inHistoryReplay||state.lit)return;
+  const interval=8000,visibleFor=3500;
+  function remind(){
+   if(!active||state.step!=='lamp'||state.lit)return;
+   const [speaker,text]=sequences.labArrival[1];
+   NarrativeDialogue.hold({id:'ch2-labArrival-1',speaker,text},{typeOnce:true});
+   idle(visibleFor,()=>{
+    dismissLampHint();
+    idle(interval-visibleFor,remind,false);
+   },false);
+  }
+  idle(interval,remind,false);
+ }
  // Use the same paper and dimmer as a real switch, without marking the dark ink as seen.
  async function revealInk(){
   if(!active||state.step!=='ink'||!state.lit||state.inkHintShown)return;
@@ -7552,7 +7577,7 @@ window.Chapter2=(()=>{
  }
  function render(message,{deferDialogue=false}={}){
   const seated=['diagnosis','observe','medical','brew','dose','treated','missing'].includes(state.step)&&root.querySelector('.ch2-ghost.seated');
-  VisitAppointment.clear();renderVersion++;GameClock.clearTimeout(hintTimer);SceneTask.hide();
+  VisitAppointment.clear();renderVersion++;GameClock.clearTimeout(hintTimer);dismissLampHint();SceneTask.hide();
   // 对话时保留幽灵节点。开关灯时保留已解码的同一张画和静物，不先闪出空场景。
   // Keep the open wall and its textures mounted while the last line fades out.
   const keepWall=state.step==='entrance'&&root.dataset.step==='secret'&&root.querySelector('.secret-recess.opened');
@@ -7614,6 +7639,7 @@ window.Chapter2=(()=>{
     idle(9000,()=>cue('画后露出了一条通道。'));break;
    case 'lamp':
     point('台灯','lamp',()=>{if(!state.lit)light();transition('paperDiscovery')},false);
+    waitForLamp();
     break;
    case 'papers':
     point('开关台灯','lamp',()=>{light();backdrop(litRoom)},false);
@@ -7700,7 +7726,7 @@ window.Chapter2=(()=>{
   get intakeRead(){return !!state?.recorded},
   get recordDone(){return state?.recordDone},
   get galleryArt(){return [galleryRoom,...art]},
-  clear:()=>{try{StoryStorage.removeItem(key)}catch{}},stop:()=>{active=false;renderVersion++;GameClock.clearTimeout(hintTimer);root.hidden=true;document.body.classList.remove('in-chapter-two')},get active(){return active},get dose(){return state?.dose},get step(){return state?.step}};
+  clear:()=>{try{StoryStorage.removeItem(key)}catch{}},stop:()=>{active=false;renderVersion++;GameClock.clearTimeout(hintTimer);dismissLampHint();root.hidden=true;document.body.classList.remove('in-chapter-two')},get active(){return active},get dose(){return state?.dose},get step(){return state?.step}};
 })();
 ;
 /* chapter3-data.js */
@@ -10856,24 +10882,36 @@ window.GameSaves=(()=>{
    '回想开场的历史。人类和怪物原本分居两界，后来人类为夺取资源发动战争。双方签订《共存协定》后，怪物进入人类城市，诊所才开业，帮助他们适应新生活。',
    '按上图从左到右排好。拖动画框交换位置，或点开一幅画，选「移动这幅画」，再点另一幅。')];
  }
+ function emptyGuide(){
+  // Keep the paper blank until the player has actually opened the document.
+  const sheet=document.createElement('article');
+  sheet.className='puzzle-sheet empty-guide';
+  sheet.id='craft-tutorial-title';
+  sheet.setAttribute('aria-label','通关攻略');
+  sheet.dataset.guideClose='';
+  return [sheet];
+ }
  function lampGuide(){
   const [project,goal]=Chapter2.recordAnswers;
-  return [page('拼出实验记录','<div class="guide-ink">'+['开灯','关灯','合起来'].map((label,i)=>
+  const writing=Chapter2.step==='answers';
+  const instructions=page('拼出实验记录','<div class="guide-ink">'+['开灯','关灯','合起来'].map((label,i)=>
    '<figure><b>'+goal[0]+'</b><figcaption>'+label+'</figcaption></figure>').join('')+'</div>',
    '开灯时，纸上的字只写了一半。关灯后，发光的笔画正好补上同一个字缺失的部分。上图以第一个字为例。',
-   '点亮台灯，查看桌上的纸。再点台灯切换明暗，把同一位置的笔画叠起来。两种光线都看过后，点「整理记录」。','next'),
+   '点台灯切换明暗，把同一位置的笔画叠起来。两种光线都看过后，点「整理记录」。',writing?'next':'');
+  if(!writing)return [instructions];
+  return [instructions,
    page('完整记录','<dl class="guide-record"><dt>研究项目</dt><dd>'+project+'</dd><dt>研究目标变更记录</dt><dd>'+goal+'</dd></dl>',
    '项目名称写在纸张上方。「能力控制」是原来的目标，变更说明写明研究方向已经调整。把两种光线下的笔画合起来，才能读出新的目标。',
    '回到「整理记录」，亲手填入上面两行内容，再点「整理记录」提交。','back')];
  }
  function floorGuide(){
-  const sheet=page('找出地下室入口','<div class="guide-floor"><figure><div></div><figcaption>移开杂物</figcaption></figure><figure><div></div><figcaption>露出入口</figcaption></figure></div>',
-   '系统已经确认地下通道开启、通行权限正常。清走杂物后，右下角的地板还被药剂师的对话框挡着。',
-   '把右侧六件杂物逐件拖到画面边缘松手。按住下方的对话框向上拖，再点露出的地板入口。');
-  sheet.querySelectorAll('.guide-floor figure>div').forEach((crop,i)=>{
-   const room=document.createElement('div');room.style.backgroundImage='url("'+ResearchRoom.floorArt+'")';
-   ResearchRoom.decorate(room,!!i);crop.append(room);
-  });
+  const cleared=!document.querySelector('#chapter-three .floor-hatch').inert;
+  const sheet=page('找出地下室入口','<div class="guide-floor"><figure><div></div><figcaption>'+(cleared?'露出入口':'移开杂物')+'</figcaption></figure></div>',
+   cleared?'杂物已经移开，右下角的地板还可能被对话框挡住。':'系统已经确认地下通道开启、通行权限正常。先检查右侧堆着杂物的地方。',
+   cleared?'把下方的对话框向上拖，再点露出的地板入口。':'把右侧的杂物逐件拖到画面边缘，再松手。');
+  const room=document.createElement('div');room.style.backgroundImage='url("'+ResearchRoom.floorArt+'")';
+  ResearchRoom.decorate(room,cleared);
+  sheet.querySelector('.guide-floor figure>div').append(room);
   return [sheet];
  }
  function badgeGuide(){
@@ -10881,12 +10919,15 @@ window.GameSaves=(()=>{
    '《身份转换记录》写着，病人 000 的原身份已封存，诊所为其建立了工作人员档案。记录末尾的编号和你工作证上的编号完全相同。',
    '点左下角的背包，打开「工作证」，对照上图核对编号。')];
  }
- const guides={lock:lockGuide,frames:galleryGuide,lamp:lampGuide,floor:floorGuide,badge:badgeGuide};
+ const guides={lock:lockGuide,frames:galleryGuide,empty:emptyGuide,lamp:lampGuide,floor:floorGuide,badge:badgeGuide};
  function current(){
   if(CabinetScene.active&&CabinetScene.view==='lock'&&GameState.flags.reportCollected&&!GameState.flags.cabinetUnlocked)return 'lock';
   if(Chapter2.active){
    if(Chapter2.step==='frames')return 'frames';
-   if(!Chapter2.recordDone&&['lamp','papers','paperDiscovery','ink','record','discovery','answers'].includes(Chapter2.step))return 'lamp';
+   if(!Chapter2.recordDone){
+    if(['lamp','papers'].includes(Chapter2.step))return 'empty';
+    if(['record','answers'].includes(Chapter2.step))return 'lamp';
+   }
   }
   if(Chapter3.active){
    if(Chapter3.step==='floor')return 'floor';
@@ -10898,10 +10939,12 @@ window.GameSaves=(()=>{
   if(!id||document.hidden||GameClock.paused||InventoryUI.active||InventoryUI.readerActive||DialogueJournal.active||
    StoryPrompt.active||NarrativeDialogue.active||ClinicMap.active||ClinicMap.travelling||ClinicMap.visiting||
    window.RoomExplore?.reviewing||Dispensary.active||ComputerScene.active||document.querySelector('dialog[open],#menu-actions:not([hidden])'))return false;
-  if(id==='lock')return !CabinetPuzzle.busy;
-  if(id==='floor')return !!document.querySelector('#dialogue[data-floor-puzzle]');
-  if(id==='lamp')return ['lamp','papers','record','answers'].includes(Chapter2.step);
-  return true;
+  if(id==='lock')return !CabinetPuzzle.busy&&!CabinetScene.spinning&&!!document.querySelector('#cabinet-unlock:not([hidden])');
+  if(id==='frames')return !!document.querySelector('#chapter-two:not([hidden]) .gallery-frame[draggable=true]');
+  if(id==='floor')return !!document.querySelector('#dialogue[data-floor-puzzle]')&&!!document.querySelector('#chapter-three:not([hidden]) .floor-hatch:enabled');
+  if(id==='badge')return !!document.querySelector('#dialogue[data-passive][data-entry$="-c4-badge-0"]');
+  if(id==='lamp')return !!document.querySelector(Chapter2.step==='answers'?'#chapter-two:not([hidden]) .answer-sheet':'#chapter-two:not([hidden]) .desk-lamp');
+  return id==='empty';
  }
 
  let id=null,elapsed=0,last=null,timer;
@@ -10915,8 +10958,8 @@ window.GameSaves=(()=>{
   if(visible&&last!==null)elapsed+=now-last;
   last=visible?now:null;
   if(button.hidden===visible)button.hidden=!visible;
-  if(visible)HudTour.introduce('help',button,'点问号，查看当前谜题的通关攻略。');
-  button.classList.toggle('puzzle-pulse',visible&&elapsed>=60000&&id!=='floor');
+  if(visible&&id!=='empty')HudTour.introduce('help',button,'点问号，查看当前谜题的通关攻略。');
+  button.classList.toggle('puzzle-pulse',visible&&elapsed>=60000&&id!=='floor'&&id!=='empty');
  }
  button.onclick=()=>{
   if(!id||id!==current()||!playable(id))return;

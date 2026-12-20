@@ -41,24 +41,36 @@
    '回想开场的历史。人类和怪物原本分居两界，后来人类为夺取资源发动战争。双方签订《共存协定》后，怪物进入人类城市，诊所才开业，帮助他们适应新生活。',
    '按上图从左到右排好。拖动画框交换位置，或点开一幅画，选「移动这幅画」，再点另一幅。')];
  }
+ function emptyGuide(){
+  // Keep the paper blank until the player has actually opened the document.
+  const sheet=document.createElement('article');
+  sheet.className='puzzle-sheet empty-guide';
+  sheet.id='craft-tutorial-title';
+  sheet.setAttribute('aria-label','通关攻略');
+  sheet.dataset.guideClose='';
+  return [sheet];
+ }
  function lampGuide(){
   const [project,goal]=Chapter2.recordAnswers;
-  return [page('拼出实验记录','<div class="guide-ink">'+['开灯','关灯','合起来'].map((label,i)=>
+  const writing=Chapter2.step==='answers';
+  const instructions=page('拼出实验记录','<div class="guide-ink">'+['开灯','关灯','合起来'].map((label,i)=>
    '<figure><b>'+goal[0]+'</b><figcaption>'+label+'</figcaption></figure>').join('')+'</div>',
    '开灯时，纸上的字只写了一半。关灯后，发光的笔画正好补上同一个字缺失的部分。上图以第一个字为例。',
-   '点亮台灯，查看桌上的纸。再点台灯切换明暗，把同一位置的笔画叠起来。两种光线都看过后，点「整理记录」。','next'),
+   '点台灯切换明暗，把同一位置的笔画叠起来。两种光线都看过后，点「整理记录」。',writing?'next':'');
+  if(!writing)return [instructions];
+  return [instructions,
    page('完整记录','<dl class="guide-record"><dt>研究项目</dt><dd>'+project+'</dd><dt>研究目标变更记录</dt><dd>'+goal+'</dd></dl>',
    '项目名称写在纸张上方。「能力控制」是原来的目标，变更说明写明研究方向已经调整。把两种光线下的笔画合起来，才能读出新的目标。',
    '回到「整理记录」，亲手填入上面两行内容，再点「整理记录」提交。','back')];
  }
  function floorGuide(){
-  const sheet=page('找出地下室入口','<div class="guide-floor"><figure><div></div><figcaption>移开杂物</figcaption></figure><figure><div></div><figcaption>露出入口</figcaption></figure></div>',
-   '系统已经确认地下通道开启、通行权限正常。清走杂物后，右下角的地板还被药剂师的对话框挡着。',
-   '把右侧六件杂物逐件拖到画面边缘松手。按住下方的对话框向上拖，再点露出的地板入口。');
-  sheet.querySelectorAll('.guide-floor figure>div').forEach((crop,i)=>{
-   const room=document.createElement('div');room.style.backgroundImage='url("'+ResearchRoom.floorArt+'")';
-   ResearchRoom.decorate(room,!!i);crop.append(room);
-  });
+  const cleared=!document.querySelector('#chapter-three .floor-hatch').inert;
+  const sheet=page('找出地下室入口','<div class="guide-floor"><figure><div></div><figcaption>'+(cleared?'露出入口':'移开杂物')+'</figcaption></figure></div>',
+   cleared?'杂物已经移开，右下角的地板还可能被对话框挡住。':'系统已经确认地下通道开启、通行权限正常。先检查右侧堆着杂物的地方。',
+   cleared?'把下方的对话框向上拖，再点露出的地板入口。':'把右侧的杂物逐件拖到画面边缘，再松手。');
+  const room=document.createElement('div');room.style.backgroundImage='url("'+ResearchRoom.floorArt+'")';
+  ResearchRoom.decorate(room,cleared);
+  sheet.querySelector('.guide-floor figure>div').append(room);
   return [sheet];
  }
  function badgeGuide(){
@@ -66,12 +78,15 @@
    '《身份转换记录》写着，病人 000 的原身份已封存，诊所为其建立了工作人员档案。记录末尾的编号和你工作证上的编号完全相同。',
    '点左下角的背包，打开「工作证」，对照上图核对编号。')];
  }
- const guides={lock:lockGuide,frames:galleryGuide,lamp:lampGuide,floor:floorGuide,badge:badgeGuide};
+ const guides={lock:lockGuide,frames:galleryGuide,empty:emptyGuide,lamp:lampGuide,floor:floorGuide,badge:badgeGuide};
  function current(){
   if(CabinetScene.active&&CabinetScene.view==='lock'&&GameState.flags.reportCollected&&!GameState.flags.cabinetUnlocked)return 'lock';
   if(Chapter2.active){
    if(Chapter2.step==='frames')return 'frames';
-   if(!Chapter2.recordDone&&['lamp','papers','paperDiscovery','ink','record','discovery','answers'].includes(Chapter2.step))return 'lamp';
+   if(!Chapter2.recordDone){
+    if(['lamp','papers'].includes(Chapter2.step))return 'empty';
+    if(['record','answers'].includes(Chapter2.step))return 'lamp';
+   }
   }
   if(Chapter3.active){
    if(Chapter3.step==='floor')return 'floor';
@@ -83,10 +98,12 @@
   if(!id||document.hidden||GameClock.paused||InventoryUI.active||InventoryUI.readerActive||DialogueJournal.active||
    StoryPrompt.active||NarrativeDialogue.active||ClinicMap.active||ClinicMap.travelling||ClinicMap.visiting||
    window.RoomExplore?.reviewing||Dispensary.active||ComputerScene.active||document.querySelector('dialog[open],#menu-actions:not([hidden])'))return false;
-  if(id==='lock')return !CabinetPuzzle.busy;
-  if(id==='floor')return !!document.querySelector('#dialogue[data-floor-puzzle]');
-  if(id==='lamp')return ['lamp','papers','record','answers'].includes(Chapter2.step);
-  return true;
+  if(id==='lock')return !CabinetPuzzle.busy&&!CabinetScene.spinning&&!!document.querySelector('#cabinet-unlock:not([hidden])');
+  if(id==='frames')return !!document.querySelector('#chapter-two:not([hidden]) .gallery-frame[draggable=true]');
+  if(id==='floor')return !!document.querySelector('#dialogue[data-floor-puzzle]')&&!!document.querySelector('#chapter-three:not([hidden]) .floor-hatch:enabled');
+  if(id==='badge')return !!document.querySelector('#dialogue[data-passive][data-entry$="-c4-badge-0"]');
+  if(id==='lamp')return !!document.querySelector(Chapter2.step==='answers'?'#chapter-two:not([hidden]) .answer-sheet':'#chapter-two:not([hidden]) .desk-lamp');
+  return id==='empty';
  }
 
  let id=null,elapsed=0,last=null,timer;
@@ -100,8 +117,8 @@
   if(visible&&last!==null)elapsed+=now-last;
   last=visible?now:null;
   if(button.hidden===visible)button.hidden=!visible;
-  if(visible)HudTour.introduce('help',button,'点问号，查看当前谜题的通关攻略。');
-  button.classList.toggle('puzzle-pulse',visible&&elapsed>=60000&&id!=='floor');
+  if(visible&&id!=='empty')HudTour.introduce('help',button,'点问号，查看当前谜题的通关攻略。');
+  button.classList.toggle('puzzle-pulse',visible&&elapsed>=60000&&id!=='floor'&&id!=='empty');
  }
  button.onclick=()=>{
   if(!id||id!==current()||!playable(id))return;

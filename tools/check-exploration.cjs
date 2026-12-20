@@ -59,6 +59,7 @@ async function check(page){
  assert.match(await tip.locator('span').innerText(),/查看制药攻略和操作教程.*选择跳过/);
  await click('#brewing-help');
  await page.locator('#craft-tutorial[open] .ingredient-guide').first().waitFor();
+ assert.deepEqual(await page.locator('.ingredient-guide [data-guide-recipe]').allTextContents(),['稳定治疗','抑制治疗']);
  await click('[data-guide-page="1"]');
  await page.locator('.measure-guide [data-demo=measure]').waitFor();
  await click('[data-guide-close]');
@@ -208,12 +209,13 @@ async function check(page){
   assert.doesNotMatch(copy,/第[一二三四]次(就诊|复诊|诊断)/);
   if(plan==='permanent'){
    assert.match(copy,/永久调适/);
-   assert.doesNotMatch(copy,/稳定治疗|普通抑制治疗/);
+   assert.doesNotMatch(copy,/稳定治疗|抑制治疗/);
    assert.equal(await guide.locator('[data-guide-recipe]').count(),0);
   }else{
-   assert.doesNotMatch(copy,/永久调适/);
-   assert.deepEqual(await guide.locator('[data-guide-recipe]').allTextContents(),['稳定治疗','普通抑制治疗']);
+   assert.doesNotMatch(copy,/永久调适会消除|永久调适的固定组合/);
+   assert.deepEqual(await guide.locator('[data-guide-recipe]').allTextContents(),['稳定治疗','永久调适治疗']);
    await click('[data-guide-recipe="1"]');
+   assert.doesNotMatch(await guide.innerText(),/永久调适会消除|永久调适的固定组合/);
   }
   const recipe=await guide.innerText();
   await click('[data-guide-page="1"]');

@@ -365,16 +365,18 @@ window.Dispensary = (() => {
    return !base||scheme===base;
   });
   const overlap=ids=>ids.filter(id=>tubes[id]?.ml).length;
+  // Guide labels only. Keep the selected route, ingredients and ending classification separate.
+  const guideName=scheme=>scheme==='suppressant'?(round>=7?'永久调适治疗':'抑制治疗'):FinalTreatment.names[scheme];
   const recipes=schemes.map(scheme=>{
    const ids=options.filter(set=>FinalTreatment.direction(set)===scheme).sort((a,b)=>overlap(b)-overlap(a))[0];
    const permanent=scheme==='permanent',sheet=document.createElement('article');
    sheet.className='puzzle-sheet ingredient-guide';
-   const tabs=schemes.length===1?'':schemes.map((s,i)=>'<button type="button" data-guide-recipe="'+i+'" aria-pressed="'+(s===scheme)+'">'+FinalTreatment.names[s]+'</button>').join('');
+   const tabs=schemes.length===1?'':schemes.map((s,i)=>'<button type="button" data-guide-recipe="'+i+'" aria-pressed="'+(s===scheme)+'">'+guideName(s)+'</button>').join('');
    const rows=ids.map(id=>{
     const why=permanent&&id===3?'与抑制、冷却配合，构成永久调适的固定组合。':reasons[id];
     return '<li><img src="'+bottles[id-1]+'" alt=""><b>'+stock[id-1].name+'</b><strong>'+doses[id]+' mL</strong><span>'+why+'</span></li>';
    }).join('');
-   const title=tabs?'配药攻略':FinalTreatment.names[scheme]+' · 配药攻略';
+   const title=tabs?'配药攻略':guideName(scheme)+' · 配药攻略';
    sheet.innerHTML='<small>'+patient.name+' · '+patient.kind+'</small><h2 id="craft-tutorial-title">'+title+'</h2>'+
     (tabs?'<nav aria-label="查看不同配方">'+tabs+'</nav>':'')+'<ul>'+rows+'</ul>'+
     '<p>'+(permanent?'永久调适会消除特殊能力，影响结局。':'稳定和抑制只能选一种药底。')+
@@ -385,12 +387,13 @@ window.Dispensary = (() => {
   CraftTutorial.showIngredientGuide(recipes);
  }
  function showBrewingHelp(automatic=false){
-  if(shelf.hidden||StoryPrompt.active||InventoryUI.readerActive)return;
+  if(shelf.hidden||help.hidden||phase!==shelf.dataset.phase||StoryPrompt.active||InventoryUI.readerActive)return;
   if(phase==='stock'&&(!brewing()||(!activeId&&automatic)))return;
   if(!automatic&&phase==='stock')return ingredientGuide();
   if(automatic&&phase==='pipe'&&step!==0)return;
-  if(phase==='pipe'&&locked)return;
-  const pipe=phase==='pipe'?{board,step,cells:cells.slice(),grid:body.querySelector('.pipe-grid'),names:devices,side}:null;
+  const grid=phase==='pipe'&&body.querySelector('.pipe-grid');
+  if(phase==='pipe'&&(locked||grid?.dataset.step!==String(step)))return;
+  const pipe=grid?{board,step,cells:cells.slice(),grid,names:devices,side}:null;
   const canSkip=['filter','heat','cork','labels'].includes(phase)&&!locked;
   release();CraftTutorial.show(guideKey(),{automatic,round,pipe,onSkip:canSkip?skipCurrentGame:null});
  }
@@ -419,7 +422,7 @@ window.Dispensary = (() => {
  }
  const side={N:'上',E:'右',S:'下',W:'左'};
  function pipeView(refresh=false,reset=false){
-  phase='pipe';
+  phase='pipe';help.hidden=false;
   if(!refresh){clearBody('管道制药台');back.hidden=true}
   const net=board.inspect(cells,step),ingredients=Object.keys(tubes).map(Number).sort((a,b)=>a-b);
   const grid=refresh?body.querySelector('.pipe-grid'):document.createElement('div');
@@ -479,7 +482,7 @@ window.Dispensary = (() => {
   const inlet=side[board.devices[net.target].in];
   if(stageChanged||reset)say(step===0?'原料向下流出。用三通合成一路，从'+inlet+'方接入烧杯。':devices[net.sources[0]]+'从'+side[board.devices[net.sources[0]].out]+'方流出，接入'+devices[net.target]+'的'+inlet+'方入口。');
   if(net.success&&!locked){
-   DialogueJournal.action('接通了'+devices[net.target]+'。');locked=true;say('管道连通，正在输送药液……');ClinicAudio.flow();
+   DialogueJournal.action('接通了'+devices[net.target]+'。');locked=true;help.hidden=true;say('管道连通，正在输送药液……');ClinicAudio.flow();
    timer=GameClock.setTimeout(()=>finishPipe(net.target),550);
   }
  }
@@ -552,7 +555,7 @@ window.Dispensary = (() => {
  function completeHeat(skipped=false){
   if(phase!=='heat')return;DialogueJournal.action(skipped?'跳过了本轮加热。':'完成了加热。');stopHeat();if(!skipped)HorrorScore.cue('clue');heatResult=skipped?'跳':'完成';say(skipped?'本轮加热已跳过。':'加热完成。');transport(step+1);
  }
- function transport(next){stopStation();phase='transport';body.querySelectorAll('button').forEach(b=>b.disabled=true);ClinicAudio.flow();
+ function transport(next){stopStation();phase='transport';help.hidden=true;body.querySelectorAll('button').forEach(b=>b.disabled=true);ClinicAudio.flow();
   timer=GameClock.setTimeout(()=>enterPipeStage(next),550)}
  function packaging(){
   return {round,patient:(caseOverride||cases[round]).name,formula:finalFormula(),scheme:finalDirection(),bottle:compoundBottle()};
@@ -567,7 +570,7 @@ window.Dispensary = (() => {
    if(kind==='filter'){DialogueJournal.action('完成了连续引流过滤。');transport(step+1)}
    else if(kind==='cork'){DialogueJournal.action('完成了瓶塞封装。');workstation('labels')}
    else{
-    DialogueJournal.action('贴上了匹配的药剂标签。');actions.inert=true;actions.remove();
+    DialogueJournal.action('贴上了匹配的药剂标签。');help.hidden=true;actions.inert=true;actions.remove();
     say('标签已贴好，封装完成。');timer=GameClock.setTimeout(output,420);
    }
   }});
@@ -585,7 +588,7 @@ window.Dispensary = (() => {
  }
  function output(){
   const placed=phase==='labels'&&body.querySelector('.label-station:has(.label-packed)');
-  phase='output';
+  phase='output';help.hidden=true;
   if(placed){
    stopStation();shelf.dataset.phase=phase;title('制药完成');window.dispatchEvent(new Event('brew:stage'));
   }else{

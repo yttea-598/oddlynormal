@@ -6663,6 +6663,7 @@ html[data-art] body #game-menu :is(#puzzle-help,#brewing-help) {
  padding:1.5em 1.7em;
 }
 .puzzle-sheet>*{flex:none}
+#craft-tutorial .empty-guide{min-height:min(40dvh,13em)}
 .puzzle-sheet small{color:#985238;letter-spacing:.12em}
 .puzzle-sheet h2{font:inherit;font-size:1.45em;margin:-.32em 0 0}
 .puzzle-sheet p{font:inherit;margin:0;text-align:left;line-height:1.65;text-wrap:pretty}
@@ -6711,7 +6712,8 @@ body :is(#cabinet-scene,#craft-tutorial) .pixel-lock .number-strip span:nth-chil
 .guide-floor figure>div>div{position:absolute;right:0;bottom:0;width:155%;aspect-ratio:1672/941;background-size:100% 100%}
 .guide-floor .still-props{position:absolute;inset:0}
 .guide-floor .still-props img{position:absolute;height:auto}
-.guide-floor figure:last-child img{outline:2px solid #ffe799;outline-offset:2px;border-radius:15%}
+.guide-floor{max-width:18em;margin:auto}
+.guide-floor figure img{outline:2px solid #ffe799;outline-offset:2px;border-radius:15%}
 .guide-badge{display:flex;align-items:center;justify-content:center;gap:1em}
 .guide-badge img{width:32%;height:6em;object-fit:contain}
 .guide-badge strong{display:block;font-size:1.23em}

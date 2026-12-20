@@ -15,9 +15,33 @@ async function check(browser,lang){
   await page.waitForFunction(id=>document.querySelector('#dialogue').dataset.entry===id&&NarrativeDialogue.active&&!NarrativeDialogue.busy,id);
   await page.evaluate(()=>{if(NarrativeDialogue.typing)NarrativeDialogue.next();NarrativeDialogue.next()});
  };
+ const help=page.locator('#puzzle-help'),guide=page.locator('#craft-tutorial[open] .puzzle-sheet');
+ async function blank(){
+  await help.click();
+  await guide.waitFor();
+  assert.equal(await guide.innerText(),'');
+  assert.equal(await guide.locator('button,img,.guide-ink,.guide-record').count(),0);
+  await page.keyboard.press('Escape');
+ }
  await open('lamp');
+ await blank();
+ const reminder=page.locator('#dialogue[data-entry="ch2-labArrival-1"][data-passive]');
+ const journalSize=()=>page.evaluate(()=>DialogueJournal.entries.length);
+ const before=await journalSize(),start=await page.evaluate(()=>performance.now());
+ for(let cycle=1;cycle<=2;cycle++){
+  await reminder.waitFor({timeout:11000});
+  const t=await page.evaluate(()=>performance.now())-start;
+  assert.ok(t>=cycle*7800&&t<=cycle*9000,'Lamp reminder appeared at '+t+'ms');
+  assert.match(await reminder.locator('#conversation-measure').textContent(),en?/desk lamp/:/那里有个台灯/);
+  assert.equal(await journalSize(),before);
+  if(cycle===1)await reminder.waitFor({state:'hidden'});
+ }
+ // The passive thought must let the very first click operate the switch.
  await button('台灯','Desk Lamp').click();
  await next('ch2-paperDiscovery-0');
+ await blank();
+ await page.waitForTimeout(8300);
+ assert.equal(await reminder.count(),0);
  const toggle=button('开关台灯','Toggle lamp');
  const bulb=page.locator('.ch2-scenery[data-room=lab]');
  await toggle.click();
@@ -54,6 +78,10 @@ async function check(browser,lang){
  await page.locator('.desk-lamp').waitFor();
  assert.equal(await page.evaluate(()=>Chapter2.bookmark().seenDark),false);
  assert.equal(await button('整理记录','Reconstruct').count(),0);
+ await help.click();
+ await guide.locator('.guide-ink').waitFor();
+ assert.equal(await guide.locator('.guide-record,[data-guide-page]').count(),0);
+ await guide.locator('[data-guide-close]').click();
  await button('关闭台灯','Switch off').click();
  await page.waitForFunction(()=>{
   const desk=document.querySelector('#chapter-two');
@@ -68,6 +96,12 @@ async function check(browser,lang){
  await button('打开台灯','Switch on').click();
  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.ink-overlay')).opacity==='0');
  assert.equal(await page.evaluate(()=>Chapter2.bookmark().seenDark),true);
+ await button('整理记录','Reconstruct').click();
+ await help.click();
+ await guide.locator('[data-guide-page="1"]').click();
+ assert.deepEqual(await guide.locator('dd').allTextContents(),await page.evaluate(()=>Chapter2.recordAnswers));
+ await guide.locator('[data-guide-close]').click();
+ assert.deepEqual(await page.locator('.answer-sheet input').evaluateAll(fields=>fields.map(f=>f.value)),['','']);
  await page.setViewportSize({width:390,height:844});
  await page.emulateMedia({reducedMotion:'reduce'});
  await open('ink-off');
@@ -76,7 +110,7 @@ async function check(browser,lang){
  await button('打开台灯','Switch on').click();
  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.ink-lit header')).opacity==='1');
  assert.deepEqual(errors,[]);
- console.log(lang,Math.round(duration)+' ms, lab and desk fades, discovery and narrow restore OK');
+ console.log(lang,Math.round(duration)+' ms, repeated reminders, gated guide, desk fades, discovery and narrow restore OK');
  await page.close();
 }
 (async()=>{
