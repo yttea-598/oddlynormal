@@ -336,19 +336,19 @@
     "sha256": "fd7bbe367f5d45fd150a215c679ae295f8289c1af30b56387ad98b7385f30e21"
   },
   "seaside/memory-3.png": {
-    "source": "5c2d0edea604dd76c40ad1de01dc2264123b2803661c15bc3a12e5928ae94c0d",
+    "source": "2c824c9a2a39523150489202f03f6516ca73017a2eb8eba01abc123cd872b516",
     "file": "memory-3.webp",
-    "sha256": "7931f18be2cc09e88aef9e33993d930d122a17982fac01658bc0055f97ff57e4"
+    "sha256": "4cacc0c74e9724811d30f31ba7c46f1cd8187b4d8764e9817212abb4dd81213e"
   },
   "seaside/memory-4.png": {
-    "source": "243fb9f144527b24884b944666beca9f3266f174aae172d3f6b9a5abaca26c06",
+    "source": "8b00beb486a925a0a57b9c6b8dee53de7521c3b980b0b10f5396a4af9dc76573",
     "file": "memory-4.webp",
-    "sha256": "e4a4390f0e2bea8ed9865fb5d6d394951a4683c9f983863361710359877033ed"
+    "sha256": "7f11802de83929cf98b4cacc43507e9f2c263c93fe4cbdd1d84c43573bfea109"
   },
   "seaside/memory-5.png": {
-    "source": "9c8903b87110c029223389116a14cdc2d8efb3a1845d48623ab6b3cba8b19ded",
+    "source": "83ba1672a109ce18a6f4c238807fcbe49e03a580240f3702df7b0bf1edb78ea4",
     "file": "memory-5.webp",
-    "sha256": "be1a6e561047ec957af002c20317dc356aae5dae51ab39beef3203a103fe33c6"
+    "sha256": "091ad26e6dafd268b716906db4ddc9beb03b86d34db52b1cc8d8725f9772bff7"
   },
   "seaside/memory-6.png": {
     "source": "595885e6cd2715398aa875458b55499b434b84873d113687233167db00c6c940",
@@ -511,24 +511,24 @@
     "sha256": "ae9e352517a5fa1d953ecddb023b98ce94d5d7afb110d387f3bc1eab01316e7d"
   },
   "seaside/vitra-spec-happy.png": {
-    "source": "5a73989f43332bd98c125611e671c712bb29880e6f99051e26edb5b1870731f1",
+    "source": "94fa335377951b50867789c700c70353f463eb679dd54440b8d17a4c56f4e016",
     "file": "vitra-spec-happy.webp",
-    "sha256": "046cc7bf25599855a59592032d9f7d387f5f3fe0ef6335dc4e4b6492d677e556"
+    "sha256": "5c7ffbe1c062f61878a86a6dc8f9db58c7326baaaf78600254f1db77a264901c"
   },
   "seaside/vitra-spec-neutral.png": {
-    "source": "ad8e2cffed50063bef5a288f2f5fae03ed983ada6f0dac814f5809bd37f7f252",
+    "source": "377c34e484a11a77f1a1d92d5b33a2cdc06e07856b41d4704e8cfdaa32e9d477",
     "file": "vitra-spec-neutral.webp",
-    "sha256": "fd0390905ebce1f105818fd735b85793cc74990feb857cbebe7056898bb53171"
+    "sha256": "0c6d8b0e140eeeaba98421805f61f2337c2559043c385ac5a17212454364ea61"
   },
   "seaside/vitra-spec-pointing.png": {
-    "source": "eea7a8b737e9dc5ef41e2841e1105493f7709cb9359b2c7cb9d27fe1af69985f",
+    "source": "ca7771471d9b133f77934970fabd3137bb24db0edd7ba3a67baff7b1cc020bbc",
     "file": "vitra-spec-pointing.webp",
-    "sha256": "0918595f322059d2d6ef66033ed0a647c77f74be1d3656d79a1d189c4a2ee8fa"
+    "sha256": "4eb11b3d6db9956e95e671ad71c65c66be57a3c7abafd714e612de869ae2668d"
   },
   "seaside/vitra-spec-sad.png": {
-    "source": "a8c40e01f6cdf380bf9c914458446324195d2d748a7f07321344ae9838089dd2",
+    "source": "365b5804f6b98af87cc2e8d77a64ead18772742f1a0ed8a329d175e29dcdee77",
     "file": "vitra-spec-sad.webp",
-    "sha256": "e905b70f5e7b3d09dda058b9bbcdac25efacef0864367229cd3a6dbd04837f91"
+    "sha256": "ce37e03868f88e8ddeb06b70b2351a5ea0882a9465d442c2d8ed456596f03f77"
   },
   "seaside/vitra-spec-worried.png": {
     "source": "50aa48291b3dee35b71448d69a6df61d9267e036541ca73b91e87853c074714a",
@@ -561,14 +561,14 @@
     "sha256": "2d2f0ff3b85b09c1afc7ebfbe95b105d311f73191763c9672557b00cfadd539f"
   },
   "seaside/vitra-bare.png": {
-    "source": "4ed786216cdb772448950c69f804e38edceb945198d43de014a131f4265be6f9",
+    "source": "1c6487b1249c6fb92092c410e4e80749d65c6379e95959612281ce3ee3cf93ef",
     "file": "vitra-bare.webp",
-    "sha256": "37905c8b571b01e6ff01c0933ea601874b3bb45111199fa9ddf58e37baf0a868"
+    "sha256": "9baac815db7424eb00e500231d6700e2573be9d96d949cbcfbe75845d8f4a40e"
   },
   "seaside/vitra-holding.png": {
-    "source": "78bca0d367dfb7a04b3fb3f7c84c73193e59b27800e25b159a286c4f4b82bc52",
+    "source": "edff1c72f3b9e962763b6fe21db4c3ee8f19e006261018704c79b3dbbc19ed0b",
     "file": "vitra-holding.webp",
-    "sha256": "aff89c86f81ee0309aa93ea44b4778d8de167ffd7588fecce4b5388568850f16"
+    "sha256": "462e264f8ad2a0eac5b64976bd38a963ac99380a03bb8076910c7b986e2c3ae5"
   },
   "seaside/nox-back.png": {
     "source": "d2e6456efe12e20ed348778a17637a95b35d149f128158aaeab4101bac14c34f",
@@ -584,5 +584,10 @@
     "source": "a443fe256e5f464e6ff619035fe02b6c0af39aa52b3b251c2b57a2efe25ddc0e",
     "file": "clinic-bay.webp",
     "sha256": "176ac0ec4b7b5edbe494c3fb46c05a14ec6c9b759b075363a21388d8efe767da"
+  },
+  "seaside/identity-paper.png": {
+    "source": "2dc7e9d6bec770e1788cd77c7fbb24c0507fbf47fec077061125f7f4b98b720f",
+    "file": "identity-paper.webp",
+    "sha256": "26c121a961987b5725f6d796bb7d3b4958b70c1d9e044742db7e9c0f5fb1756f"
   }
 }

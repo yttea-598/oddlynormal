@@ -134,7 +134,7 @@ window.OldGuide={
    thinking=index===1&&collect&&!GameState.flags.oldGuideCollected&&(!DialogueJournal.has('recipe-note')||NarrativeDialogue.resuming('recipe-note'));
    paint();
    if(thinking){
-    await NarrativeDialogue.say({id:'recipe-note',speaker:'player',text:'原来柜里那瓶适应原料该用 2 mL。登记表早就写了它的作用，却一直没有给我配制方法。'},{host:book.closest('dialog')});
+    await NarrativeDialogue.say({id:'recipe-note',speaker:'player',text:'原来柜里那瓶适应原料要用 2 mL。登记表早就写了它的作用，却一直没有给我配制方法。'},{host:book.closest('dialog')});
     await NarrativeDialogue.hide();if(disposed)return;thinking=false;paint();add.focus({preventScroll:true});
    }else book.querySelector('[data-spread="'+page+'"] [data-turn]').focus({preventScroll:true});
   }

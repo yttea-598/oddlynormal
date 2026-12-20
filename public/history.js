@@ -7,7 +7,7 @@ window.ClinicHistory = (() => {
    '人类拥有先进科技，却缺乏自然资源。',
    '怪物世界则有着丰富的资源。']},
   {name:'战争', art:'assets/history/history-02.png', lines:[
-   '多年前，为夺取资源，人类向怪物世界发动侵略。',
+   '多年前，为夺取资源，人类向怪物世界发动侵略战争。',
    '长期的战争，让双方损失惨重。']},
   {name:'共存协定', art:'assets/history/history-03.png', lines:[
    '最终，双方签订《共存协定》。',

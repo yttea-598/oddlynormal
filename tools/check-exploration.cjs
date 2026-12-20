@@ -126,9 +126,14 @@ async function check(page){
  assert.equal(await page.evaluate(()=>Chapter3.step),'c4-case');
  await start('medical',3);
  await click('#chapter-three [data-trace=computer]');
+ await page.locator('#desktop-records small:visible').waitFor();
+ assert.equal(await page.locator('#desktop-records small').innerText(),'新病历');
  await click('#desktop-records');
+ await page.locator('.record-nav:visible').waitFor();
+ assert.doesNotMatch(await page.locator('.computer-report-content').innerText(),/第[一二三四]次(就诊|复诊|诊断)/);
  await back();
  await page.locator('#computer-home:visible').waitFor();
+ assert.equal(await page.locator('#desktop-records small:visible,#desktop-records.unread-report').count(),0);
  assert.equal(await page.evaluate(()=>Chapter3.step),'medical');
  await back();
  await page.waitForFunction(()=>Chapter3.step==='brew');
@@ -164,8 +169,40 @@ async function check(page){
   await beside(side,'closed');
   assert.equal(await page.evaluate(()=>VisitAppointment.awaitingVisit),true);
  }
+ // 两位患者选定方案后，配药问号只展示当前路线。
+ for(const round of [7,8])for(const plan of ['permanent','stabilizer']){
+  await page.goto(new URL('?mode=explore&demo=brew&round='+round,url).href);
+  const warning=page.locator('#dispensary .bench-status');
+  const choiceText='永久调适可能永久改变患者的特殊能力。对症治疗可选稳定或抑制药底。\n本次选择将影响游戏结局，请谨慎选择。';
+  assert.equal(await warning.textContent(),choiceText);
+  await click('.treatment-sheet label:has(input[value="'+plan+'"])');
+  assert.equal(await warning.textContent(),choiceText);
+  assert.equal(await page.locator('.treatment-actions').innerText(),'开始配药');
+  await click('[data-act=start-treatment]');
+  await click('#brewing-help');
+  const guide=page.locator('.ingredient-guide:visible');
+  const copy=await guide.innerText();
+  assert.doesNotMatch(copy,/第[一二三四]次(就诊|复诊|诊断)/);
+  if(plan==='permanent'){
+   assert.match(copy,/永久调适/);
+   assert.doesNotMatch(copy,/稳定治疗|普通抑制治疗/);
+   assert.equal(await guide.locator('[data-guide-page]').count(),0);
+  }else{
+   assert.doesNotMatch(copy,/永久调适/);
+   assert.deepEqual(await guide.locator('[data-guide-page]').allTextContents(),['稳定治疗','普通抑制治疗']);
+  }
+  await click('[data-guide-close]');
+ }
+ await page.goto(new URL('?mode=explore&demo=filter&round=5',url).href);
+ await page.locator('[data-skip-craft]:visible').waitFor();
+ assert.equal(await page.locator('[data-intro=skip]').count(),0);
+ await click('[data-skip-craft]');
+ assert.equal(await page.locator('[data-skip-craft]').innerText(),'确认跳过？');
+ assert.equal(await page.evaluate(()=>Dispensary.phase),'filter');
+ await click('[data-skip-craft]');
+ await page.waitForFunction(()=>Dispensary.phase!=='filter');
  assert.deepEqual(errors,[]);
- console.log('通过：五处立绘、开场邮箱、配药柜首次指引、问诊、解锁门槛、回访、任务推进及电脑左右留白逐级返回');
+ console.log('通过：立绘、邮箱、配药柜首次指引、问诊、回访、任务推进、电脑逐级返回、病历已读、分方案攻略及跳过确认');
 }
 (async()=>{
  const browser=await chromium.launch({channel:'chrome'});

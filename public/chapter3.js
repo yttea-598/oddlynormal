@@ -53,7 +53,13 @@ window.Chapter3=(()=>{
   return point(name,'lab',open,glow);
  }
  function hint(text){SceneTask.show(text,[],text.includes('打开病历')?{persistent:true,placement:'top'}:{})}
- function bg(src){root.style.setProperty('--third-art',src?'url("'+src+'")':'none');root.classList.toggle('has-scenery',!!src);root.classList.toggle('research-lamp-on',src===floorArt)}
+ function bg(src){
+  const art=src?'url("'+src+'")':'none';
+  root.style.setProperty('--third-art',art);
+  document.getElementById('stage').style.setProperty('--chapter-three-art',art);
+  root.classList.toggle('has-scenery',!!src);
+  root.classList.toggle('research-lamp-on',src===floorArt);
+ }
  function actions(...buttons){const nav=document.createElement('nav');nav.className='ch3-actions';nav.append(...buttons);root.append(nav);return nav}
  function paper(html,cls=''){const p=document.createElement('article');p.className='ch3-paper '+cls;p.innerHTML=html;return p}
  function item(id,name,reader,icon='assets/report-icon.svg'){GameState.addItem({id,name,icon,inspect:reader})}
@@ -163,10 +169,9 @@ window.Chapter3=(()=>{
 
  function report(){
   const visit=current(),dose=record(state.round),prior=allSamples().filter(x=>x.patient===visit.name&&x.round<state.round),sections=[];
-  if(prior.length)sections.push({title:'既往诊疗记录',text:prior.map(x=>VisitRecords.ordinal(x.round)+' · '+VisitRecords.dates[x.round]+' · '+(x.medicine==='stabilizer'?'稳定':'抑制')+' · 和谐指数 '+x.harmony).join('\n')});
+  if(prior.length)sections.push({title:'既往诊疗记录',text:prior.map(x=>VisitRecords.dates[x.round]+' · '+(x.medicine==='stabilizer'?'稳定':'抑制')+' · 和谐指数 '+x.harmony).join('\n')});
   if(dose){sections.push({title:'处方',text:dose.formula.map(t=>MedicineRegisterData.rows[t.id-1].name+' '+t.ml+' mL').join(' ＋ ')},{title:'官方和谐指数',text:'和谐指数 '+dose.harmony+' / 100。'+(dose.round>=7?FinalTreatment.evaluation(dose):dose.medicine==='stabilizer'?'能力波动预计改善。':'能力强度预计进一步降低。')})}
-  const [species,followup]=visit.kind.split(' · ');
-  const p=PatientReport.visit({name:visit.name,species,portrait:visit.portrait,time:VisitRecords.dates[state.round],timeLabel:'日期',symptoms:visit.symptoms.join('；')+'。',sections});
+  const p=PatientReport.visit({name:visit.name,species:visit.kind,portrait:visit.portrait,time:VisitRecords.dates[state.round],timeLabel:'日期',symptoms:visit.symptoms.join('；')+'。',sections});
   if(!state.intakes.includes(state.round)){state.intakes.push(state.round);PatientReport.typeSymptoms(p.querySelector('.symptoms-line'));save()}
   return p;
  }
@@ -296,24 +301,24 @@ window.Chapter3=(()=>{
      lines(rows,state.round===7?'c4-lastAppointment':'c4-visitsComplete');break
     }
     let rows=dose.medicine==='stabilizer'?current().stable:current().suppress;
-    if(state.round===5)rows=[...rows,['player','对于上次你提出的问题，我现在暂时没法给你一个确切的回复，我还需要一些时间去研究……'],['Vitra','好的吧……']];
+    if(state.round===5)rows=[...rows,['player','对于上次你提出的问题，我现在暂时没法给你一个确切的回复，我还需要一些时间去研究……'],['Vitra','好的……']];
     lines(rows,state.round===3?'question':state.round===4?'days':state.round===5?'appointment':'days');break}
    case 'question':{lines([['Vitra','对了，药剂师，我一直想问……这个和谐指数到底是根据什么计算出来的？它真的能说明我的身体有好转吗？'],['player','检测需要一些时间，下次复诊时如果出了结果我会告诉你。']],'leave');break}
    case 'leave':lines([
-    ['player',GameState.sample?.medicine==='suppressant'?'初诊开的抑制剂让她通过了公司的评估，可小蛇的精神和她的视力反而变差了。分数高，就等于身体好转吗？':'初诊开的稳定剂让她能控制一些石化反应，却没能通过公司的评估。身体的变化，似乎没有完整地反映在这个分数里。'],
+    ['player',GameState.sample?.medicine==='suppressant'?'初诊开的抑制剂让她通过了公司的评估，可小蛇的精神和她的视力反而变差了。分数高也未必等于身体好转……':'初诊开的稳定剂让她能控制一些石化反应，却没能通过公司的评估。身体的变化，似乎没有完整地反映在这个分数里。'],
     ['player','先打开电脑，把她初诊和这次复诊的病历放在一起核对：药底、官方和谐指数，以及她自己说的身体变化。']],'reviewNew');break;
-   case 'reviewNew':point('查看 Vitra 完整病历','computer',()=>ComputerScene.open());idle(700,()=>hint('打开电脑中的病历，点击左下角 Vitra 第一次就诊病历，查阅之前的治疗记录。'));break;
+   case 'reviewNew':point('查看 Vitra 完整病历','computer',()=>ComputerScene.open());idle(700,()=>hint('打开电脑中的病历，查看 Vitra 在 10 月 14 日的治疗记录。'));break;
    case 'missingBody':lines([
-    ['player',GameState.sample?.medicine==='suppressant'?'初诊病历给抑制剂的评价很高，但她这次说身体不舒服。报告只写了能力强度降低，没有说明视力和身体机能的代价。':'初诊病历里稳定剂的分数不高，可她已经能控制一部分能力。报告为什么只评价能力变化，却没有单独记录身体有没有好转？'],
+    ['player',GameState.sample?.medicine==='suppressant'?'初诊病历给抑制剂的评价很高，但她这次说身体不舒服。报告只写了能力强度降低，没有说明视力和身体机能的代价。':'初诊病历里稳定剂的分数不高，可她已经能控制一部分能力。报告为什么只评价能力变化，却不记录身体有没有好转？'],
     ['player','现行的和谐指数，会不会更看重能力对外界的影响，而不是患者本人的健康？只看分数，恐怕还不能决定下一次该怎么用药。'],
-    ['player','旧研究记录提过身体机能检测。我把这次复诊的同一份留样交给旧分析仪，配方不变，只换检测设备，再对比两边的报告。']],'toLab');break;
+    ['player','旧研究记录提过身体机能检测。我把这次复诊的同一份留样交给旧分析仪，然后再对比看看两边的报告。']],'toLab');break;
    case 'toLab':map('oldLab');idle(2000,()=>hint('点击左上角地图，前往隐藏研究室检测同一份样本。'));break;
    case 'oldLab':ClinicMap.show({...mapOptions('lab'),travel:()=>go('oldLab'),back:()=>go('toLab')});labPoint('检测'+VisitRecords.sampleLabel(3),()=>go('oldHome'));idle(1600,()=>hint('点击旧分析仪，检测「'+VisitRecords.sampleLabel(3)+'」。'));break;
    case 'oldHome':case 'folder':analyzerHome();break;
    case 'oldSelect':{const b=computerWindow('旧药剂分析仪');b.innerHTML='<div class=sample-chamber></div><div><h2>'+VisitRecords.sampleLabel(3)+'</h2><p>配方成分已载入</p></div>';b.firstChild.append(BrewFinish.doseIcon(record(3),'Vitra留样'));b.append(button('开始检测',()=>{go('oldTesting')}));break}
    case 'oldTesting':{const b=computerWindow('样本检测中');b.innerHTML='<div class="sample-chamber"></div><p>正在分析身体机能反应……</p>';b.firstChild.prepend(BrewFinish.doseIcon(record(3),'正在检测留样'));ClinicAudio.printer();later(1800,()=>go('oldResult'));break}
    case 'oldResult':{terminalPage(oldReport(),button('保存检测报告',()=>{const read=state.oldRead;state.oldRead=true;restoreItems();go(read?'oldHome':'difference')}));break}
-   case 'difference':lines([['player','同一份样本，怎么会得到完全不同的结果？'],['player','两台设备对药剂的评价正好相反……这个的评判标准到底是什么……']],'compare');break;
+   case 'difference':lines([['player','两台设备对药剂的评价正好相反……这个的评判标准到底是什么……']],'compare');break;
    case 'compare':{hint('打开左下角背包中的两份调适指南，核对其治疗目标。');break}
    case 'comparisonThought':lines([['player','两份指南的治疗目标不同：现行标准强调减少能力对外界的影响，旧标准还关注患者自己的控制和身体状况。难怪同一份留样会得到相反的评价……'],['player','旧分析仪的主面板里还有“配方资料”。回去看看，或许有改善这些身体症状的办法。']],'oldHome');break;
    case 'document':{const b=computerWindow('配方资料');b.append(button('辅助原料配方',()=>go('recipes')));break}
@@ -340,7 +345,7 @@ window.Chapter3=(()=>{
    case 'archiveLab':ClinicMap.show({...mapOptions('lab'),travel:()=>go('archiveLab'),back:()=>go('archiveMap')});labPoint('查看旧分析仪历史记录',()=>go('oldHome'));break;
    case 'archives':{const b=computerWindow('历史研究档案');for(const [name,moved] of [['01　能力控制治疗',false],['02　抑制药剂反应记录',false],['03　Project Zero',true],['04　治疗对象病历',true]])b.append(button(name+'　'+(moved?'原始档案已转移':'已归档'),()=>{if(moved){state.triedArchive=true;go('transferred')}else ItemNotice.show('已归档')}));b.append(button('设备维护与档案转移记录',()=>go('transferRecord')));break}
    case 'transferred':{const b=computerWindow('原始档案已转移');b.innerHTML='<p>原始档案已转移至封存区，本设备无法读取。</p>';if(!state.transferThought){state.transferThought=true;linesInline([['player','为什么这两份档案被转移了？怎么还有封存区？']],()=>idle(10000,()=>linesInline([['player','既然档案被转移过，应该会留下相关记录吧。']])))}else idle(10000,()=>linesInline([['player','既然档案被转移过，应该会留下相关记录吧。']]));break}
-   case 'transferRecord':{const b=computerWindow('设备维护与档案转移记录');b.innerHTML='<p>研究项目终止后，Project Zero的原始数据及病历已停止电子调阅，相关纸质档案仍保存在本研究室的地下诊疗室。</p><p>如需查阅原始资料，请在本设备中申请调阅。</p>';b.append(button('申请调阅',()=>{if(!state.extended)return;state.permission=true;go('permission')}));linesInline([['player','这里居然还有一个地下空间……那些被封存的实验记录肯定就在那里了吧。']]);break}
+   case 'transferRecord':{const b=computerWindow('设备维护与档案转移记录');b.innerHTML='<p>研究项目终止后，Project Zero的原始数据及病历已停止电子调阅，相关纸质档案仍保存在本研究室的地下诊疗室。</p><p>如需查阅原始资料，请在本设备中申请调阅。</p>';b.append(button('申请调阅',()=>{if(!state.extended)return;state.permission=true;go('permission')}));linesInline([['player','这里居然还有一个地下空间……那些被封存的实验记录肯定就在那里了。']]);break}
    case 'permission':{const b=computerWindow('调阅申请已确认');b.innerHTML='<p>地下通道正在开启……</p>';ClinicFoley.play('reel',.38);later(700,()=>ClinicFoley.play('wood-door',.75));later(1600,()=>{b.innerHTML='<p>地下通道已开启，通行权限正常。</p>';linesInline([['player','什么声音？']],()=>hint('点击右上角「关闭设备」，查看声音传来的地方。'))});break}
    case 'floor':floorPuzzle();break;
    case 'passageStatus':{const b=computerWindow('通道状态');b.innerHTML='<p>地下通道已开启，通行权限正常。</p>';b.append(button('返回研究室',()=>go('floor')));linesInline([['player','入口已经打开了，通行权限也没有问题……']]);break}
@@ -524,5 +529,7 @@ window.Chapter3=(()=>{
  window.addEventListener('computer-closed',()=>{if(!active)return;if(state.step==='c4-doseReport')go('treated');else if(['observe','medical'].includes(state.step)&&state.intakes.includes(state.round))go('brew');else if(state.step==='reviewNew'&&state.newRead)go('missingBody');else if(state.step==='mail'&&state.mailRead)go('mailThought')});
  window.addEventListener('inventory:read',({detail})=>{if(active&&state.step==='c4-badge'&&detail.type==='staff-badge'){state.badgeChecked=true;save();later(0,()=>go('c4-recognition'))}});
  window.addEventListener('pagehide',save);window.addEventListener('narrative:line',({detail})=>{if(active&&detail.id?.startsWith('ch3-'))save()});
- return {start,save,saved,legacySave,bookmark,report,warmVisit,record,allSamples,give,compareGuides,mail:openMail,permanentMail,awaitDose:()=>go('dose'),remix:()=>go('brew'),clear:()=>StoryStorage.removeItem(key),get previewEnding(){return GameState.mode==='explore'&&!!state?.previewEnding},get mailRead(){return !!state?.mailRead||state?.round>=7},get hasZeroSample(){return !!state?.sampleCollected},get step(){return state?.step},get inFourthChapter(){return active&&(!!state?.chapter4||state?.round>=7||!!state?.step?.startsWith('c4-'))},get round(){return state?.round},get active(){return active}};
+ return {start,save,saved,legacySave,bookmark,report,warmVisit,record,allSamples,
+  get intakeRead(){return !!state?.intakes.includes(state.round)},
+  give,compareGuides,mail:openMail,permanentMail,awaitDose:()=>go('dose'),remix:()=>go('brew'),clear:()=>StoryStorage.removeItem(key),get previewEnding(){return GameState.mode==='explore'&&!!state?.previewEnding},get mailRead(){return !!state?.mailRead||state?.round>=7},get hasZeroSample(){return !!state?.sampleCollected},get step(){return state?.step},get inFourthChapter(){return active&&(!!state?.chapter4||state?.round>=7||!!state?.step?.startsWith('c4-'))},get round(){return state?.round},get active(){return active}};
 })();

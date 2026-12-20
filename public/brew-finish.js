@@ -312,60 +312,44 @@ window.BrewFinish=(()=>{
   const {body,round,patient,formula,scheme,say,done,saved}=config;
   const target=targetFor(round,formula,scheme);
   const station=document.createElement('section');station.className='label-station';
-  station.innerHTML='<div class="label-reference"><small>目标标签</small></div><div class="label-tray"></div>'+
-    '<div class="label-pages" hidden><button type="button" aria-label="上一页标签">‹</button><output></output><button type="button" aria-label="下一页标签">›</button></div>';
-  const reference=station.firstChild,tray=station.children[1],pages=station.lastChild;
+  station.innerHTML='<div class="label-reference"><small>目标标签</small></div><div class="label-tray"></div>';
+  const [reference,tray]=station.children;
   const ref=ticket(target,'div',patient),bottle=bottleView(config.bottle);
   reference.append(ref);station.append(bottle);body.prepend(station);
   const count=8*round;
-  let finished=false,order,first=0,capacity=0,columns=2;
-  // Mix eight symbols with direction and number variants. The first entry
-  // alone matches all fields. Keep partial pages aligned to full rows.
+  // Equal groups flank the bottle. Each round fits complete rows on a single tray.
+  const columns=[2,4,4,4,4,6,8,8][round-1];
+  station.style.setProperty('--count',count);
+  station.style.setProperty('--side-cols',columns/2);
+  station.style.setProperty('--rows',count/columns);
+  station.classList.toggle('dense-tags',columns===8);
+  // Keep one order when the screen rotates. Avoid the inner upper columns
+  // beside the reference and the cells directly below it in the four-column layout.
+  const slots=Array.from({length:count},(_,i)=>i);
+  const answerSlots=slots.filter(i=>{
+   const outer=Math.abs(i%columns+.5-columns/2)>columns/4;
+   const nearPortrait=i<count/5&&i%4!==3;
+   return !nearPortrait&&(outer||i>=count/2);
+  });
+  let finished=false,order;
+  // The symbol identifies a ticket within its group of eight. Each group has
+  // a distinct direction/number pair, independent of tint and border style.
   function candidate(i){
-   const v=target.slice(),set=Math.floor(i/8);
+   const v=target.slice(),group=Math.floor(i/fields[1].length);
    v[1]=(v[1]+i)%fields[1].length;
-   v[3]=(v[3]+(set%2))%fields[3].length;
-   v[4]=(v[4]+Math.floor(set/2))%fields[4].length;
+   v[3]=(v[3]+group%2)%fields[3].length;
+   v[4]=(v[4]+Math.floor(group/2))%fields[4].length;
    if(i%3===1)v[0]=(v[0]+i)%inks.length;
    if(i%3===2)v[2]=(v[2]+1)%fields[2].length;
    return v;
   }
-  function page(index){
-   first=Math.floor(Math.max(0,Math.min(index,count-1))/capacity)*capacity;
-   const visible=Math.min(capacity,count-first);
-   const cols=visible===8?2:columns;
-   tray.style.setProperty('--rows',visible/cols);
-   tray.style.setProperty('--side-cols',cols/2);
-   tray.classList.toggle('paired-tags',cols===2&&visible===8);
-   tray.classList.toggle('dense-tags',cols===8);
-   pages.hidden=capacity>=count;
-   pages.firstChild.disabled=first===0;pages.lastChild.disabled=first+capacity>=count;
-   pages.querySelector('output').textContent=(1+first/capacity)+' / '+Math.ceil(count/capacity);
-   Array.from(tray.children).forEach((el,i)=>{
-    const hide=i<first||i>=first+capacity;
-    if(el.hidden!==hide)el.hidden=hide;
-   });
-  }
-  function layout(){
-   if(finished)return;
-   const {width,height}=station.getBoundingClientRect();
-   // Eight more tickets per round, split equally across the two sides. Keep
-   // the text legible on small screens by paging in complete groups of eight.
-   columns=count>32&&width>=840&&height>=390?8:width>=580?4:2;
-   const max=columns===8?64:columns===4&&height>=360?32:columns===4&&height>=205?16:8;
-   capacity=Math.min(count,max);
-   page(first);
-  }
-  pages.firstChild.onclick=()=>page(first-capacity);
-  pages.lastChild.onclick=()=>page(first+capacity);
-  const observer=new ResizeObserver(layout);observer.observe(station);
   function affix(skipped=false){
    if(finished)return;
-   finished=true;observer.disconnect();
+   finished=true;
    // Keep the bottle in its original slot during the animation, on output and after a save.
    const start=bottle.getBoundingClientRect();
    printLabel(bottle,ref);ref.classList.add('affixed');
-   reference.remove();tray.remove();pages.remove();
+   reference.remove();tray.remove();
    const end=bottle.getBoundingClientRect();
    if(start.width!==end.width&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     const dx=start.x+start.width/2-end.x-end.width/2,dy=start.y+start.height/2-end.y-end.height/2;
@@ -380,8 +364,13 @@ window.BrewFinish=(()=>{
    const size=restore?.order?.length;
    const keep=Array.isArray(restore?.order)&&size===count&&
     new Set(restore.order).size===size&&restore.order.every(i=>Number.isInteger(i)&&i>=0&&i<size);
-   order=keep?restore.order.slice():shuffle(Array.from({length:count},(_,i)=>i));
-   first=keep&&Number.isInteger(restore.first)?restore.first:0;
+   order=keep?restore.order.slice():shuffle(slots.slice());
+   // Swap only the two tickets if a shuffle or an older save puts the match too close.
+   const answer=order.indexOf(0);
+   if(!answerSlots.includes(answer)){
+    const to=answerSlots[Math.floor(Math.random()*answerSlots.length)];
+    [order[answer],order[to]]=[order[to],order[answer]];
+   }
    tray.replaceChildren();
    for(const i of order){
     const el=ticket(candidate(i),'button',patient);tray.append(el);el.onclick=()=>{
@@ -390,10 +379,10 @@ window.BrewFinish=(()=>{
      affix();
     };
    }
-   layout();say('从候选标签中选出与目标完全相同的一张。');
+   say('从候选标签中选出与目标完全相同的一张。');
   }
   reset(saved);
-  return {stop(){finished=true;observer.disconnect()},reset,skip:()=>affix(true),snapshot:()=>({order,first})};
+  return {stop(){finished=true},reset,skip:()=>affix(true),snapshot:()=>({order})};
  }
  return {filter,cork,labels,confirmStrike,packaged,doseIcon,compoundBottle};
 })();

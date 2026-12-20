@@ -63,13 +63,13 @@ window.Chapter2=(()=>{
  document.querySelector('#scene').append(root);
  root.addEventListener('click',e=>{if(GameClock.paused||NarrativeDialogue.active){e.preventDefault();e.stopImmediatePropagation()}},true);
  const sequences={
-  arrival:[['Nox','不好意思……我想我可能需要一点帮助。','door'],['Nox','我其实不害怕机器运作的声音，我只是总会莫名其妙穿到隔壁的办公室或者穿过桌子。','sit'],['player','平时想穿墙时，也控制不了吗？'],['Nox','对呀！我上次想穿过墙去拿我的杯子，结果撞了一脑袋包。']],
+  arrival:[['Nox','不好意思……我想我可能需要一点帮助。','door'],['Nox','我一听到机器运作的声音，就会莫名其妙地穿到隔壁的办公室或者穿过桌子。但我其实并不害怕这种声音。','sit'],['player','平时想穿墙时，也控制不了吗？'],['Nox','对呀！我上次想穿过墙去拿我的杯子，结果撞了一脑袋包。']],
   diagnosis:[['player','机器在运转时身体就会不稳定，可 Nox 并不害怕。这和 Vitra 的情况不太一样。']],
   missing:[['player','……Nox 去哪里了？','vanish']],
-  crossing:[['Nox','抱歉，我又没控制好自己，我又不小心穿墙了……','return'],['Nox','题外话，你们里边那个房间多久没打扫了？全是灰，还有台特别旧的机器。'],['player','啊？我昨天才打扫了啊！'],['Nox','那里特别窄，而且好黑呀！'],['player','现在不是白天吗？怎么会黑，先去隔壁看看吧。']],
+  crossing:[['Nox','抱歉，我没控制好自己，我又不小心穿墙了……','return'],['Nox','题外话，你们里边那个房间多久没打扫了？全是灰，还有台特别旧的机器。'],['player','啊？我才打扫过啊！'],['Nox','那里特别窄，而且好黑呀！'],['player','现在不是白天吗？怎么会黑，先去隔壁看看吧。']],
   galleryArrival:[['player','这不是很亮吗？'],['player','这几幅画好像可以动……'],['player','难不成是传说中的密室。'],['player','奇怪……这几幅画好像在哪里见过。']],
   labArrival:[['player','这里落了好多灰……桌上放着文件，旁边那台旧机器，好像是药剂分析仪。'],['player','那里有个台灯，说不定还能用。']],
-  paperDiscovery:[['player','这两张纸上好像写着些什么东西。']],
+  paperDiscovery:[['player','（这两张纸上好像写着些什么东西。）']],
   secret:[['player','原来这里真的还有一个房间。']],
   ink:[['player','奇怪……为什么这些字只写了一半？'],['player','刚才纸上是不是有什么东西亮了一下？','flicker']],
   discovery:[['player','这些字迹……好像刚好对应之前缺失的部分。']],
@@ -141,7 +141,10 @@ window.Chapter2=(()=>{
   if(!image){scenery?.remove();return}
   if(!scenery){scenery=document.createElement('div');scenery.className='ch2-scenery';scenery.setAttribute('aria-hidden','true');root.prepend(scenery)}
   scenery.dataset.room=image===litRoom?'lab':image===overhead?'desk':'';
-  scenery.style.setProperty('--scene-art','url("'+image+'")');scenery.classList.toggle('clutter-dark-room',image===litRoom&&!state.lit);
+  const art='url("'+image+'")';
+  scenery.style.setProperty('--scene-art',art);
+  document.getElementById('stage').style.setProperty('--chapter-two-art',art);
+  scenery.classList.toggle('clutter-dark-room',image===litRoom&&!state.lit);
   scenery.classList.toggle('research-lamp-on',image===litRoom&&state.lit);
   if(image===litRoom&&!scenery.querySelector('.still-props'))ResearchRoom.decorate(scenery);
  }
@@ -399,8 +402,8 @@ window.Chapter2=(()=>{
    point('查看电脑病历','computer',()=>ComputerScene.open(),false);
  }
  function treatmentLines(){
-  return state.dose.medicine==='stabilizer'?[['player','我会帮助你学会控制穿墙，减少环境对你的影响。'],['Nox','好像感觉又拥有对我身体的控制能力了……'],['Nox','太好了，这样我就能慢慢学会控制它了。']]:
-   [['player','这瓶药会降低你穿墙的能力，减少意外。'],['Nox','身体没有刚才那么飘了，不过想穿过去的感觉也变弱了。'],['Nox','希望至少能让我安心工作吧。']];
+  return state.dose.medicine==='stabilizer'?[['player','我会帮助你学会控制穿墙，减少环境对你的影响。'],['Nox','太好了，这样我就能慢慢学会控制它了。']]:
+   [['player','这瓶药会降低你穿墙的能力，从根源上减少意外。'],['Nox','希望至少能让我安心工作吧。']];
  }
  async function machineReaction(){
   await MachineActivity.react(root.querySelector('.ch2-ghost'),'printer');
@@ -638,6 +641,7 @@ window.Chapter2=(()=>{
   galleryRevisit,openLabDoor,reviewDesk,recordItem,readFormula:()=>InventoryUI.read('辅助原料配方',formulary(),{type:'lab-archive'}),
   get paintings(){return art.map((src,i)=>({src,name:paintingNames[i]}))},
   get recordAnswers(){return ['Project Zero',fullGoal]},
+  get intakeRead(){return !!state?.recorded},
   get recordDone(){return state?.recordDone},
   get galleryArt(){return [galleryRoom,...art]},
   clear:()=>{try{StoryStorage.removeItem(key)}catch{}},stop:()=>{active=false;renderVersion++;GameClock.clearTimeout(hintTimer);root.hidden=true;document.body.classList.remove('in-chapter-two')},get active(){return active},get dose(){return state?.dose},get step(){return state?.step}};

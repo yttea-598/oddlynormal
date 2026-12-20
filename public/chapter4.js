@@ -1,6 +1,6 @@
 window.Chapter4=(()=>{
  const art='chapter2-art/basement-archive-center.png?v=basement-original-1212';
- const labels={visitsComplete:'两周后',doseReport:'治疗病历',trialSign:'试营业',evidenceFlash:'封存线索',arrivalThought:'复诊来信',experimentFile:'实验报告',identityForm:'零号信息采集表',mailRecall:'方案回忆',personnel:'工作人员管理系统',title:'第四章',enter:'地下病历',case:'零号病历',earlyPage:'早期病历',caseLater:'后续病历',samplePickup:'桌上的留样',sampleDetail:'零号历史留样',experimentPage:'封存实验报告',returnAppointment:'复诊预约',sample:'历史留样',tests:'双仪器检测',testOld:'旧仪器报告',testNew:'新仪器报告',discrepancy:'历史方案',experiment:'实验报告',identity:'身份转换记录',badge:'核对工作证',recoil:'撞到主机',recognition:'身份终端',permission:'模拟身份验证',scan:'正在识别',welcome:'欢迎回家',desktop:'零号档案',faces:'身份档案',memory:'封存记忆',realization:'零号的身份',tomorrow:'第二天',lastAppointment:'最后一次复诊',endVitra:'美杜莎回访',vitraCard:'美杜莎结局',endNox:'幽灵回访',noxCard:'幽灵结局',career:'最终工作评估',careerMail:'工作评估邮件',resign:'辞职申请',newClinic:'新的诊所',inherit:'几周后',investigation:'调查通知',revoked:'执业资格',final:'旅程终点'};
+ const labels={visitsComplete:'两周后',doseReport:'治疗病历',trialSign:'试营业',evidenceFlash:'封存线索',arrivalThought:'复诊来信',experimentFile:'实验报告',identityForm:'零号信息采集表',mailRecall:'方案回忆',personnel:'工作人员管理系统',title:'第四章',enter:'地下病历',case:'零号病历',earlyPage:'早期病历',caseLater:'后续病历',samplePickup:'桌上的留样',sampleDetail:'零号历史留样',experimentPage:'封存实验报告',returnAppointment:'复诊预约',sample:'历史留样',tests:'双仪器检测',testOld:'旧仪器报告',testNew:'新仪器报告',discrepancy:'历史方案',experiment:'实验报告',identity:'身份转换记录',badge:'核对工作证',recoil:'撞到主机',recognition:'身份终端',permission:'模拟身份验证',scan:'正在识别',welcome:'欢迎回家',desktop:'零号档案',faces:'身份档案',memory:'封存记忆',realization:'零号的身份',tomorrow:'第二天',lastAppointment:'Nox 复诊预约',endVitra:'美杜莎回访',vitraCard:'美杜莎结局',endNox:'幽灵回访',noxCard:'幽灵结局',career:'最终工作评估',careerMail:'工作评估邮件',resign:'辞职申请',newClinic:'新的诊所',inherit:'几周后',investigation:'调查通知',revoked:'执业资格',final:'旅程终点'};
  const badgeReaction='（这怎么跟我的工作编号一样？！）';
  const titleFor=s=>labels[s.replace(/^c4-/,'')];
  const treatment239=[2,3,9].map(number=>{
@@ -16,13 +16,21 @@ window.Chapter4=(()=>{
   zero:['Patient #000','<p>编号：000　｜　儿童　｜　种族：吸血鬼</p><h2>治疗目标</h2><p>改善身体状况、适应外部环境，保留原有能力。</p><h2>治疗记录</h2><p>早期：多次稳定治疗。</p><p>后期：多次抑制治疗。</p><p>最终治疗：'+treatment239+'。</p><h2>最终记录</h2><p>原能力反应未检出。零号随后接受额外实验，原有记忆被消除并完成身份重建。</p><p>消除特殊能力后，另行开展记忆清除与外貌改变实验。</p>'],
   later:['Patient #000','<h2>治疗目标变更</h2><p><del>帮助患者控制能力，改善身体状况。</del></p><p>降低能力反应，继而永久消除怪物能力。</p><h2>后续实验</h2><p>'+treatment239+'：抑制怪物能力 → 消除怪物能力。原能力反应未检出。</p><p>额外外貌转换治疗。</p><p>额外记忆消除治疗。</p><p>最新记录：000 号经后续额外治疗，最终以人类身份重新登记。</p>'],
   experiment:['Project Zero · 实验报告','<p>零号实验完成后，治疗程序暂封存。</p><h2>研究目标</h2><p><del>帮助怪物安全控制自身能力。</del></p><p>永久消除怪物能力，实施后续人类化改造。</p><h2>实验结论</h2><p>该核心方案可令原能力反应消失。身体疼痛及机能变化仍需跟踪。外貌转换与原始记忆清除须另行实施。</p>'],
-  identity:['身份转换记录','<p>病人 000 已符合现行人类社会适应标准。</p><p>原能力反应未检出。</p><p>接受最终治疗后，另行完成记忆消除及身份转换实验。</p><p>原有记忆已消除。</p><p>原身份封存，重新建立工作人员个人档案。</p><h2>工作人员编号</h2><strong class="zero-number">STIN20213303</strong>'],
+  identity:['身份转换记录',`
+   <div class="identity-patient">病人 <b>000</b></div>
+   <table aria-label="身份转换记录"><tbody>
+    <tr><th scope="row">评估结果</th><td>已符合现行人类社会适应标准。<br>原能力反应未检出。</td></tr>
+    <tr><th scope="row">实验记录</th><td>接受最终治疗后，<br>另行完成记忆消除及身份转换实验。</td></tr>
+    <tr><th scope="row">处理结果</th><td>原有记忆已消除。<br>原身份封存，重新建立工作人员个人档案。</td></tr>
+    <tr><th scope="row">工作人员编号</th><td><strong class="zero-number">STIN20213303</strong></td></tr>
+   </tbody></table>`],
   old:['旧药剂分析仪',analysisReport('和谐指数',55,'身体反应','身体疼痛、特殊能力大幅减弱。未见自主控制改善。')],
   modern:['新药剂分析仪',analysisReport('官方和谐指数',100,'评价','特殊能力反应已达到现行调适标准。')],
   staff:['工作人员档案','<p>工作人员编号：STIN20213303</p><p>原身份：Patient #000</p><p>原种族：吸血鬼</p><p>身份重建：已完成</p><p>记忆处理：已完成</p>']
  };
  function sheet(key){const [title,html]=docs[key],p=document.createElement('article');p.className='c4-document';p.dataset.file=key;const sample=key==='old'||key==='modern' ? '<p class="c4-report-sample">'+VisitRecords.sampleLabel(null,'000号')+'</p>' : '';
-  p.innerHTML='<h1>'+title+'</h1>'+sample+html;return p}
+  const seal=key==='identity'?'<svg aria-hidden="true" viewBox="0 0 50 52" fill="currentColor"><rect x="15" y="1" width="20" height="6" rx="1.6"/><path fill-rule="evenodd" d="M19 9h12v7a18.7 18.7 0 1 1-12 0ZM22 23v7h-7v6h7v7h6v-7h7v-6h-7v-7Z"/></svg>':'';
+  p.innerHTML='<h1>'+seal+title+'</h1>'+sample+html;return p}
  // A short attachment opens at the top edge of its cover report, including after a restore or resize.
  function dossier(root,page,turn=null){
   const reader=OldAnalyzerUI.readPaper(root,page,[],turn);
@@ -332,11 +340,11 @@ window.Chapter4=(()=>{
   },finish,()=>terminal?.stop());
  }
  const frames=[
-  ['memory-000-street.png','我曾经也住在歪歪镇。那时候，我每天和街上的怪物们一起玩。'],
-  ['memory-000-sunlight.png','那天的阳光太强了。我抬手去挡，手已经烧伤了，只能去诊所求助。'],
+  ['memory-000-street.png','我曾经也住在歪歪镇。那时候，我每天和街上的怪物朋友们一起玩。'],
+  ['memory-000-sunlight.png','那天的阳光太强了。我抬手去挡，但是手和脸都已经被烧伤了，只能去诊所求助。'],
   ['memory-000-medicine.png','医生一次又一次递给我药剂。可每次照镜子，脸上的烧伤都还在。'],
   ['memory-000-dose-239.png','那只药瓶上有三个符号……我喝了下去。'],
-  ['memory-000-project.png','医生又检查了一遍。他们发现我的能力消失了，互相看了一眼，笑了。他们收起我的病历，拿出了另一份计划。'],
+  ['memory-000-project.png','医生又检查了一遍。他们发现我的能力消失了。几天后，他们收起我的病历，拿出了另一份计划。'],
   ['memory-000-mirror.png','他们把我带进地下实验室，反复检查我的能力有没有恢复。后来我在镜子里，已经看不到原来那对尖牙了。'],
   ['memory-000-terminal.png','能力永久抑制成功。人类化改造完成。开始清除原始记忆。']
  ];
@@ -489,7 +497,7 @@ window.Chapter4=(()=>{
     if(state.badgeChecked){to('recognition');break}
     dossier(root,sheet('identity'));
     const thought={id:'ch3-'+state.round+'-c4-badge-0',speaker:'player',text:'（这不是我们诊所的工作人员编号吗？）'};
-    NarrativeDialogue.hold(thought,{repeat:true});
+    NarrativeDialogue.hold(thought,{repeatEvery:8000});
     HorrorScore.react(thought.id);
     DialogueJournal.record(thought);
     break;
@@ -569,7 +577,7 @@ window.Chapter4=(()=>{
     const lens=terminalView(root,'desktop',true);
     lens.removeAttribute('aria-hidden');
     const desktop=document.createElement('div');desktop.className='c4-terminal-desktop';
-    desktop.append(wrap);lens.append(desktop);Promise.all([...wrap.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))).then(()=>{if(state.step==='c4-faces')speak([['player','（！！！）'],['player','（怎么可能……这个人是我……吗？？）']],'evidenceFlash')});break}
+    desktop.append(wrap);lens.append(desktop);Promise.all([...wrap.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))).then(()=>{if(state.step==='c4-faces')speak([['player','（！！！）'],['player','（怎么可能……这个人是我……吗？？）'],['player','（我的头好疼！）']],'evidenceFlash')});break}
    case 'evidenceFlash':{
     const shot=memoryShot(root),flash=document.createElement('div');flash.className='c4-flashback';shot.append(flash);
     const cut=content=>{flash.classList.remove('sealed');flash.replaceChildren(content);memoryCut(shot)};

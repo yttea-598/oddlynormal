@@ -49,7 +49,7 @@ window.DialogueJournal = (() => {
   }
   if(save.flags.cabinetSeen)player('cabinet-locked','柜子怎么还锁着？');
   if(save.flags.reportFiled)player('old-guide-discovery','咦？这里还有一本指南？');
-  if(save.flags.oldGuideCollected)player('recipe-note','原来柜里那瓶适应原料该用 2 mL。登记表早就写了它的作用，却一直没有给我配制方法。');
+  if(save.flags.oldGuideCollected)player('recipe-note','原来柜里那瓶适应原料要用 2 mL。登记表早就写了它的作用，却一直没有给我配制方法。');
   return rows;
  }
  function fromSave(save){
@@ -57,8 +57,10 @@ window.DialogueJournal = (() => {
   const rows=initial.filter(r=>r&&typeof r.id==='string'&&typeof r.speaker==='string'&&typeof r.text==='string')
    .flatMap(row=>{
     if(row.id==='door-question'){
-     const line={...row,speaker:EncounterScript[0].speaker,text:EncounterScript[0].text};
-     return row.text.includes(EncounterScript[1].text)?[line,{id:'door-eyes',speaker:EncounterScript[1].speaker,text:EncounterScript[1].text}]:[line];
+     const question=EncounterScript.find(e=>e.id==='door-question');
+     const eyes=EncounterScript.find(e=>e.id==='door-eyes');
+     const line={...row,speaker:question.speaker,text:question.text};
+     return row.text.includes(eyes.text)?[line,{...eyes}]:[line];
     }
     if(row.id.includes('-c4-memory-3')&&row.text.includes('2、3、9'))return [{...row,text:'那只药瓶上有三个符号……我喝了下去。'}];
     if(row.id==='ch3-floor-note-0'&&row.text.includes('把挡路的杂物'))return [{...row,text:'杂物好像把前往通道的路挡住了，先把杂物移到两边吧。'}];

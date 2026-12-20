@@ -60,13 +60,12 @@ body:has(#chapter-three:not([hidden])[data-step=c4-final]) :is(#inventory-hud,#g
 #inventory-reader .archive-book .archive-leaf .folio-turn.backward{left:5%;right:auto}
 #dialogue-journal .journal-resume-notice{font-size:.85em;line-height:1.5;margin:.7em 1em;color:#684635}
 #chapter-three .c4-dossier [data-file=experiment] del{color:#744539;text-decoration:line-through 3px #8b2822}
-#chapter-three .c4-dossier [data-file=identity] .zero-number,
+#chapter-three .c4-dossier [data-file=identity] .zero-number{color:#80251f}
 #chapter-three .c4-mail-memory .permanent-claim{
  background:linear-gradient(transparent 62%,#ac38293b 62% 94%,transparent 94%) left/100% 100% no-repeat;
  color:#80251f;
 }
 @media(prefers-reduced-motion:no-preference){
- #chapter-three .c4-dossier [data-file=identity] .zero-number,
  #chapter-three .c4-mail-memory .permanent-claim{animation:expose-claim .55s .65s ease-out both}
 }
 @keyframes expose-claim{from{background-size:0 100%}to{background-size:100% 100%}}

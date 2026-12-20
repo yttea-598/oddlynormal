@@ -59,7 +59,10 @@ body:has(#encounter-scene[data-shot="look-down"]:not([hidden])) #dialogue #conve
  min-height:min(15.3dvh,clamp(111px,11.3vw,158px));
  padding-block:min(4%,3.3dvh) min(3%,2.2dvh)
 }
-/* 画幅过窄或过宽时，仅在剩余空间延续当前场景的柔和底色，不放大到丢失互动区。 */
+/* 只延续相邻的画边，保持书架、窗台和地平线的高度。原画与热区仍共用同一画幅。 */
+@media(aspect-ratio > 1.88){
+ :root{--edge-slice:0 1.8%;--edge-top:0px;--edge-side:6vmin}
+}
 @media(aspect-ratio < 1.58),(aspect-ratio > 1.88){
  #stage:has(#background[src])::before,
  .map-room-visit::before,
@@ -68,30 +71,37 @@ body:has(#encounter-scene[data-shot="look-down"]:not([hidden])) #dialogue #conve
  #computer-scene:not([hidden])::before,
  #register-scene:not([hidden])::before,
  #dispensary:not([hidden])::before{
-  content:"";position:absolute;inset:-6%;pointer-events:none;
-  background:var(--bleed-art,url('seaside/clinic2.png')) center/cover no-repeat;
-  filter:blur(clamp(18px,4vmin,52px)) brightness(.7) saturate(.8)
+  content:var(--edge-content,"");position:absolute;pointer-events:none;
+  --w:var(--bleed-w,var(--viewW));--h:var(--bleed-h,calc(var(--w) * 941 / 1672));
+  inset:min(-3vmin,(100dvh - var(--h)) / 2) min(-3vmin,(100vw - var(--w)) / 2);
+  border-image-source:var(--bleed-art,none);border-image-slice:var(--edge-slice,2.6% 0);
+  border-image-width:max(0px,(100dvh - var(--h)) / 2 + var(--edge-top,6vmin)) max(0px,(100vw - var(--w)) / 2 + var(--edge-side,0px));
+  transform:translateX(var(--bleed-x,0));filter:blur(1.35vmin) brightness(var(--edge-light,.91))
  }
  #chapter-three[data-step=floor],
  #chapter-two.research-desk,
  #chapter-two:is([data-step=labArrival],[data-step=lamp],[data-step=paperDiscovery],[data-step=papers]),
  #chapter-three:is([data-step=oldLab],[data-step=archiveLab]){box-shadow:none}
- #stage:has(#chapter-two:not([hidden])>.ch2-scenery[style*="side-door.png"]){--bleed-art:url('seaside/side-door.png')}
- #stage:has(#chapter-two:not([hidden])>.ch2-scenery[style*="/door.png"]){--bleed-art:url('seaside/door.png')}
- #stage:has(#chapter-two:not([hidden])>.ch2-scenery[style*="gallery-wall.png"]),
+ /* 只从当前可见房间取景。换房时沿用场景实际加载的图片，包括结局的新诊所。 */
+ #stage:has(#background[src="seaside/clinic2.png"]),
+ .map-room-visit:has(.map-clinic){--bleed-art:url('seaside/clinic2.png')}
+ #stage:has(#chapter-two:not([hidden])>.ch2-scenery){--bleed-art:var(--chapter-two-art)}
+ #stage:has(#chapter-three.has-scenery:not([hidden])){--bleed-art:var(--chapter-three-art)}
+ #stage:has(#chapter-two:not([hidden])>.ch2-scenery[data-room=lab],#chapter-three.research-lamp-on:not([hidden])),
+ .map-room-visit:has(.map-lab){--bleed-x:min(0px,(100vw - var(--viewW)) * .34)}
+ #stage:has(#chapter-two:not([hidden])>.ch2-scenery.clutter-dark-room),
+ .map-room-visit:has(.map-lab.revisit-dark){--edge-light:.61}
  .map-room-visit:has(.map-gallery){--bleed-art:url('seaside/gallery-wall.png')}
- #stage:has(#chapter-two:not([hidden])>.ch2-scenery[style*="lab.png"],#chapter-three.research-lamp-on:not([hidden])),
  .map-room-visit:has(.map-lab){--bleed-art:url('seaside/lab.png')}
- #stage:has(#chapter-two:not([hidden])>.ch2-scenery[style*="desk-"]){--bleed-art:url('seaside/desk-docs.png')}
- #stage:has(#chapter-three:not([hidden])[style*="archive2.png"]),
  .map-room-visit:has(.map-basement){--bleed-art:url('seaside/archive2.png')}
  #encounter-scene .encounter-visual{--bleed-art:url('seaside/door.png')}
  #encounter-scene .encounter-visual:has([src*="shoes.png"]){--bleed-art:url('seaside/shoes.png')}
  #encounter-scene .encounter-visual:has([src*="goggles.png"]){--bleed-art:url('seaside/goggles.png')}
  #cabinet-scene{--bleed-art:url('seaside/cabinet-closed.png')}
- #computer-scene{--bleed-art:url('seaside/monitor.png')}
- #register-scene{--bleed-art:url('seaside/ledger.png')}
- #dispensary{--bleed-art:url('seaside/A.png')}
+ #cabinet-scene[data-view=interior]{--bleed-art:url('seaside/cabinet-open.png')}
+ #computer-scene{--bleed-art:url('seaside/monitor.png');--bleed-w:min(205vw,224dvh)}
+ #register-scene{--bleed-art:url('seaside/ledger.png');--bleed-w:min(182vw,188dvh)}
+ #dispensary{--bleed-art:url('seaside/A.png');--bleed-w:min(100vw,200dvh);--bleed-h:min(100dvh,65vw)}
 }
 /* 阴暗房间的阴影只落在布景上 */
 body[data-dread] :is(.ch2-scenery,.map-basement,.map-lab){
@@ -101,8 +111,12 @@ body[data-dread] #chapter-three:not(.light-reaction,[data-step=c4-memory],[data-
  content:"";position:absolute;inset:0;pointer-events:none;
  background:radial-gradient(ellipse closest-side,#09151b08 26%,#0c122336 85%,#09071396 152%);
 }
+/* 放映时让黑幕直接覆盖整窗，避免画幅的亚像素边缘透出底图。 */
+#stage #scene:has(>#chapter-three:not([hidden]):is([data-step=c4-memory],[data-step=c4-evidenceFlash])){
+ inset:0;width:100%;height:100%;transform:none;aspect-ratio:auto;
+}
 #chapter-three:is([data-step=c4-memory],[data-step=c4-evidenceFlash]){
- background:#090909!important;box-shadow:0 0 0 100vmax #090909;
+ background:#000!important;box-shadow:none;
 }
 #chapter-three:is([data-step=c4-memory],[data-step=c4-evidenceFlash]) :is(.c4-memory-shot,.c4-memory-frame){
  inset:50% auto auto 50%;transform:translate(-50%,-50%);height:auto;
@@ -122,14 +136,16 @@ body[data-dread] #chapter-three:not(.light-reaction,[data-step=c4-memory],[data-
 .c4-memory-shot .c4-flashback>img{max-height:100%}
 .c4-memory-frame>i{display:block;position:absolute;inset:0;opacity:.69}
 body:has(#chapter-three[data-step=c4-memory]:not([hidden])) #dialogue{
- width:min(83vw,1120px);bottom:1.5dvh;
+ left:50%;right:auto;transform:translateX(-50%);width:min(83vw,1120px);bottom:1.5dvh;
 }
 body:has(#chapter-three[data-step=c4-memory]:not([hidden])) #dialogue #conversation-next:is(:enabled,:disabled){
  background:transparent!important;color:#d2cbba!important;padding:0 4%;min-height:14dvh;text-align:center;
+ display:grid;align-items:center;grid-template-columns:minmax(0,1fr);
 }
 body:has(#chapter-three[data-step=c4-memory]:not([hidden])) #dialogue #conversation-speaker{display:none}
 body:has(#chapter-three[data-step=c4-memory]:not([hidden])) #dialogue :is(#conversation-line,#conversation-measure){
  color:#e3ded1!important;font-size:clamp(14px,min(1.73vw,3.3dvh),26px);line-height:1.45;
+ text-align:center;text-wrap:balance;
 }
 body:has(#chapter-three[data-step=c4-memory]:not([hidden])) #dialogue #conversation-continue{right:0;color:#a29a8e}
 
@@ -313,9 +329,6 @@ html[data-art] body :is(#scene #room-unified-lock,.map-visit-frame .map-cabinet-
 .map-room-visit nav [data-open-map]{position:absolute;right:0;top:0}
 html[data-art] body :is(#scene #vitra-seated .vitra-body,.visit-patient img[src*="vitra-spec-"],img[src*="vitra-spec-"]){
  image-rendering:auto!important;filter:url(#vitra-daylight)!important
-}
-html[data-art] body :is(#scene #vitra-seated[data-mood=worried] .vitra-body,img[src*="vitra-spec-worried"]){
- filter:url(#vitra-daylight-worried)!important
 }
 body #scene #vitra-seated{filter:none!important}
 body #chapter-two .ch2-ghost:is(.seated,.through-wall),body #chapter-three .ch3-nox{

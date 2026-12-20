@@ -10,9 +10,9 @@ window.FollowupScript = {
   ],
   suppressant:[
    {speaker:'player',text:'这瓶药会降低石化能力，从根源上减少石化发生的可能性，同时缓解紧张。'},
-   {speaker:'Vitra',mood:'worried',text:'希望这次能通过公司的评估。'},
    {speaker:'Vitra',mood:'happy',text:'听起来不错。'},
    {speaker:'Vitra',mood:'neutral',text:'希望它能有用……'},
+   {speaker:'Vitra',mood:'worried',text:'能帮我通过这次的公司评估。'},
    {speaker:'player',text:'不要忘记下次的复诊时间。'}
   ]
  },

@@ -51,7 +51,7 @@ window.NarrativeDialogue=(()=>{
   accident:['他已经恢复了','我一想到会石化别人'],
   'diagnosis-thought':['我得把两个问题'],
   'recipe-note':['登记表早就'],
-  'ch2-arrival-1':['有时明明'],
+  'ch2-arrival-1':['但我其实并不害怕'],
   'ch2-diagnosis-0':['这和 Vitra'],
   'ch2-galleryArrival-0':['奇怪'],
   'ch2-solved-0':['可是旧版','这里到底']
@@ -81,7 +81,7 @@ window.NarrativeDialogue=(()=>{
  }
  function next(){if(GameClock.paused||opening||box.hidden||!resolveLine)return;if(typing){reveal();return}finishPage()}
  // Keep a completed thought in the same dialogue frame without capturing puzzle input.
- function hold(entry,{repeat=false,typeOnce=false}={}){
+ function hold(entry,{repeatEvery=0,typeOnce=false}={}){
   if(resolveLine||!entry?.text)return;
   ++visibilityVersion;visibilityAnimation?.cancel();visibilityAnimation=null;
   GameClock.clearTimeout(timer);timer=null;opening=false;typing=false;
@@ -91,14 +91,17 @@ window.NarrativeDialogue=(()=>{
   paintLine();box.querySelector('#conversation-measure').textContent=text;
   more.hidden=true;button.disabled=true;button.setAttribute('aria-label',speaker.textContent+'：'+text);
   if(box.parentNode!==document.body)document.body.append(box);box.hidden=false;
-  if(repeat||typeOnce){
+  if(repeatEvery||typeOnce){
    // Reuse the passive frame so the bag remains operable while the thought repeats.
+   const letterDelay=32;
+   // 从本次首字到下次首字计时，暂停时仍由 GameClock 保留剩余时间。
+   const rest=Math.max(letterDelay,repeatEvery-(characters.length-1)*letterDelay);
    function typeThought(){
     if(!box.dataset.passive||box.dataset.entry!==entry.id)return;
     cursor++;paintLine();
     if(cursor===characters.length){
-     if(repeat){cursor=0;timer=GameClock.setTimeout(typeThought,6000)}
-    }else timer=GameClock.setTimeout(typeThought,32);
+     if(repeatEvery){cursor=0;timer=GameClock.setTimeout(typeThought,rest)}
+    }else timer=GameClock.setTimeout(typeThought,letterDelay);
    }
    cursor=0;typeThought();
   }

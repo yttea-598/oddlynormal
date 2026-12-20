@@ -6,13 +6,13 @@ body.history-showing #inventory-hud #item-notice{visibility:hidden}
 :is(#title-screen.film-screen,#inventory-reader[data-type=history]) .history-stage{
  --film-width:min(90cqw,128cqh);
  width:100%;height:100%;min-width:0;min-height:0;aspect-ratio:auto;
- container-type:size;grid-template:100% / 100%;overflow:hidden;background:#070707;
+ container-type:size;grid-template:100% / 100%;overflow:hidden;background:#000;
  /* 让字幕以整个放映区定位，独立于逐帧滚动的胶片裁切。 */
  transform:translateZ(0)
 }
 :is(#title-screen.film-screen,#inventory-reader[data-type=history]) .history-frame{
  width:var(--film-width);height:auto;aspect-ratio:900/588;min-width:0;min-height:0;
- container-type:normal;overflow:hidden;background:#070707
+ container-type:normal;overflow:hidden;background:#000
 }
 :is(#title-screen.film-screen,#inventory-reader[data-type=history]) .history-art{
  object-fit:cover;object-position:center;
@@ -21,7 +21,7 @@ body.history-showing #inventory-hud #item-notice{visibility:hidden}
 }
 body .history-stage .history-frame::before{
  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
- background:radial-gradient(ellipse 69% 69% at center,transparent 52%,#07070736 82%,#070707e0 100%)
+ background:radial-gradient(ellipse 69% 69% at center,transparent 52%,#00000036 82%,#000000e0 100%)
 }
 body .history-stage .history-caption{
  position:fixed;inset:calc(50% + var(--film-width) * 294 / 900 + .7cqh) 5% auto;

@@ -5,7 +5,7 @@ window.Encounter=(()=>{
  portraits.bare='seaside/vitra-bare.png';
  portraits.holding='seaside/vitra-holding.png';
  const images={door:'assets/scene345/door-closed.png','look-down':'assets/polish17/door-look-down.png',goggles:'assets/pixel-unified-v1/broken-goggles.png'};
- const layer=document.createElement('section');layer.id='encounter-scene';layer.hidden=true;layer.setAttribute('aria-label','首次接诊');
+ const layer=document.createElement('section');layer.id='encounter-scene';layer.hidden=true;layer.setAttribute('aria-label','Vitra 接诊');
  layer.innerHTML='<div class="encounter-visual"><img class="encounter-background" alt=""></div><button id="inspect-goggles" hidden aria-label="查看破损护目镜，点击继续"><span>轻点任意处继续 ▸</span></button>';
  document.body.append(layer);
  const visual=layer.querySelector('.encounter-visual'),backdrop=layer.querySelector('.encounter-background'),inspect=layer.querySelector('#inspect-goggles');
@@ -15,28 +15,25 @@ window.Encounter=(()=>{
  const foreground=document.createElement('div');foreground.id='clinic-foreground';foreground.innerHTML='<img class="desk-foreground" alt=""><img class="foreground-mug-copy" data-clinic="assets/clinic-single-handle-source.png" alt="">';foreground.querySelector('.desk-foreground').dataset.clinic=SCENE_DEFAULTS.background;hotspots.before(foreground);
  // 黄铜夹子高出桌沿，独立前景必须包含它的完整轮廓，不能按水平桌沿截断。
  const registerClip=document.createElement('img');registerClip.id='register-clip-foreground';registerClip.alt='';registerClip.dataset.clinic=SCENE_DEFAULTS.background;hotspots.before(registerClip);
- // 以“担忧”在诊室里的实际颜色为准。坐姿与病历头像共用这两组 sRGB 校色。
+ // 诊室、结局和病历头像共用“担忧”立绘的 sRGB 校色。
  const palette=document.createElementNS('http://www.w3.org/2000/svg','svg');
  palette.setAttribute('aria-hidden','true');palette.setAttribute('width','0');palette.setAttribute('height','0');
  palette.style.position='absolute';
- function portraitTone(id,r,g,b,matrix=''){
-  const channel=(c,levels)=>'<feFunc'+c+' type="table" tableValues="'+levels.map(n=>(n/255).toFixed(4)).join(' ')+'"/>';
-  return '<filter id="'+id+'" color-interpolation-filters="sRGB"><feComponentTransfer>'+
-   channel('R',r)+channel('G',g)+channel('B',b)+'</feComponentTransfer>'+
-   (matrix?'<feColorMatrix type="matrix" values="'+matrix+'"/>':'')+'</filter>';
- }
- // 其余四张的金发和肤色亮度接近。按色差分开调节，保留金色、粉色和外套的冷棕阴影。
- palette.innerHTML='<defs>'+portraitTone('vitra-daylight',
-  [0,18,36,52,68,86,103,120,141,160,176,190,201,216,232,242,247],
-  [0,20,42,61,78,96,112,125,138,150,161,174,188,206,223,239,255],
-  [0,30,56,72,90,103,114,125,139,156,167,182,196,210,225,240,255],
-  '1 0 0 0 0  -.04 1.2 -.16 0 0  -.06 .13 .93 0 0  0 0 0 1 0')+
-  portraitTone('vitra-daylight-worried',
-  [0,32,66,103,144,176,199,223,248],[0,34,76,116,137,160,186,222,255],[0,47,86,108,133,164,193,224,255])+'</defs>';
+ const channel=(c,levels)=>'<feFunc'+c+' type="table" tableValues="'+levels.map(n=>(n/255).toFixed(4)).join(' ')+'"/>';
+ palette.innerHTML='<defs><filter id="vitra-daylight" color-interpolation-filters="sRGB"><feComponentTransfer>'+
+  channel('R',[0,32,66,103,144,176,199,223,248])+
+  channel('G',[0,34,76,116,137,160,186,222,255])+
+  channel('B',[0,47,86,108,133,164,193,224,255])+
+  '</feComponentTransfer></filter></defs>';
  document.body.append(palette);
  const seated=portrait;
  let active=false,started=false,current='',inspectResolve=null,inspectReady=false;
  const frames=new Map(),pendingFrames=new Map();
+ // 原图定位点、顶部留白和取景高度。两张摘镜立绘单独对齐「担忧」的脸宽。
+ const framing={
+  neutral:[574,6,1500],happy:[574,3,1488],sad:[572,10,1505],
+  pointing:[561,22,1465],bare:[570,3,1530,402],holding:[570,3,1530,402]
+ };
 
  async function decode(src){
   const img=new Image();img.src=src;
@@ -51,16 +48,14 @@ window.Encounter=(()=>{
   if(frames.has(mood))return Promise.resolve();
   if(pendingFrames.has(mood))return pendingFrames.get(mood);
   const task=decode(portraits[mood]).then(img=>{
-   // Use the same detail scale for the high-resolution worried pose and the four 575px originals.
+   const [center,top,height,frameWidth]=framing[mood]??[img.naturalWidth*.564,0,img.naturalHeight];
    const source=document.createElement('canvas');source.height=575;
-   source.width=Math.round(img.naturalWidth*source.height/img.naturalHeight);
+   source.width=frameWidth??Math.round(img.naturalWidth*source.height/height);
    const brush=source.getContext('2d');brush.imageSmoothingQuality='high';
-   brush.drawImage(img,0,0,source.width,source.height);
+   brush.drawImage(img,0,top,img.naturalWidth,height,0,0,source.width,source.height);
    const cached=canvas(),ctx=cached.getContext('2d'),w=source.width*cached.height/source.height;
    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-   // 各立绘裁边不同。按衬衫纽扣中心定位，抬手时身体也留在椅子正中。
-   const anchor={neutral:.535,happy:.546,worried:.564,sad:.546,pointing:.517,bare:.534,holding:.534}[mood]??.5;
-   ctx.drawImage(source,cached.width*.53-w*anchor,0,w,cached.height);
+   ctx.drawImage(source,cached.width*.53-w*center/img.naturalWidth,0,w,cached.height);
    const width=cached.width,h=cached.height,lap=Math.round(h*.77);
    const lower=document.createElement('canvas');lower.width=width;lower.height=h-lap;
    lower.getContext('2d').drawImage(cached,0,-lap);

@@ -98,13 +98,12 @@ window.HudTour=(()=>{
  function brewingControls(){
   if(!window.Dispensary?.active||GameClock.paused||inHistoryReplay)return;
   const cabinet=Dispensary.phase==='stock';
-  if(seen.has(cabinet?'cabinetHelp':'help')&&seen.has('skip'))return;
+  if(seen.has(cabinet?'cabinetHelp':'help'))return;
   const shelf=document.querySelector('#dispensary');
   const entering=shelf.getAnimations().find(a=>a.playState==='running'&&a.effect.getKeyframes().some(k=>'opacity' in k));
   if(entering){entering.finished.then(brewingControls,()=>{});return}
   const copy=cabinet?'点「？」查看配方答案和操作教程。\n部分小游戏还可在这里选择「跳过小游戏」。':'点问号，查看操作说明或通关攻略。';
   introduce('help',document.getElementById('brewing-help'),copy,{cabinet});
-  introduce('skip',document.querySelector('#dispensary [data-act=skip]'),'点这里，再次确认即可跳过本轮加热。');
  }
  // Automatic tutorials may cover the controls on arrival. Wait until they are usable.
  for(const event of ['brew:stage','visibilitychange','game:pause','close'])

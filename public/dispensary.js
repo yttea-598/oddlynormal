@@ -54,7 +54,7 @@ window.Dispensary = (() => {
  function button(act,text,cls=''){const b=document.createElement('button');b.type='button';b.dataset.act=act;b.className=cls;b.textContent=text;return b}
  function title(text){shelf.querySelector('h1').textContent=text}
  // Every preparation phase shares the same patient note; later visits can supply their own case.
- const cases={1:{name:'Vitra',kind:'美杜莎 · 初诊',symptoms:['非自主石化','事故后精神紧张'],},2:{name:'Nox',kind:'幽灵 · 初诊',symptoms:['非自主穿墙','机器振动时身体不稳'],}};
+ const cases={1:{name:'Vitra',kind:'美杜莎',symptoms:['非自主石化','事故后精神紧张'],},2:{name:'Nox',kind:'幽灵',symptoms:['非自主穿墙','机器振动时身体不稳'],}};
  let caseOverride=null,caseNoteKey;
  function setPatientCase(value){caseOverride=value;renderCaseNote()}
  function renderCaseNote(){
@@ -156,7 +156,7 @@ window.Dispensary = (() => {
  }
  function finalDoseText(dose){
   const scheme=FinalTreatment.classify(dose.round,dose.formula);
-  return FinalTreatment.names[scheme]+'药剂已制作完成。'+(scheme==='permanent'?'永久调适可能永久改变患者的特殊能力，本次选择将影响最终游戏结局。':'');
+  return FinalTreatment.names[scheme]+'药剂已制作完成。'+(scheme==='permanent'?'永久调适可能永久改变患者的特殊能力。':'');
  }
  function treatmentSheet(){
   phase='stock';clearBody('治疗方案单');
@@ -194,13 +194,10 @@ window.Dispensary = (() => {
    const choice=sheet.querySelector('input:checked');
    if(!choice)return;
    start.disabled=false;
-   const permanent=choice.value==='permanent';
-   actions.firstElementChild.textContent='已选'+(permanent?'永久调适':'对症治疗')+'，可重新选择。';
-   const reminder=permanent?'永久调适会影响 '+name+' 的结局。':'稳定和抑制只能选一种作药底。';
-   say(reminder+'\n凑齐 5 种原料并逐一确认取量后，才能开始制备。');
+   actions.firstElementChild.hidden=true;
   };
   body.append(sheet);
-  say('请为 '+name+' 选择治疗方案。\n两种方案都需要 5 种原料。');
+  say('永久调适可能永久改变患者的特殊能力。对症治疗可选稳定或抑制药底。\n本次选择将影响游戏结局，请谨慎选择。');
  }
  function stockView(){
   if(!browsing&&round>=7&&!initialDirection){treatmentSheet();return}
@@ -337,7 +334,9 @@ window.Dispensary = (() => {
   if(round>=7&&initialDirection==='permanent'&&finalDirection()==='suppressant')await StoryPrompt.show(['当前配方不属于永久调适方案，治疗方向已更改为普通抑制治疗。']);
   DialogueJournal.action('开始制备：'+Object.keys(tubes).map(Number).map(id=>stock[id-1].name+' '+doses[id]+' mL').join(' ＋ ')+'。');startBoard();
  }
- function stopHeat(){held=false;cancelAnimationFrame(animation);if(fire){fire.stop();fire=null}}
+ function stopHeat(){
+  heat?.controller.abort();cancelAnimationFrame(animation);release();heat=null;
+ }
  function startBoard(){
   GameClock.clearTimeout(timer);stopHeat();cells=board.layout.slice();stageStart=cells.slice();step=0;heatResult='';locked=false;pending=null;phase='pipe';back.hidden=true;pipeView();
  }
@@ -361,21 +360,27 @@ window.Dispensary = (() => {
   };
   // Read the playable combinations without changing the player's treatment or cups.
   const options=round>=7?FinalTreatment.sets[round]:[1,2].map(id=>[id,...auxiliary()]);
-  const schemes=[...new Set(options.map(ids=>FinalTreatment.direction(ids)))];
-  const preferred=displayedDirection();
-  if(preferred)schemes.sort((a,b)=>Number(b===preferred)-Number(a===preferred));
+  // 以方案单确认的路线为准，取错一瓶或恢复半成品时也不串到另一份攻略。
+  const route=round>=7?initialDirection:null;
+  const base=tubes[1]?.ml?'stabilizer':tubes[2]?.ml?'suppressant':null;
+  const schemes=[...new Set(options.map(ids=>FinalTreatment.direction(ids)))].filter(scheme=>{
+   if(route==='permanent')return scheme==='permanent';
+   if(route&&scheme==='permanent')return false;
+   return !base||scheme===base;
+  });
   const overlap=ids=>ids.filter(id=>tubes[id]?.ml).length;
   const pages=schemes.map(scheme=>{
    const ids=options.filter(set=>FinalTreatment.direction(set)===scheme).sort((a,b)=>overlap(b)-overlap(a))[0];
    const permanent=scheme==='permanent',sheet=document.createElement('article');
    sheet.className='puzzle-sheet ingredient-guide';
-   const tabs=schemes.map((s,i)=>'<button type="button" data-guide-page="'+i+'" aria-pressed="'+(s===scheme)+'">'+FinalTreatment.names[s]+'</button>').join('');
+   const tabs=schemes.length===1?'':schemes.map((s,i)=>'<button type="button" data-guide-page="'+i+'" aria-pressed="'+(s===scheme)+'">'+FinalTreatment.names[s]+'</button>').join('');
    const rows=ids.map(id=>{
     const why=permanent&&id===3?'与抑制、冷却配合，构成永久调适的固定组合。':reasons[id];
     return '<li><img src="'+bottles[id-1]+'" alt=""><b>'+stock[id-1].name+'</b><strong>'+doses[id]+' mL</strong><span>'+why+'</span></li>';
    }).join('');
-   sheet.innerHTML='<small>'+patient.name+' · '+patient.kind+'</small><h2 id="craft-tutorial-title">配药攻略</h2>'+
-    '<nav aria-label="查看不同配方">'+tabs+'</nav><ul>'+rows+'</ul>'+
+   const title=tabs?'配药攻略':FinalTreatment.names[scheme]+' · 配药攻略';
+   sheet.innerHTML='<small>'+patient.name+' · '+patient.kind+'</small><h2 id="craft-tutorial-title">'+title+'</h2>'+
+    (tabs?'<nav aria-label="查看不同配方">'+tabs+'</nav>':'')+'<ul>'+rows+'</ul>'+
     '<p>'+(permanent?'永久调适会消除特殊能力，影响结局。':'稳定和抑制只能选一种药底。')+
     '按药方取量，每按一次滴管加 1 mL。每种原料都点「确认取量」，最后点「开始制备」。</p>'+
     '<nav><button type="button" data-guide-close>返回配药</button></nav>';
@@ -470,10 +475,11 @@ window.Dispensary = (() => {
  function heatView(savedHeat){
   const second=round===2,config=round>=3?ThirdChapterConfig[round].heat:{need:second?8:7.2,width:second?20:22,speed:second?.78:.72,amp:second?16:14,skew:second?-.14:.10}, {need,width}=config;
   stopHeat();phase='heat';clearBody(round>=3?({3:'加热 · 中幅往返',4:'加热 · 缓升快降',5:'加热 · 连续变向',6:'加热 · 大幅快降',7:'加热 · 双向追踪',8:'加热 · 最终调配'})[round]:second?'加热 · 反向节奏':'加热 · 基础跟随');back.hidden=true;
-  heat={pointer:32,center:50,progress:0,time:0,started:false,last:0,inside:false,...savedHeat};
-  body.innerHTML='<div class="heat-zone"><div class="heat-apparatus"><div class="heater-illustration"><img src="display-art/heater-16bit.png" alt="玻璃药瓶与黄铜酒精灯"><span class="burner-flame" aria-hidden="true"></span></div></div><div class="heat-controls"><div class="thermometer" tabindex="0" role="button" aria-label="长按温度计升温，松开回落"><span class="heat-slide"><i class="safe-band"></i></span><span class="heat-slide"><b class="heat-needle"></b></span><span class="thermo-rail" aria-hidden="true"></span></div><small>按住升温 · 松开回落</small></div></div><div class="heat-meter" role="progressbar" aria-label="加热进度" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="process-actions"></div>';
+  heat={pointer:32,center:50,progress:0,time:0,started:false,last:0,inside:false,...savedHeat,controller:new AbortController(),inputs:new Set()};
+  body.innerHTML='<div class="heat-zone"><div class="heat-apparatus"><div class="heater-illustration"><img src="display-art/heater-16bit.png" alt="玻璃药瓶与黄铜酒精灯"><span class="burner-flame" aria-hidden="true"></span></div></div><div class="heat-controls"><div class="thermometer" tabindex="0" role="button" aria-label="按住空格或温度计升温，松开回落"><span class="heat-slide"><i class="safe-band"></i></span><span class="heat-slide"><b class="heat-needle"></b></span><span class="thermo-rail" aria-hidden="true"></span></div><small>按住空格升温 · 松开回落</small></div></div><div class="heat-meter" role="progressbar" aria-label="加热进度" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="process-actions"></div>';
   body.querySelector('.process-actions').append(button('reset-heat','重置本关'),button('skip','跳过本轮'));queueBrewingHelp();
   const area=body.querySelector('.heat-zone'),control=area.querySelector('.thermometer'),band=area.querySelector('.safe-band'),needle=area.querySelector('.heat-needle'),gauge=body.querySelector('.heat-meter'),fill=gauge.firstElementChild,heater=area.querySelector('.heater-illustration');
+  control.setAttribute('aria-keyshortcuts','Space Enter');
   band.style.height=width+'%';
   // The two slides match the thermometer height even after resizing.
   let lastHeld,lastSafe,lastProgress=-1,lastCue=-Infinity;
@@ -486,7 +492,7 @@ window.Dispensary = (() => {
    if(lastHeld!==held){lastHeld=held;area.classList.toggle('burning',held);control.setAttribute('aria-pressed',String(held))}
    if(lastSafe!==heat.inside){lastSafe=heat.inside;area.classList.toggle('temperature-safe',heat.inside)}
   }
-  paint();say('按住加热区升温，松开回落；也可用空格键。在绿色区域累计 '+need.toFixed(1)+' 秒。');
+  paint();say('按住空格或加热区升温，松开回落。在绿色区域累计 '+need.toFixed(1)+' 秒。');
   function frame(now){
    if(phase!=='heat')return;
    const dt=GameClock.paused||document.hidden||StoryPrompt.active?0:Math.max(0,Math.min(.08,(now-heat.last)/1000));heat.last=now;
@@ -501,13 +507,37 @@ window.Dispensary = (() => {
    say(inside?'温度适宜 · 加热进度增加':'偏离绿色区域 · 加热进度下降');
    if(heat.progress>=need){completeHeat();return}animation=requestAnimationFrame(frame);
   }
-  function press(){if(GameClock.paused||StoryPrompt.active||held)return;DialogueJournal.action('按住加热器升温。');held=true;paint();fire=ClinicAudio.burn();if(!heat.started){heat.started=true;heat.last=performance.now();animation=requestAnimationFrame(frame)}}
-  area.onpointerdown=e=>{if(e.button!==0)return;area.setPointerCapture(e.pointerId);press()};
-  area.onpointerup=area.onpointercancel=area.onlostpointercapture=()=>{release();paint()};
-  control.onkeydown=e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();press()}};control.onkeyup=e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();release();paint()}};
+  const {inputs,controller}=heat,listener={signal:controller.signal};
+  function press(source){
+   if(GameClock.paused||StoryPrompt.active||controller.signal.aborted)return;
+   inputs.add(source);
+   if(held)return;
+   DialogueJournal.action('按住加热器升温。');held=true;paint();fire=ClinicAudio.burn();
+   if(!heat.started){heat.started=true;heat.last=performance.now();animation=requestAnimationFrame(frame)}
+  }
+  function lift(source){
+   if(inputs.delete(source)&&!inputs.size){release();paint()}
+  }
+  area.onpointerdown=e=>{if(e.button!==0)return;area.setPointerCapture(e.pointerId);press(e.pointerId)};
+  area.onpointerup=area.onpointercancel=area.onlostpointercapture=e=>lift(e.pointerId);
+  // Space belongs to the active heating step, including after help returns focus to the question mark.
+  window.addEventListener('keydown',e=>{
+   if(e.code!=='Space'&&!(e.code==='Enter'&&e.target===control))return;
+   if(e.defaultPrevented||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||document.hidden||
+      shelf.hidden||phase!=='heat'||GameClock.paused||StoryPrompt.active||InventoryUI.readerActive||
+      document.querySelector('dialog[open]')||e.target.closest?.('input,textarea,select,[contenteditable=true]'))return;
+   e.preventDefault();
+   if(!e.repeat)press(e.code);
+  },listener);
+  window.addEventListener('keyup',e=>{
+   if(inputs.has(e.code)){e.preventDefault();lift(e.code)}
+  },listener);
+  const cancel=()=>{release();paint()};
+  window.addEventListener('blur',cancel,listener);
+  window.addEventListener('game:pause',cancel,listener);
+  document.addEventListener('visibilitychange',cancel,listener);
  }
- function release(){if(held)DialogueJournal.action('松开了加热器。');held=false;if(fire){fire.stop();fire=null}}
- window.addEventListener('blur',release);window.addEventListener('game:pause',release);document.addEventListener('visibilitychange',release);
+ function release(){heat?.inputs.clear();if(held)DialogueJournal.action('松开了加热器。');held=false;if(fire){fire.stop();fire=null}}
  function completeHeat(skipped=false){
   if(phase!=='heat')return;DialogueJournal.action(skipped?'跳过了本轮加热。':'完成了加热。');stopHeat();if(!skipped)HorrorScore.cue('clue');heatResult=skipped?'跳':'完成';say(skipped?'本轮加热已跳过。':'加热完成。');transport(step+1);
  }

@@ -1,8 +1,8 @@
 // Restored dialogue beats from the 2026-12-02 delivery, retaining current symptom facts and IDs.
 window.EncounterScript = [
  {id:'door-question',shot:'door',speaker:'？？？',text:'请问，里面有人吗？'},
- {id:'door-eyes',speaker:'？？？',text:'您能先别看我的眼睛吗？'},
  {id:'invite',speaker:'player',text:'有的，请进。'},
+ {id:'door-eyes',speaker:'？？？',text:'您能先别看我的眼睛吗？'},
  {id:'surprise',shot:'look-down',speaker:'player',text:'……什么？'},
  {id:'snake-glasses',speaker:'？？？',text:'一会就好！我要给我的头发戴个眼镜。'},
  {id:'introduce',shot:'happy',speaker:'Vitra',text:'您好！我是 Vitra，一只美杜莎。'},

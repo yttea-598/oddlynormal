@@ -37,7 +37,7 @@ ${WorkGuide.html}</article></div>
   return memory;
  }
  const report=document.createElement('section');report.id='computer-report';report.hidden=true;report.innerHTML='<div class="computer-report-content"></div>';layer.querySelector('.computer-frame').append(report);
- const records=document.createElement('button');records.id='desktop-records';records.hidden=true;records.innerHTML='<img loading="lazy" class="desktop-folder-icon" src="assets/records-folder.svg" alt=""><span>病历</span><small>新病历</small>';$('#computer-home .desktop-apps').append(records);records.onclick=()=>setView('report');
+ const records=document.createElement('button');records.id='desktop-records';records.hidden=true;records.innerHTML='<img loading="lazy" class="desktop-folder-icon" src="assets/records-folder.svg" alt=""><span>病历</span><small hidden></small>';$('#computer-home .desktop-apps').append(records);records.onclick=()=>setView('report');
  const inbox=document.createElement('section');inbox.className='mail-copy mail-index';inbox.hidden=true;
  $('#mail-close').before(inbox);
  function showInbox(){
@@ -58,7 +58,7 @@ ${WorkGuide.html}</article></div>
    row.innerHTML='<span class="postmark" aria-hidden="true"></span><span class="mail-from"></span><span class="mail-subject"></span><small></small>';
    const tag=row.querySelector('small');
    row.querySelector('.mail-from').textContent=visit?.name||msg.sender;
-   row.querySelector('.mail-subject').textContent=visit?msg.title+' · '+visit.kind.split(' · ')[1]:msg.title;
+   row.querySelector('.mail-subject').textContent=msg.title;
    if(visit){
     row.dataset.patient=visit.name;
     tag.textContent=VisitRecords.dates[round].split(' ')[0].split('年')[1];
@@ -93,6 +93,17 @@ ${WorkGuide.html}</article></div>
   if(['inbox','report'].includes(view))return setView('home');
   close();
  }
+ // 症状记录和给药报告分别沿用自己的已读状态。查看旧档不会改变当前接诊进度。
+ function recordNotice(){
+  if(readingArchive||visitedReport)return '';
+  if(window.Chapter3?.active){
+   return ['observe','medical'].includes(Chapter3.step)&&!Chapter3.intakeRead?'新病历':'';
+  }
+  if(window.Chapter2?.active)return Chapter2.step==='medical'&&!Chapter2.intakeRead?'记录症状':'';
+  const flags=GameState.flags;
+  if(GameState.sample)return flags.reportOpened||flags.reportReviewed?'':'新病历';
+  return flags.vitraInterviewComplete&&!flags.symptomsRead?'记录症状':'';
+ }
  function applyView(next){
   if(next==='report')visitedReport=true;
   $('#computer-back').setAttribute('aria-label',next==='home'?'离开电脑，返回诊疗室':'返回上一级');
@@ -110,7 +121,9 @@ ${WorkGuide.html}</article></div>
   $('#mail-attachment').hidden=view!=='mail';
   $('#mail-close').hidden=['home','report'].includes(view);
   report.hidden=view!=='report';
-  records.querySelector('small').textContent=(window.Chapter2?.active?Chapter2.dose:GameState.sample)?'新病历':'记录症状';
+  const tag=records.querySelector('small'),notice=recordNotice();
+  tag.textContent=notice;tag.hidden=!notice;
+  records.classList.toggle('unread-report',!!notice);
   records.hidden=!window.Chapter3?.active&&!window.Chapter2?.active&&!GameState.flags.reportAvailable&&!GameState.flags.vitraInterviewComplete;
   const visitingNow=readingArchive&&(
    window.Chapter3?.active&&['arrival','observe','medical','brew','dose','treated','question'].includes(Chapter3.step)||
@@ -166,7 +179,7 @@ ${WorkGuide.html}</article></div>
   currentLetter=letter;open('letter');
  }
  function open(initialView,archive=false){window.SceneTask?.hide();if(active||GameClock.paused)return;readingArchive=archive;
-  if(GameState.stage==='email')PixelArt.warm('assets/register-closeup.png');previousFocus=document.activeElement;active=true;document.querySelector('main').inert=true;layer.hidden=false;const next=window.Chapter3?.active||window.Chapter2?.active||GameState.flags.reportAvailable||GameState.flags.vitraInterviewComplete?'home':'mail';const needsRecord=readingArchive?false:window.Chapter3?.active?['observe','medical','reviewNew'].includes(Chapter3.step):window.Chapter2?.active?Chapter2.step==='medical':!GameState.flags.reportReviewed;records.classList.toggle('unread-report',needsRecord);records.querySelector('small').hidden=!needsRecord;applyView(typeof initialView==='string'?initialView:next);SceneMotion.reveal(layer,$('.computer-base'),...layer.querySelectorAll('#computer-home:not([hidden]) button:not([hidden]) img,#computer-document:not([hidden]) img'));if(!readingArchive&&(initialView||next)==='mail'){GameState.flags.emailOpened=true;window.dispatchEvent(new Event('computer-mail-opened'));if(GameState.flags.workGuideRead)ReadingHint.arm('computer',layer)}}
+  if(GameState.stage==='email')PixelArt.warm('assets/register-closeup.png');previousFocus=document.activeElement;active=true;document.querySelector('main').inert=true;layer.hidden=false;const next=window.Chapter3?.active||window.Chapter2?.active||GameState.flags.reportAvailable||GameState.flags.vitraInterviewComplete?'home':'mail';applyView(typeof initialView==='string'?initialView:next);SceneMotion.reveal(layer,$('.computer-base'),...layer.querySelectorAll('#computer-home:not([hidden]) button:not([hidden]) img,#computer-document:not([hidden]) img'));if(!readingArchive&&(initialView||next)==='mail'){GameState.flags.emailOpened=true;window.dispatchEvent(new Event('computer-mail-opened'));if(GameState.flags.workGuideRead)ReadingHint.arm('computer',layer)}}
  function close(after){
   if(!active||closing||StoryPrompt.active||GameClock.paused)return;
   closing=true;layer.inert=true;

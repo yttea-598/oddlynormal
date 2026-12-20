@@ -73,6 +73,37 @@
 #chapter-three .c4-folio .c4-document h1{font-size:1.45em;color:#793f32;border-color:#b58a62}
 #chapter-three .c4-folio .c4-document h2{margin:.48em 0 .16em;color:#843e34}
 #chapter-three .c4-folio .c4-document p{margin:.18em 0}
+/* 装订的身份记录在剧情里和背包中使用同一版式。 */
+:is(#chapter-three[data-step] .c4-folio>.c4-reading-scroll,#inventory-reader[data-type=zero-document] .item-reader-content):has(>.c4-document[data-file=identity]){
+ padding:0!important;background:#f6d89f url('seaside/identity-paper.png') center/cover no-repeat!important;
+ border-radius:1.1% 1.1% 1.7% 1.7% / 1.65% 1.65% 2.55% 2.55%;overflow:clip;
+ box-shadow:1px 9px 16px #271a1e63;
+ --folio-height:calc(var(--paper-width) * 2 / 3);
+}
+:is(#chapter-three .c4-folio,#inventory-reader[data-type=zero-document]) .c4-document[data-file=identity]{
+ position:relative;box-sizing:border-box;width:100%;height:100%;max-width:none;
+ padding:0 6.5% 0 11%!important;background:linear-gradient(90deg,#783c201e 5%,#95562842 5.4%,#fff4cb66 6%,transparent 8%);
+ color:#452d20;font-size:calc(var(--paper-width) * .0255)!important;line-height:1.55;
+}
+.c4-document[data-file=identity] :is(h1,th,b,strong){font-weight:normal}
+.c4-document[data-file=identity]::before,.c4-document[data-file=identity]::after{
+ content:"";position:absolute;left:1.9%;top:23%;width:2.55%;aspect-ratio:1;border-radius:50%;
+ background:#382011;box-shadow:inset 0 .12em .25em #190f09,0 .09em .07em #ffe4aa,0 -.06em .09em #8f562e;
+}
+.c4-document[data-file=identity]::after{top:73%}
+:is(#chapter-three .c4-folio,#inventory-reader[data-type=zero-document]) .c4-document[data-file=identity] h1{
+ display:flex;align-items:center;gap:.32em;height:22%;font-size:1.58em;line-height:1.1;
+ letter-spacing:.105em;color:#6b3822;margin:0;padding:0;border:0;
+}
+.c4-document[data-file=identity] h1 svg{width:1em}
+.identity-patient{position:absolute;right:7%;top:11%;transform:translateY(-50%);letter-spacing:.13em}
+.identity-patient b,.c4-document[data-file=identity] .zero-number{
+ color:#892e21;font-size:1.35em;line-height:1.1;letter-spacing:.09em;
+}
+.c4-document[data-file=identity] table{width:100%;height:68%;border-collapse:collapse;font:inherit;color:inherit;border-top:2px solid #7f452baa}
+.c4-document[data-file=identity] :is(th,td){border:1px solid #8c523880;vertical-align:middle;padding:0 3%;text-align:left}
+.c4-document[data-file=identity] th{background:#8847100e;width:19%;text-align:center;color:#643820;padding:0;font-size:.9em;white-space:nowrap}
+.c4-document[data-file=identity] tr:last-child{height:19%}
 #chapter-three .c4-folio .paper-turn{width:6%;right:1.7%}
 #chapter-three .c4-folio .paper-turn[data-direction=previous]{left:1.7%}
 #chapter-three .c4-reading:has(.c4-compare-leaf){

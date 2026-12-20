@@ -49,7 +49,7 @@
  }
  #dispensary .bench-layout{height:var(--artH)}
  #stage::after,.map-room-visit::after,#dispensary::after{
-  content:'';position:absolute;pointer-events:none;
+  content:var(--edge-content,'');position:absolute;pointer-events:none;
   top:calc(var(--artH,100%) - var(--join,1px));bottom:0;left:50%;width:var(--viewW);
   transform-origin:50% 0%;transform:translateX(-50%) var(--plane,translateY(100%) scaleY(-1));
   background:var(--falloff,linear-gradient(#1e131730,transparent)),var(--grain,none) no-repeat;
@@ -58,8 +58,12 @@
  #stage:has(>#scene>#chapter-three:not([hidden])[style*="archive2.png"])::after,.map-room-visit:has(.map-basement)::after{
   mask-image:linear-gradient(transparent,black .54vw)
  }
- /* 终端贴近、身份比对、片尾的纯色全屏状态不再显示档案室的地板。 */
- #stage:has(#chapter-three:not([hidden]):is(.c4-black-end,[data-step=c4-faces],[data-step=c4-welcome]),#chapter-three:not([hidden])>.terminal-approach){
-  --viewW:inherit!important;--artH:100dvh!important;--join:0px!important
- }
+}
+/* 胶片、终端和片尾独占画面。即便房间底图仍在，四周也不绘制房间的地板或模糊延展。 */
+#stage:has(
+ >#scene>#chapter-three:not([hidden]):is(.c4-black-end,[data-step=c4-welcome],[data-step=c4-faces],[data-step=c4-memory],[data-step=c4-evidenceFlash]),
+ >#scene>#chapter-three:not([hidden])>.terminal-approach
+){
+ --viewW:inherit!important;--artH:100dvh!important;--join:0px!important;
+ --edge-content:none;background:#000;
 }

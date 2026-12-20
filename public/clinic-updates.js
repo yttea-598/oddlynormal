@@ -1,9 +1,8 @@
 // Shared appointment, dated medical history and close-up presentation.
 window.VisitRecords=(()=>{
  const dates={1:'2026年10月14日 09:20',2:'2026年10月15日 14:15',3:'2026年10月18日 11:10',4:'2026年10月19日 15:40',5:'2026年10月23日 09:35',6:'2026年10月24日 13:50',7:'2026年10月29日 10:25',8:'2026年10月29日 16:05'};
- const ordinal=n=>['第一次就诊','第二次就诊','第三次就诊','第四次就诊'][Math.floor((n-1)/2)];
  const name=n=>n%2?'Vitra':'Nox';
- const label=n=>name(n)+' '+ordinal(n);
+ const label=n=>name(n)+' 病历 · '+dates[n].split(' ')[0].split('年')[1];
  const sampleLabel=(round,patient=name(round))=>(dates[round]?.split(' ')[0]||'日期不详')+' · '+patient+'留样';
  function samples(){return window.Chapter3?.active?Chapter3.allSamples():[GameState.sample,window.Chapter2?.dose].filter(Boolean)}
  function historical(n){if(n===1&&GameState.sample)return PatientReport.create();const dose=samples().find(x=>x.round===n),who=name(n),v=n>2?ThirdChapterVisits[n]:null,sections=[];
@@ -16,12 +15,12 @@ window.VisitRecords=(()=>{
   function show(n){const page=n===currentRound?currentNode:historical(n);content.replaceChildren(page);content.scrollTop=0;nav(page,n);window.dispatchEvent(new CustomEvent('patient-record-opened',{detail:{round:n,patient:name(n)}}))}
   function nav(page,n){content.backToList=null;page.querySelector('.record-nav')?.remove();const wrap=document.createElement('nav');wrap.className='record-nav';wrap.setAttribute('aria-label','按患者及日期查阅病历');
    const add=(text,fn)=>{const b=document.createElement('button');b.type='button';b.className='record-link';b.textContent=text;b.onclick=e=>{e.stopPropagation();SceneTask.hide();fn()};wrap.append(b);return b};
-   available.filter(k=>name(k)===name(n)).forEach(k=>{const b=add(label(k)+'病历 · '+dates[k].slice(5,12),()=>show(k));b.setAttribute('aria-current',String(k===n));});
-   add('其他病历',()=>{content.backToList=()=>{nav(page,n);return true};wrap.replaceChildren();[...new Set(available.map(name))].filter(w=>w!==name(n)).forEach(w=>add(w+'病历',()=>{content.backToList=()=>{nav(page,n);page.querySelector('.record-nav button:last-child').click();return true};wrap.replaceChildren();available.filter(k=>name(k)===w).forEach(k=>add(label(k)+'病历 · '+dates[k],()=>show(k)));add('返回当前病历',()=>show(n))}));add('返回当前病历',()=>show(n))});
+   available.filter(k=>name(k)===name(n)).forEach(k=>{const b=add(label(k),()=>show(k));b.setAttribute('aria-current',String(k===n));});
+   add('其他病历',()=>{content.backToList=()=>{nav(page,n);return true};wrap.replaceChildren();[...new Set(available.map(name))].filter(w=>w!==name(n)).forEach(w=>add(w+'病历',()=>{content.backToList=()=>{nav(page,n);page.querySelector('.record-nav button:last-child').click();return true};wrap.replaceChildren();available.filter(k=>name(k)===w).forEach(k=>add(label(k),()=>show(k)));add('返回当前病历',()=>show(n))}));add('返回当前病历',()=>show(n))});
    page.querySelector('.visit-sign').prepend(wrap);
   }nav(currentNode,currentRound);
  }
- return {dates,ordinal,label,sampleLabel,attach,historical,samples};
+ return {dates,label,sampleLabel,attach,historical,samples};
 })();
 // A pending message is tied to the current story step. Only its read status is saved.
 window.VisitAppointment=(()=>{
@@ -86,9 +85,9 @@ window.VisitAppointment=(()=>{
   if(icon.classList.contains('unread')){ClinicAudio.mail();ItemNotice.show((id.startsWith('visit-')?letter.subject.split(' · ')[0]+' 复诊预约　':'')+'收到一封新邮件。')}
  }
  function appointment(round){
-  const {name:patient,kind,portrait}=ThirdChapterVisits[round],[species,visit]=kind.split(' · ');
+  const {name:patient,kind:species,portrait}=ThirdChapterVisits[round];
   const [date,time]=VisitRecords.dates[round].split(' ');
-  return {title:'复诊预约',sender:'能力调适诊所',subject:patient+' · '+visit,
+  return {title:'复诊预约',sender:'能力调适诊所',subject:patient+' · 复诊预约',
    html:'<div class="visit-body appointment-body">'+PatientReport.patientFigure(patient,species,portrait).outerHTML+
    '<div class="visit-details"><p>药剂师，您好！</p><p>您有一位患者预约了复诊，请提前做好接诊准备。</p>'+
    '<dl class="mail-visit"><div><dt>就诊日期</dt><dd>'+date+'</dd></div><div><dt>预约时间</dt><dd>'+time+'</dd></div></dl></div></div>'
@@ -143,14 +142,13 @@ window.PatientEmotion=(()=>{
  visit(4,[['happy','不过工作','worried'],['neutral','但有时候','worried'],'worried'],['neutral'],['sad']);
  visit(5,[['happy','但还没有','neutral'],['neutral','可我的蛇','sad'],'worried'],['neutral'],['neutral']);
  visit(6,[['happy','但是工作','neutral'],['happy','可是我','worried'],'worried','sad'],['happy'],['sad']);
- visit(7,[['happy','但……','worried'],['neutral','可是我的','sad'],'worried'],['happy'],['worried','neutral','worried','sad'],['neutral']);
- visit(8,['happy','sad','worried'],['neutral','happy'],['worried','sad','sad'],['worried','neutral']);
+ visit(7,[['happy','但……','worried'],['neutral','可是我的','sad'],'worried'],['happy'],['worried','neutral'],['neutral']);
+ visit(8,['happy','sad','worried'],['neutral','happy'],['worried','sad'],['worried','neutral']);
  // 第二章的治疗和复诊之外的独立对白。
  function cue(text){
   if(beats.has(text))return beats.get(text);
-  if(text.startsWith('身体没有刚才'))return ['neutral','不过','worried'];
-  if(text.startsWith('好像感觉又拥有')||text.startsWith('太好了，这样'))return 'happy';
-  if(/^(我其实不害怕|对呀！我上次|对了，药剂师|希望至少|好的吧)/.test(text))return 'worried';
+  if(text.startsWith('太好了，这样'))return 'happy';
+  if(/^(我一听到机器|对呀！我上次|对了，药剂师|希望至少|好的……)/.test(text))return 'worried';
   return 'neutral';
  }
  function mood(text=''){const face=cue(text);return Array.isArray(face)?face[0]:face}
