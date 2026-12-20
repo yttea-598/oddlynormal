@@ -20,7 +20,7 @@
  }
  /* 几种章节共用的顶层界面仍然占据整窗，避免偏向左上。 */
  #inventory-reader:not([data-type=comparison]),#history-player,#pause-screen,#craft-tutorial,
- .wound-closeup:modal,#chapter-three>.c4-reward{
+ .wound-closeup:modal{
   width:100vw;height:100dvh
  }
  #inventory-reader[data-type=comparison]{margin:auto}

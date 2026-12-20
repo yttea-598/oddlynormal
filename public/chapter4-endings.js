@@ -82,6 +82,13 @@ window.Chapter4Endings=(()=>{
   icon.style.backgroundPosition=(index%3*50)+'% '+Math.floor(index/3)*50+'%';
   return icon;
  }
+ function rewardNotice(){
+  const notice=document.createElement('aside');
+  notice.className='c4-reward';notice.setAttribute('role','status');
+  notice.innerHTML='<div><span>隐藏成就已解锁</span><strong>'+achievement+'</strong></div><span>'+description+'</span>';
+  notice.prepend(emblem(7));
+  return notice;
+ }
  function markLocked(el){
   const label=document.createElement('span');label.className='ending-seal';label.setAttribute('aria-label','未解锁');
   label.append(emblem(8),'？？？');el.append(label);
@@ -164,5 +171,5 @@ window.Chapter4Endings=(()=>{
   }
   catalog();InventoryUI.read('结局回顾',page);
  }
- return {open:()=>open(),preview,record,merge,achieved,goodCount,caption,achievement,description};
+ return {open:()=>open(),preview,record,merge,achieved,goodCount,caption,rewardNotice,achievement,description};
 })();

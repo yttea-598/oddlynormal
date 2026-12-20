@@ -159,7 +159,7 @@
  border:1px solid #bf966b;border-radius:.32em;background:#ffeed2;color:#55372f;
 }
 #inventory-reader .c4-ending-book :is(button:disabled,p:has(.ending-seal)){background:#ead5b7a6!important;opacity:1;color:#845f46;box-shadow:none}
-#inventory-reader .ending-emblem{display:inline-block;background:url('seaside/ending-stamps.png') no-repeat;background-size:300% 300%;width:2.85em;height:2.85em;flex:none}
+:is(#inventory-reader,.c4-reward) .ending-emblem{display:inline-block;background:url('seaside/ending-stamps.png') no-repeat;background-size:300% 300%;width:2.85em;height:2.85em;flex:none}
 #inventory-reader .ending-seal .ending-emblem{width:2.08em;height:2.08em}
 #inventory-reader .c4-ending-book p .ending-seal{margin:0}
 
@@ -193,7 +193,7 @@ body #clinic-map .map-room:is(:hover,:focus-visible) .room-outline{stroke:#a64b3
 body #clinic-map footer{padding-top:1dvh;margin:0;color:#684332;border-top:1px solid #b3865b;font-size:clamp(12px,2.32dvh,20px);gap:.18em}
 body #clinic-map .map-current i{color:#a34b39}
 @media(max-height:485px){body #clinic-map .clinic-floorplan{height:61dvh}}
-#inventory-reader .ending-emblem{image-rendering:auto}
+:is(#inventory-reader,.c4-reward) .ending-emblem{image-rendering:auto}
 #inventory-reader .guide-comparison .guide-binding>.ch3-paper{background-repeat:no-repeat;background-size:cover,cover,auto 114%}
 #inventory-reader .guide-comparison .guide-binding.original>.ch3-paper{background-size:cover,auto 114%}
 #chapter-three .c4-sample .case-marks{font-size:calc(var(--vial-length)*.052);left:49.5%}
@@ -413,20 +413,20 @@ body #clinic-map .map-current i{color:#a34b39}
 :is(#chapter-three,#inventory-reader) .c4-document.archive-sheet[data-file]{
  container-type:inline-size;position:relative;display:block;box-sizing:border-box;
  height:100%;width:100%;min-height:0;max-width:none;margin:0;padding:0!important;
- overflow:hidden;background:#f1dcb9;outline:none;text-align:left;
+ overflow:hidden;background:#f0cf89;outline:none;text-align:left;
 }
 .archive-sheet .archive-stock{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;image-rendering:auto;pointer-events:none}
 .archive-sheet .archive-ink{
  position:absolute;inset:9.3% 7.25% 9.3% 11%;overflow:auto;overscroll-behavior:contain;
  scrollbar-width:thin;scrollbar-color:#98724a99 transparent;outline-offset:2px;
- color:#3e332b;font:clamp(13px,2.53cqw,25px)/1.41 IPix,monospace;letter-spacing:normal;
+ color:#472d1c;font:clamp(13px,2.53cqw,25px)/1.41 IPix,monospace;letter-spacing:normal;
 }
 .archive-sheet .archive-page{
  position:relative;display:grid;grid-template-rows:auto 1fr;gap:2.35cqw;box-sizing:border-box;height:100%;min-height:min-content;
 }
 .archive-sheet .archive-page+.archive-page{margin-top:5cqw}
 .archive-heading{
- display:flex;gap:.6em;align-items:center;justify-content:space-between;color:#364151;
+ display:flex;gap:.6em;align-items:center;justify-content:space-between;color:#733b20;
  border-bottom:2px solid currentColor;padding-bottom:1.8cqw;
 }
 :is(#chapter-three,#inventory-reader) .archive-sheet .archive-heading h1{
@@ -442,16 +442,16 @@ body #clinic-map .map-current i{color:#a34b39}
  font:inherit;letter-spacing:inherit;text-align:left;
 }
 .archive-sheet :is(th,td){
- padding:.32em .65em;vertical-align:middle;border:1px solid #57505a80;
+ padding:.32em .65em;vertical-align:middle;border:1px solid #80482094;
  font:inherit;text-wrap:pretty;overflow-wrap:break-word;
 }
 .archive-sheet .archive-label{width:23.8%}
-.archive-sheet th{text-align:center;color:#364151;background:#61431e0a;padding-inline:.33em}
+.archive-sheet th{text-align:center;color:#693715;background:#8b4a1315;padding-inline:.33em}
 :is(#chapter-three,#inventory-reader) .archive-sheet .archive-page td p{margin:0;font:inherit;color:inherit}
 :is(#chapter-three,#inventory-reader) .archive-sheet .archive-page td p+p{margin-top:.11em}
 .archive-sheet .medicine-symbol{width:.9em;height:.9em;vertical-align:-.09em;fill:#904333}
 .archive-sheet .c4-redacted{width:7em;background:#392e2b;overflow:hidden;vertical-align:middle;transform:rotate(-.55deg)}
-.archive-sheet .c4-score{margin:0;display:flex;align-items:center;gap:.85em;color:#8e3424;--ink:#414c5b}
+.archive-sheet .c4-score{margin:0;display:flex;align-items:center;gap:.85em;color:#8e3424;--ink:#844824}
 .archive-sheet .c4-score strong{font-size:1.64em}
 .archive-sheet .c4-score small{font-size:.6em;color:#493828}
 .archive-sheet .c4-score meter{flex:1;min-width:0;height:.58em;margin:0;opacity:.85}

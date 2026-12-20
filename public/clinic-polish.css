@@ -31,8 +31,8 @@ body #recipe-cue svg{width:44px;height:35px;shape-rendering:geometricPrecision;a
 #chapter-three .c4-credits[data-career=revoked]{color:#ffd1bd}
 #chapter-three [data-file=later] del{color:#8a3226;text-decoration-thickness:3px}
 @media(prefers-reduced-motion:no-preference){
- #chapter-three .ending-scene{animation:last-room 9.2s ease-out both}
- #chapter-three .c4-credits{animation:last-title 9.2s ease both}
+ #chapter-three .ending-scene{animation:last-room var(--ending-duration) ease-out both}
+ #chapter-three .c4-credits{animation:last-title var(--ending-duration) ease both}
  #chapter-three .c4-flash-portrait b{animation:case-sealed .21s ease-out both}
 }
 @keyframes case-sealed{from{scale:1.65;opacity:.4}to{scale:1;opacity:1}}
@@ -43,7 +43,7 @@ body:has(#chapter-three:not([hidden])[data-step=c4-final]) :is(#inventory-hud,#g
 .ending-outcomes{display:flex;justify-content:center;flex-wrap:wrap;gap:1.75em;font-size:clamp(13px,2.6vh,24px);line-height:1.55}
 .ending-outcomes span{border-top:1px solid #dbc4a284;padding:.7em .35em;color:#ffecd4}
 @media(prefers-reduced-motion:no-preference){
- .ending-outcomes{animation:outcomes 9.2s ease both}
+ .ending-outcomes{animation:outcomes var(--ending-duration) ease both}
 }
 @keyframes outcomes{0%,40%{opacity:0}55%,100%{opacity:1}}
 #chapter-three .nox-wound-pose>.nox-tie,.wound-loupe .loupe-preview>.nox-tie{

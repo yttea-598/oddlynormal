@@ -782,15 +782,23 @@ window.Chapter4=(()=>{
      const item=document.createElement('span');
      item.textContent=Chapter4Endings.caption(key,end);outcomes.append(item);
     }
-    card.append(outcomes);root.append(card);HorrorScore.cue(end.career==='revoked'?'erase':'ending');
-    later(9200,()=>{
-     const preview=GameState.mode==='explore'&&['trial','endings'].includes(new URLSearchParams(location.search).get('demo'));
+    card.append(outcomes);
+    const preview=GameState.mode==='explore'&&['trial','endings'].includes(new URLSearchParams(location.search).get('demo'));
+    const unlock=trial&&!inHistoryReplay&&(preview||!Chapter4Endings.achieved());
+    const duration=unlock?12000:9200;
+    if(unlock){
+     // Reserve the space before the title fades in so the two outcomes never shift.
+     const reward=Chapter4Endings.rewardNotice();
+     card.append(reward);
+     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+     later(reduced?0:duration*.57,()=>{reward.classList.add('revealed');HorrorScore.cue('done')});
+    }
+    for(const el of [backdrop,card])el.style.setProperty('--ending-duration',duration+'ms');
+    root.append(card);HorrorScore.cue(end.career==='revoked'?'erase':'ending');
+    later(duration,()=>{
      if(inHistoryReplay){JournalReplay.exit();return}
-     const finish=()=>{if(preview){location.replace('?mode=explore&demo=endings');return}if(Chapter4Endings.record('career',end))location.reload()};
-     if(!trial||(!preview&&Chapter4Endings.achieved())){finish();return}
-     const reward=button('',finish,'c4-reward');
-     reward.innerHTML='<span>隐藏成就已解锁</span><strong>'+Chapter4Endings.achievement+'</strong><span>'+Chapter4Endings.description+'</span>';
-     card.hidden=true;root.append(reward);HorrorScore.cue('done');reward.focus();
+     if(preview){location.replace('?mode=explore&demo=endings');return}
+     if(Chapter4Endings.record('career',end))location.reload();
     });break;
    }
   }
