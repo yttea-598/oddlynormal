@@ -4520,25 +4520,56 @@ html[data-art] body #dispensary .treatment-actions button.accent:disabled{
 }
 /* lamplight.css */
 /* 台灯与纸面光斑在同一帧绘制。灯泡仅露出灯罩内侧的半圆，俯视图只能看到罩背。 */
-:is(#chapter-two .ch2-scenery.research-lamp-on,#chapter-three.research-lamp-on:not(.revisit-dark),.map-visit-frame.map-lab:not(.revisit-dark))::after{
- content:"";position:absolute;pointer-events:none;
+:is(#chapter-two .ch2-scenery[data-room=lab],#chapter-three.research-lamp-on,.map-visit-frame.map-lab)::after{
+ content:"";position:absolute;pointer-events:none;display:block;mask-image:none;filter:none;
  left:33.074%;top:40.234%;width:5.45%;height:2.19%;
  border-radius:50%;transform:rotate(-21deg);
  background:radial-gradient(ellipse 15% 63% at 47% 4%,#fff1c6 80%,#ffdc9f 96%,transparent),
             radial-gradient(ellipse 56% 65% at 48% 40%,#ffcf80d1,#e6a25e52 85%,transparent);
 }
-:is(#chapter-two .ch2-scenery.research-lamp-on,#chapter-three.research-lamp-on:not(.revisit-dark),.map-visit-frame.map-lab:not(.revisit-dark))::before{
+:is(#chapter-two .ch2-scenery[data-room=lab],#chapter-three.research-lamp-on,.map-visit-frame.map-lab)::before{
  content:"";position:absolute;inset:0;pointer-events:none;
  background:radial-gradient(ellipse 14% 5.1% at 42% 53.5%,#ffdb922e,transparent);
 }
 .map-visit-frame.map-lab::before{z-index:1}
-#chapter-two:is(.research-desk,[data-step=answers]):not(.unlit-desk) .ch2-scenery{
+/* 同一盏灯在初访、移物和地图回访时都逐渐熄灭。 */
+#chapter-two .ch2-scenery[data-room=lab].clutter-dark-room{filter:brightness(.77) saturate(.88)!important}
+:is(#chapter-three.research-lamp-on,.map-visit-frame.map-lab) .lamp-shade{
+ position:absolute;inset:0;pointer-events:none;z-index:3;background:#130f1b;opacity:0;
+}
+:is(#chapter-three.research-lamp-on,.map-visit-frame.map-lab).revisit-dark .lamp-shade{opacity:.25}
+:is(#chapter-two .ch2-scenery[data-room=lab],#chapter-three.research-lamp-on,.map-visit-frame.map-lab)::before,
+:is(#chapter-two .ch2-scenery[data-room=lab],#chapter-three.research-lamp-on,.map-visit-frame.map-lab)::after,
+:is(#chapter-three.research-lamp-on,.map-visit-frame.map-lab) .lamp-shade{transition:opacity .5s ease-in-out}
+:is(#chapter-two .ch2-scenery.clutter-dark-room,#chapter-three.revisit-dark,.map-lab.revisit-dark)::before,
+:is(#chapter-two .ch2-scenery.clutter-dark-room,#chapter-three.revisit-dark,.map-lab.revisit-dark)::after{opacity:0}
+#chapter-two .ch2-scenery[data-room=lab]{transition:filter .5s ease-in-out}
+#chapter-two:is(.research-desk,[data-step=answers]) .ch2-scenery{
  background-image:radial-gradient(ellipse 23% 32% at 25% 37%,#ffdf9d29,transparent),var(--scene-art);
 }
-:is(#chapter-two,.review-desk).research-desk.unlit-desk .desk-document:is(.formula-sheet,.ink-full)>*{visibility:hidden}
-:is(#chapter-two,.review-desk).research-desk.unlit-desk .desk-document.formula-sheet{
- opacity:1;animation:none;
+/* 短暂提示和手动开关共用纸面、暗幕和两层墨迹。 */
+#stage:has(#chapter-two.research-desk:not([hidden])){--lamp-fade:.5s}
+#stage:has(#chapter-two.research-desk.unlit-desk:not([hidden])){--lamp-fade:.65s;--edge-light:.47}
+#stage:has(#chapter-two.research-desk.ink-peek:not([hidden])){--lamp-fade:.18s}
+#stage:has(#chapter-three.research-lamp-on.revisit-dark:not([hidden])){--edge-light:.68}
+#stage:has(#chapter-two:not([hidden]) .ch2-scenery[data-room=lab],#chapter-three.research-lamp-on:not([hidden]),#chapter-two.research-desk:not([hidden]))::before,
+.map-room-visit:has(.map-lab)::before{transition:filter var(--lamp-fade,.5s) ease-in-out}
+#chapter-two:is(.research-desk,[data-step=answers]):not(.document-view)::before{
+ content:"";position:absolute;inset:0;background:#181425;opacity:0;pointer-events:none;
+ transition:opacity var(--lamp-fade,.5s) ease-in-out
 }
+#chapter-two:is(.research-desk,[data-step=answers]).unlit-desk:not(.document-view)::before{opacity:.58}
+@media(prefers-reduced-motion:reduce){
+ #chapter-two.research-desk.ink-peek.unlit-desk:not(.document-view)::before{opacity:.4}
+}
+/* 先收起一种墨迹，再显出另一种，避免切换途中叠出完整答案。 */
+#chapter-two.research-desk{--ink-fade:calc(var(--lamp-fade,.5s) / 2)}
+#chapter-two.research-desk .desk-document.ink-overlay{
+ pointer-events:none;overflow:hidden!important;opacity:0;transition:opacity var(--ink-fade) ease-in-out
+}
+#chapter-two.research-desk .desk-document:not(.ink-overlay)>*{transition:opacity var(--ink-fade) ease-in-out var(--ink-fade)}
+#chapter-two.research-desk.unlit-desk .desk-document:not(.ink-overlay)>*{opacity:0;transition-delay:0s}
+#chapter-two.research-desk.unlit-desk .desk-document.ink-overlay{opacity:1;transition-delay:var(--ink-fade)}
 .map-room-visit>.map-visit-scenery[data-room=lab]{object-fit:contain}
 
 /* 原版项目名与研究目标按字符各分成两半。两种墨迹使用完全相同的字格。 */
@@ -4608,13 +4639,16 @@ html[data-art] body #dispensary .treatment-actions button.accent:disabled{
   height:calc(min(160%,calc(50 * var(--unitH)),400px) + 10px);
   background:#593423 url('seaside/desk-docs.png') 100% 85%/870% 135% no-repeat
  }
- :is(#chapter-two,.review-desk).research-desk.unlit-desk::before{
+ :is(#chapter-two,.review-desk).research-desk::before{
   bottom:auto;height:calc(24.9% + min(160%,calc(50 * var(--unitH)),400px) + 10px)
  }
  :is(#chapter-two,.review-desk).research-desk .desk-document:is(.formula-sheet,.lab-paper),
  :is(#chapter-two,.review-desk).research-desk .ch2-scenery::after{
   position:absolute;left:2.5%!important;top:26.5%!important;width:46.5%!important;
   height:min(160%,calc(50 * var(--unitH)),400px)!important;max-height:none!important;max-width:none!important;
+ }
+ :is(#chapter-two,.review-desk).research-desk .desk-document:not(.ink-overlay),
+ :is(#chapter-two,.review-desk).research-desk .ch2-scenery::after{
   background:#f0c893 url('seaside/desk-docs.png') 29.5% 80%/360% 153% no-repeat!important;
   box-shadow:1px 2px 3px #21191666!important;border-radius:3px;
  }
@@ -4626,9 +4660,11 @@ html[data-art] body #dispensary .treatment-actions button.accent:disabled{
  :is(#chapter-two,.review-desk).research-desk .desk-document.formula-sheet{
   left:51%!important;background-position:72% 80%!important
  }
- :is(#chapter-two,.review-desk).research-desk.unlit-desk .desk-document:is(.formula-sheet,.lab-paper){
-  background-color:#30232e!important;background-blend-mode:multiply!important
+ #chapter-two.research-desk .desk-document:not(.ink-overlay){
+  background-color:white!important;background-blend-mode:multiply;
+  transition:background-color var(--lamp-fade) ease-in-out
  }
+ #chapter-two.research-desk.unlit-desk .desk-document:not(.ink-overlay){background-color:#736778!important}
  :is(#chapter-two,.review-desk).research-desk .desk-actions{top:calc(26.5% + min(160%,calc(50 * var(--unitH)),400px) + 12px);bottom:auto;transform:translateX(-50%)}
 }
 /* room-repair.css */
@@ -5961,30 +5997,6 @@ body:has(#chapter-three[data-step=c4-trialSign]:not([hidden])) :is(#inventory-hu
  outline:2px solid #ffefbd;outline-offset:2px;filter:drop-shadow(0 0 .36cqw #fffdf7b0)
 }
 #chapter-two:is([data-step=entrance],[data-step=labArrival],[data-step=lamp]){background-color:#30231f}
-/* The hint overlays the text only, including on the narrow paper layout. */
-:is(#chapter-two,.review-desk).research-desk .desk-document.ink-hint{
- background:transparent!important;pointer-events:none;overflow:hidden!important;scrollbar-width:none;
-}
-:is(#chapter-two,.review-desk).research-desk .desk-document.ink-hint :is(header,footer,h2,.lab-notes){visibility:hidden}
-:is(#chapter-two,.review-desk).research-desk .desk-document.ink-hint :is(.project-id,.ink-glyphs){
- color:#b1efbd;text-shadow:0 0 .18em #88d4a5,0 0 .5em #71d2a17a;
-}
-#chapter-two:is(.research-desk,[data-step=answers]):not(.document-view)::before{
- content:"";position:absolute;inset:0;background:#181425;opacity:0;pointer-events:none;
-}
-#chapter-two:is(.research-desk,[data-step=answers]).unlit-desk:not(.document-view)::before{opacity:.58}
-#chapter-two .ch2-scenery[data-room=lab].clutter-dark-room{filter:brightness(.77) saturate(.88)!important}
-@media(prefers-reduced-motion:no-preference){
- #chapter-two:is(.research-desk,[data-step=answers]):not(.document-view)::before{transition:opacity .65s ease-in-out}
- #chapter-two .ch2-scenery[data-room=lab],#stage:has(#chapter-two:not([hidden]) .ch2-scenery[data-room=lab])::after{
-  transition:filter .65s ease-in-out
- }
- :is(#chapter-three.research-lamp-on,.map-visit-frame.map-lab) .lamp-shade{transition:opacity .65s ease-in-out}
-}
-:is(#chapter-three.research-lamp-on,.map-visit-frame.map-lab) .lamp-shade{
- position:absolute;inset:0;pointer-events:none;z-index:3;background:#130f1b;opacity:0;
-}
-:is(#chapter-three.research-lamp-on,.map-visit-frame.map-lab).revisit-dark .lamp-shade{opacity:.25}
 
 #chapter-three .c4-document.resignation{font-size:clamp(14px,min(calc(2.25 * var(--unitH)),calc(1.65 * var(--unitW))),22px);line-height:1.62;color:#503828}
 #chapter-three .resignation header,#chapter-three .resign-staff{display:flex;align-items:center;gap:1.2em;border-bottom:1px solid #87654585;padding-bottom:.55em}
@@ -6033,8 +6045,6 @@ body:has(#chapter-three[data-step=c4-trialSign]:not([hidden])) :is(#inventory-hu
 #conversation-line[data-tail]::after{content:attr(data-tail);visibility:hidden;pointer-events:none}
 
 
-#chapter-two .ink-blackout{position:absolute;inset:0;z-index:4;background:#181425;pointer-events:none}
-#chapter-two.research-desk .desk-document.ink-hint{z-index:5;opacity:0}
 #chapter-two.research-desk[data-step=formula] .desk-actions{left:85%;bottom:12%}
 #inventory-reader[data-type=research-desk] .item-reader-content{display:grid;place-items:center;padding:0!important;overflow:auto}
 .review-desk{position:relative;isolation:isolate;width:min(calc(100 * var(--unitW)),calc(177.68 * var(--unitH)));aspect-ratio:1672/941;container-type:size;color:#563925}

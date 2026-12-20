@@ -7263,29 +7263,18 @@ window.Chapter2=(()=>{
   await NarrativeDialogue.say({id:'ch2-hint-'+id,speaker:'player',text});
   await NarrativeDialogue.hide();
  }
- // Temporary light cue. Only a manual lamp switch counts as observing the second half.
+ // Use the same paper and dimmer as a real switch, without marking the dark ink as seen.
  async function revealInk(){
-  const sheet=root.querySelector('.desk-document.ink-lit');
-  if(!sheet||state.inkHintShown)return;
+  if(!active||state.step!=='ink'||!state.lit||state.inkHintShown)return;
   state.inkHintShown=true;save();
-  const hint=recordPaper('dark'),shade=document.createElement('div');
-  shade.className='ink-blackout';hint.classList.add('desk-document','ink-hint');
-  hint.setAttribute('aria-hidden','true');
-  sheet.after(shade,hint);
-  const follow=()=>hint.scrollTop=sheet.scrollTop;
-  follow();sheet.addEventListener('scroll',follow);
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const fade=(node,values)=>GameClock.animate(node,values.map(([offset,opacity])=>({offset,opacity})),{duration:5200,easing:'linear'}).finished;
-  try{
-   if(!reduced)ClinicFoley.play('switch',.45);
-   await Promise.allSettled([
-    fade(shade,[[0,0],...(reduced?[]:[[.02,.38],[.045,.08]]),[.16,.65],[.85,.65],[1,0]]),
-    fade(hint,[[0,0],[.15,0],[.38,1],[.82,1],[.93,0],[1,0]]),
-    ...[...root.querySelectorAll('.desk-document:not(.ink-hint)')].map(el=>fade(el,[[0,1],[.15,0],[.88,0],[1,1]]))
-   ]);
-  }finally{
-   sheet.removeEventListener('scroll',follow);hint.remove();shade.remove();
-  }
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)ClinicFoley.play('switch',.45);
+  // One half-second pulse, including both fades. A scene change clears these classes.
+  root.classList.add('ink-peek','unlit-desk');
+  await GameClock.wait(280);
+  if(!root.classList.contains('ink-peek'))return;
+  root.classList.remove('unlit-desk');
+  await GameClock.wait(220);
+  root.classList.remove('ink-peek');
  }
  function recordPaper(mode){
   const paper=document.createElement('article');paper.className='lab-paper ink-'+mode;
@@ -7334,11 +7323,19 @@ window.Chapter2=(()=>{
   InventoryUI.read('实验记录与药方',desk,{type:'research-desk'});
  }
  function deskView(){
-  root.classList.add('research-desk');
   const formula=['formula','learned'].includes(state.step);
-  const paper=recordPaper(state.recordDone?'full':state.lit?'lit':'dark');
-  paper.classList.add('desk-document');root.append(paper);
-  const recipe=formulary();recipe.classList.add('desk-document');recipe.classList.toggle('unread-formula',!formula);root.append(recipe);
+  if(!root.querySelector('.desk-document')){
+   const paper=recordPaper(state.recordDone?'full':'lit');
+   paper.classList.add('desk-document');root.append(paper);
+   if(!state.recordDone){
+    const glow=recordPaper('dark');
+    glow.classList.add('desk-document','ink-overlay');
+    glow.setAttribute('aria-hidden','true');root.append(glow);
+    paper.addEventListener('scroll',()=>{glow.scrollTop=paper.scrollTop});
+   }
+   const recipe=formulary();recipe.classList.add('desk-document');root.append(recipe);
+  }
+  root.querySelector('.formula-sheet').classList.toggle('unread-formula',!formula);
   const interactive=['papers','record','research','formula'].includes(state.step);
   if(!interactive)return;
   if(!state.recordDone)observeInk();
@@ -7445,7 +7442,7 @@ window.Chapter2=(()=>{
     ClinicFoley.play('sneeze');
    }
 
-   if(effect==='flicker'){await NarrativeDialogue.hide();await GameClock.wait(1200);await revealInk();if(!active||state.step!==stage)return;await GameClock.wait(220)}
+   if(effect==='flicker'){await NarrativeDialogue.hide();await revealInk();if(!active||state.step!==stage)return}
    await NarrativeDialogue.say({id:'ch2-'+stage+'-'+state.line,speaker,text});
   }
   if(stage==='crossing')await drift([{opacity:1},{opacity:0,transform:'translate(14%,-5%)'}],650);
@@ -7490,10 +7487,19 @@ window.Chapter2=(()=>{
   // Keep the open wall and its textures mounted while the last line fades out.
   const keepWall=state.step==='entrance'&&root.dataset.step==='secret'&&root.querySelector('.secret-recess.opened');
   const lab=roomFor(state.step),keep=seated||(lab&&root.querySelector('.ch2-scenery[data-room="'+lab+'"]'));
+  // Retain the scroll position and both ink layers while the lamp changes.
+  const reading=lab==='desk'&&state.step!=='answers';
+  const keepPages=reading&&root.querySelector(state.recordDone?'.desk-document.ink-full':'.desk-document.ink-lit');
   if(keepWall){keepWall.querySelectorAll("button").forEach(b=>b.disabled=false)}
-  else if(keep){for(const child of Array.from(root.children))if(child!==keep)child.remove()}
+  else if(keep){
+   for(const child of Array.from(root.children)){
+    if(child===keep||keepPages&&child.classList.contains('desk-document'))continue;
+    child.remove();
+   }
+  }
   else root.replaceChildren();
-  root.className='';root.hidden=false;
+  root.className=reading?'research-desk':'';root.hidden=false;
+  root.classList.toggle('unlit-desk',lab==='desk'&&!state.lit);
   if(state.step==='darkness')state.step='lamp';
   const documentView=false;
   const host=documentView?document.body:document.querySelector('#scene');
@@ -7509,10 +7515,9 @@ window.Chapter2=(()=>{
   if(!['observe','medical','brew','nextRoom','frames','entrance','lamp','papers','appointment'].includes(s))window.ClinicMap?.hide();
   else window.ClinicMap?.show({current:gallery?'gallery':lab?'lab':'clinic',door:s==='nextRoom',discovered:state.mapSeen});
   if(gallery){if(!keepWall)pictureWall()}
-  else if(lab==='desk'){
-   backdrop(overhead);root.classList.toggle('unlit-desk',!state.lit);
-  }else if(lab)backdrop(litRoom);else clinicNode(s);
-  if(lab==='desk'&&s!=='answers')deskView();
+  else if(lab)backdrop(lab==='desk'?overhead:litRoom);
+  else clinicNode(s);
+  if(reading)deskView();
   if(['labArrival','lamp','papers','appointment'].includes(s))point('旧药剂分析仪','lab',inspectOldAnalyzer,false);
   if(['observe','medical','brew'].includes(s))point('检测治疗留样','medicine_analyzer',()=>AnalyzerScene.open(),false);
   if(sequences[s]||s==='treated'){if(!deferDialogue)playLines(s,sequences[s]||treatmentLines());return}
