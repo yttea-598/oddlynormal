@@ -9,6 +9,11 @@
     "file": "adapt.webp",
     "sha256": "04248d00c81e5116e147705047314c6c9a0762439fa4b136b9f6b446771ad46c"
   },
+  "seaside/analyzer-clinic.png": {
+    "source": "c0352bbf08de4322d613c80820bcff4546e54976486b4b1a13d5556bf44edfc0",
+    "file": "analyzer-clinic.webp",
+    "sha256": "1fd5c327c0bb1686b54ae496c58626f8c8bc0f83fec0c3563c9e36eef27ea359"
+  },
   "seaside/analyzer-home.png": {
     "source": "2f18d38aa66dfd9c17495a7db282b1a24f0b9437a8fcc42d75ea22a707621a18",
     "file": "analyzer-home.webp",

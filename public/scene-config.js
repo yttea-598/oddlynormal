@@ -90,6 +90,7 @@ window.SceneTrace=(()=>{
  function light(root,button,id,glow,extraClass=''){
   const data=clinic[id]||extras[id];if(!data)return;
   bind(button,id);
+  if(id==='medicine_analyzer')AnalyzerScene.preloadOnIntent(button);
   if(id==='entrance')return; // The open passage behind the paintings stays black.
   const svg=el('svg',{class:'ch2-aura '+extraClass,'data-contour':id,viewBox:'0 0 1672 941',preserveAspectRatio:'none','aria-hidden':'true'});
   const group=el('g',{class:'object-aura next-object'});

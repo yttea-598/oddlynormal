@@ -71,10 +71,13 @@ window.InventoryUI=(()=>{
    const card=new Image();card.src='art-revision/staff-credential.png';
    SceneMotion.reveal(reader,card,node.querySelector('.badge-photo'));
   }else if(type==='register')SceneMotion.reveal(reader,node.querySelector('.register-backdrop'));
+  else if(type==='clinic-analyzer')SceneMotion.reveal(reader,...node.querySelectorAll('img'));
   else SceneMotion.enter(reader);
   reader.querySelector('.item-reader-close').focus({preventScroll:true});
  }
- function closeReader(){if(!reader.open||GameClock.paused||reader.querySelector('#dialogue:not([hidden])'))return;DialogueJournal.action('收起了「'+(reader.dataset.type==='staff-badge'?'药剂师工作证':reader.getAttribute('aria-label'))+'」。');const callback=onReadClose;onReadClose=null;dismissReader();dispose?.();dispose=null;content.replaceChildren();sync();GameMenu.sync();callback?.();if(returnToBag)open();else if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true})}
+ function closeReader(){if(!reader.open||GameClock.paused||reader.querySelector('#dialogue:not([hidden])'))return;
+  if(content.firstElementChild?.backToList?.())return;
+  DialogueJournal.action('收起了「'+(reader.dataset.type==='staff-badge'?'药剂师工作证':reader.getAttribute('aria-label'))+'」。');const callback=onReadClose;onReadClose=null;dismissReader();dispose?.();dispose=null;content.replaceChildren();sync();GameMenu.sync();callback?.();if(returnToBag)open();else if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true})}
  function readReport(){read('Vitra 的诊疗记录',PatientReport.create())}
  function inspect(item){
   if(GameClock.paused)return;

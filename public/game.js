@@ -61,6 +61,7 @@ const deactivate=()=>aura.classList.remove('is-active');
 hit.addEventListener('pointerenter',activate);hit.addEventListener('pointerleave',deactivate);hit.addEventListener('focus',activate);hit.addEventListener('blur',deactivate);hit.addEventListener('click',deactivate);
 aura.setAttribute('data-aura-for',o.id);
 hit.addEventListener('click',()=>{if(GameState.canInteract(o.id))aura.classList.remove('next-object')});
+if(o.id==='medicine_analyzer')AnalyzerScene.preloadOnIntent(hit);
 root.append(aura,hit);
 if(debug){const rect=svg('rect',{x,y,width:w,height:h,class:'debug-rect','data-id':o.id});const label=svg('text',{x:x+4,y:y+24,class:'debug-label'});label.textContent=o.name;const handle=svg('rect',{x:x+w-16,y:y+h-16,width:16,height:16,class:'handle','data-id':o.id});rect.onpointerdown=e=>start(e,o,false);handle.onpointerdown=e=>start(e,o,true);root.append(rect,label,handle)}}if(debug)fields();syncInteraction()}
 // 剧情只更新可点击状态；几何与柔光节点仅在调试调整位置时重建。

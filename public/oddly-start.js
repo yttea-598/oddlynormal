@@ -346,6 +346,9 @@ window.EnglishText = {
   "000号": "No. 000",
   "零号历史留样": "Sample 000",
   "留样检测": "Sample analysis",
+  "Vitra 留样": "Vitra sample",
+  "Nox 留样": "Nox sample",
+  "返回留样列表": "Back to samples",
   "打开背包查看已获得的资料": "Open your bag to review collected items.",
   "本机存档写入失败，请保持此页面打开。": "Unable to save. Please keep this page open.",
   "跳": "Skip",
@@ -1284,7 +1287,6 @@ window.EnglishText = {
   "读取药剂成分与身体机能反应": "Analyze potion ingredients and physical responses",
   "配方资料": "Formulas",
   "辅助原料与制药工艺": "Additives and brewing methods",
-  "核对治疗指南后开放": "Compare both treatment guides to unlock",
   "历史研究档案": "Research Archive",
   "研究记录与封存资料": "Study logs and sealed files",
   "尚无调阅任务": "No pending requests",
@@ -1866,6 +1868,7 @@ window.SceneTrace=(()=>{
  function light(root,button,id,glow,extraClass=''){
   const data=clinic[id]||extras[id];if(!data)return;
   bind(button,id);
+  if(id==='medicine_analyzer')AnalyzerScene.preloadOnIntent(button);
   if(id==='entrance')return; // The open passage behind the paintings stays black.
   const svg=el('svg',{class:'ch2-aura '+extraClass,'data-contour':id,viewBox:'0 0 1672 941',preserveAspectRatio:'none','aria-hidden':'true'});
   const group=el('g',{class:'object-aura next-object'});
@@ -4340,42 +4343,97 @@ window.Encounter=(()=>{
 })();
 ;
 /* analyzer.js */
-window.AnalyzerScene = {
- hasSamples(){return !!window.VisitRecords?.samples().length||!!window.Chapter3?.hasZeroSample},
- open(collection=false){
+window.AnalyzerScene = (()=>{
+ const housing='seaside/analyzer-clinic.png';
+ const formula=sample=>sample.formula.map(x=>MedicineRegisterData.rows[x.id-1].name+' '+x.ml+' mL').join(' ＋ ');
+ const patient=sample=>sample.patient||(sample.round%2?'Vitra':'Nox');
+ const stamp=sample=>patient(sample)==='Nox'?'seaside/stampN.svg':'seaside/stampV.svg';
+ function preloadOnIntent(button){
+  PixelArt.onIntent(button,()=>[housing]);
+ }
+ // 背包保留原来的配方查询和 000 号留样。检测仪只显示本次进度已取得的治疗留样。
+ function collection(samples){
   const paper=document.createElement('article');paper.className='item-paper assay';
-  const title=document.createElement('h1');title.textContent=collection?'留样':'药剂分析仪';paper.append(title);
-  const samples=VisitRecords.samples();
-  const note=document.createElement('p'),result=document.createElement('p');
-  result.setAttribute('aria-live','polite');paper.append(note);
-  note.textContent=collection?'选择留样查看配方。':samples.length?'选择已留存的治疗样本。':'暂无可检测样本';
-  const choices=document.createElement('div');choices.className='assay-samples';paper.append(choices);
+  paper.innerHTML='<h1>留样</h1><p>选择留样查看配方。</p><div class="assay-samples"></div><p aria-live="polite"></p>';
+  const choices=paper.querySelector('.assay-samples');
   for(const sample of samples){
    const label=VisitRecords.sampleLabel(sample.round,sample.patient);
    const test=document.createElement('button');test.type='button';test.textContent=label;
    test.onclick=()=>{
-    if(collection){
-     note.textContent=label;
-     result.textContent=sample.formula.map(x=>MedicineRegisterData.rows[x.id-1].name+' '+x.ml+' mL').join(' ＋ ');
-     return;
-    }
-    // The current machine reports compliance only. Do not reveal the old device's findings.
-    const evaluation=sample.medicine==='stabilizer'
-     ?'仍检出能力反应，未达到统一调适标准。'
-     :'能力反应降低，持续抑制可能削弱原有能力。';
-    DialogueJournal.action('检测了 '+sample.patient+' 的留样，和谐指数为 '+sample.harmony+' / 100。');
-    note.textContent=label+' · 检测结果';
-    result.textContent=sample.formula.map(x=>MedicineRegisterData.rows[x.id-1].name+' '+x.ml+' mL').join(' ＋ ')+'　｜　和谐指数 '+sample.harmony+' / 100。'+(sample.round>=7?FinalTreatment.evaluation(sample):evaluation);
-   };choices.append(test);
+    paper.querySelector('p').textContent=label;
+    paper.lastElementChild.textContent=formula(sample);
+   };
+   choices.append(test);
   }
-  if(collection&&Chapter3.hasZeroSample){
+  if(Chapter3.hasZeroSample){
    const zero=document.createElement('button');zero.type='button';zero.textContent=VisitRecords.sampleLabel(null,'000号');
    zero.onclick=()=>InventoryUI.read('零号历史留样',Chapter4.sampleCard(),{type:'zero-sample'});
    choices.append(zero);
   }
-  paper.append(result);InventoryUI.read(collection?'留样':'留样检测',paper);
- },close(){}
-};
+  InventoryUI.read('留样',paper);
+ }
+ function evaluation(sample){
+  // 现行分析只给出官方评价，旧仪器的身体反应数据仍由剧情解锁。
+  if(sample.round>=7)return FinalTreatment.evaluation(sample);
+  return sample.medicine==='stabilizer'?'仍检出能力反应，未达到统一调适标准。':'能力反应降低，持续抑制可能削弱原有能力。';
+ }
+ function instrument(samples){
+  const panel=document.createElement('article');
+  panel.className='clinic-analyzer';
+  panel.innerHTML=`<img class="instrument-face" src="${housing}" alt="" fetchpriority="high">
+   <h1>药剂分析仪</h1>
+   <div class="analyzer-screen">
+    <div class="sample-index">
+     <p>${samples.length?'选择已留存的治疗样本。':'暂无可检测样本'}</p>
+     <div class="sample-list"></div>
+    </div>
+    <section class="sample-reading" hidden>
+     <div class="sample-data" aria-live="polite" tabindex="0">
+      <h2></h2>
+      <div class="sample-score"><span>和谐指数</span><strong></strong></div>
+      <p></p><h3>配方成分</h3><p></p>
+     </div>
+     <button type="button">返回留样列表</button>
+    </section>
+   </div>`;
+  const index=panel.querySelector('.sample-index'),list=index.querySelector('.sample-list');
+  const detail=panel.querySelector('.sample-reading'),data=detail.querySelector('.sample-data');
+  const [comment,ingredients]=data.querySelectorAll('p');
+  let selected=null,scroll=0;
+  panel.backToList=()=>{
+   if(!selected)return false;
+   detail.hidden=true;index.hidden=false;list.scrollTop=scroll;
+   selected.focus({preventScroll:true});selected=null;return true;
+  };
+  detail.querySelector('button').onclick=panel.backToList;
+  for(const sample of samples){
+   const name=patient(sample),button=document.createElement('button');
+   button.type='button';
+   button.innerHTML=`<span class="sample-vial" aria-hidden="true">
+     <img alt="" src="${BrewFinish.compoundBottle(sample.round)}"><img alt="" src="${stamp(sample)}">
+    </span><strong></strong><small></small>
+    <svg aria-hidden="true" viewBox="0 0 32 32"><path fill="currentColor" d="M11 5h5v4h4v4h4v6h-4v4h-4v4h-5v-5h4v-4h4v-4h-4v-4h-4Z"/></svg>`;
+   button.querySelector('strong').textContent=name+' 留样';
+   button.querySelector('small').textContent=VisitRecords.dates[sample.round]?.split(' ')[0]||'日期不详';
+   button.onclick=()=>{
+    if(GameClock.paused)return;
+    selected=button;scroll=list.scrollTop;
+    DialogueJournal.action('检测了 '+name+' 的留样，和谐指数为 '+sample.harmony+' / 100。');
+    data.querySelector('h2').textContent=VisitRecords.sampleLabel(sample.round,name)+' · 检测结果';
+    data.querySelector('strong').textContent=sample.harmony+' / 100';
+    comment.textContent=evaluation(sample);ingredients.textContent=formula(sample);
+    index.hidden=true;detail.hidden=false;data.scrollTop=0;data.focus({preventScroll:true});
+   };
+   list.append(button);
+  }
+  InventoryUI.read('留样检测',panel,{type:'clinic-analyzer'});
+ }
+ return {
+  hasSamples(){return !!window.VisitRecords?.samples().length||!!window.Chapter3?.hasZeroSample},
+  open(fromBag=false){return (fromBag?collection:instrument)(VisitRecords.samples())},
+  preloadOnIntent,close(){}
+ };
+})();
 ;
 /* interaction-guidance.js */
 // 首次物品栏提示与箭头同时显示、一起结束；每轮游戏只引导一次。
@@ -4582,6 +4640,7 @@ const deactivate=()=>aura.classList.remove('is-active');
 hit.addEventListener('pointerenter',activate);hit.addEventListener('pointerleave',deactivate);hit.addEventListener('focus',activate);hit.addEventListener('blur',deactivate);hit.addEventListener('click',deactivate);
 aura.setAttribute('data-aura-for',o.id);
 hit.addEventListener('click',()=>{if(GameState.canInteract(o.id))aura.classList.remove('next-object')});
+if(o.id==='medicine_analyzer')AnalyzerScene.preloadOnIntent(hit);
 root.append(aura,hit);
 if(debug){const rect=svg('rect',{x,y,width:w,height:h,class:'debug-rect','data-id':o.id});const label=svg('text',{x:x+4,y:y+24,class:'debug-label'});label.textContent=o.name;const handle=svg('rect',{x:x+w-16,y:y+h-16,width:16,height:16,class:'handle','data-id':o.id});rect.onpointerdown=e=>start(e,o,false);handle.onpointerdown=e=>start(e,o,true);root.append(rect,label,handle)}}if(debug)fields();syncInteraction()}
 // 剧情只更新可点击状态；几何与柔光节点仅在调试调整位置时重建。
@@ -4697,10 +4756,13 @@ window.InventoryUI=(()=>{
    const card=new Image();card.src='seaside/staff.png';
    SceneMotion.reveal(reader,card,node.querySelector('.badge-photo'));
   }else if(type==='register')SceneMotion.reveal(reader,node.querySelector('.register-backdrop'));
+  else if(type==='clinic-analyzer')SceneMotion.reveal(reader,...node.querySelectorAll('img'));
   else SceneMotion.enter(reader);
   reader.querySelector('.item-reader-close').focus({preventScroll:true});
  }
- function closeReader(){if(!reader.open||GameClock.paused||reader.querySelector('#dialogue:not([hidden])'))return;DialogueJournal.action('收起了「'+(reader.dataset.type==='staff-badge'?'药剂师工作证':reader.getAttribute('aria-label'))+'」。');const callback=onReadClose;onReadClose=null;dismissReader();dispose?.();dispose=null;content.replaceChildren();sync();GameMenu.sync();callback?.();if(returnToBag)open();else if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true})}
+ function closeReader(){if(!reader.open||GameClock.paused||reader.querySelector('#dialogue:not([hidden])'))return;
+  if(content.firstElementChild?.backToList?.())return;
+  DialogueJournal.action('收起了「'+(reader.dataset.type==='staff-badge'?'药剂师工作证':reader.getAttribute('aria-label'))+'」。');const callback=onReadClose;onReadClose=null;dismissReader();dispose?.();dispose=null;content.replaceChildren();sync();GameMenu.sync();callback?.();if(returnToBag)open();else if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true})}
  function readReport(){read('Vitra 的诊疗记录',PatientReport.create())}
  function inspect(item){
   if(GameClock.paused)return;
@@ -8007,13 +8069,13 @@ window.OldAnalyzerUI=(()=>{
   panel.querySelector('.instrument-off').onclick=guarded(close);
   for(const [type,title,description,open] of [
    ['sample','留样检测','读取药剂成分与身体机能反应',sample],
-   ['recipes','配方资料',recipes?'辅助原料与制药工艺':'核对治疗指南后开放',recipes],
+   ['recipes','配方资料',recipes?'辅助原料与制药工艺':'',recipes],
    ['archives','历史研究档案',archives?'研究记录与封存资料':'尚无调阅任务',archives]
   ]){
    const b=document.createElement('button');
    b.type='button';b.dataset.module=type;b.disabled=!open;
    b.innerHTML=`<span class="instrument-art">${illustrations[type]}</span>
-    <span><strong>${title}</strong><small>${description}</small></span>
+    <span><strong>${title}</strong>${description?'<small>'+description+'</small>':''}</span>
     <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">${open?arrow:lock}</svg>`;
    if(open)b.onclick=guarded(open);
    panel.querySelector('.instrument-options').append(b);

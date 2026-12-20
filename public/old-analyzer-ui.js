@@ -22,13 +22,13 @@ window.OldAnalyzerUI=(()=>{
   panel.querySelector('.instrument-off').onclick=guarded(close);
   for(const [type,title,description,open] of [
    ['sample','留样检测','读取药剂成分与身体机能反应',sample],
-   ['recipes','配方资料',recipes?'辅助原料与制药工艺':'核对治疗指南后开放',recipes],
+   ['recipes','配方资料',recipes?'辅助原料与制药工艺':'',recipes],
    ['archives','历史研究档案',archives?'研究记录与封存资料':'尚无调阅任务',archives]
   ]){
    const b=document.createElement('button');
    b.type='button';b.dataset.module=type;b.disabled=!open;
    b.innerHTML=`<span class="instrument-art">${illustrations[type]}</span>
-    <span><strong>${title}</strong><small>${description}</small></span>
+    <span><strong>${title}</strong>${description?'<small>'+description+'</small>':''}</span>
     <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">${open?arrow:lock}</svg>`;
    if(open)b.onclick=guarded(open);
    panel.querySelector('.instrument-options').append(b);

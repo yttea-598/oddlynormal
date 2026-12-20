@@ -5972,7 +5972,7 @@ html:lang(en) #chapter-three .c4-flashback>.archive-sheet .archive-ink{font-size
 }
 /* analyzer-home.css */
 /* 实际检测和回访共用这一张仪表盘。所有落点以手绘底图 1629 × 965 为准。 */
-.analyzer-home{
+.analyzer-home,.clinic-analyzer{
  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;
  width:min(calc(92 * var(--unitW)),calc(112 * var(--unitH)),1080px);aspect-ratio:1629/965;container-type:inline-size;
  font-family:var(--round);color:#542e1e;line-height:1.2;text-align:left;
@@ -5980,11 +5980,11 @@ html:lang(en) #chapter-three .c4-flashback>.archive-sheet .archive-ink{font-size
 }
 .analyzer-home.preparing{visibility:hidden}
 /* 回访在原场景之上的阅读器中打开，不能继承通用插图的限高和外边距。 */
-.analyzer-home img{margin:0;max-height:none}
+:is(.analyzer-home,.clinic-analyzer) img{margin:0;max-height:none}
 #inventory-reader .assay-result .new-recipe{padding:.25em 0}
 #inventory-reader .assay-result .new-recipe img{margin:0;height:3.7em}
 #inventory-reader .assay-result .new-recipe h2{margin:0}
-.analyzer-home .instrument-face{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+:is(.analyzer-home,.clinic-analyzer) .instrument-face{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .analyzer-home h1{
  position:absolute;top:14.3%;left:13.65%;transform:translateY(-50%);
  margin:0;padding:0;border:0;color:#542e1e;font:400 3.6cqw/1.2 var(--round);letter-spacing:.24cqw;
@@ -6042,7 +6042,59 @@ html:lang(en) .instrument-options strong{letter-spacing:0}
 .analyzer-home.plain .instrument-scale{display:none}
 .analyzer-home.plain .instrument-options button{background:#ffebc8}
 #inventory-reader[data-type=old-analyzer],#inventory-reader[data-type=old-analyzer]::backdrop{background:transparent}
-#inventory-reader[data-type=old-analyzer] .item-reader-content{position:relative;padding:0;overflow:hidden}
+#inventory-reader:is([data-type=old-analyzer],[data-type=clinic-analyzer]) .item-reader-content{position:relative;padding:0;overflow:hidden}
+
+/* 诊疗室沿用台面设备的检测舱。留样列表与报告共用右侧的内屏。 */
+#inventory-reader[data-type=clinic-analyzer]{background:radial-gradient(ellipse at 50% 46%,#2b18224f,#2b1b25a8)}
+#inventory-reader[data-type=clinic-analyzer]::backdrop{background:transparent}
+.clinic-analyzer{width:min(calc(92 * var(--unitW)),calc(113 * var(--unitH)),1080px);aspect-ratio:1630/965}
+.clinic-analyzer h1{
+ position:absolute;top:15.6%;left:15.6%;transform:translateY(-50%);margin:0;
+ color:#284f50;letter-spacing:.36cqw;font:400 3.8cqw/1 var(--round);
+}
+.analyzer-screen{position:absolute;top:27.9%;left:40.6%;width:52.2%;height:55.2%;color:#4d3a2b}
+.analyzer-screen [hidden]{display:none}
+.sample-index,.sample-reading{height:100%;display:grid;grid-template-rows:17.8% minmax(0,1fr)}
+.sample-index p{
+ font:2.26cqw/1.2 var(--round);letter-spacing:.05cqw;margin:0 1.07cqw;
+ display:flex;align-items:center;gap:1.18cqw;color:#5b4430;border-bottom:1.5px solid #9576589a;padding-bottom:.7cqw;
+}
+.sample-index p:before{
+ content:'';width:.84cqw;height:.84cqw;border-radius:50%;background:#448884;
+ border:.23cqw solid #acd0b6;box-shadow:0 0 0 1px #4e8a7c8c;
+}
+.sample-list,.sample-data{overflow:auto;overscroll-behavior:contain;scrollbar-color:#719089 transparent;scrollbar-width:thin}
+.sample-list button{
+ width:100%;height:33.33%;display:flex;align-items:center;gap:1.66cqw;position:relative;
+ justify-content:flex-start;padding:0 1.43cqw;border-radius:1.06cqw;border:0;box-shadow:none;
+ background:none;white-space:nowrap;cursor:pointer;
+}
+.sample-list button:not(:last-child):after{
+ content:"";position:absolute;bottom:0;left:1.07cqw;right:1.07cqw;border-bottom:1.4px dashed #b6876180;
+}
+.sample-vial{width:5.22cqw;height:6.65cqw;display:block;position:relative}
+.sample-vial img:first-child{height:100%;width:100%;object-fit:contain;filter:drop-shadow(0 2px 1px #7947274a)}
+.sample-vial img:last-child{position:absolute;width:48%;left:26%;top:51%;mix-blend-mode:multiply}
+.sample-list strong{font:2.73cqw/1.18 var(--round);letter-spacing:.06cqw;color:#254e4d}
+.sample-list small{font:2.02cqw/1.18 var(--round);margin-left:auto;color:#745138}
+.sample-list svg{width:2.6cqw;color:#9c522a}
+.sample-list button:is(:hover,:focus-visible){background:#daae6744;outline-offset:-2px}
+.sample-list button:is(:hover,:focus-visible) strong{color:#913a1e}
+.sample-list button:is(:hover,:focus-visible) .sample-vial{translate:0 -.24cqw}
+.sample-reading{grid-template-rows:minmax(0,1fr) auto;gap:1.1cqw;padding:0 1.07cqw}
+.sample-data{font:2.04cqw/1.38 var(--round);overflow-wrap:anywhere;outline-offset:-2px}
+.sample-data :is(h2,h3,p){margin:0;font:inherit}
+.sample-data h2{padding:.75cqw 0 1cqw;border-bottom:1.5px solid #9576589a;color:#284f50}
+.sample-data h3{margin:.95cqw 0 .2cqw;color:#284f50}
+.sample-score{display:flex;justify-content:space-between;align-items:center;margin:.9cqw 0 .42cqw;font-size:2.52cqw;color:#284f50}
+.sample-score strong{color:#934221;font-size:2.7cqw;font-weight:normal}
+.sample-reading button{
+ justify-self:center;background:#406c6a;color:#fff0d5;font:2.12cqw/1.2 var(--round);
+ border:0;border-radius:.9cqw;padding:.87cqw 2.26cqw;cursor:pointer;
+}
+.sample-reading button:hover{background:#315558}
+html:lang(en) .sample-list strong{font-size:2.5cqw;letter-spacing:0}
+html:lang(en) .sample-data{font-size:1.92cqw;line-height:1.31}
 /* room-explore.css */
 button.revisit-point {
  position:absolute;display:block;z-index:6;border:0;padding:0;margin:0;
