@@ -196,7 +196,7 @@ html[data-art] #craft-tutorial .route-controls [data-return-pipe]{background:#78
 }
 
 /* Same right-hand HUD slot across story puzzles. */
-html[data-art] body #game-menu #puzzle-help {
+html[data-art] body #game-menu :is(#puzzle-help,#brewing-help) {
  position:relative;display:grid;place-items:center;width:var(--hud-size)!important;height:var(--hud-size)!important;
  min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible;
  background:#fff1d1!important;border:2px solid #884a33!important;border-radius:50%!important;color:#85442f!important;
@@ -209,7 +209,7 @@ html[data-art] body #game-menu #puzzle-help {
  font:normal clamp(14px,2.2vh,22px)/1.5 IPix,sans-serif;box-shadow:0 4px 12px #49240e40;
 }
 #puzzle-help span:before{content:'';position:absolute;right:12px;top:-7px;width:10px;height:10px;transform:rotate(45deg);background:#fff1d6;border:solid #965338;border-width:2px 0 0 2px}
-#game-menu #puzzle-help:hover{filter:brightness(1.08)}
+#game-menu :is(#puzzle-help,#brewing-help):hover{filter:brightness(1.08)}
 #puzzle-help.puzzle-pulse:after{content:'';position:absolute;inset:-3px;border-radius:50%;box-shadow:0 0 7px 3px #ffdf83;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
  #puzzle-help.puzzle-pulse:after{animation:puzzle-beacon 2.4s ease-in-out infinite}
@@ -242,6 +242,10 @@ html[data-art] body #craft-tutorial .puzzle-sheet button:last-child{background:#
 #craft-tutorial .lock-guide{width:min(92vw,27em)}
 #craft-tutorial .lock-guide .puzzle-diagram{padding-block:.45em .75em}
 #craft-tutorial .lock-guide p{text-align:center;text-wrap:balance}
+#craft-tutorial .puzzle-sheet .guide-reason{
+ box-sizing:border-box;width:100%;padding:.6em .85em;background:#f3dfb9;
+ border-left:.2em solid #b5814e;color:#654331;font-size:.94em;text-align:left;text-wrap:pretty
+}
 #craft-tutorial .lock-guide strong{white-space:nowrap;font-size:1.12em}
 .puzzle-diagram .pixel-lock{position:relative;margin:auto;width:min(64vw,15.5em,38vh);aspect-ratio:352/193}
 /* The three slots on the 352 × 193 brass lock are centred at x=112,176,240 and y=95.
@@ -291,4 +295,96 @@ body :is(#cabinet-scene,#craft-tutorial) .pixel-lock .number-strip span:nth-chil
  .guide-frames figcaption{font-size:12px}
  .guide-floor figure>div{aspect-ratio:2.4}
  .puzzle-sheet p{line-height:1.45}
+}
+
+/* Clinic view only. The lock follows the cabinet's receding left edge.
+   The front-facing combination view and its solution stay square. */
+html[data-art] body :is(#scene #room-unified-lock,.map-visit-frame .map-cabinet-lock){
+ left:85.32%!important;top:36.08%!important;width:5.48%!important;height:6%!important;
+ transform-origin:50% 50%;transform:perspective(var(--lock-depth,240px)) rotateY(-29deg) skewY(1.6deg);
+}
+:is(#room-unified-lock,.map-cabinet-lock) .lock-art{filter:saturate(.86) brightness(.91) drop-shadow(1px 2px 1px #522b1c44)}
+:is(#room-unified-lock,.map-cabinet-lock) .unified-wheels{left:22.73%;width:54.54%;top:25.2%;height:48%;justify-content:space-around;gap:0}
+:is(#room-unified-lock,.map-cabinet-lock) .unified-roller{width:24%}
+:is(#room-unified-lock,.map-cabinet-lock) .lock-symbols{top:6%;height:10%;left:22.73%;width:54.54%}
+:is(#room-unified-lock,.map-cabinet-lock) .number-strip span{color:#593923}
+/* The visit's return button occupies the upper left, so keep the map on the right. */
+.map-room-visit nav{justify-content:center}
+.map-room-visit nav [data-open-map]{position:absolute;right:0;top:0}
+html[data-art] body :is(#scene #vitra-seated .vitra-body,.visit-patient img[src*="vitra-spec-"],img[src*="vitra-spec-"]){
+ image-rendering:auto!important;filter:url(#vitra-daylight)!important
+}
+html[data-art] body :is(#scene #vitra-seated[data-mood=worried] .vitra-body,img[src*="vitra-spec-worried"]){
+ filter:url(#vitra-daylight-worried)!important
+}
+body #scene #vitra-seated{filter:none!important}
+body #chapter-two .ch2-ghost:is(.seated,.through-wall),body #chapter-three .ch3-nox{
+ bottom:34.8%;width:15.3%;height:28%;max-height:none;object-position:center
+}
+#dispensary .seal-track .seal-sustain{
+ overflow:hidden;background:#c99a6a;box-shadow:inset 0 1px 2px #65391e66,0 0 0 1px #714937;
+ height:clamp(7px,1.38dvh,14px)
+}
+#dispensary .seal-track .seal-sustain>i{
+ display:block;width:100%;height:100%;background:#9be1b5;border-right:3px solid #fffbce;
+ transform-origin:left;transform:scaleX(0);box-sizing:border-box;will-change:transform
+}
+html[data-art] body #computer-scene .computer-report-content .record-nav{gap:.4em;align-items:stretch;flex-wrap:wrap}
+html[data-art] body #computer-scene .computer-report-content .record-nav button.record-link{
+ background:#f7dfb2!important;color:#673823!important;border:1px solid #af7749!important;
+ border-radius:.42em!important;box-shadow:0 2px 0 #b18257!important;padding:.37em .64em!important;
+ font-size:clamp(12px,min(1.04vw,1.85vh),18px);line-height:1.35;white-space:normal;cursor:pointer
+}
+html[data-art] body #computer-scene .computer-report-content .record-nav button.record-link:is(:hover,:focus-visible,[aria-current=true]){
+ background:#884733!important;color:#fff1d3!important;border-color:#6a3b28!important
+}
+html[data-art] body button[data-confirm-skip]{background:#8d3f30!important;color:#ffefce!important}
+#chapter-three .instrument-modules .instrument-module[data-module=archives]:last-child{grid-column:1/-1}
+html[data-art] body #craft-tutorial .guide-back{
+ position:absolute!important;inset:clamp(8px,2vh,18px) auto auto clamp(8px,1.4vw,22px)!important;z-index:10;
+ padding:.38em .9em!important;min-width:0!important;font:clamp(14px,2.2vh,20px)/1.25 IPix,sans-serif!important;
+ border-radius:.52em!important;border:1px solid #935037!important;box-shadow:0 2px 3px #4623184a!important;
+ background:#fff0d1!important;color:#753c2b!important;cursor:pointer
+}
+@media(max-height:520px){
+ #craft-tutorial:has(.puzzle-sheet){padding-top:44px;box-sizing:border-box}
+ #craft-tutorial .puzzle-sheet{max-height:calc(100dvh - 52px)}
+ #craft-tutorial:has(.route-sheet){padding-top:42px;box-sizing:border-box}
+ #craft-tutorial .route-sheet{--size:min(75dvh,calc(95vw - var(--panel) - 3 * var(--edge)))}
+}
+
+/* The bench uses the same toolbar and spacing as the room puzzles. */
+body:not(:has(#dispensary:not([hidden]))) #game-menu #brewing-help,
+body:has(#inventory-reader[open],#story-prompt[open],#modal[open],#menu-actions:not([hidden])) #game-menu #brewing-help,
+#game-menu #brewing-help[hidden]{display:none!important}
+#craft-tutorial .ingredient-guide{gap:.65em;width:min(94vw,36em)}
+#craft-tutorial .ingredient-guide ul{margin:0;padding:0;list-style:none;width:100%}
+#craft-tutorial .ingredient-guide li{
+ display:grid;grid-template-columns:1.8em 4.3em 3.3em 1fr;align-items:center;gap:.6em;
+ padding:.35em 0;border-bottom:1px solid #c7915966;text-align:left
+}
+#craft-tutorial .ingredient-guide img{margin:0;width:1.8em;height:2.3em;object-fit:contain}
+#craft-tutorial .ingredient-guide b{font-weight:normal}
+#craft-tutorial .ingredient-guide li span,#craft-tutorial .ingredient-guide p{font-size:.9em}
+#craft-tutorial .ingredient-guide li strong{white-space:nowrap}
+#craft-tutorial .ingredient-guide nav{gap:.5em}
+html[data-art] body #craft-tutorial .ingredient-guide button[data-guide-page]{padding:.38em .65em!important}
+html[data-art] body #craft-tutorial .ingredient-guide button[aria-pressed=false]{background:#ffe4b1!important;color:#663924!important}
+html[data-art] body #craft-tutorial .ingredient-guide button[aria-pressed=true]{background:#944a34!important;color:#fff3d8!important}
+#dialogue-journal .journal-scroll li[data-kind=notice]{display:flex;align-items:baseline;gap:.85em;padding:.8em .55em;color:#5d5141}
+#dialogue-journal .journal-scroll li[data-kind=notice] b{flex:none;font-weight:normal;color:#386263}
+@media(max-width:520px){
+ #craft-tutorial .ingredient-guide li{grid-template-columns:2em 1fr auto;gap:.15em .55em}
+ #craft-tutorial .ingredient-guide li span{grid-column:2/-1}
+ #craft-tutorial .ingredient-guide img{grid-row:1/3}
+ #craft-tutorial .ingredient-guide nav{font-size:.9em}
+}
+@media(max-height:600px) and (orientation:landscape){
+ #craft-tutorial .ingredient-guide{padding:.8em 1em;gap:.32em;width:min(94vw,43em);font-size:14px}
+ #craft-tutorial .ingredient-guide small{display:none}
+ #craft-tutorial .ingredient-guide h2{margin:0;font-size:1.25em}
+ #craft-tutorial .ingredient-guide li{padding:.08em 0}
+ #craft-tutorial .ingredient-guide img{height:1.75em}
+ #craft-tutorial .ingredient-guide p{line-height:1.4}
+ html[data-art] body #craft-tutorial .ingredient-guide button{padding:.27em .65em!important}
 }

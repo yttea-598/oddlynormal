@@ -4,7 +4,7 @@ window.HorrorScore=(()=>{
  let ctx,music,duck,reverb,fx,noise,loop,beat=0,stage='',depth=0,lastClick=-1,bed=null;
  const moods={
   galleryArrival:1,frames:1,secret:2,entrance:2,labArrival:2,darkness:2,lamp:2,paperDiscovery:2,papers:2,
-  ink:3,record:2,answers:2,discovery:3,solved:2,research:2,formula:1,learned:1,appointment:1,
+  ink:3,record:2,answers:2,discovery:3,solved:2,research:2,formula:1,learned:1,
   oldLab:2,oldHome:2,oldResult:2,difference:2,compare:2,comparisonThought:2,document:2,recipes:2,oldSelect:2,oldTesting:2,archiveLab:2,archives:2,transferred:3,transferRecord:3,
   permission:3,floor:2,passageStatus:2
  };

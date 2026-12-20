@@ -31,17 +31,14 @@
  font-variant-numeric:tabular-nums;padding:.11em 0;margin:0 auto 0 0;
  border-bottom:1px dashed #9064468c;
 }
-html[data-art] body #dispensary .bench-panel .bench-body button.craft-help{
- inset:5.35% auto auto 86.25%!important;translate:0 -50%!important;transform:none!important;
-}
-html[data-art] body #dispensary .bench-panel .bench-body :is(nav,.process-actions,.dose-controls>div,.mixing) button:not(.craft-help,.dose-apparatus,.specimen-tag,[data-act=pick]),
+html[data-art] body #dispensary .bench-panel .bench-body :is(nav,.process-actions,.dose-controls>div,.mixing) button:not(.dose-apparatus,.specimen-tag,[data-act=pick]),
 html[data-art] body #dispensary .bench-panel .bench-body :is(.start-work,[data-act=take]){
  font:normal max(12px,calc(1.32 * var(--u)))/1.3 var(--round)!important;
  border:1px solid #754833!important;border-radius:.4em!important;
  color:var(--tag-ink)!important;background:#f6e4c6!important;box-shadow:0 .15em 0 #8b5536,0 .21em .25em #49251938,inset 0 .06em 0 #fffbdea8!important;
  padding:.58em .87em!important;
 }
-html[data-art] body #dispensary .bench-panel .bench-body :is(.mixing,.dose-controls>div) button.accent:not(.craft-help,.dose-apparatus,.specimen-tag,[data-act=pick]),
+html[data-art] body #dispensary .bench-panel .bench-body :is(.mixing,.dose-controls>div) button.accent:not(.dose-apparatus,.specimen-tag,[data-act=pick]),
 html[data-art] body #dispensary .bench-panel .bench-body button:is(.start-work,[data-act=take]).accent{
  color:#fff1da!important;background:#924435!important;border-color:#633326!important;
  box-shadow:0 .16em 0 #623225,inset 0 .07em 0 #dcad8c5e!important;
@@ -241,10 +238,9 @@ html[data-art] body #dispensary .bench-panel .bench-body button.start-work.accen
  #recipe-cue,#recipe-cue svg{width:2.5vw;height:2.5vw}
  #dispensary .bench-panel .bench-body .reagent-rack button[data-act=pick] .drawer-meta{margin-left:9%!important;gap:.22em}
  #dispensary .bench-panel .bench-body .reagent-rack button[data-act=pick] .drawer-label{padding-left:9%!important}
- html[data-art] body #dispensary .bench-panel .bench-body :is(nav,.process-actions,.dose-controls>div,.mixing) button:not(.craft-help,.dose-apparatus,.specimen-tag,[data-act=pick]){
+ html[data-art] body #dispensary .bench-panel .bench-body :is(nav,.process-actions,.dose-controls>div,.mixing) button:not(.dose-apparatus,.specimen-tag,[data-act=pick]){
   padding:.48em .48em!important;font-size:max(11px,1.38vw)!important;
  }
- html[data-art] body #dispensary .bench-panel .bench-body button.craft-help{left:35.5%!important}
  #dispensary .bench-body.stock-body .mixing.has-apparatus .dose-controls>div{display:grid!important;grid-template-columns:1fr 1fr}
  #dispensary .bench-body.stock-body .mixing.has-apparatus .dose-controls>div [data-act=mix]{grid-column:1/-1}
  #dispensary .bench-panel .bench-body.process-body .process-actions{flex-wrap:wrap;align-content:center}
@@ -257,7 +253,6 @@ html[data-art] body #dispensary .bench-panel .bench-body button.start-work.accen
  #dispensary .bench-panel .bench-body .reagent-rack button[data-act=pick]::before{inset:24% 1% 14% 40%}
  #dispensary .bench-panel .bench-body .reagent-rack button[data-act=pick] .drawer-meta{margin-inline:0!important}
  #dispensary .bench-panel>header{left:39%}
- html[data-art] body #dispensary .bench-panel .bench-body button.craft-help{left:32%!important}
  #dispensary .bench-panel .bench-body .reagent-rack button[data-act=pick] .drawer-meta{gap:.18em;justify-content:center;flex-wrap:wrap;margin-top:.5em!important}
  #dispensary .bench-panel .bench-body .reagent-rack button[data-act=pick] .drawer-label{text-align:center;padding:0!important}
  #dispensary .bench-panel .bench-body.stock-body .reagent-rack button[data-act=pick]:is(.unknown,.chosen,[data-id]) .drawer-label strong{font-size:max(10px,1.67vw)!important;letter-spacing:0}
@@ -294,7 +289,6 @@ html[data-art] body #dispensary .bench-panel .bench-body button.start-work.accen
 @media(max-width:520px) and (orientation:portrait){
  #dispensary .bench-panel>header{left:36%;height:5%}
  #dispensary .bench-panel>header h1{font-size:12px;letter-spacing:.01em}
- html[data-art] body #dispensary .bench-panel .bench-body button.craft-help{left:28%!important}
  #dispensary .bench-panel .bench-body .reagent-rack button[data-act=pick]::before{inset-block:30% 18%}
  #dispensary .bench-panel .bench-body .reagent-rack button[data-act=pick] .drawer-meta{line-height:1.1!important}
  #dispensary .bench-panel .bench-body .reagent-rack button[data-act=pick] .drawer-label{transform:translateY(.1em)}

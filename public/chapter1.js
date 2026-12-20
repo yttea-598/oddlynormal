@@ -43,7 +43,7 @@ window.Chapter1 = (() => {
  function collectManual(){GameState.addItem({id:'manual',name:'药方',icon:'assets/guide-icon.svg',inspect:Dispensary.recipe});save()}
  function collectOld(){
   collectManual();
-  GameState.addItem({id:'old_guide',name:'旧指南',icon:'assets/guide-icon.svg'});
+  GameState.addItem({id:'old_guide',name:'旧指南',icon:'seaside/old-manual.png'});
  }
  async function guideClosed(){
   if(!flags.guideCollected||!['email','guide'].includes(GameState.stage))return;

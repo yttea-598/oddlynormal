@@ -9,7 +9,7 @@ try{const s=localStorage.getItem(KEY);if(s)load(JSON.parse(s))}catch(e){console.
 let clinicReady=false;
 function entryArt(){
  return [config.background,...Array.from(document.querySelectorAll('img[data-clinic]'))
-  .filter(img=>!img.closest('#cabinet-scene')).map(img=>img.dataset.clinic)];
+  .filter(img=>!img.closest('#cabinet-scene,#inventory-bag')).map(img=>img.dataset.clinic)];
 }
 // Shared clinic transitions, including direct saves at the same step.
 const computerArt=['assets/computer-lock-000.png','assets/computer-wallpaper.png'];
@@ -35,6 +35,8 @@ function prepareClinic(){
  $('#background').src=config.background;
  PixelArt.watchScene($('#background'),$('#stage'));
  for(const img of document.querySelectorAll('img[data-clinic]')){
+  // The active HUD draws its own SVG. Don't fetch the hidden legacy bag.
+  if(img.closest('#inventory-bag')&&document.documentElement.dataset.art==='gouache')continue;
   if(img.closest('#cabinet-scene'))img.loading='lazy';
   img.src=img.dataset.clinic;delete img.dataset.clinic;
  }

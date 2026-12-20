@@ -65,12 +65,13 @@ window.GameSaves=(()=>{
   if(chapter===1){at={stage:'intro',flags:{...GameState.flags},reader:'药剂师'};row.text='工作证'}
   if(chapter===2)at={stage:'chapter2',flags:{...GameState.flags},two:Chapter2.bookmark()};
   if(chapter>=3)at={stage:'chapter3',flags:{...GameState.flags},three:Chapter3.bookmark()};
-  const r=clone({version:1,chapter:chapter||(at.three?(at.three.chapter4||at.three.round>=7?4:3):at.two?2:1),createdAt:Date.now(),payload:{at,row,name:GameState.pharmacistName,sample:GameState.sample,journal:DialogueJournal.entries}});
+  const r=clone({version:1,chapter:chapter||(at.three?(at.three.chapter4||at.three.round>=7?4:3):at.two?2:1),createdAt:Date.now(),payload:{at,row,name:GameState.pharmacistName,sample:GameState.sample}});
+  r.payload.journal=DialogueJournal.entries;
   return valid(r)?r:null;
  }
  let dialog=null,frozen=null,playing=false,pausedHere=false,focusBefore=null,restoring=false,navigating=false,timer=null,storageWarned=false,confirmAction=null;
  function warn(){if(!storageWarned){storageWarned=true;ItemNotice.show('存档未能写入，请保持此页面打开。')}}
- function persistCurrent(r){if(!valid(r))return false;try{StoryStorage.setItem(currentKey,JSON.stringify(r));storageWarned=false;return true}catch{warn();return false}}
+ function persistCurrent(r){if(!valid(r))return false;try{StoryStorage.setCurrent(currentKey,r);storageWarned=false;return true}catch{warn();return false}}
  function checkpoint(){if(dialog?.open||navigating)return;const r=capture();if(r)persistCurrent(r)}
  function schedule(){if(inHistoryReplay||navigating||restoring)return;clearTimeout(timer);timer=setTimeout(checkpoint,350)}
  function storeOpening(r,onlyIfMissing=false){

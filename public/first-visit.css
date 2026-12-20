@@ -178,16 +178,11 @@ body .history-frame{position:relative;width:min(100%,177.64dvh);height:auto;aspe
  .computer-frame:has(#computer-home:not([hidden]),#computer-report:not([hidden])){width:150vw;height:84.42vw;margin-left:-25vw}
 }
 @media(max-width:560px) and (max-aspect-ratio:1/1){
- .computer-frame:has(#computer-report:not([hidden])){width:100vw;height:100dvh;margin-left:0}
- .computer-frame:has(#computer-report:not([hidden])) .computer-base{object-fit:cover}
- #computer-report{left:3%;top:50%;width:94%;height:auto;max-height:80dvh;transform:translateY(-50%);border:3px solid #573a48}
- .computer-report-content{height:auto;max-height:78dvh}
- .computer-report-content:has(.visit-note){padding:8px}
  .visit-note{padding:15px;font-size:15px}
- .visit-heading{display:block}.visit-heading>div{margin-top:.4em}
- .visit-body{grid-template-columns:1fr;gap:.75em}
- .visit-patient{display:flex;align-items:center;gap:.7em}.visit-patient>div{width:4.3em}
- .visit-patient figcaption{margin:0}.visit-details{padding:0;border:0}
+ #inventory-reader .visit-heading{display:block}#inventory-reader .visit-heading>div{margin-top:.4em}
+ #inventory-reader .visit-body{grid-template-columns:1fr;gap:.75em}
+ #inventory-reader .visit-patient{display:flex;align-items:center;gap:.7em}#inventory-reader .visit-patient>div{width:4.3em}
+ #inventory-reader .visit-patient figcaption{margin:0}#inventory-reader .visit-details{padding:0;border:0}
  #report-close{font-size:18px;padding:.3em .48em}
 }
 @media(prefers-reduced-motion:reduce){

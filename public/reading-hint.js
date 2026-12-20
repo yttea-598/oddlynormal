@@ -18,7 +18,7 @@ window.ReadingHint = (() => {
   stop();generation++;box.getAnimations().forEach(animation=>animation.cancel());box.hidden=true;fading=false;
   owner=scene;HintText.render(box.querySelector('span'),words[scene]);place();
   function activity(){if(GameClock.paused)return;fadeOut();GameClock.clearTimeout(timer);timer=GameClock.setTimeout(show,5000)}
-  function show(){if(!owner||GameClock.paused)return;generation++;fading=false;box.getAnimations().forEach(animation=>animation.cancel());box.hidden=false;place();SceneMotion.enter(box)}
+  function show(){if(!owner||GameClock.paused)return;generation++;fading=false;box.getAnimations().forEach(animation=>animation.cancel());box.hidden=false;place();SceneMotion.enter(box);DialogueJournal.notice(words[scene])}
   const events=['pointerdown','pointermove','keydown','wheel','scroll'];events.forEach(name=>document.addEventListener(name,activity,{passive:true,capture:true}));
   detach=()=>events.forEach(name=>document.removeEventListener(name,activity,true));activity();
  }

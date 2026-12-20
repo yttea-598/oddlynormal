@@ -312,7 +312,8 @@
   "seaside/ledger.png": {
     "source": "fd73898302650592724d603f92bb4a51d0f7753c9bb1a917432f0e052290ec3e",
     "file": "ledger.webp",
-    "sha256": "a05c0c2dc1be2b043e36fe3f370ecee6b42c9a9869e03393a8e4740ce4cd4158"
+    "sha256": "a05c0c2dc1be2b043e36fe3f370ecee6b42c9a9869e03393a8e4740ce4cd4158",
+    "paper": "b6c78b3c33a913389637958b54be82fb2350f86c253e9573cab04aa803cfbc3f"
   },
   "seaside/letter.png": {
     "source": "13216e20c7cdda6b772ef5e485732935e7f50026ce327876b6b1dd8e84251e7b",
@@ -480,9 +481,9 @@
     "sha256": "10589fa414b5403d321958fd1c3cf6852f41660821f2b50232e6c332942f594f"
   },
   "seaside/shoes.png": {
-    "source": "e6fb4bedc5522eca8b34028eeae01aad1f421f1f9522e6f89a64f04e143b2402",
+    "source": "ed6e9b6de3bf59cfc95a3aad02ecf559a4c161e4603f1bd48bf03c1bab3c647d",
     "file": "shoes.webp",
-    "sha256": "7f73a9dad082e2aa4f2b6b423cd433e0e26d1f6ed55c20abe5181e6a4fef1d3b"
+    "sha256": "f6951dd499574128f01c099ea4fa1ae88173477189c8c74940a76e27d847daac"
   },
   "seaside/side-door.png": {
     "source": "d9f19ac2faf48ed26bad80862333eeb4ccc8f54f720056728b0f2c5636d95687",
@@ -530,9 +531,9 @@
     "sha256": "e905b70f5e7b3d09dda058b9bbcdac25efacef0864367229cd3a6dbd04837f91"
   },
   "seaside/vitra-spec-worried.png": {
-    "source": "9334797366ad134eee1d5c6c487a600860743b9af6879377d486ed6940a7267f",
+    "source": "50aa48291b3dee35b71448d69a6df61d9267e036541ca73b91e87853c074714a",
     "file": "vitra-spec-worried.webp",
-    "sha256": "39e5b71fc8ce023cddf6c55481bd28427363c3f8efcc6dd3a7d4a5e6d63d4776"
+    "sha256": "91e5ae99b183fe03724afceaab84f7b1d42d1df186cadde8340078be74c4bba0"
   },
   "seaside/zero.png": {
     "source": "ca26f58a38a0f23ea0af7531c84a998ed80f350f1733ff22b759931c3598c63d",
@@ -543,5 +544,10 @@
     "source": "694f97ef902a4ad7d230113a87e12f1e1853f6f4fdacbfad810e11d8a058481c",
     "file": "trial-town.webp",
     "sha256": "8e71b97815e885a839ce84179e7c70b951aff2d898a722ce980f499e3ece417e"
+  },
+  "seaside/old-manual.png": {
+    "source": "ff0a63f57fa2228bbaff8f56a865df906969f9902d63269e700ef6dc3835536c",
+    "file": "old-manual.webp",
+    "sha256": "9e820d694674932110e281260c02f115a3285edcea5953cb1e23a0d53798d286"
   }
 }

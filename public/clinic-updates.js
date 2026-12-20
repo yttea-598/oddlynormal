@@ -14,10 +14,10 @@ window.VisitRecords=(()=>{
  function attach(content,currentRound){
   const currentNode=content.querySelector('.visit-note'),available=[...new Set([...samples().map(x=>x.round),currentRound])].filter(n=>n<=currentRound).sort((a,b)=>a-b);
   function show(n){const page=n===currentRound?currentNode:historical(n);content.replaceChildren(page);content.scrollTop=0;nav(page,n);window.dispatchEvent(new CustomEvent('patient-record-opened',{detail:{round:n,patient:name(n)}}))}
-  function nav(page,n){page.querySelector('.record-nav')?.remove();const wrap=document.createElement('nav');wrap.className='record-nav';wrap.setAttribute('aria-label','按患者及日期查阅病历');
+  function nav(page,n){content.backToList=null;page.querySelector('.record-nav')?.remove();const wrap=document.createElement('nav');wrap.className='record-nav';wrap.setAttribute('aria-label','按患者及日期查阅病历');
    const add=(text,fn)=>{const b=document.createElement('button');b.type='button';b.className='record-link';b.textContent=text;b.onclick=e=>{e.stopPropagation();SceneTask.hide();fn()};wrap.append(b);return b};
    available.filter(k=>name(k)===name(n)).forEach(k=>{const b=add(label(k)+'病历 · '+dates[k].slice(5,12),()=>show(k));b.setAttribute('aria-current',String(k===n));});
-   add('其他病历',()=>{wrap.replaceChildren();[...new Set(available.map(name))].filter(w=>w!==name(n)).forEach(w=>add(w+'病历',()=>{wrap.replaceChildren();available.filter(k=>name(k)===w).forEach(k=>add(label(k)+'病历 · '+dates[k],()=>show(k)));add('返回当前病历',()=>show(n))}));add('返回当前病历',()=>show(n))});
+   add('其他病历',()=>{content.backToList=()=>{nav(page,n);return true};wrap.replaceChildren();[...new Set(available.map(name))].filter(w=>w!==name(n)).forEach(w=>add(w+'病历',()=>{content.backToList=()=>{nav(page,n);page.querySelector('.record-nav button:last-child').click();return true};wrap.replaceChildren();available.filter(k=>name(k)===w).forEach(k=>add(label(k)+'病历 · '+dates[k],()=>show(k)));add('返回当前病历',()=>show(n))}));add('返回当前病历',()=>show(n))});
    page.querySelector('.visit-sign').prepend(wrap);
   }nav(currentNode,currentRound);
  }
@@ -46,7 +46,9 @@ window.VisitAppointment=(()=>{
  }
  function clear(){pending=null;sync()}
  function open(){
-  if(GameClock.paused||ComputerScene.active||StoryPrompt.active||InventoryUI.readerActive||UI.modal.open||NarrativeDialogue.active)return;
+  // The envelope stays next to the bag. Do not stack mail over another live task.
+  if(GameClock.paused||ComputerScene.active||StoryPrompt.active||InventoryUI.readerActive||UI.modal.open||NarrativeDialogue.active||
+    Dispensary.active||CabinetScene.active||RegisterScene.active||ClinicMap.visiting||document.querySelector('.story-transition,dialog[open]'))return;
   InventoryUI.close();
   if(welcome()){ComputerScene.open('mail');return}
   if(!pending){
@@ -81,11 +83,12 @@ window.VisitAppointment=(()=>{
   if(icon.classList.contains('unread')){ClinicAudio.mail();ItemNotice.show((id.startsWith('visit-')?letter.subject.split(' · ')[0]+' 复诊预约　':'')+'收到一封新邮件。')}
  }
  function appointment(round){
-  const {name:patient,kind}=ThirdChapterVisits[round],visit=kind.split('·').at(-1).trim();
+  const {name:patient,kind,portrait}=ThirdChapterVisits[round],[species,visit]=kind.split(' · ');
   const [date,time]=VisitRecords.dates[round].split(' ');
   return {title:'复诊预约',sender:'能力调适诊所',subject:patient+' · '+visit,
-   html:'<p>药剂师，您好！</p><p>您有一位患者预约了复诊，请提前做好接诊准备。</p>'+
-   '<dl class="mail-visit"><div><dt>患者</dt><dd>'+patient+'</dd></div><div><dt>就诊日期</dt><dd>'+date+'</dd></div><div><dt>预约时间</dt><dd>'+time+'</dd></div></dl>'
+   html:'<div class="visit-body appointment-body">'+PatientReport.patientFigure(patient,species,portrait).outerHTML+
+   '<div class="visit-details"><p>药剂师，您好！</p><p>您有一位患者预约了复诊，请提前做好接诊准备。</p>'+
+   '<dl class="mail-visit"><div><dt>就诊日期</dt><dd>'+date+'</dd></div><div><dt>预约时间</dt><dd>'+time+'</dd></div></dl></div></div>'
   };
  }
  // Only an outstanding invitation carries the live, single-use consultation action.

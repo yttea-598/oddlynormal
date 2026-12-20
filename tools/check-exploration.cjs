@@ -9,6 +9,7 @@ async function check(page){
  page.on('pageerror',e=>errors.push(e.message));
  page.on('response',r=>{if(r.status()>=400)errors.push([r.status(),r.url()])});
  await page.goto(url.href);
+ await page.evaluate(()=>window.startClinic?.());
  await page.waitForFunction(()=>!!window.JournalReplay);
  const frame=page;
  for(const id of ['safe','introduce','medicine-question','cost','assessment']){
@@ -55,6 +56,8 @@ async function check(page){
   await page.locator('#computer-report .visit-note').waitFor();
   assert.equal(await page.evaluate(()=>JournalReplay.capture().computer),undefined);
   await back();
+  await page.locator('#computer-home:visible').waitFor();
+  await back();
   await page.waitForFunction(()=>!ComputerScene.active&&!RoomExplore.reviewing);
   assert.deepEqual(await page.evaluate(()=>Chapter3.bookmark().intakes),[]);
  }
@@ -75,6 +78,9 @@ async function check(page){
  await start('medical',3);
  await click('#chapter-three [data-trace=computer]');
  await click('#desktop-records');
+ await back();
+ await page.locator('#computer-home:visible').waitFor();
+ assert.equal(await page.evaluate(()=>Chapter3.step),'medical');
  await back();
  await page.waitForFunction(()=>Chapter3.step==='brew');
  assert.deepEqual(errors,[]);

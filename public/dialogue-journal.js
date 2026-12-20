@@ -14,14 +14,22 @@ window.DialogueJournal = (() => {
   if(seen.has(key))return;
   // UI operations still trigger autosave, without storing a replay snapshot for each click.
   // The name marker is used by the save picker to distinguish a chosen name from the default.
-  if(kind==='line'||id==='named'){
-   seen.add(key);entries.push({id:key,speaker,text,kind,at:JournalReplay.capture()});
+  const changed=kind==='line'||kind==='notice'||id==='named';
+  if(changed){
+   seen.add(key);
+   const entry={id:key,speaker,text,kind};
+   if(kind!=='notice')entry.at=JournalReplay.capture();
+   entries.push(entry);
   }
-  window.dispatchEvent(new CustomEvent('journal:record',{detail:{changed:kind==='line'||id==='named'}}));
+  window.dispatchEvent(new CustomEvent('journal:record',{detail:{changed}}));
  }
  function eventId(){return 'event-'+(++serial)}
  function action(text,id){record({id:id||eventId(),speaker:'player',text,kind:'action'})}
- function notice(text){record({id:eventId(),speaker:'诊所提示',text,kind:'notice'})}
+ function notice(text){
+  const last=entries.at(-1);
+  if(last?.kind==='notice'&&last.text===text)return;
+  record({id:eventId(),speaker:'系统提示',text,kind:'notice'});
+ }
  const itemLabels={opening:ClinicHistory.title,badge:'药剂师工作证',current_guide:'现行调适指南',medicine_register:'药剂登记表',manual:'药方',vitra_report:'Vitra 的纸质病历',old_guide:'旧指南'};
  function acquisition(item){return {id:item.id==='pending_dose'?eventId():'obtained-'+item.id,speaker:'player',kind:'action',text:'获得了「'+(itemLabels[item.id]||item.name)+'」。'}}
  // Old checkpoints contain progress flags. Only reconstruct lines known to have played.
@@ -96,11 +104,16 @@ window.DialogueJournal = (() => {
   // Keep original row indices for restoring earlier saves and inferring replay checkpoints.
   const shown=new Set();
   for(const [index,row] of rows.entries()){
-   if((row.kind&&row.kind!=='line')||/^(?:ch2-hint-|event-\d+$|obtained-)/.test(row.id)||row.speaker==='诊所提示')continue;
+   const tip=row.kind==='notice'||row.speaker==='诊所提示'||row.id.startsWith('ch2-hint-');
+   if(!tip&&((row.kind&&row.kind!=='line')||/^(?:event-\d+$|obtained-)/.test(row.id)))continue;
    const key=row.speaker+'|'+row.text.replace(/\s+/g,'');
-   if(shown.has(key))continue;
+   if(!tip&&shown.has(key))continue;
    shown.add(key);
    const li=document.createElement('li'),label=document.createElement('b'),message=document.createElement('span');
+   if(tip){
+    li.dataset.kind='notice';label.textContent='系统提示';message.textContent=row.text;
+    li.append(label,message);list.append(li);continue;
+   }
    li.dataset.kind=row.kind||'line';
    label.textContent=row.speaker==='Vitra'?'Vitra（美杜莎）':NarrativeDialogue.speakerName(row,name);
    message.textContent=NarrativeDialogue.format(row);

@@ -43,7 +43,7 @@ window.MachineActivity=(()=>{
   // 机械声让身体短暂摇摆。独立的 rotate 不抢占悬浮、穿墙或淡出的属性。
   const alpha=Number(getComputedStyle(img).opacity);
   const reaction=GameClock.animate(img,[1,.24,.92,.48,1,.16,.8,1].map((value,i)=>({
-   opacity:alpha*value,translate:(i===1?'-4px':i===3?'3px':i===5?'-2px':'0')+' 0'
+   opacity:alpha*value,rotate:(i===1?-2:i===3?1.5:i===5?-1:0)+'deg'
   })),{duration:1160,easing:'ease-in-out'});
   try{await reaction.finished}catch{}finally{reaction.cancel()}
  }

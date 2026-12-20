@@ -1,6 +1,6 @@
-// Only used on a fresh visit. Reuse the real book, lettering, button and page styles.
-// The normal save/load path always owns returning players, demos and replay frames.
-module.exports=function bookStart({html,js,css,menuFont,first,wordmark}){
+// Keep the book interactive until an entry is chosen. The full menu owns
+// validation, confirmations and save restoration, including legacy saves.
+module.exports=function bookStart({html,js,css,menuFont,first,wordmark,pack,views}){
  const part=(s,a,b)=>{
   const i=s.indexOf(a),j=s.indexOf(b,i)
   if(i<0||j<0)throw Error('Missing title fragment: '+a)
@@ -18,11 +18,16 @@ module.exports=function bookStart({html,js,css,menuFont,first,wordmark}){
  </style>
  <script>
  (()=>{
- const enabled=()=>{
-  if(location.search||window.self!==window.top||document.documentElement.dataset.cover!=='journal')return false
-  try{return !Object.keys(localStorage).some(k=>k.startsWith(clinicStoragePrefix+'crock.'))&&!sessionStorage.getItem(clinicStoragePrefix+'crock.saves.v1.pending')}catch{return false}
- }
- if(!enabled())return
+ const query=new URLSearchParams(location.search)
+ if(window.self!==window.top||document.documentElement.dataset.cover!=='journal'||query.get('mode')==='explore'||
+    ['demo','chapter','sceneReplay','framing','debug'].some(k=>query.has(k)))return
+ let hasHistory,progress
+ try{
+  if(sessionStorage.getItem(clinicStoragePrefix+'crock.saves.v1.pending'))return
+  const saved=key=>!!localStorage.getItem(clinicStoragePrefix+'crock.'+key)
+  hasHistory=saved('chapter1.final.v1')
+  progress=hasHistory||saved('saves.v1.current')||saved('chapter2.story.v1')||saved('chapter3.story.v1')
+ }catch{return}
  const wrap=document.createElement('div')
  wrap.id='book-start'
  const shadow=wrap.attachShadow({mode:'open'})
@@ -42,18 +47,32 @@ module.exports=function bookStart({html,js,css,menuFont,first,wordmark}){
  journalCover(world)
  const menu=world.querySelector('nav')
  const labels=${JSON.stringify(labels)}
+ if(hasHistory)labels.push('历史回顾')
+ const launch=()=>{wrap.dataset.pending='';window.startClinic?.()}
  let choice
  let warm
  const next=()=>{if(!warm){warm=new Image();warm.fetchPriority="high";warm.src=${JSON.stringify(first||"seaside/h1.png")}}}
  for(const label of labels)journalEntry(menu,label,()=>{
   if(choice)return
   choice=label
-  if(label==='开始游戏')next()
+  const fresh=label==='开始游戏'&&!progress
+  if(fresh)next()
   menu.setAttribute('aria-busy','true')
-  if(label==='开始游戏'&&!document.fullscreenElement)document.documentElement.requestFullscreen?.()?.catch(()=>{})
+  if((fresh||label==='继续游戏')&&!document.fullscreenElement)document.documentElement.requestFullscreen?.()?.catch(()=>{})
   const status=document.createElement('output')
   status.textContent='载入中…';world.append(status)
- },label==='继续游戏')
+  launch()
+ },label==='继续游戏'&&!progress)
+ // Match PixelArt.onIntent. Moving onto Start or focusing it can warm the
+ // opening frame, but a stationary pointer or an idle menu fetches nothing.
+ if(!progress&&!navigator.connection?.saveData){
+  const firstEntry=menu.firstElementChild
+  let intent
+  const prepare=()=>{if(!choice&&wrap.isConnected&&world.classList.contains('art-ready'))next()}
+  firstEntry.addEventListener('pointermove',()=>{if(!intent)intent=setTimeout(prepare,140)})
+  firstEntry.addEventListener('pointerleave',()=>{clearTimeout(intent);intent=null})
+  firstEntry.addEventListener('focus',prepare)
+ }
  // Avoid losing a click if the real game finishes between pointerdown and click.
  let pressed=false,release,timer
  const down=()=>{pressed=true;clearTimeout(timer);timer=setTimeout(up,4000)}
@@ -70,10 +89,18 @@ module.exports=function bookStart({html,js,css,menuFont,first,wordmark}){
   a[e.key==='Home'?0:e.key==='End'?a.length-1:(i+d+a.length)%a.length]?.focus()
  })
  menu.addEventListener('keyup',e=>{if(e.key===' ')up()})
+ const focusMenu=e=>{
+  if(e.target!==document.body||e.defaultPrevented||!world.classList.contains('art-ready'))return
+  if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
+  e.preventDefault()
+  const items=menu.querySelectorAll('button:enabled')
+  items[['End','ArrowUp','ArrowLeft'].includes(e.key)?items.length-1:0]?.focus({preventScroll:true})
+ }
+ document.addEventListener('keydown',focusMenu)
  const cover=world.querySelector('.title-landscape')
- const onReady=()=>{if(!wrap.isConnected||world.classList.contains('art-ready'))return;world.classList.add('art-ready');performance.mark('book-ready');if(!navigator.connection?.saveData&&document.visibilityState==='visible')next()}
+ const onReady=()=>{if(!wrap.isConnected||world.classList.contains('art-ready'))return;world.classList.add('art-ready');performance.mark('book-ready')}
  cover.addEventListener('load',onReady,{once:true})
- cover.addEventListener('error',()=>wrap.remove(),{once:true})
+ cover.addEventListener('error',()=>{onReady();launch()},{once:true})
  document.body.prepend(wrap)
  if(cover.complete&&cover.naturalWidth)onReady()
  window.finishBookStart=function transfer(){
@@ -81,6 +108,7 @@ module.exports=function bookStart({html,js,css,menuFont,first,wordmark}){
   release=null
   window.removeEventListener('pointerup',up,true)
   window.removeEventListener('pointercancel',up,true)
+  document.removeEventListener('keydown',focusMenu)
   if(!wrap.isConnected)return
   const focused=shadow.activeElement?.getAttribute('aria-label')
   const selected=choice||focused
@@ -102,7 +130,7 @@ module.exports=function bookStart({html,js,css,menuFont,first,wordmark}){
  html=html.replace(code,'')
  const font=html.match(/<link rel="preload" [^>]*as="font"[^>]*>/)[0]
  html=html.replace(font,'')
- const preload=`<script>if(document.documentElement.dataset.cover==='journal'&&!location.search&&window.top===window){let image=document.createElement('link');image.rel='preload';image.as='image';image.href='${wordmark}';image.fetchPriority='high';document.head.append(image)}</script>`
+ const preload=`<script>if(document.documentElement.dataset.cover==='journal'&&!location.search&&window.top===window&&document.querySelector('link[as="image"]')){let image=document.createElement('link');image.rel='preload';image.as='image';image.href='${wordmark}';image.fetchPriority='high';document.head.append(image)}</script>`
  const retry=`<script>
  window.addEventListener('error',e=>{
   if(!e.target.matches?.('link[rel="stylesheet"],script[src]'))return
@@ -114,25 +142,21 @@ module.exports=function bookStart({html,js,css,menuFont,first,wordmark}){
   b.onclick=()=>location.reload();document.body.append(b)
  },true)
  </script>`
- // Keep speculative parsing of the full game from competing with the book.
- // Start even if the cover fails, or is slow. CSS must be ready before game layout.
+ // Keep the fallback links inert. On an ordinary visit only a menu action starts
+ // the game. Direct scene links and pending restores always bypass the book.
  const boot=`<template id="game-links">${font}${links.join('')}</template>
  <script>
  (()=>{
- const book=document.getElementById('book-start')?.shadowRoot?.querySelector('.title-landscape')
- let started=false
- const start=()=>{
-  if(started)return
-  started=true
+ const book=document.getElementById('book-start')
+ const template=document.getElementById('game-links')
+ const original=new URLSearchParams(location.search).get('framing')==='original'
+ function uncompressed(){
   const source=${JSON.stringify(code.match(/src="([^"]+)"/)[1])}
   const preload=document.createElement('link')
   preload.rel='preload';preload.as='script';preload.href=source;document.head.append(preload)
-  const template=document.getElementById('game-links')
-  const resources=[...template.content.querySelectorAll('link')].map(tag=>{
+  const resources=[...template.content.querySelectorAll('link[rel="stylesheet"]')].map(tag=>{
    const link=document.importNode(tag,true)
-   if(link.rel==='preload'){document.head.append(link);return}
-   if(link.id==='scene-framing'&&new URLSearchParams(location.search).get('framing')==='original'){
-    document.documentElement.dataset.framing='original'
+   if(link.id==='scene-framing'&&original){
     link.disabled=true;document.head.append(link);return
    }
    return new Promise(done=>{link.onload=done;document.head.append(link)})
@@ -140,11 +164,40 @@ module.exports=function bookStart({html,js,css,menuFont,first,wordmark}){
   template.remove()
   Promise.all(resources).then(()=>{const s=document.createElement('script');s.src=source;document.body.append(s)})
  }
- if(book&&!book.complete){
-  book.addEventListener('load',start,{once:true})
-  book.addEventListener('error',start,{once:true})
-  setTimeout(start,1600)
- }else start()
+ async function start(){
+  if(!window.startClinic)return
+  delete window.startClinic
+  const scene=new URLSearchParams(location.search).get('demo')
+  const views=${JSON.stringify(views)}
+  if(Object.hasOwn(views,scene)){
+   const image=document.createElement('link')
+   image.rel='preload';image.as='image';image.href=views[scene];image.fetchPriority='high'
+   document.head.append(image)
+  }
+  if(original)document.documentElement.dataset.framing='original'
+  if(location.protocol==='file:')return uncompressed()
+  document.head.append(document.importNode(template.content.querySelector('link[as="font"]'),true))
+  if(!window.DecompressionStream)return uncompressed()
+  let data
+  try{
+   const response=await fetch(${JSON.stringify(pack)},{priority:'high',cache:'force-cache'})
+   if(!response.ok)throw Error('No game archive')
+   const stream=response.body.pipeThrough(new DecompressionStream('gzip'))
+   data=JSON.parse(await new Response(stream).text())
+  }catch{return uncompressed()}
+  template.remove()
+  const [css,framing,code]=data
+  const styles=document.createElement('style'),frame=document.createElement('style')
+  styles.textContent=css;frame.id='scene-framing';frame.textContent=framing
+  if(original)frame.media='not all'
+  document.head.append(styles,frame)
+  const script=document.createElement('script')
+  script.textContent=code
+  document.body.append(script)
+  script.remove()
+ }
+ window.startClinic=start
+ if(!book||book.hasAttribute('data-pending'))start()
  })()
  </script>`
  return html.replace('<body>',()=>'<body>'+retry+preload+init).replace('</body>',()=>boot+'</body>')

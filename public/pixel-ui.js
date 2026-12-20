@@ -20,6 +20,7 @@ window.PixelUI = (() => {
  }
  const settings=document.createElement('dialog');settings.id='pixel-settings';settings.setAttribute('aria-labelledby','pixel-settings-title');
  settings.innerHTML='<form method="dialog" class="pixel-settings-paper"><header><p>见怪不怪</p><h1 id="pixel-settings-title">设置</h1><button class="pixel-close" aria-label="关闭设置" value="close">×</button></header><div class="pixel-audio-options"></div><footer></footer></form>';
+ settings.querySelector('.pixel-close').dataset.sceneBack='';
  let lastFocus=null,resumeAfter=false;
  function closeSettings(){if(settings.open)settings.close()}
  for(const [key,label] of [['music','背景音乐'],['sfx','游戏音效']]){

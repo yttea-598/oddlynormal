@@ -289,9 +289,6 @@ body:has(#pixel-settings[open]) :is(#game-menu,#inventory-hud){visibility:hidden
 .tutorial-target{position:fixed;z-index:1;border:2px solid #dac080;box-shadow:0 0 0 2px #54453488;box-sizing:border-box;pointer-events:none}
 .tutorial-sequence{font-size:15px;text-align:center;color:#4c5f50}
 .tutorial-sequence strong{color:#8d653d}
-#dispensary .craft-help{position:absolute;right:20px;top:16px;width:34px;height:34px;padding:0!important;min-height:34px!important;font:22px/1 IPix!important;z-index:5}
-#dispensary .bench-panel:has(.craft-help) header{padding-right:48px}
-#dispensary .bench-panel:has(.craft-help) .game-skip{right:64px}
 body:has(#craft-tutorial[open]) :is(#game-menu,#inventory-hud,.corner-back){visibility:hidden}
 .demo-drop{animation:demo-drop 3s steps(8,end) infinite}
 .demo-dose{animation:demo-dose 3s steps(1,end) infinite}
@@ -324,7 +321,7 @@ body:has(#craft-tutorial[open]) :is(#game-menu,#inventory-hud,.corner-back){visi
 #dispensary[hidden]{display:none}
 #dispensary .bench-layout{width:100vw;height:100dvh;flex:none;background-size:cover;background-position:center}
 
-body:has(#pixel-settings[open]) .corner-back{visibility:hidden}
+body:has(#pixel-settings[open]) .corner-back:not(#pixel-settings .pixel-close){visibility:hidden}
 
 /* Verified glyph outlines sit on the painted sign at its native scene coordinates. */
 .title-identity{left:19.1%;top:32.7%;width:24.2%;display:block}

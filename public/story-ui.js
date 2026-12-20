@@ -7,7 +7,7 @@ window.StoryPrompt = (() => {
  let pages=[],index=0,busy=false,done=null,previousFocus=null;
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  async function display(first=false){
-  busy=true;card.disabled=true;const page=pages[index];HintText.render(copy,page.text,page.emphasis);dialog.dataset.page=String(index);dialog.dataset.kind=/已解锁|已收录|已收入|已放入|获得|已收好/.test(page.text)?'reward':/失败|错误|不符|不能/.test(page.text)?'error':'instruction';card.scrollTop=0;
+  busy=true;card.disabled=true;const page=pages[index];HintText.render(copy,page.text,page.emphasis);dialog.dataset.page=String(index);dialog.dataset.kind=/已解锁|已收录|已收入|已放入|获得|已收好/.test(page.text)?'reward':/失败|错误|不符|不能|取量不对/.test(page.text)?'error':'instruction';card.scrollTop=0;
   window.dispatchEvent(new CustomEvent('story:prompt',{detail:{text:page.text,index}}));page.onEnter?.();
   // 连续正文切换不动画，但仍确保获得提示已绘制后再发放物品。
   await GameClock.wait(first?10:80);page.onShown?.();busy=false;card.disabled=false;

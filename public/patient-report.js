@@ -18,14 +18,20 @@ window.PatientReport=(()=>{
   }
   GameClock.setTimeout(tick,60);
  }
+ function patientFigure(name,species,portrait){
+  const figure=document.createElement('figure');figure.className='visit-patient';
+  figure.innerHTML='<div><img></div><figcaption><strong></strong><span></span></figcaption>';
+  const img=figure.querySelector('img');img.src=portrait;img.alt=name;
+  figure.querySelector('strong').textContent=name;
+  figure.querySelector('span').textContent=species;
+  return figure;
+ }
  function visit({name,species,portrait,time=VisitRecords.dates[1],timeLabel='日期',symptoms,sections=[]}){
   const page=document.createElement('article');page.className='visit-note';
-  page.innerHTML='<header class="visit-heading"><h1>病历</h1><div><span></span><time></time></div></header><div class="visit-body"><figure class="visit-patient"><div><img></div><figcaption><strong></strong><span></span></figcaption></figure><div class="visit-details"></div></div><footer class="visit-sign"><span>记录药剂师</span><b></b></footer>';
+  page.innerHTML='<header class="visit-heading"><h1>病历</h1><div><span></span><time></time></div></header><div class="visit-body"><div class="visit-details"></div></div><footer class="visit-sign"><span>记录药剂师</span><b></b></footer>';
   page.querySelector('.visit-heading span').textContent=timeLabel;
   page.querySelector('time').textContent=time;
-  const img=page.querySelector('.visit-patient img');img.src=portrait;img.alt=name;
-  page.querySelector('figcaption strong').textContent=name;
-  page.querySelector('figcaption span').textContent=species;
+  page.querySelector('.visit-body').prepend(patientFigure(name,species,portrait));
   page.querySelector('.visit-sign b').textContent=GameState.pharmacistName||'药剂师';
   for(const row of [{title:'症状记录',text:symptoms,cls:'symptoms-line'},...sections]){
    const section=document.createElement('section'),h=document.createElement('h2'),body=document.createElement(row.quote?'blockquote':'p');
@@ -50,5 +56,5 @@ window.PatientReport=(()=>{
   ]});page.classList.add('treatment-note');return page;
  }
  function item(){return {id,name:'Vitra 的诊疗记录',icon:'assets/report-icon.svg',inspect:()=>InventoryUI.readReport()}}
- return {id,visit,intake,create,item,typeSymptoms};
+ return {id,visit,intake,create,item,typeSymptoms,patientFigure};
 })();
