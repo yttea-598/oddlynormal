@@ -16,5 +16,5 @@ window.FollowupScript = {
    {speaker:'player',text:'不要忘记下次的复诊时间。'}
   ]
  },
- plans:{stabilizer:'预计改善能力控制，保留能力。',suppressant:'预计降低能力强度。'}
+ plans:{stabilizer:TreatmentRatings.stable[1].chart,suppressant:'预计降低能力强度。'}
 };

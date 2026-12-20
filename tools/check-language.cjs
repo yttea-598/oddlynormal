@@ -162,6 +162,27 @@ const check=async page=>{
  // The old manual is a blank background by itself. Test the actual flashback
  // with both sheets, then the following two analyzer reports in each locale.
  for(const lang of ['zh','en']){
+  const assessment=lang==='zh'?'能力强度进一步降低，控制效果良好，社会适应性显著提升。':'Power levels have decreased further. Control is effective, and social adjustment has improved significantly.';
+  // The clinic analyzer uses the base ingredient, including for permanent treatments.
+  await page.goto(new URL('?mode=explore&demo=room&lang='+lang,root).href);
+  await page.waitForFunction(()=>!!window.Chapter3);
+  await page.evaluate(async()=>{
+   const records=Array.from({length:8},(_,i)=>{
+    const round=i+1,ids=round>=7?FinalTreatment.sets[round][round===7?1:2]:[2,...(round>2?ThirdChapterConfig[round].aux:[round===1?3:8])];
+    const formula=ids.map(id=>({id,ml:MedicineRegisterData.doses[id]}));
+    const harmony=round>=7?FinalTreatment.score(round,FinalTreatment.classify(round,formula)):round>=3?ThirdChapterConfig[round].harmony[1]:round===1?92:94;
+    return {round,medicine:'suppressant',patient:round%2?'Vitra':'Nox',formula,harmony};
+   });
+   await Chapter3.start({checkpoint:{step:'medical',round:8,first:records[0],records:records.slice(1)}});
+  });
+  await page.locator('#chapter-three [data-trace=medicine_analyzer]').click();
+  const samples=page.locator('.clinic-analyzer .sample-list button');
+  assert.equal(await samples.count(),8);
+  for(let i=0;i<8;i++){
+   await samples.nth(i).click();
+   assert.equal(await page.locator('.clinic-analyzer .sample-data p').first().innerText(),assessment,lang+' sample '+(i+1));
+   await page.locator('.clinic-analyzer .sample-reading button').click();
+  }
   await page.goto(new URL('?mode=explore&demo=evidenceFlash&lang='+lang,root).href);
   await wait('.c4-flash-guide');
   const pages=await page.locator('.c4-flash-guide article').allInnerTexts();
@@ -172,6 +193,8 @@ const check=async page=>{
   await wait('.c4-flashback .c4-comparison');
   const reports=await page.locator('.c4-flashback .c4-score strong').allInnerTexts();
   assert.deepEqual(reports.map(parseFloat),[100,55]);
+  assert.equal(await page.locator('.c4-flashback [data-file=modern] tr:last-child td').textContent(),assessment);
+  assert.notEqual(await page.locator('.c4-flashback [data-file=old] tr:last-child td').textContent(),assessment);
   await wait('.c4-flashback [data-file=zero]');
   assert.ok(await page.locator('.c4-flashback').evaluate(x=>x.scrollHeight<=x.clientHeight+2));
   await wait('.c4-flash-present');

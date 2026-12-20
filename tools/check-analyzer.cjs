@@ -11,11 +11,16 @@ async function check(browser,lang){
  const lab='#chapter-three [data-trace=lab]',panel='.analyzer-home:not(.preparing)';
  const home=()=>wait(panel),sample=panel+' [data-module=sample]',recipes=panel+' [data-module=recipes]';
  const off=panel+' .instrument-off',back='.corner-back:popover-open',reader='#inventory-reader[open]';
- const records=[2,3].map(round=>({round,patient:round===2?'Nox':'Vitra',medicine:'stabilizer',formula:[{id:1,ml:3},{id:3,ml:2}],harmony:57}));
+ // Use opposite medicines so a return-visit sample cannot pass the first-visit check.
+ const first={round:1,patient:'Vitra',medicine:'stabilizer',formula:[{id:1,ml:3},{id:3,ml:2}],harmony:50};
+ const records=[
+  {round:2,patient:'Nox',medicine:'stabilizer',formula:[{id:1,ml:3},{id:8,ml:2}],harmony:55},
+  {round:3,patient:'Vitra',medicine:'suppressant',formula:[{id:2,ml:3},{id:4,ml:1},{id:6,ml:4}],harmony:96}
+ ];
  const start=async(step,flags={})=>{
   await page.goto(new URL('?mode=explore&demo=frames&lang='+lang,base).href);
   await wait('#chapter-two[data-step=frames]');
-  await page.evaluate(checkpoint=>Chapter3.start({checkpoint}),{round:3,records,step,newRead:true,...flags});
+  await page.evaluate(checkpoint=>Chapter3.start({checkpoint}),{round:3,first,records,step,newRead:true,...flags});
  };
  const aligned=async()=>{
   await home();
@@ -33,6 +38,7 @@ async function check(browser,lang){
  await wait('.c4-analysis');
  const result='#chapter-three[data-step=oldResult] .c4-document';
  await wait(result);assert.match(await page.innerText(result),/88/);
+ assert.match(await page.innerText(result),/10月14日|Oct 14/);
  await click('#chapter-three [data-scene-back]');await click(sample);
  await wait(result);await click('.c4-page-actions button:first-child');
  await wait('#chapter-three[data-step=difference]');
@@ -50,6 +56,7 @@ async function check(browser,lang){
   assert.equal(await page.locator(recipes+' small').count(),1);
   await click(sample);await wait(reader+' .assay-result');
   assert.match(await page.innerText(reader+' .assay-result'),/88/);
+  assert.match(await page.innerText(reader+' .assay-result'),/10月14日|Oct 14/);
   await click(back);await home();await click(recipes);await wait(reader+' .assay-result');
   assert.equal(await page.locator(reader+' .new-recipe').count(),2);
   await page.keyboard.press('Escape');await home();
@@ -81,14 +88,14 @@ async function check(browser,lang){
  await click('.map-room-visit [data-return]');await page.waitForFunction(()=>!ClinicMap.visiting&&!ClinicMap.travelling);
  assert.deepEqual(await pending(),['appointment',true,true,1]);
  // 诊疗室的留样、报告和背包配方互不影响，回到列表应保留原位置。
- const first={...records[1],round:1},clinic='#chapter-three [data-trace=medicine_analyzer]';
+ const clinic='#chapter-three [data-trace=medicine_analyzer]';
  const screen=reader+' .clinic-analyzer',rows='.sample-list button';
  await start('reviewNew',{first});await click(clinic);await wait(screen);
  assert.equal(await page.locator(rows).count(),3);
  assert.ok(await page.locator(screen+' img').evaluateAll(imgs=>imgs.every(i=>i.naturalWidth>0)));
  assert.match(await page.innerText('.sample-list'),lang==='zh'?/2026年10月15日/:/Oct 15, 2026/);
  await page.locator(rows).nth(1).click();await wait('.sample-reading');
- assert.match(await page.innerText('.sample-data'),/57 \/ 100/);
+ assert.match(await page.innerText('.sample-data'),/55 \/ 100/);
  if(lang==='en')assert.doesNotMatch(await page.innerText(screen),/[一-龥]/);
  await click('.sample-reading button');await wait('.sample-index');await click(back);
  await page.evaluate(()=>AnalyzerScene.open(true));await wait(reader+' .assay-samples');await click(back);

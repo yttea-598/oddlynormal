@@ -22,6 +22,6 @@ window.EncounterScript = [
  {id:'confirm-symptoms',speaker:'player',text:'我先确认一下你的情况。'}
 ];
 window.MedicineChoices = [
- {id:'stabilizer',name:'稳定药',image:'assets/scene345/potion-green.png',effect:'预计改善能力控制，保留能力。',harmony:57},
- {id:'suppressant',name:'抑制药',image:'assets/scene345/potion-blue.png',effect:'预计降低能力强度。',harmony:92}
+ {id:'stabilizer',name:'稳定药',image:'assets/scene345/potion-green.png',effect:TreatmentRatings.stable[1].chart,harmony:TreatmentRatings.scores[1][0]},
+ {id:'suppressant',name:'抑制药',image:'assets/scene345/potion-blue.png',effect:'预计降低能力强度。',harmony:TreatmentRatings.scores[1][1]}
 ];

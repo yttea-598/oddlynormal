@@ -6,10 +6,7 @@ Object.assign(ThirdChapterConfig,{
    8,
    9
   ],
-  "harmony": [
-   74,
-   100
-  ],
+  "harmony": TreatmentRatings.scores[7],
   "heat": {
    "width": 10,
    "need": 12.0,
@@ -25,10 +22,7 @@ Object.assign(ThirdChapterConfig,{
    8,
    9
   ],
-  "harmony": [
-   76,
-   100
-  ],
+  "harmony": TreatmentRatings.scores[8],
   "heat": {
    "width": 8,
    "need": 12.8,

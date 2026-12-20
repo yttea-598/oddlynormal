@@ -67,7 +67,7 @@ async function check(browser,lang){
   const patient=page.locator('#dispensary .patient-order-note');
   assert.equal(await patient.locator('h2:first-child').innerText(),round===7?'Vitra':'Nox');
   assert.ok(await patient.locator('li').count()>0);
-  const expected=lang==='zh'?(round>=7?'永久调适治疗':'抑制治疗'):(round>=7?'Permanent Adjustment Therapy':'Suppression');
+  const expected=lang==='zh'?(round>=7?'抑制剂治疗':'抑制治疗'):(round>=7?'Suppressant Therapy':'Suppression');
   await click('#brewing-help');
   assert.equal(await sheet.locator('[data-guide-recipe="1"]').innerText(),expected);
   const left=await page.locator('.measure-guide').boundingBox(),right=await page.locator('.ingredient-guide').boundingBox();

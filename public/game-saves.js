@@ -117,8 +117,8 @@ window.GameSaves=(()=>{
   // Chapter starts are fresh checkpoints: never inherit future unlocks or an unfinished puzzle.
   if(identity)flags.registeredName=identity.name;
   if(chapter>=2)Object.assign(flags,{introComplete:true,emailOpened:true,workGuideRead:true,guideCollected:true,registerCollected:true,registerRead:true,basicRead:true,vitraInterviewComplete:true,symptomsRead:true,treatmentComplete:true,reportAvailable:true,reportReviewed:true,reportPrinted:true,reportCollected:true,reportFiled:true,cabinetSeen:true,cabinetUnlocked:true,oldGuideCollected:true,scenes678Complete:true});
-  const first={round:1,patient:'Vitra',medicine:'stabilizer',harmony:57,formula:[{id:1,ml:3},{id:3,ml:2}],heat:'完成',sealed:true};
-  const second={round:2,patient:'Nox',medicine:'stabilizer',harmony:64,formula:[{id:1,ml:3},{id:8,ml:2}],heat:'完成',sealed:true};
+  const first={round:1,patient:'Vitra',medicine:'stabilizer',harmony:TreatmentRatings.score(1,'stabilizer'),formula:[{id:1,ml:3},{id:3,ml:2}],heat:'完成',sealed:true};
+  const second={round:2,patient:'Nox',medicine:'stabilizer',harmony:TreatmentRatings.score(2,'stabilizer'),formula:[{id:1,ml:3},{id:8,ml:2}],heat:'完成',sealed:true};
   const at={stage:chapter===1?'intro':'chapter'+Math.min(3,chapter),flags,chapterOpening:chapter};
   if(chapter===2)at.two={step:'title',line:0,order:[2,0,3,1],draftAnswers:['',''],dose:null,recorded:false,lit:false,seenIntro:false,seenLit:false,seenDark:false,recordDone:false,recipes:false,mapSeen:{clinic:true}};
   if(chapter===3){flags.labRecipes=true;at.three={round:3,step:'title',line:0,records:[second],intakes:[],newRead:false,oldRead:false,comparison:false,extended:false,removed:[],dialogueMoved:false,dialoguePosition:null,first,flags,name}}

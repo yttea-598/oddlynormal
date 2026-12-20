@@ -214,7 +214,7 @@ body #clinic-map .map-current i{color:#a34b39}
 #chapter-three .analysis-marks path{animation:none;stroke:none;fill:currentColor;stroke-dasharray:none}
 #chapter-three .analysis-marks path[fill=none]{stroke:currentColor;fill:none}
 #chapter-three .analysis-cell img{image-rendering:auto}
-/* 复诊留样保持封装时的方向和标签，000 号旧瓶仍横放。 */
+/* 初诊留样保持封装时的方向和标签，000 号旧瓶仍横放。 */
 #chapter-three[data-step=oldTesting] .analysis-cell .dose-icon{height:79%;width:auto}
 #chapter-three[data-step=oldTesting] .analysis-cell img{rotate:none}
 #chapter-three .analysis-cell .label-bottle.dose-icon .specimen-tag :is(b,strong){font-size:11cqw}
@@ -506,6 +506,10 @@ html:lang(en) :is(#chapter-three,#inventory-reader) .archive-sheet[data-file=exp
 }
 #chapter-three .c4-folio:has(.archive-sheet) .paper-turn[data-direction=previous]{left:.7%;right:auto}
 #chapter-three .c4-compare-leaf{box-shadow:0 6px 14px #23171661}
+/* 辞职前在诊疗室回看档案，只提亮纸底，保留墨色和地下室的原始纸色。 */
+#chapter-three[data-step=c4-resign] .c4-compare-leaf > :is([data-file=staff],[data-file=zero]) > .archive-stock{
+ filter:sepia(.25) saturate(.75) brightness(1.31);
+}
 #chapter-three .c4-compare-leaf .archive-ink{font-size:max(13px,3.05cqw)}
 #chapter-three .c4-compare-leaf .archive-page{gap:3cqw}
 html:lang(en) #chapter-three .c4-compare-leaf [data-file=zero] .archive-ink{font-size:max(13px,2.46cqw)}

@@ -14,16 +14,8 @@ window.FinalTreatment={
   if(!this.sets[round]?.some(set=>set.every((id,i)=>id===ids[i])))return null;
   return this.direction(ids);
  },
- score(round,scheme){
-  if(scheme==='permanent')return 100;
-  return scheme==='suppressant'?(round===7?98:99):(round===7?74:76);
- },
- evaluation(dose){
-  const scheme=this.classify(dose.round,dose.formula);
-  if(scheme==='permanent')return '永久调适完成，特殊能力预计将被彻底消除。';
-  if(scheme==='suppressant')return dose.round===7?'特殊能力进一步减弱。':'穿墙能力进一步减弱。';
-  return dose.round===7?'能力控制有所改善，保留原有特殊能力。':'能力波动预计减少，保留原有穿墙能力。';
- },
+ score(round,scheme){return TreatmentRatings.score(round,scheme)},
+ evaluation(dose){return TreatmentRatings.chart(dose)},
  stableCount(records,round){return records.filter(r=>r.round%2===round%2&&r.round<=round&&r.medicine==='stabilizer').length},
  endings(records){
   if(records.length!==8||new Set(records.map(r=>r.round)).size!==8||records.some(r=>!Number.isInteger(r.round)||r.round<1||r.round>8))return null;

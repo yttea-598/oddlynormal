@@ -71,7 +71,7 @@ window.GameState = {
   const medicine=MedicineChoices.find(item=>item.id===dose.medicine);
   if(!medicine)return false;
   const formula=Object.freeze(dose.formula.map(tube=>Object.freeze({...tube})));
-  this.sample=Object.freeze({...dose,formula});
+  this.sample=Object.freeze({...TreatmentRatings.restore(dose),formula});
   this.selectedMedicine=medicine;
   this.treatmentRecords.Vitra=[Object.freeze({round:1,medicine:medicine.id,harmony:medicine.harmony})];
   return true;

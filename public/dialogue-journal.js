@@ -56,6 +56,8 @@ window.DialogueJournal = (() => {
   const initial=Array.isArray(save.journal)?save.journal:legacy(save);
   const rows=initial.filter(r=>r&&typeof r.id==='string'&&typeof r.speaker==='string'&&typeof r.text==='string')
    .flatMap(row=>{
+    if(row.id==='ch3-3-missingBody-2'&&row.text.includes('这次复诊的同一份留样'))
+     return [{...row,text:row.text.replace('这次复诊的同一份留样',' 10 月 14 日初诊的同一份留样')}];
     if(row.id==='door-question'){
      const question=EncounterScript.find(e=>e.id==='door-question');
      const eyes=EncounterScript.find(e=>e.id==='door-eyes');

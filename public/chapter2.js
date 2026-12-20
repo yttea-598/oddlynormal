@@ -515,7 +515,7 @@ window.Chapter2=(()=>{
  function report(){
   if(state.step==='medical')SceneTask.hide();
   const sections=[{title:'患者自述',text:'我上次想穿过墙去拿我的杯子，结果撞了一脑袋包。',quote:true}];
-  if(state.dose)sections.push({title:'给药记录 · 和谐指数 '+state.dose.harmony,text:state.dose.medicine==='stabilizer'?'稳定 3 mL ＋ 适应 2 mL。能力波动预计减少，能力强度保留。':'抑制 3 mL ＋ 适应 2 mL。穿墙能力强度预计降低。'});
+  if(state.dose)sections.push({title:'给药记录 · 和谐指数 '+state.dose.harmony,text:(state.dose.medicine==='stabilizer'?'稳定':'抑制')+' 3 mL ＋ 适应 2 mL。'+TreatmentRatings.chart(state.dose)});
   const page=PatientReport.visit({name:'Nox',species:'幽灵',portrait:nox,time:VisitRecords.dates[2],symptoms,sections});
   if(!state.recorded){state.recorded=true;save();PatientReport.typeSymptoms(page.querySelector('.symptoms-line'))}
   return page;
@@ -650,7 +650,7 @@ window.Chapter2=(()=>{
   if(resume)DialogueJournal.restore({...state,flags:GameState.flags,historyVersion:2});
   Object.assign(GameState.flags,{registerCollected:true,registerRead:true,guideCollected:true,basicRead:true,oldGuideCollected:true,cabinetUnlocked:true,reportFiled:true,labRecipes:!!state.recipes});
   GameState.setStage('chapter2');
-  if(state.dose){state.dose=sealDose(state.dose);GameState.treatmentRecords.Nox=[state.dose]}
+  if(state.dose){state.dose=sealDose(TreatmentRatings.restore(state.dose));GameState.treatmentRecords.Nox=[state.dose]}
   GameState.restoring=true;
   try{if(state.recordDone)recordItem();if(state.recipes)recipeItem()}finally{GameState.restoring=false}
   document.querySelector('main').inert=false;booting=false;
@@ -660,7 +660,7 @@ window.Chapter2=(()=>{
  }
  function give(dose){
   const base=dose.medicine==='stabilizer'?1:dose.medicine==='suppressant'?2:0;
-  if(state.dose||state.step!=='dose'||dose.round!==2||dose.patient!=='Nox'||!base||dose.harmony!==(base===1?64:94)||!(dose.sealed??dose.cooled)||
+  if(state.dose||state.step!=='dose'||dose.round!==2||dose.patient!=='Nox'||!base||dose.harmony!==TreatmentRatings.score(2,dose.medicine)||!(dose.sealed??dose.cooled)||
      !['完成','跳'].includes(dose.heat)||dose.formula.length!==2||!dose.formula.some(t=>t.id===base&&t.ml===3)||!dose.formula.some(t=>t.id===8&&t.ml===2))return;
   state.dose=sealDose(dose);GameState.treatmentRecords.Nox=[state.dose];
   action('将调配好的药剂交给了 Nox。','dose-second');transition('treated');

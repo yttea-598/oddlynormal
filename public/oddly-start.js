@@ -234,6 +234,7 @@ window.EnglishText = {
   "打开了附件《现行调适指南》。": "Opened the Current Adjustment Guide.",
   "查看了永久调适方案通知。": "Read the Permanent Adjustment notice.",
   "查阅了": "Read",
+  "查阅了 Vitra 的初诊病历。": "Read Vitra’s first visit record.",
   "的复诊病历。": "follow-up record.",
   "查阅了 Nox 的治疗报告。": "Read Nox's report.",
   "查看并记录了 Nox 的症状。": "Logged Nox's symptoms.",
@@ -337,8 +338,27 @@ window.EnglishText = {
   "选择留样查看配方。": "Select a sample to see the recipe.",
   "选择已留存的治疗样本。": "Select a stored sample.",
   "暂无可检测样本": "No samples available",
+  "石化能力仍有明显波动，未达到统一调适标准。": "Petrification still fluctuates markedly. Uniform standard not met.",
+  "预计石化反应仍不稳定，难以达到调适目标。": "Petrification is expected to remain unstable. Adjustment target unlikely to be met.",
+  "能力波动仍较频繁，未达到统一调适标准。": "Power fluctuations remain frequent. Uniform standard not met.",
+  "穿墙能力的强度未见下降，控制效果不佳。": "Phasing remains at full strength and is poorly controlled.",
+  "穿墙反应仍不稳定，未达到调适目标。": "Phasing remains unstable. Adjustment target not met.",
+  "能力反应仍存在明显波动，调适效果有限，未达到统一调适标准。": "Marked fluctuations persist. Limited adjustment. Uniform standard not met.",
+  "能力波动仍较明显，治疗效果不佳，未达到预期调适目标。": "Marked fluctuations persist. Poor treatment response. Adjustment target not met.",
+  "能力反应未得到有效控制，调适效果未达标准。": "Power remains poorly controlled. Adjustment standard not met.",
+  "能力反应仍不稳定，治疗效果低于预期，未达到统一调适标准。": "Power remains unstable. Below expectations. Uniform standard not met.",
+  "穿墙能力仍有失控风险，治疗效果低于预期。": "Risk of uncontrolled phasing persists. Treatment fell short of expectations.",
+  "穿墙能力未能保持稳定，调适效果不佳。": "Phasing remains unstable. Poor response to adjustment.",
+  "仍检出异常能力反应，治疗效果有限，未达到统一调适标准。": "Abnormal power activity persists. Limited benefit. Uniform standard not met.",
+  "仍存在非自主石化的风险，调适效果有限。": "Risk of involuntary petrification persists. Limited response to adjustment.",
+  "石化反应未得到有效控制，未达到调适目标。": "Petrification remains poorly controlled. Adjustment target not met.",
+  "仍检出明显的能力波动，未达到统一调适标准。": "Marked power fluctuations still detected. Uniform standard not met.",
+  "穿墙能力仍不稳定，控制效果未达预期。": "Phasing remains unstable. Control falls short of expectations.",
+  "穿墙反应仍有明显波动，调适效果有限。": "Phasing still fluctuates markedly. Limited response to adjustment.",
+  "仍检出明显的石化反应，未达到统一调适标准。": "Strong petrification response still detected. Uniform standard not met.",
+  "仍检出明显的穿墙反应，未达到统一调适标准。": "Strong phasing response still detected. Uniform standard not met.",
   "仍检出能力反应，未达到统一调适标准。": "Power detected. Uniform standard not met.",
-  "能力反应降低，持续抑制可能削弱原有能力。": "Power reduced. Continued suppression may weaken it further.",
+  "能力强度进一步降低，控制效果良好，社会适应性显著提升。": "Power levels have decreased further. Control is effective, and social adjustment has improved significantly.",
   "检测了": "Tested",
   "的留样，和谐指数为": "sample. Harmony Index",
   "· 检测结果": "· Results",
@@ -929,7 +949,7 @@ window.EnglishText = {
   "关闭设备": "Power off",
   "稳定治疗": "Stabilization",
   "抑制治疗": "Suppression",
-  "永久调适治疗": "Permanent Adjustment Therapy",
+  "抑制剂治疗": "Suppressant Therapy",
   "普通抑制治疗": "Standard suppression",
   "永久调适完成，特殊能力预计将被彻底消除。": "Permanent Adjustment complete. Powers expected to disappear.",
   "特殊能力进一步减弱。": "Powers weakened further.",
@@ -1149,7 +1169,6 @@ window.EnglishText = {
   "身体疼痛、特殊能力大幅减弱。未见自主控制改善。": "Pain and a marked loss of power. No improvement in voluntary control.",
   "新药剂分析仪": "New Analyzer",
   "评价": "Assessment",
-  "特殊能力反应已达到现行调适标准。": "Power activity now meets current adjustment standards.",
   "工作人员档案": "Staff Record",
   "工作人员编号：STIN20213303": "Employee ID: STIN20213303",
   "原身份：Patient #000": "Former identity: Patient #000",
@@ -1309,7 +1328,7 @@ window.EnglishText = {
   "初诊病历给抑制剂的评价很高，但她这次说身体不舒服。报告只写了能力强度降低，没有说明视力和身体机能的代价。": "The first report rated the Suppressant highly, but now she feels unwell. It mentions weaker powers, yet says nothing about the cost to her eyesight or health.",
   "初诊病历里稳定剂的分数不高，可她已经能控制一部分能力。报告为什么只评价能力变化，却不记录身体有没有好转？": "The Stabilizer scored poorly on her first visit, yet she’s gained some control. Why does the report only track changes in power and say nothing about her health?",
   "现行的和谐指数，会不会更看重能力对外界的影响，而不是患者本人的健康？只看分数，恐怕还不能决定下一次该怎么用药。": "Does the Harmony Index give more weight to how powers affect others than to the patient’s health? I can’t choose the next prescription on scores alone.",
-  "旧研究记录提过身体机能检测。我把这次复诊的同一份留样交给旧分析仪，然后再对比看看两边的报告。": "The old research logs mentioned testing bodily functions. I’ll run the same sample through the old analyzer and compare the two reports.",
+  "旧研究记录提过身体机能检测。我把 10 月 14 日初诊的同一份留样交给旧分析仪，然后再对比看看两边的报告。": "The old research logs mentioned testing bodily functions. I’ll run the sample from the first visit on October 14 through the old analyzer and compare the two reports.",
   "点击左上角地图，前往隐藏研究室检测同一份样本。": "Use the map at the top left to visit the secret lab and test the same sample.",
   "检测": "Analyze",
   "点击旧分析仪，检测「": "Select the old analyzer and test “",
@@ -2137,7 +2156,7 @@ window.GameState = {
   const medicine=MedicineChoices.find(item=>item.id===dose.medicine);
   if(!medicine)return false;
   const formula=Object.freeze(dose.formula.map(tube=>Object.freeze({...tube})));
-  this.sample=Object.freeze({...dose,formula});
+  this.sample=Object.freeze({...TreatmentRatings.restore(dose),formula});
   this.selectedMedicine=medicine;
   this.treatmentRecords.Vitra=[Object.freeze({round:1,medicine:medicine.id,harmony:medicine.harmony})];
   return true;
@@ -2146,6 +2165,50 @@ window.GameState = {
  setStage(stage){if(!this.stages.includes(stage))throw Error('未知剧情阶段');this.stage=stage;window.dispatchEvent(new CustomEvent('chapter:stage',{detail:stage}));window.dispatchEvent(new Event('statechange'))},
  addItem(item){if(!this.inventory.some(x=>x.id===item.id)){this.inventory.push(item);UI.renderInventory();window.dispatchEvent(new Event('statechange'));window.dispatchEvent(new CustomEvent('inventory:added',{detail:item}))}},
  removeItem(id){this.inventory=this.inventory.filter(x=>x.id!==id);UI.renderInventory();window.dispatchEvent(new Event('statechange'))}
+};
+;
+/* treatment-ratings.js */
+// 和谐指数只反映现行标准。旧仪器单独评估初诊留样的身体反应，结局仍由实际用药决定。
+window.TreatmentRatings={
+ // 各轮依次为稳定、普通抑制、永久调适。末两轮的两种抑制配方不可混用。
+ scores:{1:[50,92],2:[55,94],3:[46,96],4:[58,96],5:[60,97],6:[62,98],7:[54,98,100],8:[56,99,100]},
+ score(round,scheme){
+  return this.scores[round]?.[{stabilizer:0,suppressant:1,permanent:2}[scheme]];
+ },
+ // 仅转换旧版本写入的稳定剂分数。保留玩家的药底、剂量和剧情进度。
+ restore(dose){
+  const legacy=[null,57,64,66,68,70,72,74,76];
+  if(dose?.medicine!=='stabilizer'||!this.scores[dose.round]||legacy[dose.round]!==dose.harmony)return dose;
+  return {...dose,harmony:this.score(dose.round,dose.medicine)};
+ },
+ suppressant:'能力强度进一步降低，控制效果良好，社会适应性显著提升。',
+ stable:{
+  1:{analysis:'石化能力仍有明显波动，未达到统一调适标准。',chart:'预计石化反应仍不稳定，难以达到调适目标。'},
+  2:{analysis:'能力波动仍较频繁，未达到统一调适标准。',chart:'穿墙能力的强度未见下降，控制效果不佳。',history:'穿墙反应仍不稳定，未达到调适目标。'},
+  3:{analysis:'能力反应仍存在明显波动，调适效果有限，未达到统一调适标准。',chart:'能力波动仍较明显，治疗效果不佳，未达到预期调适目标。',history:'能力反应未得到有效控制，调适效果未达标准。'},
+  4:{analysis:'能力反应仍不稳定，治疗效果低于预期，未达到统一调适标准。',chart:'穿墙能力仍有失控风险，治疗效果低于预期。',history:'穿墙能力未能保持稳定，调适效果不佳。'},
+  5:{analysis:'仍检出异常能力反应，治疗效果有限，未达到统一调适标准。',chart:'仍存在非自主石化的风险，调适效果有限。',history:'石化反应未得到有效控制，未达到调适目标。'},
+  6:{analysis:'仍检出明显的能力波动，未达到统一调适标准。',chart:'穿墙能力仍不稳定，控制效果未达预期。',history:'穿墙反应仍有明显波动，调适效果有限。'},
+  7:{analysis:'仍检出明显的石化反应，未达到统一调适标准。'},
+  8:{analysis:'仍检出明显的穿墙反应，未达到统一调适标准。'}
+ },
+ analysis(dose){
+  if(dose.medicine==='suppressant'||dose.formula?.some(t=>t.id===2))return this.suppressant;
+  return this.stable[dose.round].analysis;
+ },
+ chart(dose,history=false){
+  if(dose.medicine==='suppressant'){
+   if(dose.round>=7&&FinalTreatment.classify(dose.round,dose.formula)==='permanent')
+    return '永久调适完成，特殊能力预计将被彻底消除。';
+   return this.suppressant;
+  }
+  const row=this.stable[dose.round];
+  return (history&&row.history)||row.chart||row.analysis;
+ },
+ firstRetest:{
+  stabilizer:{score:88,verdict:'能力控制改善，未见新增机能损伤风险。'},
+  suppressant:{score:48,verdict:'能力减弱，但自主控制未改善；存在进一步视力衰退风险。'}
+ }
 };
 ;
 /* followup-data.js */
@@ -2167,7 +2230,7 @@ window.FollowupScript = {
    {speaker:'player',text:'不要忘记下次的复诊时间。'}
   ]
  },
- plans:{stabilizer:'预计改善能力控制，保留能力。',suppressant:'预计降低能力强度。'}
+ plans:{stabilizer:TreatmentRatings.stable[1].chart,suppressant:'预计降低能力强度。'}
 };
 ;
 /* patient-report.js */
@@ -2221,12 +2284,16 @@ window.PatientReport=(()=>{
  function create(){
   const medicine=GameState.selectedMedicine;
   if(!medicine||!FollowupScript.plans[medicine.id])throw Error('病历需要本次接诊的药剂选择');
-  const page=visit({name:'Vitra',species:'美杜莎',portrait:'seaside/vitra-spec-neutral.png',symptoms:'非自主石化；事故后精神紧张。',sections:[
-   {title:'主诉',text:'工作中难以控制石化能力，曾意外石化同事。'},
-   {title:'处方',text:GameState.sample.formula.map(x=>MedicineRegisterData.rows[x.id-1].name+' '+x.ml+' mL').join(' ＋ ')},
-   {title:'治疗方案',text:FollowupScript.plans[medicine.id]},
-   {title:'官方和谐指数',text:String(GameState.sample.harmony)+' / 100'}
-  ]});page.classList.add('treatment-note');return page;
+  const review=window.Chapter3?.step==='reviewNew';
+  const complaint={title:'主诉',text:'工作中难以控制石化能力，曾意外石化同事。'};
+  const formula={title:'处方',text:GameState.sample.formula.map(x=>MedicineRegisterData.rows[x.id-1].name+' '+x.ml+' mL').join(' ＋ ')};
+  const plan={title:'治疗方案',text:FollowupScript.plans[medicine.id]};
+  const rating={title:'官方和谐指数',text:GameState.sample.harmony+' / 100'+(review?'。'+AnalyzerScene.evaluation(GameState.sample):'')};
+  const page=visit({name:'Vitra',species:'美杜莎',portrait:'seaside/vitra-spec-neutral.png',symptoms:'非自主石化；事故后精神紧张。',
+   sections:review?[formula,rating,complaint,plan]:[complaint,formula,plan,rating]});
+  page.classList.add('treatment-note');
+  if(review)page.classList.add('first-assay-review');
+  return page;
  }
  function item(){return {id,name:'Vitra 的诊疗记录',icon:'seaside/report.png',inspect:()=>InventoryUI.readReport()}}
  return {id,visit,intake,create,item,typeSymptoms,patientFigure};
@@ -3980,8 +4047,8 @@ window.EncounterScript = [
  {id:'confirm-symptoms',speaker:'player',text:'我先确认一下你的情况。'}
 ];
 window.MedicineChoices = [
- {id:'stabilizer',name:'稳定药',image:'seaside/green.png',effect:'预计改善能力控制，保留能力。',harmony:57},
- {id:'suppressant',name:'抑制药',image:'seaside/blue.png',effect:'预计降低能力强度。',harmony:92}
+ {id:'stabilizer',name:'稳定药',image:'seaside/green.png',effect:TreatmentRatings.stable[1].chart,harmony:TreatmentRatings.scores[1][0]},
+ {id:'suppressant',name:'抑制药',image:'seaside/blue.png',effect:'预计降低能力强度。',harmony:TreatmentRatings.scores[1][1]}
 ];
 ;
 /* name-entry.js */
@@ -4374,8 +4441,7 @@ window.AnalyzerScene = (()=>{
  }
  function evaluation(sample){
   // 现行分析只给出官方评价，旧仪器的身体反应数据仍由剧情解锁。
-  if(sample.round>=7)return FinalTreatment.evaluation(sample);
-  return sample.medicine==='stabilizer'?'仍检出能力反应，未达到统一调适标准。':'能力反应降低，持续抑制可能削弱原有能力。';
+  return TreatmentRatings.analysis(sample);
  }
  function instrument(samples){
   const panel=document.createElement('article');
@@ -4431,6 +4497,7 @@ window.AnalyzerScene = (()=>{
  return {
   hasSamples(){return !!window.VisitRecords?.samples().length||!!window.Chapter3?.hasZeroSample},
   open(fromBag=false){return (fromBag?collection:instrument)(VisitRecords.samples())},
+  evaluation,suppressantEvaluation:TreatmentRatings.suppressant,
   preloadOnIntent,close(){}
  };
 })();
@@ -4462,8 +4529,8 @@ window.Chapter1 = (() => {
  function saved(){
   try{const s=JSON.parse(StoryStorage.getItem(saveKey));if(s?.version!==1||!safeStages.includes(s.stage)||!s.flags)return null;
    const treated=['treatment','report','print','archive','old_guide','scene8_complete'].includes(s.stage);
-   if(treated){const v=s.sample,base=v?.medicine==='stabilizer'?1:v?.medicine==='suppressant'?2:0;
-    if(!base||v.round!==1||v.patient!=='Vitra'||v.harmony!==(base===1?57:92)||!(v.sealed??v.cooled)||!['完成','跳'].includes(v.heat)||v.formula?.length!==2||!v.formula.some(t=>t.id===base&&t.ml===3)||!v.formula.some(t=>t.id===3&&t.ml===2))return null;
+   if(treated){const v=s.sample=TreatmentRatings.restore(s.sample),base=v?.medicine==='stabilizer'?1:v?.medicine==='suppressant'?2:0;
+    if(!base||v.round!==1||v.patient!=='Vitra'||v.harmony!==TreatmentRatings.score(1,v.medicine)||!(v.sealed??v.cooled)||!['完成','跳'].includes(v.heat)||v.formula?.length!==2||!v.formula.some(t=>t.id===base&&t.ml===3)||!v.formula.some(t=>t.id===3&&t.ml===2))return null;
    }else if(s.sample)return null;
    return s}catch{}return null;
  }
@@ -5327,10 +5394,7 @@ window.ThirdChapterConfig={
    6,
    8
   ],
-  "harmony": [
-   70,
-   97
-  ],
+  "harmony": TreatmentRatings.scores[5],
   "heat": {
    "width": 14,
    "need": 10.4,
@@ -5345,10 +5409,7 @@ window.ThirdChapterConfig={
    5,
    8
   ],
-  "harmony": [
-   72,
-   98
-  ],
+  "harmony": TreatmentRatings.scores[6],
   "heat": {
    "width": 12,
    "need": 11.2,
@@ -5362,10 +5423,7 @@ window.ThirdChapterConfig={
    4,
    6
   ],
-  "harmony": [
-   66,
-   96
-  ],
+  "harmony": TreatmentRatings.scores[3],
   "heat": {
    "width": 18,
    "need": 8.8,
@@ -5379,10 +5437,7 @@ window.ThirdChapterConfig={
    5,
    7
   ],
-  "harmony": [
-   68,
-   96
-  ],
+  "harmony": TreatmentRatings.scores[4],
   "heat": {
    "width": 16,
    "need": 9.6,
@@ -6190,7 +6245,7 @@ window.Dispensary = (() => {
   });
   const overlap=ids=>ids.filter(id=>tubes[id]?.ml).length;
   // Guide labels only. Keep the selected route, ingredients and ending classification separate.
-  const guideName=scheme=>scheme==='suppressant'?(round>=7?'永久调适治疗':'抑制治疗'):FinalTreatment.names[scheme];
+  const guideName=scheme=>scheme==='suppressant'?(round>=7?'抑制剂治疗':'抑制治疗'):FinalTreatment.names[scheme];
   const recipes=schemes.map(scheme=>{
    const ids=options.filter(set=>FinalTreatment.direction(set)===scheme).sort((a,b)=>overlap(b)-overlap(a))[0];
    const permanent=scheme==='permanent',sheet=document.createElement('article');
@@ -6425,7 +6480,7 @@ window.Dispensary = (() => {
  function take(){
   if(phase!=='output'||alreadyGiven())return;
   const med=MedicineChoices[tubes[1]?0:1];
-  pending={round,patient:round%2===0?'Nox':'Vitra',medicine:med.id,harmony:round>=3?ThirdChapterConfig[round].harmony[tubes[1]?0:1]:round===2?(tubes[1]?64:94):med.harmony,formula:Object.entries(tubes).map(([id,t])=>({id:Number(id),ml:t.ml})),heat:heatResult,sealed:true,filtered:round>=5};
+  pending={round,patient:round%2===0?'Nox':'Vitra',medicine:med.id,harmony:TreatmentRatings.score(round,med.id),formula:Object.entries(tubes).map(([id,t])=>({id:Number(id),ml:t.ml})),heat:heatResult,sealed:true,filtered:round>=5};
   if(round>=7){pending.scheme=FinalTreatment.classify(round,pending.formula);pending.harmony=FinalTreatment.score(round,pending.scheme);room.querySelector('p').textContent=pending.patient+' · '+finalDoseText(pending)}
   DialogueJournal.action('取出了调配好的成品。');packDose();
   phase='taken';back.hidden=true;body.querySelector('[data-act=take]').disabled=true;close(true);
@@ -6464,13 +6519,13 @@ window.Dispensary = (() => {
  function configureRound(number,patient,draft){
   clearDraft();room.hidden=true;shelf.hidden=true;round=number;caseOverride=patient;board=BrewBoards[round];
   room.querySelector('p').textContent=patient.name+' 正等着你的决定。';
-  if(draft?.phase==='taken'&&draft.pending&&!alreadyGiven()){pending=draft.pending;if(round>=7)room.querySelector('p').textContent=pending.patient+' · '+finalDoseText(pending);phase='taken';packDose();room.hidden=false;Chapter3.awaitDose()}
+  if(draft?.phase==='taken'&&draft.pending&&!alreadyGiven()){pending=TreatmentRatings.restore(draft.pending);if(round>=7)room.querySelector('p').textContent=pending.patient+' · '+finalDoseText(pending);phase='taken';packDose();room.hidden=false;Chapter3.awaitDose()}
  }
  function secondRound(draft){
   clearDraft();caseOverride=null;round=2;board=SecondPipeBoard;room.querySelector('p').textContent='Nox 正等着你的决定。';
   if(draft?.phase==='stock'){open();return}
   if(draft?.phase!=='taken'||!draft.pending)return;
-  phase='taken';pending=draft.pending;
+  phase='taken';pending=TreatmentRatings.restore(draft.pending);
   packDose();
   Chapter2.awaitDose();room.hidden=false;
  }
@@ -7055,6 +7110,8 @@ window.DialogueJournal = (() => {
   const initial=Array.isArray(save.journal)?save.journal:legacy(save);
   const rows=initial.filter(r=>r&&typeof r.id==='string'&&typeof r.speaker==='string'&&typeof r.text==='string')
    .flatMap(row=>{
+    if(row.id==='ch3-3-missingBody-2'&&row.text.includes('这次复诊的同一份留样'))
+     return [{...row,text:row.text.replace('这次复诊的同一份留样',' 10 月 14 日初诊的同一份留样')}];
     if(row.id==='door-question'){
      const question=EncounterScript.find(e=>e.id==='door-question');
      const eyes=EncounterScript.find(e=>e.id==='door-eyes');
@@ -7673,7 +7730,7 @@ window.Chapter2=(()=>{
  function report(){
   if(state.step==='medical')SceneTask.hide();
   const sections=[{title:'患者自述',text:'我上次想穿过墙去拿我的杯子，结果撞了一脑袋包。',quote:true}];
-  if(state.dose)sections.push({title:'给药记录 · 和谐指数 '+state.dose.harmony,text:state.dose.medicine==='stabilizer'?'稳定 3 mL ＋ 适应 2 mL。能力波动预计减少，能力强度保留。':'抑制 3 mL ＋ 适应 2 mL。穿墙能力强度预计降低。'});
+  if(state.dose)sections.push({title:'给药记录 · 和谐指数 '+state.dose.harmony,text:(state.dose.medicine==='stabilizer'?'稳定':'抑制')+' 3 mL ＋ 适应 2 mL。'+TreatmentRatings.chart(state.dose)});
   const page=PatientReport.visit({name:'Nox',species:'幽灵',portrait:nox,time:VisitRecords.dates[2],symptoms,sections});
   if(!state.recorded){state.recorded=true;save();PatientReport.typeSymptoms(page.querySelector('.symptoms-line'))}
   return page;
@@ -7808,7 +7865,7 @@ window.Chapter2=(()=>{
   if(resume)DialogueJournal.restore({...state,flags:GameState.flags,historyVersion:2});
   Object.assign(GameState.flags,{registerCollected:true,registerRead:true,guideCollected:true,basicRead:true,oldGuideCollected:true,cabinetUnlocked:true,reportFiled:true,labRecipes:!!state.recipes});
   GameState.setStage('chapter2');
-  if(state.dose){state.dose=sealDose(state.dose);GameState.treatmentRecords.Nox=[state.dose]}
+  if(state.dose){state.dose=sealDose(TreatmentRatings.restore(state.dose));GameState.treatmentRecords.Nox=[state.dose]}
   GameState.restoring=true;
   try{if(state.recordDone)recordItem();if(state.recipes)recipeItem()}finally{GameState.restoring=false}
   document.querySelector('main').inert=false;booting=false;
@@ -7818,7 +7875,7 @@ window.Chapter2=(()=>{
  }
  function give(dose){
   const base=dose.medicine==='stabilizer'?1:dose.medicine==='suppressant'?2:0;
-  if(state.dose||state.step!=='dose'||dose.round!==2||dose.patient!=='Nox'||!base||dose.harmony!==(base===1?64:94)||!(dose.sealed??dose.cooled)||
+  if(state.dose||state.step!=='dose'||dose.round!==2||dose.patient!=='Nox'||!base||dose.harmony!==TreatmentRatings.score(2,dose.medicine)||!(dose.sealed??dose.cooled)||
      !['完成','跳'].includes(dose.heat)||dose.formula.length!==2||!dose.formula.some(t=>t.id===base&&t.ml===3)||!dose.formula.some(t=>t.id===8&&t.ml===2))return;
   state.dose=sealDose(dose);GameState.treatmentRecords.Nox=[state.dose];
   action('将调配好的药剂交给了 Nox。','dose-second');transition('treated');
@@ -8156,10 +8213,7 @@ Object.assign(ThirdChapterConfig,{
    8,
    9
   ],
-  "harmony": [
-   74,
-   100
-  ],
+  "harmony": TreatmentRatings.scores[7],
   "heat": {
    "width": 10,
    "need": 12.0,
@@ -8175,10 +8229,7 @@ Object.assign(ThirdChapterConfig,{
    8,
    9
   ],
-  "harmony": [
-   76,
-   100
-  ],
+  "harmony": TreatmentRatings.scores[8],
   "heat": {
    "width": 8,
    "need": 12.8,
@@ -8206,16 +8257,8 @@ window.FinalTreatment={
   if(!this.sets[round]?.some(set=>set.every((id,i)=>id===ids[i])))return null;
   return this.direction(ids);
  },
- score(round,scheme){
-  if(scheme==='permanent')return 100;
-  return scheme==='suppressant'?(round===7?98:99):(round===7?74:76);
- },
- evaluation(dose){
-  const scheme=this.classify(dose.round,dose.formula);
-  if(scheme==='permanent')return '永久调适完成，特殊能力预计将被彻底消除。';
-  if(scheme==='suppressant')return dose.round===7?'特殊能力进一步减弱。':'穿墙能力进一步减弱。';
-  return dose.round===7?'能力控制有所改善，保留原有特殊能力。':'能力波动预计减少，保留原有穿墙能力。';
- },
+ score(round,scheme){return TreatmentRatings.score(round,scheme)},
+ evaluation(dose){return TreatmentRatings.chart(dose)},
  stableCount(records,round){return records.filter(r=>r.round%2===round%2&&r.round<=round&&r.medicine==='stabilizer').length},
  endings(records){
   if(records.length!==8||new Set(records.map(r=>r.round)).size!==8||records.some(r=>!Number.isInteger(r.round)||r.round<1||r.round>8))return null;
@@ -8777,7 +8820,7 @@ window.Chapter4=(()=>{
   later:['Patient #000',
    row('治疗目标变更','<p><del>帮助患者控制能力，改善身体状况。</del></p><p>降低能力反应，继而永久消除怪物能力。</p>')+
    row('后续实验','<p>'+treatment239+'：抑制怪物能力 → 消除怪物能力。原能力反应未检出。</p><p>额外外貌转换治疗。</p><p>额外记忆消除治疗。</p><p>最新记录：000 号经后续额外治疗，最终以人类身份重新登记。</p>')],
-  modern:['新药剂分析仪',analysisReport('官方和谐指数',100,'评价','特殊能力反应已达到现行调适标准。')],
+  modern:['新药剂分析仪',analysisReport('官方和谐指数',100,'评价',AnalyzerScene.suppressantEvaluation)],
   old:['旧药剂分析仪',analysisReport('和谐指数',55,'身体反应','身体疼痛、特殊能力大幅减弱。未见自主控制改善。')],
   experiment:['Project Zero · 实验报告',note('零号实验完成后，治疗程序暂封存。')+
    row('研究目标','<p><del>帮助怪物安全控制自身能力。</del></p><p>永久消除怪物能力，实施后续人类化改造。</p>')+
@@ -9670,17 +9713,21 @@ window.Chapter3=(()=>{
   delete state.journal;delete state.draft;
   // 旧存档可能停在仅有一项的配方目录。
   if(state.step==='document')state.step='recipes';
-  if(['oldSelect','oldTesting'].includes(state.step)&&sampleTested()&&record(3))state.step='oldResult';
-  if(state.step==='oldResult')state.oldTested=true;
   if(state.step==='complete'){state.step='c4-title';state.chapter4=true;state.dialogueMoved=true}
-  state.records=state.records.map(r=>Object.freeze({...r,formula:Object.freeze((r.formula||[]).map(x=>Object.freeze({...x})))}));
+  state.records=state.records.map(r=>Object.freeze({...TreatmentRatings.restore(r),formula:Object.freeze((r.formula||[]).map(x=>Object.freeze({...x})))}));
   if(!inHistoryReplay&&checkpoint){
    // An interrupted terminal choice must not skip straight to the archive.
    if(state.step==='c4-welcome'||state.step==='c4-scan')state.step='c4-permission';
    if(state.step==='c4-permission'){state.cameraDenied=false;state.cameraAllowed=false}
   }
-  if(origin?.dose&&!record(2))state.records.push(origin.dose);
-  if(checkpoint?.first&&!GameState.sample)GameState.recordFirstDose(checkpoint.first);
+  if(origin?.dose&&!record(2))state.records.push(TreatmentRatings.restore(origin.dose));
+  if(!GameState.sample){
+   // A few early checkpoints kept the first dose inside the records array.
+   const first=checkpoint?.first||record(1)||Chapter1.saved()?.sample;
+   if(first)GameState.recordFirstDose(first);
+  }
+  if(['oldSelect','oldTesting'].includes(state.step)&&sampleTested()&&GameState.sample)state.step='oldResult';
+  if(state.step==='oldResult')state.oldTested=true;
   // 第三章从完成前两章的节点载入。旧存档可能缺少柜门和登记表的标记。
   Object.assign(GameState.flags,checkpoint?.flags,{
    introComplete:true,basicRead:true,registerRead:true,guideCollected:true,registerCollected:true,
@@ -9774,7 +9821,7 @@ window.Chapter3=(()=>{
   if(['observe','medical'].includes(state.step))SceneTask.hide();
   const visit=current(),dose=record(state.round),prior=allSamples().filter(x=>x.patient===visit.name&&x.round<state.round),sections=[];
   if(prior.length)sections.push({title:'既往诊疗记录',text:prior.map(x=>VisitRecords.dates[x.round]+' · '+(x.medicine==='stabilizer'?'稳定':'抑制')+' · 和谐指数 '+x.harmony).join('\n')});
-  if(dose){sections.push({title:'处方',text:dose.formula.map(t=>MedicineRegisterData.rows[t.id-1].name+' '+t.ml+' mL').join(' ＋ ')},{title:'官方和谐指数',text:'和谐指数 '+dose.harmony+' / 100。'+(dose.round>=7?FinalTreatment.evaluation(dose):dose.medicine==='stabilizer'?'能力波动预计改善。':'能力强度预计进一步降低。')})}
+  if(dose){sections.push({title:'处方',text:dose.formula.map(t=>MedicineRegisterData.rows[t.id-1].name+' '+t.ml+' mL').join(' ＋ ')},{title:'官方和谐指数',text:'和谐指数 '+dose.harmony+' / 100。'+TreatmentRatings.chart(dose)})}
   const p=PatientReport.visit({name:visit.name,species:visit.kind,portrait:visit.portrait,time:VisitRecords.dates[state.round],timeLabel:'日期',symptoms:visit.symptoms.join('；')+'。',sections});
   if(!state.intakes.includes(state.round)){state.intakes.push(state.round);PatientReport.typeSymptoms(p.querySelector('.symptoms-line'));save()}
   return p;
@@ -9785,7 +9832,15 @@ window.Chapter3=(()=>{
  }
  // 检测、保存报告和收录配方各自独立。旧档可能只有后两项的标记。
  function sampleTested(){return state.oldTested||state.oldRead||state.extended}
- function oldReport(){const stable=record(3)?.medicine==='stabilizer';const p=paper('<header><h1>药剂检测报告</h1><p>旧分析仪 · '+VisitRecords.sampleLabel(3)+'</p></header><section><h2>和谐指数 '+(stable?88:48)+'</h2><p>'+(stable?'能力控制改善，未见新增机能损伤风险。':'能力减弱，但自主控制未改善；存在进一步视力衰退风险。')+'</p></section><section><h2>配方成分</h2><p>'+record(3).formula.map(t=>MedicineRegisterData.rows[t.id-1].name+' '+t.ml+' mL').join(' ＋ ')+'</p></section>');p.className='c4-document assay-result';return p}
+ const firstSampleLabel=()=>VisitRecords.sampleLabel(GameState.sample.round,GameState.sample.patient);
+ function oldReport(){
+  const sample=GameState.sample,{score,verdict}=TreatmentRatings.firstRetest[sample.medicine];
+  const formula=sample.formula.map(t=>MedicineRegisterData.rows[t.id-1].name+' '+t.ml+' mL').join(' ＋ ');
+  const p=paper('<header><h1>药剂检测报告</h1><p>旧分析仪 · '+firstSampleLabel()+'</p></header>'+
+   '<section><h2>和谐指数 '+score+'</h2><p>'+verdict+'</p></section>'+
+   '<section><h2>配方成分</h2><p>'+formula+'</p></section>');
+  p.className='c4-document assay-result';return p;
+ }
  function recipePage(){return paper('<header><h1>辅助原料配方</h1></header><section class="new-recipe">'+bottleImg(7)+'<h2>♡ 治愈</h2><strong>2 mL</strong></section><section class="new-recipe">'+bottleImg(9)+'<h2>❄ 冷却</h2><strong>1 mL</strong></section><section><h2>四原料制药</h2><p>融合 → 过滤 → 加热 → 装瓶 → 封装</p><p>四种及以上原料，融合后须经过滤网，再进行加热、装瓶和封装。</p></section>')}
  function compare(){const wrap=document.createElement('div');wrap.className='guide-comparison';const newGuide=paper('<h1>现行调适指南</h1>'+WorkGuide.html);newGuide.innerHTML=newGuide.innerHTML.replace('减少特殊能力对社会环境的影响','<mark>减少特殊能力对社会环境的影响</mark>');const old=paper('<h1>治疗指南</h1><h2>治疗目的</h2><p class=guide-purpose><strong><mark>帮助患者安全控制能力，改善身体状况</mark>，减少能力失控。</strong></p><h2>配方附页</h2><section class="new-recipe">'+bottleImg(8)+'<h3>适应</h3><strong>2 mL</strong></section><p><span class="rx-code">'+RegisterScene.symbolMarkup(MedicineRegisterData.rows[7])+'8 号</span> · 辅助原料</p><p>配制方法　加热 → 装瓶 → 封装</p>');newGuide.querySelector('.guide-intro').classList.add('guide-purpose');for(const [page,kind] of [[newGuide,'current'],[old,'original']]){
     const cover=document.createElement('div');cover.className='guide-binding '+kind;
@@ -9813,7 +9868,7 @@ window.Chapter3=(()=>{
  function analyzerHome(){
   deviceBack();
   root.append(OldAnalyzerUI.home({
-   sample:record(3)&&(()=>go(sampleTested()?'oldResult':'oldSelect')),
+   sample:GameState.sample&&(()=>go(sampleTested()?'oldResult':'oldSelect')),
    recipes:(state.comparison||state.extended)&&(()=>go('recipes')),
    archives:state.round>=6&&(()=>go('archives')),
    close:()=>go(state.permission?'floor':state.round>=6?'archiveLab':'oldLab')
@@ -9822,7 +9877,7 @@ window.Chapter3=(()=>{
  // 在预约和地图回访时，只读查看已取得的资料。不要调用 go()，它会清掉待接诊邮件并写入新剧情节点。
  function reviewAnalyzer(view='home'){
   if(!active||!(state.oldRead||state.extended))return false;
-  const sample=!!record(3),recipes=!!state.extended;
+  const sample=!!GameState.sample,recipes=!!state.extended;
   const back=()=>reviewAnalyzer();
   if(view==='sample'&&sample){
    InventoryUI.read('旧分析仪扩展报告',oldReport(),{type:'zero-document',afterClose:back});
@@ -9943,20 +9998,20 @@ window.Chapter3=(()=>{
    case 'missingBody':lines([
     ['player',GameState.sample?.medicine==='suppressant'?'初诊病历给抑制剂的评价很高，但她这次说身体不舒服。报告只写了能力强度降低，没有说明视力和身体机能的代价。':'初诊病历里稳定剂的分数不高，可她已经能控制一部分能力。报告为什么只评价能力变化，却不记录身体有没有好转？'],
     ['player','现行的和谐指数，会不会更看重能力对外界的影响，而不是患者本人的健康？只看分数，恐怕还不能决定下一次该怎么用药。'],
-    ['player','旧研究记录提过身体机能检测。我把这次复诊的同一份留样交给旧分析仪，然后再对比看看两边的报告。']],'toLab');break;
+    ['player','旧研究记录提过身体机能检测。我把 10 月 14 日初诊的同一份留样交给旧分析仪，然后再对比看看两边的报告。']],'toLab');break;
    case 'toLab':map('oldLab');idle(2000,()=>hint('点击左上角地图，前往隐藏研究室检测同一份样本。'));break;
    case 'oldLab':{
     ClinicMap.show({...mapOptions('lab'),travel:()=>go('oldLab'),back:()=>go('toLab')});
     const tested=sampleTested();
-    labPoint(tested?'查看旧药剂分析仪':'检测'+VisitRecords.sampleLabel(3),()=>go('oldHome'));
-    if(!tested)idle(1600,()=>hint('点击旧分析仪，检测「'+VisitRecords.sampleLabel(3)+'」。'));
+    labPoint(tested?'查看旧药剂分析仪':'检测'+firstSampleLabel(),()=>go('oldHome'));
+    if(!tested)idle(1600,()=>hint('点击旧分析仪，检测「'+firstSampleLabel()+'」。'));
     break;
    }
    case 'oldHome':case 'folder':analyzerHome();break;
-   case 'oldSelect':{const b=computerWindow('旧药剂分析仪');b.innerHTML='<div class=sample-chamber></div><div><h2>'+VisitRecords.sampleLabel(3)+'</h2><p>配方成分已载入</p></div>';b.firstChild.append(BrewFinish.doseIcon(record(3),'Vitra留样'));b.append(button('开始检测',()=>{go('oldTesting')}));break}
+   case 'oldSelect':{const b=computerWindow('旧药剂分析仪');b.innerHTML='<div class=sample-chamber></div><div><h2>'+firstSampleLabel()+'</h2><p>配方成分已载入</p></div>';b.firstChild.append(BrewFinish.doseIcon(GameState.sample,'Vitra留样'));b.append(button('开始检测',()=>{go('oldTesting')}));break}
    case 'oldTesting':{
-    const bottle=BrewFinish.doseIcon(record(3),'正在检测留样');
-    OldAnalyzerUI.readPaper(root,OldAnalyzerUI.analysisPanel('old',VisitRecords.sampleLabel(3),bottle));
+    const bottle=BrewFinish.doseIcon(GameState.sample,'正在检测留样');
+    OldAnalyzerUI.readPaper(root,OldAnalyzerUI.analysisPanel('old',firstSampleLabel(),bottle));
     ClinicAudio.analyzer();later(OldAnalyzerUI.scanDuration,()=>{state.oldTested=true;go('oldResult')});break;
    }
    case 'oldResult':{
@@ -10002,7 +10057,7 @@ window.Chapter3=(()=>{
    RoomExplore.lab(root);
   }
  }
- async function linesInline(rows,after,{keep=false}={}){const v=version;busy=true;for(const [speaker,text] of rows){await NarrativeDialogue.say({id:'ch3-'+state.step+'-note-'+rows.indexOf(rows.find(x=>x[1]===text)),speaker,text});if(v!==version)return}if(!keep)await NarrativeDialogue.hide();busy=false;after?.()}
+ async function linesInline(rows,after){const v=version;busy=true;for(const [speaker,text] of rows){await NarrativeDialogue.say({id:'ch3-'+state.step+'-note-'+rows.indexOf(rows.find(x=>x[1]===text)),speaker,text});if(v!==version)return}await NarrativeDialogue.hide();busy=false;after?.()}
  function openMail(){state.mailRead=true;save();return permanentMail()}
  function permanentMail(){
   return {title:'关于重新启用永久调适方案的通知',sender:'医疗管理部门',subject:'关于重新启用永久调适方案',html:'<p>经医疗管理部门审核，诊所将于下一阶段重新启用永久调适方案。该方案已通过早期临床实验验证，是一种<strong class="permanent-claim">非常有效且通用的调适配方</strong>。</p><p>本次正式下发核心配方：</p><div class="mail-formula">'+[2,3,9].map(id=>'<div>'+bottleImg(id)+'<span class="rx-name"><span class="rx-code">'+RegisterScene.symbolMarkup(MedicineRegisterData.rows[id-1])+id+' 号</span> '+MedicineRegisterData.rows[id-1].name+'</span><strong>'+({2:3,3:2,9:1}[id])+' mL</strong></div>').join('')+'</div><p>另配两种针对患者症状的辅助原料。使用五种原料，经管道融合、过滤、加热、装瓶及封装后制成。</p>'};
@@ -10131,7 +10186,9 @@ window.Chapter3=(()=>{
     if(id){
      const travel=Math.hypot(e.clientX-g.x,e.clientY-g.y);
      const rect=el.getBoundingClientRect(),margin=Math.max(28,Math.min(innerWidth,innerHeight)*.08);
-     const edge=rect.left<=margin||rect.right>=innerWidth-margin||rect.top<=margin||rect.bottom>=innerHeight-margin;
+     // 杂物只能拖到研究室画面边缘，宽屏留边处可能够不到窗口边缘。
+     const edge=rect.left<=Math.max(0,g.area.left)+margin||rect.right>=Math.min(innerWidth,g.area.right)-margin||
+      rect.top<=Math.max(0,g.area.top)+margin||rect.bottom>=Math.min(innerHeight,g.area.bottom)-margin;
      if(dropped&&travel>10&&edge)movePiece(id);
      else settle();
     }else if(dropped){state.dialoguePosition=g.position;syncReminders();save()}else layout();
@@ -10144,19 +10201,6 @@ window.Chapter3=(()=>{
    el.onclick=e=>{if(!e.detail&&!GameClock.paused&&!grabbed)movePiece(p.id)};
   }
   settle();
-  function keepThought(){
-   if(floorVersion!==version)return;
-   NarrativeDialogue.hold(thought);
-   card.dataset.floorPuzzle='true';card.tabIndex=0;
-   ready=true;layout();drag(card);
-   card.onkeydown=e=>{
-    const step={ArrowLeft:[-24,0],ArrowRight:[24,0],ArrowUp:[0,-24],ArrowDown:[0,24]}[e.key];
-    if(!step||GameClock.paused||grabbed)return;
-    e.preventDefault();
-    const r=card.getBoundingClientRect();
-    state.dialoguePosition=placeCard(r.left-origin.view.left+step[0],r.top-origin.view.top+step[1]);syncReminders();save();
-   };
-  }
   NarrativeDialogue.puzzleCleanup=()=>{
    ready=false;syncReminders();window.removeEventListener('resize',layout);
    delete card.dataset.floorPuzzle;card.removeAttribute('tabindex');
@@ -10164,13 +10208,24 @@ window.Chapter3=(()=>{
   };
   window.addEventListener('resize',layout);
   labPoint('确认地下通道状态',()=>go('passageStatus'),false);
-  if(!state.floorIntroduced){
-   state.floorIntroduced=true;save();
-   linesInline([[thought.speaker,thought.text]],keepThought,{keep:true});
-   layout();
-  }else keepThought();
+  // 首次逐字显示心声时就允许拖动，读档或返回时直接显示整句。
+  const firstVisit=!state.floorIntroduced;
+  state.floorIntroduced=true;
+  NarrativeDialogue.hold(thought,{typeOnce:firstVisit});
+  card.dataset.floorPuzzle='true';card.tabIndex=0;
+  ready=true;layout();drag(card);
+  card.onkeydown=e=>{
+   const step={ArrowLeft:[-24,0],ArrowRight:[24,0],ArrowUp:[0,-24],ArrowDown:[0,24]}[e.key];
+   if(!step||GameClock.paused||grabbed)return;
+   e.preventDefault();
+   const r=card.getBoundingClientRect();
+   state.dialoguePosition=placeCard(r.left-origin.view.left+step[0],r.top-origin.view.top+step[1]);syncReminders();save();
+  };
+  // 从历史回顾跳到本句时要补回记录，普通读档由日志按 id 去重。
+  DialogueJournal.record(thought);
+  if(firstVisit)save();
  }
- window.addEventListener('patient-record-opened',({detail})=>{if(active&&state.step==='reviewNew'&&detail.round===1){SceneTask.hide();state.newRead=true;save()}});
+ window.addEventListener('patient-record-opened',({detail})=>{if(active&&state.step==='reviewNew'&&detail.round===1){SceneTask.hide();state.newRead=true;DialogueJournal.action('查阅了 Vitra 的初诊病历。');save()}});
  window.addEventListener('computer-closed',()=>{if(!active)return;if(['observe','medical'].includes(state.step)&&state.intakes.includes(state.round))go('brew');else if(state.step==='reviewNew'&&state.newRead)go('missingBody');else if(state.step==='mail'&&state.mailRead)go('mailThought')});
  window.addEventListener('inventory:read',({detail})=>{if(active&&state.step==='c4-badge'&&detail.type==='staff-badge'){state.badgeChecked=true;save();later(0,()=>go('c4-recognition'))}});
  window.addEventListener('pagehide',save);window.addEventListener('narrative:line',({detail})=>{if(active&&detail.id?.startsWith('ch3-'))save()});
@@ -10190,7 +10245,7 @@ window.VisitRecords=(()=>{
  function samples(){return window.Chapter3?.active?Chapter3.allSamples():[GameState.sample,window.Chapter2?.dose].filter(Boolean)}
  function historical(n){if(n===1&&GameState.sample)return PatientReport.create();const dose=samples().find(x=>x.round===n),who=name(n),v=n>2?ThirdChapterVisits[n]:null,sections=[];
   if(n===2)sections.push({title:'患者自述',text:'对呀！我上次想穿过墙去拿我的杯子，结果撞了一脑袋包。',quote:true});
-  if(dose)sections.push({title:'处方',text:dose.formula.map(x=>MedicineRegisterData.rows[x.id-1].name+' '+x.ml+' mL').join(' ＋ ')},{title:'官方和谐指数',text:dose.harmony+' / 100。'+(n>=7?FinalTreatment.evaluation(dose):dose.medicine==='stabilizer'?'能力波动预计改善。':'能力强度预计降低。')});
+  if(dose)sections.push({title:'处方',text:dose.formula.map(x=>MedicineRegisterData.rows[x.id-1].name+' '+x.ml+' mL').join(' ＋ ')},{title:'官方和谐指数',text:dose.harmony+' / 100。'+TreatmentRatings.chart(dose,true)});
   return PatientReport.visit({name:who,species:n%2?'美杜莎':'幽灵',portrait:v?.portrait||(n%2?'seaside/vitra-spec-neutral.png':'seaside/nox.png'),time:dates[n],symptoms:v?v.symptoms.join('；')+'。':n===1?'非自主石化；事故后精神紧张。':'非自主穿墙；外部机械振动引起身体不稳。',sections});
  }
  function attach(content,currentRound){
@@ -10754,8 +10809,8 @@ window.GameSaves=(()=>{
   // Chapter starts are fresh checkpoints: never inherit future unlocks or an unfinished puzzle.
   if(identity)flags.registeredName=identity.name;
   if(chapter>=2)Object.assign(flags,{introComplete:true,emailOpened:true,workGuideRead:true,guideCollected:true,registerCollected:true,registerRead:true,basicRead:true,vitraInterviewComplete:true,symptomsRead:true,treatmentComplete:true,reportAvailable:true,reportReviewed:true,reportPrinted:true,reportCollected:true,reportFiled:true,cabinetSeen:true,cabinetUnlocked:true,oldGuideCollected:true,scenes678Complete:true});
-  const first={round:1,patient:'Vitra',medicine:'stabilizer',harmony:57,formula:[{id:1,ml:3},{id:3,ml:2}],heat:'完成',sealed:true};
-  const second={round:2,patient:'Nox',medicine:'stabilizer',harmony:64,formula:[{id:1,ml:3},{id:8,ml:2}],heat:'完成',sealed:true};
+  const first={round:1,patient:'Vitra',medicine:'stabilizer',harmony:TreatmentRatings.score(1,'stabilizer'),formula:[{id:1,ml:3},{id:3,ml:2}],heat:'完成',sealed:true};
+  const second={round:2,patient:'Nox',medicine:'stabilizer',harmony:TreatmentRatings.score(2,'stabilizer'),formula:[{id:1,ml:3},{id:8,ml:2}],heat:'完成',sealed:true};
   const at={stage:chapter===1?'intro':'chapter'+Math.min(3,chapter),flags,chapterOpening:chapter};
   if(chapter===2)at.two={step:'title',line:0,order:[2,0,3,1],draftAnswers:['',''],dose:null,recorded:false,lit:false,seenIntro:false,seenLit:false,seenDark:false,recordDone:false,recipes:false,mapSeen:{clinic:true}};
   if(chapter===3){flags.labRecipes=true;at.three={round:3,step:'title',line:0,records:[second],intakes:[],newRead:false,oldRead:false,comparison:false,extended:false,removed:[],dialogueMoved:false,dialoguePosition:null,first,flags,name}}
@@ -11220,7 +11275,7 @@ window.GameSaves=(()=>{
   if(demo==='side') return Chapter2.start({checkpoint:{step:'arrival',line:0}});
   if(demo==='cross') return Chapter2.start({checkpoint:{step:'crossing',line:0}});
   if(['frames','entrance','lamp','papers'].includes(demo)) return Chapter2.start({checkpoint:{step:demo,lit:demo==='papers',solved:demo==='entrance'}});
-  if(demo==='floor') return Chapter3.start({checkpoint:{step:'floor',round:6,clutterVersion:6,floorIntroduced:true}});
+  if(demo==='floor') return Chapter3.start({checkpoint:{step:'floor',round:6,permission:true,extended:true}});
   if(demo==='endings')return Chapter4Endings.preview();
   if(demo==='trial')return Chapter3.start({checkpoint:{step:'c4-newClinic',round:8,chapter4:true,dialogueMoved:true,extended:true,endings:{career:'new',vitra:'suppressed',nox:'suppressed',permanentRounds:[]}}});
   if(demo==='identity')return visit('c4-permission',6);

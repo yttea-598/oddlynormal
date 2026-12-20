@@ -366,7 +366,7 @@ window.Dispensary = (() => {
   });
   const overlap=ids=>ids.filter(id=>tubes[id]?.ml).length;
   // Guide labels only. Keep the selected route, ingredients and ending classification separate.
-  const guideName=scheme=>scheme==='suppressant'?(round>=7?'永久调适治疗':'抑制治疗'):FinalTreatment.names[scheme];
+  const guideName=scheme=>scheme==='suppressant'?(round>=7?'抑制剂治疗':'抑制治疗'):FinalTreatment.names[scheme];
   const recipes=schemes.map(scheme=>{
    const ids=options.filter(set=>FinalTreatment.direction(set)===scheme).sort((a,b)=>overlap(b)-overlap(a))[0];
    const permanent=scheme==='permanent',sheet=document.createElement('article');
@@ -601,7 +601,7 @@ window.Dispensary = (() => {
  function take(){
   if(phase!=='output'||alreadyGiven())return;
   const med=MedicineChoices[tubes[1]?0:1];
-  pending={round,patient:round%2===0?'Nox':'Vitra',medicine:med.id,harmony:round>=3?ThirdChapterConfig[round].harmony[tubes[1]?0:1]:round===2?(tubes[1]?64:94):med.harmony,formula:Object.entries(tubes).map(([id,t])=>({id:Number(id),ml:t.ml})),heat:heatResult,sealed:true,filtered:round>=5};
+  pending={round,patient:round%2===0?'Nox':'Vitra',medicine:med.id,harmony:TreatmentRatings.score(round,med.id),formula:Object.entries(tubes).map(([id,t])=>({id:Number(id),ml:t.ml})),heat:heatResult,sealed:true,filtered:round>=5};
   if(round>=7){pending.scheme=FinalTreatment.classify(round,pending.formula);pending.harmony=FinalTreatment.score(round,pending.scheme);room.querySelector('p').textContent=pending.patient+' · '+finalDoseText(pending)}
   DialogueJournal.action('取出了调配好的成品。');packDose();
   phase='taken';back.hidden=true;body.querySelector('[data-act=take]').disabled=true;close(true);
@@ -640,13 +640,13 @@ window.Dispensary = (() => {
  function configureRound(number,patient,draft){
   clearDraft();room.hidden=true;shelf.hidden=true;round=number;caseOverride=patient;board=BrewBoards[round];
   room.querySelector('p').textContent=patient.name+' 正等着你的决定。';
-  if(draft?.phase==='taken'&&draft.pending&&!alreadyGiven()){pending=draft.pending;if(round>=7)room.querySelector('p').textContent=pending.patient+' · '+finalDoseText(pending);phase='taken';packDose();room.hidden=false;Chapter3.awaitDose()}
+  if(draft?.phase==='taken'&&draft.pending&&!alreadyGiven()){pending=TreatmentRatings.restore(draft.pending);if(round>=7)room.querySelector('p').textContent=pending.patient+' · '+finalDoseText(pending);phase='taken';packDose();room.hidden=false;Chapter3.awaitDose()}
  }
  function secondRound(draft){
   clearDraft();caseOverride=null;round=2;board=SecondPipeBoard;room.querySelector('p').textContent='Nox 正等着你的决定。';
   if(draft?.phase==='stock'){open();return}
   if(draft?.phase!=='taken'||!draft.pending)return;
-  phase='taken';pending=draft.pending;
+  phase='taken';pending=TreatmentRatings.restore(draft.pending);
   packDose();
   Chapter2.awaitDose();room.hidden=false;
  }

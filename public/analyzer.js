@@ -29,8 +29,7 @@ window.AnalyzerScene = (()=>{
  }
  function evaluation(sample){
   // 现行分析只给出官方评价，旧仪器的身体反应数据仍由剧情解锁。
-  if(sample.round>=7)return FinalTreatment.evaluation(sample);
-  return sample.medicine==='stabilizer'?'仍检出能力反应，未达到统一调适标准。':'能力反应降低，持续抑制可能削弱原有能力。';
+  return TreatmentRatings.analysis(sample);
  }
  function instrument(samples){
   const panel=document.createElement('article');
@@ -86,6 +85,7 @@ window.AnalyzerScene = (()=>{
  return {
   hasSamples(){return !!window.VisitRecords?.samples().length||!!window.Chapter3?.hasZeroSample},
   open(fromBag=false){return (fromBag?collection:instrument)(VisitRecords.samples())},
+  evaluation,suppressantEvaluation:TreatmentRatings.suppressant,
   preloadOnIntent,close(){}
  };
 })();

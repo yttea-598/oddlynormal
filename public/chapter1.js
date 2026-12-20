@@ -10,8 +10,8 @@ window.Chapter1 = (() => {
  function saved(){
   try{const s=JSON.parse(StoryStorage.getItem(saveKey));if(s?.version!==1||!safeStages.includes(s.stage)||!s.flags)return null;
    const treated=['treatment','report','print','archive','old_guide','scene8_complete'].includes(s.stage);
-   if(treated){const v=s.sample,base=v?.medicine==='stabilizer'?1:v?.medicine==='suppressant'?2:0;
-    if(!base||v.round!==1||v.patient!=='Vitra'||v.harmony!==(base===1?57:92)||!(v.sealed??v.cooled)||!['完成','跳'].includes(v.heat)||v.formula?.length!==2||!v.formula.some(t=>t.id===base&&t.ml===3)||!v.formula.some(t=>t.id===3&&t.ml===2))return null;
+   if(treated){const v=s.sample=TreatmentRatings.restore(s.sample),base=v?.medicine==='stabilizer'?1:v?.medicine==='suppressant'?2:0;
+    if(!base||v.round!==1||v.patient!=='Vitra'||v.harmony!==TreatmentRatings.score(1,v.medicine)||!(v.sealed??v.cooled)||!['完成','跳'].includes(v.heat)||v.formula?.length!==2||!v.formula.some(t=>t.id===base&&t.ml===3)||!v.formula.some(t=>t.id===3&&t.ml===2))return null;
    }else if(s.sample)return null;
    return s}catch{}return null;
  }

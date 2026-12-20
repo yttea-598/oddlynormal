@@ -165,6 +165,8 @@
 #computer-scene #computer-report .visit-details{border-color:#90b8ab}
 #computer-scene #computer-report .visit-details h2{color:var(--post-teal)}
 #computer-scene #computer-report .visit-details .symptoms-line{color:#983423}
+#computer-scene #computer-report .first-assay-review .visit-details{line-height:1.28}
+#computer-scene #computer-report .first-assay-review .visit-details section+section{margin-top:.35em}
 #computer-scene #computer-report .visit-sign{border-color:var(--post-rule)}
 #computer-scene #computer-report .record-nav .record-link[aria-current=true]{
  color:#fff5da!important;background:#2d6764!important;border-color:#234c4e!important;box-shadow:0 2px #234c4e!important

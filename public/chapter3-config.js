@@ -5,10 +5,7 @@ window.ThirdChapterConfig={
    6,
    8
   ],
-  "harmony": [
-   70,
-   97
-  ],
+  "harmony": TreatmentRatings.scores[5],
   "heat": {
    "width": 14,
    "need": 10.4,
@@ -23,10 +20,7 @@ window.ThirdChapterConfig={
    5,
    8
   ],
-  "harmony": [
-   72,
-   98
-  ],
+  "harmony": TreatmentRatings.scores[6],
   "heat": {
    "width": 12,
    "need": 11.2,
@@ -40,10 +34,7 @@ window.ThirdChapterConfig={
    4,
    6
   ],
-  "harmony": [
-   66,
-   96
-  ],
+  "harmony": TreatmentRatings.scores[3],
   "heat": {
    "width": 18,
    "need": 8.8,
@@ -57,10 +48,7 @@ window.ThirdChapterConfig={
    5,
    7
   ],
-  "harmony": [
-   68,
-   96
-  ],
+  "harmony": TreatmentRatings.scores[4],
   "heat": {
    "width": 16,
    "need": 9.6,

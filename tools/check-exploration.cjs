@@ -171,6 +171,27 @@ async function check(page){
  await beside('right','home');
  assert.equal(await page.locator('#desktop-mail.unread-mail').count(),0);
  await beside('left','closed');
+ // 首次进入研究室时第一下直接拖书，无须点击心声或等它打完。
+ const viewport=page.viewportSize();
+ await page.setViewportSize({width:844,height:390});
+ await start('floor',6);
+ assert.equal(await page.evaluate(()=>NarrativeDialogue.held&&!NarrativeDialogue.active),true);
+ const book=await page.locator('[data-clutter=book]').boundingBox();
+ await page.mouse.move(book.x+book.width/2,book.y+book.height/2);
+ await page.mouse.down();
+ await page.mouse.move(page.viewportSize().width-4,book.y,{steps:4});
+ await page.mouse.up();
+ assert.deepEqual(await page.evaluate(()=>Chapter3.bookmark().removed),['book']);
+ assert.equal(await page.locator('.floor-clutter:visible').count(),5);
+ assert.equal(await page.evaluate(()=>DialogueJournal.has('ch3-floor-note-0')),true);
+ await Promise.all([page.waitForNavigation(),page.evaluate(()=>{
+  const rows=DialogueJournal.entries;
+  JournalReplay.open(rows,rows.findIndex(row=>row.id==='ch3-floor-note-0'),'小秋');
+ })]);
+ await page.locator('#dialogue[data-floor-puzzle]').waitFor();
+ assert.equal(await page.locator('.floor-clutter:visible').count(),6);
+ assert.equal(await page.evaluate(()=>DialogueJournal.entries.filter(row=>row.id==='ch3-floor-note-0').length),1);
+ await page.setViewportSize(viewport);
  for(const side of ['left','right']){
   await page.goto(new URL('?mode=explore&demo=inbox',url).href);
   await click('.inbox-rows .pending');
@@ -209,13 +230,13 @@ async function check(page){
   assert.doesNotMatch(copy,/第[一二三四]次(就诊|复诊|诊断)/);
   if(plan==='permanent'){
    assert.match(copy,/永久调适/);
-   assert.doesNotMatch(copy,/稳定治疗|抑制治疗/);
+   assert.doesNotMatch(copy,/稳定治疗|抑制剂?治疗/);
    assert.equal(await guide.locator('[data-guide-recipe]').count(),0);
   }else{
    assert.doesNotMatch(copy,/永久调适会消除|永久调适的固定组合/);
-   assert.deepEqual(await guide.locator('[data-guide-recipe]').allTextContents(),['稳定治疗','永久调适治疗']);
+   assert.deepEqual(await guide.locator('[data-guide-recipe]').allTextContents(),['稳定治疗','抑制剂治疗']);
    await click('[data-guide-recipe="1"]');
-   assert.doesNotMatch(await guide.innerText(),/永久调适会消除|永久调适的固定组合/);
+   assert.doesNotMatch(await guide.innerText(),/永久调适/);
   }
   await page.locator('.measure-guide [data-demo=measure]').waitFor();
   assert.equal(await page.locator('.mixing-help :is([data-skip-craft],[data-guide-page])').count(),0);

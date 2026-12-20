@@ -48,12 +48,16 @@ window.PatientReport=(()=>{
  function create(){
   const medicine=GameState.selectedMedicine;
   if(!medicine||!FollowupScript.plans[medicine.id])throw Error('病历需要本次接诊的药剂选择');
-  const page=visit({name:'Vitra',species:'美杜莎',portrait:'assets/pixel-unified-v1/vitra-neutral.png',symptoms:'非自主石化；事故后精神紧张。',sections:[
-   {title:'主诉',text:'工作中难以控制石化能力，曾意外石化同事。'},
-   {title:'处方',text:GameState.sample.formula.map(x=>MedicineRegisterData.rows[x.id-1].name+' '+x.ml+' mL').join(' ＋ ')},
-   {title:'治疗方案',text:FollowupScript.plans[medicine.id]},
-   {title:'官方和谐指数',text:String(GameState.sample.harmony)+' / 100'}
-  ]});page.classList.add('treatment-note');return page;
+  const review=window.Chapter3?.step==='reviewNew';
+  const complaint={title:'主诉',text:'工作中难以控制石化能力，曾意外石化同事。'};
+  const formula={title:'处方',text:GameState.sample.formula.map(x=>MedicineRegisterData.rows[x.id-1].name+' '+x.ml+' mL').join(' ＋ ')};
+  const plan={title:'治疗方案',text:FollowupScript.plans[medicine.id]};
+  const rating={title:'官方和谐指数',text:GameState.sample.harmony+' / 100'+(review?'。'+AnalyzerScene.evaluation(GameState.sample):'')};
+  const page=visit({name:'Vitra',species:'美杜莎',portrait:'assets/pixel-unified-v1/vitra-neutral.png',symptoms:'非自主石化；事故后精神紧张。',
+   sections:review?[formula,rating,complaint,plan]:[complaint,formula,plan,rating]});
+  page.classList.add('treatment-note');
+  if(review)page.classList.add('first-assay-review');
+  return page;
  }
  function item(){return {id,name:'Vitra 的诊疗记录',icon:'assets/report-icon.svg',inspect:()=>InventoryUI.readReport()}}
  return {id,visit,intake,create,item,typeSymptoms,patientFigure};

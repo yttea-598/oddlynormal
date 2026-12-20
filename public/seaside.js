@@ -20,7 +20,7 @@
   if(demo==='side') return Chapter2.start({checkpoint:{step:'arrival',line:0}});
   if(demo==='cross') return Chapter2.start({checkpoint:{step:'crossing',line:0}});
   if(['frames','entrance','lamp','papers'].includes(demo)) return Chapter2.start({checkpoint:{step:demo,lit:demo==='papers',solved:demo==='entrance'}});
-  if(demo==='floor') return Chapter3.start({checkpoint:{step:'floor',round:6,clutterVersion:6,floorIntroduced:true}});
+  if(demo==='floor') return Chapter3.start({checkpoint:{step:'floor',round:6,permission:true,extended:true}});
   if(demo==='endings')return Chapter4Endings.preview();
   if(demo==='trial')return Chapter3.start({checkpoint:{step:'c4-newClinic',round:8,chapter4:true,dialogueMoved:true,extended:true,endings:{career:'new',vitra:'suppressed',nox:'suppressed',permanentRounds:[]}}});
   if(demo==='identity')return visit('c4-permission',6);
