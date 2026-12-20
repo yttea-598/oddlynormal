@@ -238,6 +238,11 @@ window.HorrorScore=(()=>{
   }else if(kind==='rise'){
    v('sine',587,622,.052,3.3,2.94);
    v('sine',293,308,.065,3.4,3.02);v('sine',311,309,.047,3.4,2.95);
+  }else if(kind==='home'){
+   // Leave the midrange open for the terminal's voice.
+   v('sine',84,36,.27,1.1,.006);
+   v('air',1750,880,.17,.27);
+   v('sine',75,39,.084,.55,.018,.88);
   }else if(kind==='impact'){
    v('sine',153,36,.31,.85);v('air',2000,190,.26,.63);
    v('triangle',382,72,.09,1.26,.012,.08);v('air',520,2300,.18,1.44,.08,.19,4);
@@ -253,7 +258,7 @@ window.HorrorScore=(()=>{
  function click(e){
   if(!e.isTrusted||e.repeat||GameClock.paused||document.hidden)return;
   if(e.type==='keydown'&&!['Enter','Space'].includes(e.code))return;
-  if(e.target.closest?.('#pause-screen,#menu-actions,.c4-force-consent,#save-dialog,#clinic-map'))return;
+  if(e.target.closest?.('#pause-screen,#menu-actions,.c4-signal,#save-dialog,#clinic-map'))return;
   sync();
   if(!depth||performance.now()-lastClick<90)return;
   lastClick=performance.now();cue('click');

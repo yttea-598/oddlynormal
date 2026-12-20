@@ -1257,6 +1257,11 @@ window.HorrorScore=(()=>{
   }else if(kind==='rise'){
    v('sine',587,622,.052,3.3,2.94);
    v('sine',293,308,.065,3.4,3.02);v('sine',311,309,.047,3.4,2.95);
+  }else if(kind==='home'){
+   // Leave the midrange open for the terminal's voice.
+   v('sine',84,36,.27,1.1,.006);
+   v('air',1750,880,.17,.27);
+   v('sine',75,39,.084,.55,.018,.88);
   }else if(kind==='impact'){
    v('sine',153,36,.31,.85);v('air',2000,190,.26,.63);
    v('triangle',382,72,.09,1.26,.012,.08);v('air',520,2300,.18,1.44,.08,.19,4);
@@ -1272,7 +1277,7 @@ window.HorrorScore=(()=>{
  function click(e){
   if(!e.isTrusted||e.repeat||GameClock.paused||document.hidden)return;
   if(e.type==='keydown'&&!['Enter','Space'].includes(e.code))return;
-  if(e.target.closest?.('#pause-screen,#menu-actions,.c4-force-consent,#save-dialog,#clinic-map'))return;
+  if(e.target.closest?.('#pause-screen,#menu-actions,.c4-signal,#save-dialog,#clinic-map'))return;
   sync();
   if(!depth||performance.now()-lastClick<90)return;
   lastClick=performance.now();cue('click');
@@ -6475,6 +6480,122 @@ window.Chapter4Endings=(()=>{
  return {open:()=>open(),preview,record,merge,achieved,goodCount,caption,achievement,description};
 })();
 ;
+/* archive-terminal.js */
+// Chapter 4. The permission window is entirely in-game. The terminal uses
+// the same visible-time clock for both choices, the keystrokes and the cut.
+window.ArchiveTerminal=(()=>{
+ const rows=[
+  ['正在验证工作人员身份......',340],
+  ['USER: STIN20213303',210],
+  ['ACCESS GRANTED',470],
+  ['检测到重复身份记录。',370,'alert'],
+  ['正在比对封存档案......',330],
+  ['IDENTITY MATCH: 100%',470,'alert'],
+  ['ORIGINAL ID: 000',840,'original']
+ ];
+ // A separate, pre-rendered four-syllable vocoder cue.
+ // Request it only at the terminal, never when loading the main menu.
+ let request,recording;
+ function prepare(){
+  if(!request&&location.protocol!=='file:'){
+   // If the early request failed, allow the typing phase to try again.
+   request=fetch('chapter2-art/terminal-home-000.wav').then(r=>r.ok?r.arrayBuffer():null)
+    .catch(()=>null).then(bytes=>{if(!bytes)request=null;return bytes});
+  }
+ }
+ function keySample(ctx,heavy){
+  const rate=ctx.sampleRate,buffer=ctx.createBuffer(1,Math.ceil(rate*(heavy?.19:.083)),rate);
+  const samples=buffer.getChannelData(0);
+  let low=0;
+  for(let i=0;i<samples.length;i++){
+   const t=i/rate,noise=Math.random()*2-1;
+   low+=.31*(noise-low);
+   // A metal spring, a plastic key bottoming out, then a much softer release.
+   const d=t-(heavy?.056:.028);
+   const contact=(noise-low)*Math.exp(-t*275)+low*.7*Math.exp(-t*116);
+   const ring=(Math.sin(6.283*t*1854)+.55*Math.sin(6.283*t*2872))*Math.exp(-t*104);
+   const thunk=Math.sin(6.283*t*(heavy?133:302))*Math.exp(-t*(heavy?26:79));
+   const release=d<0?0:(.31*noise+.23*Math.sin(6.283*d*867))*Math.exp(-d*134);
+   samples[i]=Math.min(1,t*2600)*(.22*contact+.061*ring+.125*thunk+.19*release);
+  }
+  return buffer;
+ }
+ function audio(){
+  ClinicAudio.start();
+  const ctx=ClinicAudio.context;
+  if(!ctx)return {key(){},voice(){},stop(){}};
+  const bus=ctx.createGain(),keys=[keySample(ctx,false),keySample(ctx,true)];
+  const volume=()=>{bus.gain.value=ChapterAudio.level('sfx')};
+  volume();bus.connect(ctx.destination);window.addEventListener('volume:sfx',volume);
+  prepare();
+  if(!recording&&request)request.then(bytes=>{
+   if(bytes)return ctx.decodeAudioData(bytes.slice(0)).then(sound=>{recording=sound});
+  }).catch(()=>{});
+  function play(buffer,rate,gain){
+   const src=ctx.createBufferSource(),level=ctx.createGain();
+   src.buffer=buffer;src.playbackRate.value=rate;level.gain.value=gain;
+   src.connect(level).connect(bus);src.onended=()=>{src.disconnect();level.disconnect()};
+   src.start();
+  }
+  return {
+   key(digit){
+    if(digit>0)play(keys[1],1.06-.09*digit,1.1);
+    else play(keys[0],.89+Math.random()*.22,.69+Math.random()*.16);
+   },
+   voice(){
+    if(recording)play(recording,1,.84);
+    else TerminalVoice.play('home-000');
+   },
+   stop(){
+    window.removeEventListener('volume:sfx',volume);
+    bus.disconnect();TerminalVoice.stop();
+   }
+  };
+ }
+ function begin(dialog){
+  const screen=document.createElement('section'),sound=audio();
+  screen.className='archive-terminal';
+  screen.innerHTML='<div class="archive-band"><span>STIN ARCHIVE SYSTEM</span><span>● CONNECTED</span></div>'+
+   '<div class="archive-log"></div>'+
+   '<div class="archive-band"><span>LOCAL TERMINAL</span><span>SESSION ACTIVE</span></div>';
+  const log=screen.querySelector('.archive-log'),cursor=document.createElement('i');
+  cursor.className='archive-cursor';
+  const events=[];
+  let time=0,index=0;
+  for(const [text,wait,style] of rows){
+   const row=document.createElement('div');
+   row.className='archive-line '+(style||'');
+   events.push({at:time,row});time+=105;
+   for(let i=0;i<text.length;i++){
+    const char=text[i],digit=style==='original'&&char==='0'?i-text.length+4:0;
+    if(digit)time+=digit===1?280:185;
+    events.push({at:time,row,char,digit});
+    time+=(char==='.'?89:char.charCodeAt(0)>127?72:style==='original'?66:39)+(i*7%15);
+   }
+   time+=wait;
+  }
+  dialog.append(screen);dialog.dataset.phase='typing';
+  function type(elapsed){
+   while(index<events.length&&elapsed>=events[index].at){
+    const {row,char,digit}=events[index++];
+    if(!char){log.append(row);row.append(cursor);continue}
+    if(digit===2){
+     const glyph=document.createElement('span');
+     glyph.className='archive-alert';
+     glyph.textContent=char;cursor.before(glyph);
+    }else cursor.before(char);
+    if(char!==' ')sound.key(digit);
+    if(digit===3)cursor.remove();
+   }
+   if(elapsed<time)return false;
+   screen.remove();dialog.dataset.phase='blackout';
+   return true;
+  }
+  return {type,voice:sound.voice,stop:sound.stop};
+ }
+ return {begin,prepare};
+})();
+;
 /* chapter4.js */
 window.Chapter4=(()=>{
  const art='seaside/archive2.png?v=basement-original-1212';
@@ -6590,7 +6711,7 @@ window.Chapter4=(()=>{
  }
  // Synthesized in the existing audio graph. No permission or media input.
  function terminalHit(kind){
-  if(kind!=='memory')HorrorScore.cue('impact');
+  if(kind!=='memory')HorrorScore.cue(kind==='red'?'home':'impact');
   const ctx=ClinicAudio.context,level=ChapterAudio.level('sfx');
   if(!ctx||ctx.state!=='running'||!level)return;
   const sharp=kind==='red',echo=kind==='memory',rate=ctx.sampleRate;
@@ -6599,20 +6720,26 @@ window.Chapter4=(()=>{
   for(let i=0;i<data.length;i++){
    const t=i/rate,r=Math.random()*2-1;
    noise+=.18*(r-noise);
-   phase+=2*Math.PI*(sharp?730+1520*Math.exp(-20*t)+90*Math.sin(97*t):46+175*Math.exp(-30*t))/rate;
+   phase+=2*Math.PI*(sharp?183+32*Math.exp(-55*t):46+175*Math.exp(-30*t))/rate;
+   if(sharp){
+    // Relay slam. Let the voice carry the pitch instead of a rising alarm.
+    const clang=Math.sin(phase)+.65*Math.sin(phase*3.79)+.38*Math.sin(phase*6.41);
+    data[i]=Math.min(1,t*1100)*Math.tanh(1.4*clang*Math.exp(-22*t)+1.2*r*Math.exp(-44*t)+1.45*noise*Math.exp(-13*t));
+    continue;
+   }
    const metal=Math.sin(phase)+.42*Math.sin(phase*1.519)+.24*Math.sin(phase*3.11);
-   data[i]=Math.min(1,t*700)*(.62*Math.tanh(metal*(sharp?1:2.7))*Math.exp(-(sharp?15:7)*t)
+   data[i]=Math.min(1,t*700)*(.62*Math.tanh(metal*2.7)*Math.exp(-7*t)
      +.36*r*Math.exp(-58*t)+noise*Math.exp(-6*t));
   }
   const src=ctx.createBufferSource(),gain=ctx.createGain();
   src.buffer=buffer;src.playbackRate.value=echo?.72:1;
-  gain.gain.value=level*(echo?.34:sharp?.43:.66);
+  gain.gain.value=level*(echo?.34:sharp?.19:.66);
   src.connect(gain).connect(ctx.destination);src.start();
  }
  // Count visible frames, not wall time. A blocked frame must not consume the
  // rest of the buildup, and a hidden tab must never advance to the reveal.
- function terminalTimeline(root,element,initial,paint,done){
-  let last=null,time=initial,frame,stopped=false;
+ function terminalTimeline(root,element,paint,done,dispose){
+  let last=null,time=0,frame,stopped=false;
   function resume(){last=null}
   function cleanup(){
    if(stopped)return;
@@ -6620,6 +6747,7 @@ window.Chapter4=(()=>{
    document.removeEventListener('visibilitychange',resume);
    window.removeEventListener('game:pause',resume);
    element.removeEventListener('close',cleanup);
+   dispose?.();
    if(element.classList.contains('c4-signal'))ChapterMusic.terminalCut(false);
   }
   function detached(){
@@ -6643,7 +6771,6 @@ window.Chapter4=(()=>{
   element.addEventListener('close',cleanup,{once:true});
   frame=requestAnimationFrame(tick);
  }
- const refusalStall=1750;
  function welcomeScreen(root,finish,refused){
   const dialog=document.createElement('dialog'),canvas=document.createElement('canvas');
   dialog.className='c4-signal';dialog.setAttribute('aria-label','身份验证');
@@ -6652,24 +6779,25 @@ window.Chapter4=(()=>{
   ChapterMusic.terminalCut(true);
   const c=canvas.getContext('2d',{alpha:false}),random=Math.random;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // All offsets include the time spent in the unresponsive dialog.
-  const wallStart=refusalStall+950,wallEnd=wallStart+3000;
-  const gateAt=wallEnd+450,welcomeDuration=3000;
-  let hit=refused?Infinity:1800,confirmed=false;
+  const refusalBlackout=1000,wallDuration=3000,gateAt=wallDuration+450;
+  const welcomeDuration=3100,blackout=1500;
+  let gate,terminal,typingAt,hit=Infinity,struck=false,wallStarted=false;
+  function beginTyping(){
+   terminal=ArchiveTerminal.begin(dialog);
+   draw(0);
+  }
   function showConsent(){
-   const gate=document.createElement('button');
+   gate=document.createElement('button');
    gate.type='button';gate.className='c4-force-consent';
    gate.textContent='同意';
    gate.onkeydown=e=>{if(e.repeat)e.preventDefault()};
    gate.onclick=()=>{
-    if(GameClock.paused||confirmed||!dialog.open)return;
-    confirmed=true;gate.remove();draw(0);
+    if(GameClock.paused||terminal||!dialog.open)return;
+    gate.remove();beginTyping();
    };
    dialog.append(gate);gate.focus({preventScroll:true});
    terminalHit('consent');
   }
-  const initial=refused?refusalStall:0;
-  let struck=false,rising=false;
   let w,h,wall,signal,hero,count;
   const consent='同意';
   const moving=[];
@@ -6679,13 +6807,13 @@ window.Chapter4=(()=>{
    const scale=Math.min(1.5,1440/Math.max(innerWidth,innerHeight));
    w=canvas.width=Math.round(innerWidth*scale);h=canvas.height=Math.round(innerHeight*scale);
    signal=layer();hero=layer();
-   if(refused){wall=layer();count=0;moving.length=0}
+   if(refused&&!terminal){wall=layer();count=0;moving.length=0}
    const rows=w<h?['欢迎','回家']:['欢迎回家'];
    hero.font='900 200px '+typeface;
    const m=hero.measureText(rows[0]),height=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;
    const gap=height*1.03;
    hero.translate(w/2,h/2);
-   hero.scale(w*.946/m.width,Math.min(h*.84,w*(rows.length===1?.47:1.75))/(height+gap*(rows.length-1)));
+   hero.scale(w*.975/m.width,h*.97/(height+gap*(rows.length-1)));
    hero.fillStyle=hero.strokeStyle='#ff151d';hero.lineWidth=2;hero.lineJoin='round';
    hero.shadowColor='#ff0015';hero.shadowBlur=13;
    rows.forEach((text,i)=>{
@@ -6693,9 +6821,10 @@ window.Chapter4=(()=>{
     hero.strokeText(text,-m.width/2,y);hero.fillText(text,-m.width/2,y);
    });
   }
-  function stamp(ctx,word,jump){
+  function stamp(ctx,word,jump,opacity=1){
    const {x,y,size,angle,color,vertical}=word;
    ctx.save();ctx.translate(x+jump*size,y);ctx.rotate(angle);
+   ctx.globalAlpha=opacity;
    ctx.font='bold '+size+'px '+typeface;
    ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';
    for(let i=0;i<consent.length;i++){
@@ -6705,47 +6834,52 @@ window.Chapter4=(()=>{
    }
    ctx.restore();
   }
-  function infect(t){
-   const word={
+  function infect(born){
+   const word=count===0?{
+    x:w/2,y:h/2,size:Math.round(Math.min(w,h)*.1),vertical:false,angle:0,
+    color:'#f61213',slips:[0,0],born,jump:0,next:Infinity
+   }:{
     x:count<=3?w*(.22+.56*random()):random()*w,
     y:count<=3?h*(.20+.6*random()):random()*h,
     size:Math.round(Math.min(w,h)*(count<=6?.083+.036*random():.034+.105*random()**2)),
     vertical:random()<.26,angle:(random()-.5)*(random()<.74?.68:2.25),
     color:['#980109','#f61213','#c50913','#ff2821','#71000a'][Math.floor(random()*5)],
-    slips:Array.from({length:consent.length},()=>random()*.15-.075),next:t+random()*140,jump:0
+    slips:Array.from({length:consent.length},()=>random()*.15-.075),born,next:born+180+random()*140,jump:0
    };
-   // Bake the older impressions into the wall. Only the newest clusters twitch.
-   if(reduced||random()<.52)stamp(wall,word,0);
-   else{
-    if(moving.length>=46)stamp(wall,moving.shift(),0);
-    moving.push(word);
-   }
+   // Keep earlier words on the canvas while the newest ones fade in.
+   if(moving.length>=46)stamp(wall,moving.shift(),0);
+   moving.push(word);
   }
   function letterWall(t){
-   const progress=Math.min(1,(t-wallStart)/(wallEnd-wallStart));
+   const progress=Math.min(1,t/wallDuration);
    const density=Math.min(2,Math.max(1,Math.max(w/h,h/w)/1.78));
-   const target=Math.ceil((1+22*progress+470*progress**2.4)*density);
-   while(count<target){infect(t);count++}
+   // Start with one word, then accelerate. Reuse the same timing after a resize.
+   const extra=Math.round(492*density),curve=3.25;
+   const target=1+Math.floor(extra*progress**curve);
+   while(count<target){
+    infect(wallDuration*(count/extra)**(1/curve));
+    count++;
+   }
    signal.drawImage(wall.canvas,0,0);
    for(const word of moving){
-    if(progress>.23&&t>=word.next){
+    if(!reduced&&progress>.32&&t>=word.next){
      word.jump=word.jump?0:(random()-.5)*(1.1+progress);
      word.split=Math.floor(random()*consent.length);
      word.next=t+(word.jump?23+random()*55:50+random()*210);
     }
-    stamp(signal,word,word.jump);
+    const fade=word.born===0?300:Math.max(45,180*(1-progress));
+    stamp(signal,word,word.jump,Math.min(1,Math.max(0,(t-word.born)/fade)));
    }
   }
   function draw(t){
    c.fillStyle='#000';c.fillRect(0,0,w,h);
    const impact=t>=hit&&t<hit+welcomeDuration,age=t-hit;
-   const wallVisible=refused&&!confirmed&&t>=wallStart&&t<gateAt;
-   if(wallVisible&&!rising){rising=true;HorrorScore.cue('rise')}
+   const wallVisible=refused&&!terminal;
    if(!wallVisible&&!impact)return;
    signal.fillStyle='#000';signal.fillRect(0,0,w,h);
    if(wallVisible)letterWall(t);
    else{
-    const zoom=reduced?1:age<20?.56:age<47?.88:age<92?1.055:1;
+    const zoom=!reduced&&age<92?1.045:1;
     const kick=reduced?0:Math.max(0,1-age/240);
     signal.save();signal.translate(w*(.5+kick*(random()-.5)*.052),h*(.5+kick*(random()-.5)*.055));
     signal.scale(zoom,zoom);
@@ -6755,7 +6889,7 @@ window.Chapter4=(()=>{
     signal.globalAlpha=1;signal.drawImage(hero.canvas,-w/2,-h/2);signal.restore();
    }
    c.drawImage(signal.canvas,0,0);
-   if(!reduced&&(impact?age<210:t>wallStart+700)){
+   if(!reduced&&(impact?age<210:t>950)){
     for(let i=0;i<(impact?6:15);i++){
      const y=random()*h,bh=1+random()*h*.023,dx=(random()-.5)*w*(impact?.055:.13);
      c.drawImage(signal.canvas,0,y,w,bh,dx,y,w,bh);
@@ -6764,22 +6898,37 @@ window.Chapter4=(()=>{
    c.fillStyle='#0002';for(let y=0;y<h;y+=4)c.fillRect(0,y,w,1);
   }
   let vw=innerWidth,vh=innerHeight;
-  compose();draw(initial);
-  terminalTimeline(root,dialog,initial,t=>{
-   if(vw!==innerWidth||vh!==innerHeight){vw=innerWidth;vh=innerHeight;compose()}
-   // Continue jitter and tearing at full density right up to the forced choice.
-   if(refused&&t>=gateAt&&!confirmed){
-    if(!dialog.querySelector('.c4-force-consent'))showConsent();
+  compose();
+  if(!refused)beginTyping();
+  terminalTimeline(root,dialog,t=>{
+   const resized=vw!==innerWidth||vh!==innerHeight;
+   if(resized){vw=innerWidth;vh=innerHeight;compose()}
+   if(!terminal){
+    // Keep the opaque canvas black until the wall and its sound start together.
+    const wallTime=t-refusalBlackout;
+    if(wallTime<0)return false;
+    if(!wallStarted){wallStarted=true;HorrorScore.cue('rise')}
+    if(!gate||resized)draw(wallTime);
+    if(!gate&&wallTime>=gateAt)showConsent();
     return false;
    }
-   if(confirmed&&hit===Infinity)hit=t+1050;
-   const onset=!struck&&t>=hit;
-   if(onset){
-    struck=true;dialog.setAttribute('aria-label','欢迎回家');terminalHit('red');
+   if(hit===Infinity){
+    typingAt??=t;
+    if(terminal.type(t-typingAt))hit=t+blackout;
+    return false;
    }
-   draw(onset?hit:t);
+   if(t<hit)return false;
+   const onset=!struck;
+   if(onset){
+    struck=true;dialog.dataset.phase='welcome';dialog.setAttribute('aria-label','欢迎回家');
+    terminal.voice();terminalHit('red');
+   }
+   if(resized||t-hit<270)draw(onset?hit:t);
+   if(t>=hit+welcomeDuration&&dialog.dataset.phase==='welcome'){
+    draw(t);dialog.dataset.phase='after';
+   }
    return t>=hit+welcomeDuration+1750;
-  },finish);
+  },finish,()=>terminal?.stop());
  }
  const frames=[
   ['seaside/memory-1.png','我曾经也住在歪歪镇。那时候，我每天和街上的怪物们一起玩。'],
@@ -6987,41 +7136,18 @@ window.Chapter4=(()=>{
    }
    case 'permission':{
     terminalView(root,'near',true);
-    TerminalVoice.stop();
+    TerminalVoice.stop();ArchiveTerminal.prepare();
     const box=document.createElement('dialog');box.className='c4-camera';box.setAttribute('aria-labelledby','camera-title');
     box.innerHTML='<header><span class="camera-window-icon" aria-hidden="true"></span>见怪不怪</header><div class="camera-request"><span class="camera-device" aria-hidden="true"></span><h1 id="camera-title">见怪不怪正在访问你的摄像头</h1></div><nav></nav>';
     box.oncancel=e=>e.preventDefault();
     const yes=button('同意',()=>choose(true),'camera-allow');
     const no=button('拒绝',()=>choose(false),'camera-refuse');
-    // Only a final choice commits the branch. Keep unfinished attempts on a checkpoint.
-    let attempts=[1,2,3].includes(state.cameraAttempts)?state.cameraAttempts:0;
-    box.dataset.attempts=attempts;
-    function commit(allow){
+    function choose(allow){
+     if(!box.open||yes.disabled||GameClock.paused)return;
      yes.disabled=no.disabled=true;
      state.cameraAllowed=allow;state.cameraDenied=!allow;
      delete state.cameraAttempts;
      box.close();to('welcome');
-    }
-    function choose(allow){
-     if(!box.open||yes.disabled||GameClock.paused)return;
-     if(allow){commit(true);return}
-     if(no.disabled)return;
-     const final=attempts===3;
-     no.disabled=true;
-     yes.disabled=final;
-     box.classList.add('stalled');
-     box.setAttribute('aria-busy','true');
-     const wait=final?refusalStall:800+attempts*220;
-     terminalTimeline(root,box,0,t=>t>=wait,()=>{
-      if(final){commit(false);return}
-      state.cameraAttempts=++attempts;
-      box.dataset.attempts=attempts;
-      box.classList.remove('stalled');
-      box.removeAttribute('aria-busy');
-      no.disabled=false;
-      no.focus({preventScroll:true});
-      save();
-     });
     }
     box.querySelector('nav').append(yes,no);root.append(box);box.showModal();yes.focus();break;
    }
