@@ -403,15 +403,19 @@ body:has(#inventory-reader[open],#story-prompt[open],#modal[open],#menu-actions:
 #craft-tutorial .ingredient-guide{gap:.65em;width:min(94vw,36em)}
 #craft-tutorial .ingredient-guide ul{margin:0;padding:0;list-style:none;width:100%}
 #craft-tutorial .ingredient-guide li{
- display:grid;grid-template-columns:1.8em 4.3em 3.3em 1fr;align-items:center;gap:.6em;
+ display:grid;grid-template-columns:1.8em var(--guide-name-width,4.3em) 3.3em 1fr;align-items:center;gap:.6em;
  padding:.35em 0;border-bottom:1px solid #c7915966;text-align:left
 }
+html:lang(en) #craft-tutorial .ingredient-guide{--guide-name-width:6.8em}
 #craft-tutorial .ingredient-guide img{margin:0;width:1.8em;height:2.3em;object-fit:contain}
 #craft-tutorial .ingredient-guide b{font-weight:normal}
 #craft-tutorial .ingredient-guide li span,#craft-tutorial .ingredient-guide p{font-size:.9em}
 #craft-tutorial .ingredient-guide li strong{white-space:nowrap}
-#craft-tutorial .ingredient-guide nav{gap:.5em}
-html[data-art] body #craft-tutorial .ingredient-guide button[data-guide-page]{padding:.38em .65em!important}
+#craft-tutorial .ingredient-guide nav{gap:.65em;align-items:center}
+#craft-tutorial .ingredient-guide nav span{font-size:.85em;color:#835236;white-space:nowrap}
+#craft-tutorial .measure-guide .tutorial-demo{box-sizing:border-box;width:100%;margin:0}
+#craft-tutorial .measure-guide p{width:100%}
+html[data-art] body #craft-tutorial .ingredient-guide button{padding:.38em .65em!important}
 html[data-art] body #craft-tutorial .ingredient-guide button[aria-pressed=false]{background:#ffe4b1!important;color:#663924!important}
 html[data-art] body #craft-tutorial .ingredient-guide button[aria-pressed=true]{background:#944a34!important;color:#fff3d8!important}
 #dialogue-journal .journal-scroll li[data-kind=notice]{display:flex;align-items:baseline;gap:.85em;padding:.8em .55em;color:#5d5141}

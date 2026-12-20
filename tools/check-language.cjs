@@ -145,6 +145,16 @@ const check=async page=>{
  assert.match(await page.locator('.bench-status').innerText(),/Use 1 base \+ 1 additive\./);
  assert.deepEqual(await page.locator('.drawer-label,.dose-controls button').evaluateAll(labels=>
   labels.filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>el.textContent)),[]);
+ if(await page.locator('.tutorial-paper [data-demo=measure]').isVisible())await page.keyboard.press('Escape');
+ await page.locator('#brewing-help').click();
+ assert.deepEqual(await page.locator('.ingredient-guide li b').evaluateAll(labels=>
+  labels.filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>el.textContent)),[]);
+ await click('Next · Dropper');
+ await wait('.measure-guide [data-demo=measure]');
+ await english('dropper instructions');
+ assert.match(await page.locator('.measure-guide').innerText(),/1 mL at a time/);
+ await click('Back · Recipe');
+ await click('Back to mixing');
  for(const name of ['mail','guide','manual','report','brew&round=8','heat','labels&round=8','memory','staffPuzzle','experimentFile','endings']){
   await demo(name);await page.waitForTimeout(550);
   await english(name);

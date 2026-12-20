@@ -118,10 +118,7 @@ window.CraftTutorial = (() => {
    dialog.replaceChildren(active.paper,back);outline();
    dialog.querySelector('[data-pipe-guide]').focus({preventScroll:true});return;
   }
-  if(active.page>0){
-   active.page=0;dialog.replaceChildren(active.pages[0],back);
-   dialog.querySelector('[data-guide-page][aria-pressed=true], [data-guide-page]:not([aria-pressed])').focus({preventScroll:true});return;
-  }
+  if(active.page>0)return turnPage(0);
   finish(false);
  }
  function show(key,{automatic=false,round=1,targets,onSkip,pipe}={}){
@@ -157,16 +154,36 @@ window.CraftTutorial = (() => {
   dialog.replaceChildren(pages[0],back);dialog.showModal();dialog.focus({preventScroll:true});
   return true;
  }
+ // Recipes are tabs on page one. Reviewing the dropper must preserve the selected tab and live doses.
+ function showIngredientGuide(recipes){
+  if(!recipes.length)return;
+  const lesson=lessons.measure,sheet=document.createElement('article');
+  sheet.className='puzzle-sheet ingredient-guide measure-guide';
+  sheet.innerHTML='<small>操作说明</small><h2 id="craft-tutorial-title">'+lesson.title+'</h2>'+
+   '<div class="tutorial-demo" data-demo="'+lesson.demo+'">'+demonstration(lesson.demo)+'</div>'+
+   '<p>点选药瓶，再按药方取量。</p>'+lesson.text.map(line=>'<p>'+line+'</p>').join('')+
+   '<p>量少了就继续滴加。量多了，点「清空量杯」重新取量。</p>'+
+   '<p>每种原料都确认后，点「开始制备」。</p>'+
+   '<nav><button type="button" data-guide-page="0">上一页 · 配药攻略</button><span>2 / 2</span><button type="button" data-guide-close>返回配药</button></nav>';
+  if(showPuzzle([recipes[0],sheet]))active.recipes=recipes;
+ }
+ function turnPage(page){
+  active.page=page;
+  const sheet=active.pages[page];
+  dialog.replaceChildren(sheet,back);
+  sheet.scrollTop=0;
+  sheet.querySelector('[data-guide-recipe][aria-pressed=true], [data-guide-page]').focus({preventScroll:true});
+ }
  function activate(target){
   armed=false;
   if(target===back||target===dialog){previous();return}
   if(active.pages){
-   const turn=target.closest('[data-guide-page]');
-   if(turn){
-    active.page=Number(turn.dataset.guidePage);
-    dialog.replaceChildren(active.pages[active.page],back);
-    dialog.querySelector('[data-guide-page][aria-pressed=true], [data-guide-page]:not([aria-pressed])').focus({preventScroll:true});
-   }else if(target===dialog||target.closest('[data-guide-close]'))finish(false);
+   const recipe=target.closest('[data-guide-recipe]'),turn=target.closest('[data-guide-page]');
+   if(recipe){
+    active.pages[0]=active.recipes[Number(recipe.dataset.guideRecipe)];
+    turnPage(0);
+   }else if(turn)turnPage(Number(turn.dataset.guidePage));
+   else if(target.closest('[data-guide-close]'))finish(false);
    return;
   }
   if(target.closest('[data-pipe-guide]')){active.reveal();return}
@@ -216,5 +233,5 @@ window.CraftTutorial = (() => {
  },true);
  window.addEventListener('keyup',e=>{if(active){e.preventDefault();e.stopImmediatePropagation()}},true);
  dialog.addEventListener('cancel',e=>e.preventDefault());window.addEventListener('resize',()=>{if(active)outline()});
- return {show,showPuzzle,get active(){return !!active},get lesson(){return active?.key||null},get keepMusic(){return !!active?.keepMusic}};
+ return {show,showPuzzle,showIngredientGuide,get active(){return !!active},get lesson(){return active?.key||null},get keepMusic(){return !!active?.keepMusic}};
 })();

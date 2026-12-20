@@ -81,6 +81,11 @@ window.EnglishText = {
   "根据症状选择一种药底和所需的辅助原料。点选药瓶，按压滴管逐一取量。": "Choose one base and the additives that match the symptoms. Select each bottle and use the dropper to measure it.",
   "按药方核对剂量，逐一确认取量后，点击“开始制备”。": "Check each dose against the recipe. Confirm every amount, then select “Start mixing”.",
   "原料取量": "Measure ingredients",
+  "下一页 · 滴管取量": "Next · Dropper",
+  "上一页 · 配药攻略": "Back · Recipe",
+  "点选药瓶，再按药方取量。": "Select a bottle and check the recipe for the dose.",
+  "量少了就继续滴加。量多了，点「清空量杯」重新取量。": "Too little? Add more drops. Too much? Select “Empty cup” and measure again.",
+  "每种原料都确认后，点「开始制备」。": "Once you’ve confirmed every dose, select “Start mixing”.",
   "点击胶头滴管，每次加入 1 mL 原料。量杯可取 1 至 5 mL。点「确认取量」后才核对剂量。": "Press the dropper for 1 mL at a time. The cup holds 1–5 mL. Select “Confirm dose” to check the amount.",
   "药液加热": "Heat the potion",
   "按住空格键升温，松开降温。也可以用鼠标按住加热区。": "Hold Space to heat and release to cool. You can also hold the heating area with the mouse.",
@@ -3253,10 +3258,7 @@ window.CraftTutorial = (() => {
    dialog.replaceChildren(active.paper,back);outline();
    dialog.querySelector('[data-pipe-guide]').focus({preventScroll:true});return;
   }
-  if(active.page>0){
-   active.page=0;dialog.replaceChildren(active.pages[0],back);
-   dialog.querySelector('[data-guide-page][aria-pressed=true], [data-guide-page]:not([aria-pressed])').focus({preventScroll:true});return;
-  }
+  if(active.page>0)return turnPage(0);
   finish(false);
  }
  function show(key,{automatic=false,round=1,targets,onSkip,pipe}={}){
@@ -3292,16 +3294,36 @@ window.CraftTutorial = (() => {
   dialog.replaceChildren(pages[0],back);dialog.showModal();dialog.focus({preventScroll:true});
   return true;
  }
+ // Recipes are tabs on page one. Reviewing the dropper must preserve the selected tab and live doses.
+ function showIngredientGuide(recipes){
+  if(!recipes.length)return;
+  const lesson=lessons.measure,sheet=document.createElement('article');
+  sheet.className='puzzle-sheet ingredient-guide measure-guide';
+  sheet.innerHTML='<small>操作说明</small><h2 id="craft-tutorial-title">'+lesson.title+'</h2>'+
+   '<div class="tutorial-demo" data-demo="'+lesson.demo+'">'+demonstration(lesson.demo)+'</div>'+
+   '<p>点选药瓶，再按药方取量。</p>'+lesson.text.map(line=>'<p>'+line+'</p>').join('')+
+   '<p>量少了就继续滴加。量多了，点「清空量杯」重新取量。</p>'+
+   '<p>每种原料都确认后，点「开始制备」。</p>'+
+   '<nav><button type="button" data-guide-page="0">上一页 · 配药攻略</button><span>2 / 2</span><button type="button" data-guide-close>返回配药</button></nav>';
+  if(showPuzzle([recipes[0],sheet]))active.recipes=recipes;
+ }
+ function turnPage(page){
+  active.page=page;
+  const sheet=active.pages[page];
+  dialog.replaceChildren(sheet,back);
+  sheet.scrollTop=0;
+  sheet.querySelector('[data-guide-recipe][aria-pressed=true], [data-guide-page]').focus({preventScroll:true});
+ }
  function activate(target){
   armed=false;
   if(target===back||target===dialog){previous();return}
   if(active.pages){
-   const turn=target.closest('[data-guide-page]');
-   if(turn){
-    active.page=Number(turn.dataset.guidePage);
-    dialog.replaceChildren(active.pages[active.page],back);
-    dialog.querySelector('[data-guide-page][aria-pressed=true], [data-guide-page]:not([aria-pressed])').focus({preventScroll:true});
-   }else if(target===dialog||target.closest('[data-guide-close]'))finish(false);
+   const recipe=target.closest('[data-guide-recipe]'),turn=target.closest('[data-guide-page]');
+   if(recipe){
+    active.pages[0]=active.recipes[Number(recipe.dataset.guideRecipe)];
+    turnPage(0);
+   }else if(turn)turnPage(Number(turn.dataset.guidePage));
+   else if(target.closest('[data-guide-close]'))finish(false);
    return;
   }
   if(target.closest('[data-pipe-guide]')){active.reveal();return}
@@ -3351,7 +3373,7 @@ window.CraftTutorial = (() => {
  },true);
  window.addEventListener('keyup',e=>{if(active){e.preventDefault();e.stopImmediatePropagation()}},true);
  dialog.addEventListener('cancel',e=>e.preventDefault());window.addEventListener('resize',()=>{if(active)outline()});
- return {show,showPuzzle,get active(){return !!active},get lesson(){return active?.key||null},get keepMusic(){return !!active?.keepMusic}};
+ return {show,showPuzzle,showIngredientGuide,get active(){return !!active},get lesson(){return active?.key||null},get keepMusic(){return !!active?.keepMusic}};
 })();
 ;
 /* game-menu.js */
@@ -6054,11 +6076,11 @@ window.Dispensary = (() => {
    return !base||scheme===base;
   });
   const overlap=ids=>ids.filter(id=>tubes[id]?.ml).length;
-  const pages=schemes.map(scheme=>{
+  const recipes=schemes.map(scheme=>{
    const ids=options.filter(set=>FinalTreatment.direction(set)===scheme).sort((a,b)=>overlap(b)-overlap(a))[0];
    const permanent=scheme==='permanent',sheet=document.createElement('article');
    sheet.className='puzzle-sheet ingredient-guide';
-   const tabs=schemes.length===1?'':schemes.map((s,i)=>'<button type="button" data-guide-page="'+i+'" aria-pressed="'+(s===scheme)+'">'+FinalTreatment.names[s]+'</button>').join('');
+   const tabs=schemes.length===1?'':schemes.map((s,i)=>'<button type="button" data-guide-recipe="'+i+'" aria-pressed="'+(s===scheme)+'">'+FinalTreatment.names[s]+'</button>').join('');
    const rows=ids.map(id=>{
     const why=permanent&&id===3?'与抑制、冷却配合，构成永久调适的固定组合。':reasons[id];
     return '<li><img src="'+bottles[id-1]+'" alt=""><b>'+stock[id-1].name+'</b><strong>'+doses[id]+' mL</strong><span>'+why+'</span></li>';
@@ -6068,10 +6090,10 @@ window.Dispensary = (() => {
     (tabs?'<nav aria-label="查看不同配方">'+tabs+'</nav>':'')+'<ul>'+rows+'</ul>'+
     '<p>'+(permanent?'永久调适会消除特殊能力，影响结局。':'稳定和抑制只能选一种药底。')+
     '按药方取量，每按一次滴管加 1 mL。每种原料都点「确认取量」，最后点「开始制备」。</p>'+
-    '<nav><button type="button" data-guide-close>返回配药</button></nav>';
+    '<nav><button type="button" data-guide-close>返回配药</button><span>1 / 2</span><button type="button" data-guide-page="1">下一页 · 滴管取量</button></nav>';
    return sheet;
   });
-  CraftTutorial.showPuzzle(pages);
+  CraftTutorial.showIngredientGuide(recipes);
  }
  function showBrewingHelp(automatic=false){
   if(shelf.hidden||StoryPrompt.active||InventoryUI.readerActive)return;

@@ -59,7 +59,21 @@ async function check(page){
  assert.match(await tip.locator('span').innerText(),/查看制药攻略和操作教程.*选择跳过/);
  await click('#brewing-help');
  await page.locator('#craft-tutorial[open] .ingredient-guide').first().waitFor();
+ await click('[data-guide-page="1"]');
+ await page.locator('.measure-guide [data-demo=measure]').waitFor();
  await click('[data-guide-close]');
+ await click('[data-act=pick][data-id="1"]');
+ await page.locator('.tutorial-paper [data-demo=measure]').waitFor();
+ await page.keyboard.press('Escape');
+ await click('.dose-apparatus');
+ const dose=page.locator('.dose-reading');
+ assert.match(await dose.innerText(),/1 mL/);
+ await click('#brewing-help');
+ await click('[data-guide-page="1"]');
+ assert.match(await page.locator('.measure-guide').innerText(),/每次加入 1 mL.*确认取量/);
+ await click('[data-guide-page="0"]');
+ await click('[data-guide-close]');
+ assert.match(await dose.innerText(),/1 mL/);
  await firstChapter('brew',brewFlags);
  await click('.hit[data-id=dispensary]');
  await page.locator('#dispensary.bench-opaque:visible').waitFor();
@@ -195,11 +209,18 @@ async function check(page){
   if(plan==='permanent'){
    assert.match(copy,/永久调适/);
    assert.doesNotMatch(copy,/稳定治疗|普通抑制治疗/);
-   assert.equal(await guide.locator('[data-guide-page]').count(),0);
+   assert.equal(await guide.locator('[data-guide-recipe]').count(),0);
   }else{
    assert.doesNotMatch(copy,/永久调适/);
-   assert.deepEqual(await guide.locator('[data-guide-page]').allTextContents(),['稳定治疗','普通抑制治疗']);
+   assert.deepEqual(await guide.locator('[data-guide-recipe]').allTextContents(),['稳定治疗','普通抑制治疗']);
+   await click('[data-guide-recipe="1"]');
   }
+  const recipe=await guide.innerText();
+  await click('[data-guide-page="1"]');
+  await guide.locator('[data-demo=measure]').waitFor();
+  assert.equal(await guide.locator('[data-skip-craft]').count(),0);
+  await page.keyboard.press('Escape');
+  assert.equal(await guide.innerText(),recipe);
   await click('[data-guide-close]');
  }
  await page.goto(new URL('?mode=explore&demo=filter&round=5',url).href);

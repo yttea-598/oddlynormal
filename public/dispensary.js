@@ -365,11 +365,11 @@ window.Dispensary = (() => {
    return !base||scheme===base;
   });
   const overlap=ids=>ids.filter(id=>tubes[id]?.ml).length;
-  const pages=schemes.map(scheme=>{
+  const recipes=schemes.map(scheme=>{
    const ids=options.filter(set=>FinalTreatment.direction(set)===scheme).sort((a,b)=>overlap(b)-overlap(a))[0];
    const permanent=scheme==='permanent',sheet=document.createElement('article');
    sheet.className='puzzle-sheet ingredient-guide';
-   const tabs=schemes.length===1?'':schemes.map((s,i)=>'<button type="button" data-guide-page="'+i+'" aria-pressed="'+(s===scheme)+'">'+FinalTreatment.names[s]+'</button>').join('');
+   const tabs=schemes.length===1?'':schemes.map((s,i)=>'<button type="button" data-guide-recipe="'+i+'" aria-pressed="'+(s===scheme)+'">'+FinalTreatment.names[s]+'</button>').join('');
    const rows=ids.map(id=>{
     const why=permanent&&id===3?'与抑制、冷却配合，构成永久调适的固定组合。':reasons[id];
     return '<li><img src="'+bottles[id-1]+'" alt=""><b>'+stock[id-1].name+'</b><strong>'+doses[id]+' mL</strong><span>'+why+'</span></li>';
@@ -379,10 +379,10 @@ window.Dispensary = (() => {
     (tabs?'<nav aria-label="查看不同配方">'+tabs+'</nav>':'')+'<ul>'+rows+'</ul>'+
     '<p>'+(permanent?'永久调适会消除特殊能力，影响结局。':'稳定和抑制只能选一种药底。')+
     '按药方取量，每按一次滴管加 1 mL。每种原料都点「确认取量」，最后点「开始制备」。</p>'+
-    '<nav><button type="button" data-guide-close>返回配药</button></nav>';
+    '<nav><button type="button" data-guide-close>返回配药</button><span>1 / 2</span><button type="button" data-guide-page="1">下一页 · 滴管取量</button></nav>';
    return sheet;
   });
-  CraftTutorial.showPuzzle(pages);
+  CraftTutorial.showIngredientGuide(recipes);
  }
  function showBrewingHelp(automatic=false){
   if(shelf.hidden||StoryPrompt.active||InventoryUI.readerActive)return;
