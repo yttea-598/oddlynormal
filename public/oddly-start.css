@@ -4035,9 +4035,84 @@ html[data-art] body #dispensary .bench-panel .bench-body button.start-work.accen
 }
 #dispensary .bench-panel .bench-body:has(.dose-bottle){gap:calc(1.2 * var(--unitW))}
 #dispensary .bench-panel .bench-body .dose-bottle{box-shadow:none;border:0}
-#dispensary .bench-panel .bench-body:has([data-act=direction-stable]){align-content:center;flex-wrap:wrap}
-#dispensary .bench-panel:has([data-act=direction-stable]) .bench-status{
+/* 终诊的两张处方并排贴在药柜上。勾选只表示意向，确认后再进入选药。 */
+#dispensary .bench-panel .bench-body:has(>.treatment-sheet){
+ inset:10% auto auto var(--bay-x);width:var(--bay-w)!important;height:70%!important;
+}
+#dispensary .bench-panel:has(.treatment-sheet) .bench-status{
+ white-space:pre-line;
  left:calc(var(--bay-x) + (var(--bay-w) - var(--board-w))/2)!important
+}
+#dispensary .treatment-sheet{
+ width:calc(49 * var(--u));pointer-events:auto;
+ font:normal calc(1.3 * var(--u))/1.48 var(--round);color:#ffe8c5;text-align:left;
+}
+#dispensary .treatment-sheet h2{
+ font:normal 1.55em/1.25 var(--round);letter-spacing:.05em;color:inherit;text-align:left;
+ margin:0 0 .8em;padding:0;text-shadow:0 .11em .14em #49200e73
+}
+#dispensary .treatment-sheet [role=radiogroup]{display:grid;grid-template-columns:1fr 1fr;gap:1.8em}
+#dispensary .treatment-sheet label{
+ position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;
+ padding:1.45em .75em 1.25em;border-radius:.33em;
+ cursor:pointer;text-align:center;color:#593526;text-shadow:none;
+ background:#ffe1b1;outline:.085em solid #ac7448;outline-offset:-.42em;
+ box-shadow:0 .28em .18em #49200e73,0 .45em .66em #4a1c126e;
+ transition:transform .18s ease,box-shadow .18s ease
+}
+#dispensary .treatment-sheet label::before{
+ content:'';position:absolute;inset:0;z-index:-1;opacity:.48;border-radius:inherit;
+ background:url('seaside/paper.png') center/140% 170%
+}
+#dispensary .treatment-sheet label::after{
+ content:'';position:absolute;left:33%;top:-.65em;width:34%;height:1.3em;
+ background:#b84a31ba;border-inline:.12em dashed #ffd0968f;transform:rotate(4deg)
+}
+#dispensary .treatment-sheet label:last-child::after{transform:rotate(-5deg)}
+#dispensary .treatment-sheet label:hover{transform:translateY(-.15em);outline-color:#834229}
+#dispensary .treatment-sheet label:has(:checked){
+ transform:translateY(-.25em);outline:.17em solid #993e29;background:#ffedc8;
+ box-shadow:0 .28em .16em #49200e55,0 0 1.06em #ffdf786b
+}
+#dispensary .treatment-sheet input{
+ appearance:none;display:grid;place-items:center;position:absolute;top:1.05em;right:1.05em;cursor:pointer;
+ font:inherit;margin:0;padding:0;width:1.5em;height:1.5em;
+ border:.1em solid #956347;border-radius:.08em;background:#fff0cf
+}
+#dispensary .treatment-sheet input:focus-visible{outline:2px solid #a04829;outline-offset:.22em}
+#dispensary .treatment-sheet input:checked::before{
+ content:'';width:.55em;height:1.26em;border:solid #9f3c24;border-width:0 .22em .22em 0;
+ transform:rotate(40deg) translate(-.14em,-.28em)
+}
+#dispensary .treatment-bottles{
+ display:flex;align-items:flex-end;justify-content:center;min-height:6.8em;
+ width:74%;padding-bottom:.76em;border-bottom:1px dashed #a86b4e94
+}
+#dispensary .treatment-bottles img{
+ display:block;width:auto;height:6.75em;margin:0 -.25em;pointer-events:none;
+ filter:drop-shadow(0 .15em .08em #63391355)
+}
+#dispensary .treatment-sheet label:last-child img{height:5.55em;margin:0 -.51em}
+#dispensary .treatment-sheet label:last-child img:nth-child(2){height:6.75em;z-index:1}
+#dispensary .treatment-sheet strong{
+ display:block;font:normal 1.5em/1.3 var(--round);margin:.33em 0 .16em;color:#693a2a
+}
+#dispensary .treatment-sheet label:has(:checked) strong{color:#9f3c24}
+#dispensary .treatment-sheet .treatment-count{color:#82442c;font-size:1.04em;margin-bottom:.32em}
+#dispensary .treatment-sheet em{font-style:normal;color:#605033;margin-top:.25em}
+#dispensary .treatment-sheet label:last-child em{color:#973c28}
+#dispensary .treatment-actions{
+ display:flex;align-items:center;justify-content:space-between;margin-top:1.15em;
+ color:#ffe8c5;text-shadow:0 .1em .12em #49200e73
+}
+html[data-art] body #dispensary .treatment-actions button.accent{
+ font-size:1.13em!important;line-height:1.2;border-radius:.35em!important;
+ padding:.52em 1.1em!important;background:#ffe5b5!important;color:#823823!important;
+ box-shadow:0 .18em #65331e!important
+}
+html[data-art] body #dispensary .treatment-actions button.accent:disabled{
+ cursor:default;opacity:1!important;box-shadow:0 .18em #65331e!important;
+ border-color:#a97c55!important;background:#dbb78b!important;color:#785135!important
 }
 @media(max-width:1000px){
  #dispensary .bench-panel .bench-body.stock-body>nav{left:55%;width:28%}

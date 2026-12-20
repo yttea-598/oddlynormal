@@ -135,6 +135,14 @@ window.Dispensary = (() => {
   return Object.fromEntries(Object.entries(draft||{}).filter(([,t])=>t.ml>0));
  }
  function finalDirection(){return FinalTreatment.direction(Object.keys(tubes).map(Number))}
+ // 单独取了抑制药底时，仍可能配成永久调适。提示与攻略遵循同一选择。
+ function displayedDirection(){
+  return initialDirection==='permanent'&&!tubes[1]&&Object.keys(tubes).length<5?'permanent':finalDirection();
+ }
+ function ingredientHint(){
+  if(round>=7&&displayedDirection()==='permanent')return '抑制、舒缓、冷却 ＋ 2 种对症辅料。';
+  return '本轮需 1 种药底 ＋ '+auxiliary().length+' 种辅助原料。';
+ }
  function finalFormula(){return Object.entries(tubes).map(([id,t])=>({id:+id,ml:t.ml}))}
  function directionChange(before){
   if(round<7)return;
@@ -142,7 +150,7 @@ window.Dispensary = (() => {
   if(now===before)return;
   let notice='';
   if(now==='permanent'&&initialDirection!=='permanent')notice='当前治疗方向已更改为永久调适方案。';
-  if(before==='permanent'&&now==='suppressant')notice='当前治疗方向已更改为普通抑制治疗。';
+  if(before==='permanent'&&now==='suppressant'&&displayedDirection()!=='permanent')notice='当前治疗方向已更改为普通抑制治疗。';
   if(now==='stabilizer'&&initialDirection==='permanent')notice='治疗方向已更改为对症治疗。';
   if(notice)StoryPrompt.show([notice]);
  }
@@ -150,8 +158,52 @@ window.Dispensary = (() => {
   const scheme=FinalTreatment.classify(dose.round,dose.formula);
   return FinalTreatment.names[scheme]+'药剂已制作完成。'+(scheme==='permanent'?'永久调适可能永久改变患者的特殊能力，本次选择将影响最终游戏结局。':'');
  }
+ function treatmentSheet(){
+  phase='stock';clearBody('治疗方案单');
+  const {name}=caseOverride||ThirdChapterVisits[round];
+  const kind=name==='Vitra'?'美杜莎':'幽灵',power=name==='Vitra'?'石化':'穿墙';
+  const bottleGroup=(...ids)=>'<span class="treatment-bottles" aria-hidden="true">'+
+   ids.map(id=>`<img src="${bottleSource(id)}" alt="" draggable="false">`).join('')+'</span>';
+  const sheet=document.createElement('section');
+  sheet.className='treatment-sheet';
+  sheet.innerHTML=`
+   <h2 id="treatment-title">请选择治疗方案</h2>
+   <div role="radiogroup" aria-labelledby="treatment-title">
+    <label>
+     <input type="radio" name="treatment" value="stabilizer">
+     ${bottleGroup(1,2)}
+     <strong>对症治疗</strong>
+     <span class="treatment-count">1 种药底 ＋ 4 种辅料</span>
+     <span>药底选「稳定」或「抑制」，<br>按${kind}的症状配齐 5 种原料。</span>
+     <em>帮助控制或减弱${power}能力。</em>
+    </label>
+    <label>
+     <input type="radio" name="treatment" value="permanent">
+     ${bottleGroup(3,2,9)}
+     <strong>永久调适</strong>
+     <span class="treatment-count">3 种固定原料 ＋ 2 种辅料</span>
+     <span>先选抑制、舒缓、冷却，<br>再按${kind}的症状选 2 种辅料。</span>
+     <em>可能永久消除${power}能力。</em>
+    </label>
+   </div>
+   <div class="treatment-actions"><span>请先勾选一项方案。</span></div>`;
+  const actions=sheet.querySelector('.treatment-actions');
+  const start=button('start-treatment','开始配药','accent');
+  start.disabled=true;actions.append(start);
+  sheet.onchange=()=>{
+   const choice=sheet.querySelector('input:checked');
+   if(!choice)return;
+   start.disabled=false;
+   const permanent=choice.value==='permanent';
+   actions.firstElementChild.textContent='已选'+(permanent?'永久调适':'对症治疗')+'，可重新选择。';
+   const reminder=permanent?'永久调适会影响 '+name+' 的结局。':'稳定和抑制只能选一种作药底。';
+   say(reminder+'\n凑齐 5 种原料并逐一确认取量后，才能开始制备。');
+  };
+  body.append(sheet);
+  say('请为 '+name+' 选择治疗方案。\n两种方案都需要 5 种原料。');
+ }
  function stockView(){
-  if(!browsing&&round>=7&&!initialDirection){phase='stock';clearBody('治疗方向');body.append(button('direction-stable','对症治疗方案'),button('direction-permanent','永久调适方案'));say('永久调适可能永久改变患者的特殊能力。对症治疗可选稳定或抑制药底。请谨慎选择。');return}
+  if(!browsing&&round>=7&&!initialDirection){treatmentSheet();return}
   phase='stock';clearBody('配药柜'); const canMeasure=brewing();
   shelf.dataset.recipeCue=String(preparing()&&!GameState.flags.basicRead);
   body.classList.add('stock-body');body.classList.toggle('measuring',canMeasure);
@@ -184,7 +236,7 @@ window.Dispensary = (() => {
  }
  function updateDirection(){
   const note=body.querySelector('.final-direction');
-  if(note)note.textContent=({stabilizer:'对症治疗（稳定）',suppressant:'对症治疗（普通抑制）',permanent:'永久调适'})[finalDirection()]||(initialDirection==='permanent'?'永久调适方案':initialDirection==='stabilizer'?'对症治疗方案':'治疗方向未确定');
+  if(note)note.textContent=({stabilizer:'对症治疗（稳定）',suppressant:'对症治疗（普通抑制）',permanent:'永久调适方案'})[displayedDirection()]||(initialDirection?'对症治疗方案':'治疗方向未确定');
  }
  function renderMeasuringTools(){
   const current=body.querySelector('.mixing');
@@ -194,7 +246,7 @@ window.Dispensary = (() => {
    current.style.setProperty('--ink',colors[activeId-1]);
    tool.setAttribute('aria-label','按压垂直滴管，向量杯滴入 1 mL '+stock[activeId-1].name+'原料');
    updateDose();queueBrewingHelp();
-   say('本轮需 1 种药底 ＋ '+auxiliary().length+' 种辅助原料。');return;
+   say(ingredientHint());return;
   }
   current?.remove();
   const mixing=document.createElement('div');mixing.className='mixing';
@@ -215,7 +267,7 @@ window.Dispensary = (() => {
   }
   body.append(mixing);
   if(activeId){updateDose();queueBrewingHelp()}
-  say('本轮需 1 种药底 ＋ '+auxiliary().length+' 种辅助原料。');
+  say(ingredientHint());
  }
  function updateDose(){
   const tube=tubes[activeId]||{ml:0},item=stock[activeId-1],mixing=body.querySelector('.mixing');
@@ -269,8 +321,8 @@ window.Dispensary = (() => {
    }
    DialogueJournal.action('核对'+name+'取量 '+t.ml+' mL。'+message);
   }
-  if(round>=7&&before!==finalDirection()){updateDirection();directionChange(before)}
-  updateDose();say(message||'本轮需 1 种药底 ＋ '+auxiliary().length+' 种辅助原料。');
+  if(round>=7){updateDirection();directionChange(before)}
+  updateDose();say(message||ingredientHint());
  }
  function auxiliary(){return round>=3?ThirdChapterConfig[round].aux:[round===2?8:3]}
  async function mix(){
@@ -310,7 +362,7 @@ window.Dispensary = (() => {
   // Read the playable combinations without changing the player's treatment or cups.
   const options=round>=7?FinalTreatment.sets[round]:[1,2].map(id=>[id,...auxiliary()]);
   const schemes=[...new Set(options.map(ids=>FinalTreatment.direction(ids)))];
-  const preferred=initialDirection==='permanent'&&!tubes[1]&&Object.keys(tubes).length<5?'permanent':finalDirection();
+  const preferred=displayedDirection();
   if(preferred)schemes.sort((a,b)=>Number(b===preferred)-Number(a===preferred));
   const overlap=ids=>ids.filter(id=>tubes[id]?.ml).length;
   const pages=schemes.map(scheme=>{
@@ -525,7 +577,11 @@ window.Dispensary = (() => {
  shelf.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled||GameClock.paused)return;
   switch(b.dataset.act){
-   case 'direction-stable':case 'direction-permanent':initialDirection=b.dataset.act==='direction-stable'?'stabilizer':'permanent';stockView();break;
+   case 'start-treatment':{
+    const choice=body.querySelector('.treatment-sheet input:checked');
+    if(!choice)return;
+    initialDirection=choice.value;stockView();break;
+   }
    case 'close':close();break;case 'recipe':recipe();break;
    case 'start-work':if(preparing()&&preparationReady())close();break;
    case 'register':{const v=RegisterScene.createReadView();InventoryUI.read('药剂登记表',v.element,{type:'register',cleanup:v.dispose,afterClose:()=>{
