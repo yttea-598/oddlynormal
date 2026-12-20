@@ -66,6 +66,10 @@ async function check(browser,lang){
  const keys=['zero','later','modern','old','experiment','form','identity','staff'];
  await page.locator('#inventory-reader .item-reader-close').click();
  await page.evaluate(evidence=>Chapter4.restoreItems({evidence}),keys);
+ const notices=await page.evaluate(()=>DialogueJournal.entries.filter(r=>r.kind==='notice').map(r=>r.text));
+ assert.ok(notices.includes('身份转换记录已放入背包'));
+ assert.ok(!notices.includes('工作人员档案已放入背包'));
+ assert.doesNotMatch(await page.locator('#item-notice').textContent(),/工作人员档案|Staff Record/i);
  for(const key of keys.slice(2)){
   await page.evaluate(id=>GameState.inventory.find(item=>item.id==='zero-'+id).inspect(),key);
   await bag.waitFor();
@@ -73,6 +77,13 @@ async function check(browser,lang){
   await checkStock(bag);
   await page.locator('#inventory-reader .item-reader-close').click();
  }
+ // An old receipt stays out of the journal without hiding the adjacent pickup.
+ await page.evaluate(()=>DialogueJournal.open({historyVersion:2,journal:['工作人员档案','工作证'].map((name,i)=>({
+  id:'event-'+i,kind:'notice',speaker:'系统提示',text:name+'已放入背包'
+ }))}));
+ const receipts=page.locator('#dialogue-journal[open] li[data-kind=notice]');
+ assert.equal(await receipts.count(),1);
+ assert.match(await receipts.innerText(),/工作证|Staff ID/i);
  assert.deepEqual(errors,[]);
  await page.close();
  console.log(lang,'archive cold load, record turns and inventory OK');

@@ -110,6 +110,8 @@ window.DialogueJournal = (() => {
   const shown=new Set();
   for(const [index,row] of rows.entries()){
    const tip=row.kind==='notice'||row.speaker==='诊所提示'||row.id.startsWith('ch2-hint-');
+   // 旧存档只隐藏这条收录提示，保留回放索引。
+   if(tip&&row.text==='工作人员档案已放入背包')continue;
    if(!tip&&((row.kind&&row.kind!=='line')||/^(?:event-\d+$|obtained-)/.test(row.id)))continue;
    const key=row.speaker+'|'+row.text.replace(/\s+/g,'');
    if(!tip&&shown.has(key))continue;

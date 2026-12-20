@@ -4947,8 +4947,8 @@ window.ItemNotice=(()=>{
  const {show,dismiss}=bag;
  mail.el.onclick=()=>document.getElementById('clinic-mail').click();
  window.addEventListener('inventory:added',({detail:item})=>{
-  // The old analyzer report is announced once, on returning to the clinic before Nox.
-  if(GameState.restoring||item.id==='third-old-report'||window.Chapter3?.previewEnding)return;
+  // 工作人员档案静默收录，旧分析仪报告在返回诊疗室时单独提示。
+  if(GameState.restoring||item.id==='zero-staff'||item.id==='third-old-report'||window.Chapter3?.previewEnding)return;
   const label={badge:'工作证',vitra_report:'病历',old_guide:'旧指南'}[item.id]||item.name;
   show(item.id==='pending_dose'?'成品已放入背包':label+'已放入背包');
  });
@@ -7163,6 +7163,8 @@ window.DialogueJournal = (() => {
   const shown=new Set();
   for(const [index,row] of rows.entries()){
    const tip=row.kind==='notice'||row.speaker==='诊所提示'||row.id.startsWith('ch2-hint-');
+   // 旧存档只隐藏这条收录提示，保留回放索引。
+   if(tip&&row.text==='工作人员档案已放入背包')continue;
    if(!tip&&((row.kind&&row.kind!=='line')||/^(?:event-\d+$|obtained-)/.test(row.id)))continue;
    const key=row.speaker+'|'+row.text.replace(/\s+/g,'');
    if(!tip&&shown.has(key))continue;

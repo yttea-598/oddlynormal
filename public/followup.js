@@ -88,8 +88,8 @@ window.ItemNotice=(()=>{
  const {show,dismiss}=bag;
  mail.el.onclick=()=>document.getElementById('clinic-mail').click();
  window.addEventListener('inventory:added',({detail:item})=>{
-  // The old analyzer report is announced once, on returning to the clinic before Nox.
-  if(GameState.restoring||item.id==='third-old-report'||window.Chapter3?.previewEnding)return;
+  // 工作人员档案静默收录，旧分析仪报告在返回诊疗室时单独提示。
+  if(GameState.restoring||item.id==='zero-staff'||item.id==='third-old-report'||window.Chapter3?.previewEnding)return;
   const label={badge:'工作证',vitra_report:'病历',old_guide:'旧指南'}[item.id]||item.name;
   show(item.id==='pending_dose'?'成品已放入背包':label+'已放入背包');
  });
