@@ -2313,19 +2313,22 @@ window.Encounter=(()=>{
  const foreground=document.createElement('div');foreground.id='clinic-foreground';foreground.innerHTML='<img class="desk-foreground" alt=""><img class="foreground-mug-copy" data-clinic="seaside/clinic2.png" alt="">';foreground.querySelector('.desk-foreground').dataset.clinic=SCENE_DEFAULTS.background;hotspots.before(foreground);
  // 黄铜夹子高出桌沿，独立前景必须包含它的完整轮廓，不能按水平桌沿截断。
  const registerClip=document.createElement('img');registerClip.id='register-clip-foreground';registerClip.alt='';registerClip.dataset.clinic=SCENE_DEFAULTS.background;hotspots.before(registerClip);
- // Reuse the same sRGB curves for the seated canvas and the medical file.
- // Lift ochre outlines but keep the deepest ink (eyes and mouth) distinct.
- // The higher-resolution worried drawing has a brighter yellow midtone.
+ // 以“担忧”在诊室里的实际颜色为准。坐姿与病历头像共用这两组 sRGB 校色。
  const palette=document.createElementNS('http://www.w3.org/2000/svg','svg');
  palette.setAttribute('aria-hidden','true');palette.setAttribute('width','0');palette.setAttribute('height','0');
  palette.style.position='absolute';
- function portraitTone(id,r,g,b){
+ function portraitTone(id,r,g,b,matrix=''){
   const channel=(c,levels)=>'<feFunc'+c+' type="table" tableValues="'+levels.map(n=>(n/255).toFixed(4)).join(' ')+'"/>';
   return '<filter id="'+id+'" color-interpolation-filters="sRGB"><feComponentTransfer>'+
-   channel('R',r)+channel('G',g)+channel('B',b)+'</feComponentTransfer></filter>';
+   channel('R',r)+channel('G',g)+channel('B',b)+'</feComponentTransfer>'+
+   (matrix?'<feColorMatrix type="matrix" values="'+matrix+'"/>':'')+'</filter>';
  }
+ // 其余四张的金发和肤色亮度接近。按色差分开调节，保留金色、粉色和外套的冷棕阴影。
  palette.innerHTML='<defs>'+portraitTone('vitra-daylight',
-  [0,32,66,104,145,179,208,230,255],[0,34,78,120,146,166,194,224,255],[0,47,85,112,136,164,193,224,255])+
+  [0,18,36,52,68,86,103,120,141,160,176,190,201,216,232,242,247],
+  [0,20,42,61,78,96,112,125,138,150,161,174,188,206,223,239,255],
+  [0,30,56,72,90,103,114,125,139,156,167,182,196,210,225,240,255],
+  '1 0 0 0 0  -.04 1.2 -.16 0 0  -.06 .13 .93 0 0  0 0 0 1 0')+
   portraitTone('vitra-daylight-worried',
   [0,32,66,103,144,176,199,223,248],[0,34,76,116,137,160,186,222,255],[0,47,86,108,133,164,193,224,255])+'</defs>';
  document.body.append(palette);
