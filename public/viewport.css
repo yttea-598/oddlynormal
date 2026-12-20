@@ -24,7 +24,6 @@
   width:100vw;height:100dvh
  }
  #inventory-reader[data-type=comparison]{margin:auto}
- #register-scene .register-frame{width:min(182vw,188dvh)}
  #computer-scene .computer-frame{width:min(205vw,224dvh)!important}
  /* 工作台按钮需要靠边。以实际台面定位，字级和器具保留原先的约束。 */
  #dispensary .bench-layout{
@@ -48,6 +47,14 @@
  }
 }
 #stage,.map-room-visit{width:100vw;height:100dvh}
+/* 诊疗室直接展示夹板，配药柜和背包在阅读器中展示同一夹板。
+   三个入口都按真实窗口取景，避免用场景的 16:9 安全高度缩小桌面。 */
+:is(#register-scene,#inventory-reader[data-type=register]){
+ --bleed-art:url('seaside/ledger.png');--bleed-w:max(100vw,min(182vw,188dvh))
+}
+:is(#register-scene,#inventory-reader[data-type=register]) .register-frame{
+ width:var(--bleed-w);max-height:112dvh
+}
 /* 纸本身居中，两页共用位置，收录按钮不参与纸张的高度计算。 */
 #inventory-reader[data-type=old-guide] .item-reader-content,
 #inventory-reader[data-type=old-guide]:has(#dialogue:not([hidden])) .item-reader-content{
@@ -98,11 +105,12 @@ body:has(#encounter-scene[data-shot="look-down"]:not([hidden])) #dialogue #conve
  #cabinet-scene:not([hidden])::before,
  #computer-scene:not([hidden])::before,
  #register-scene:not([hidden])::before,
+ #inventory-reader[open][data-type=register]::before,
  #dispensary:not([hidden])::before{
   content:var(--edge-content,"");position:absolute;pointer-events:none;
   --w:var(--bleed-w,var(--viewW));--h:var(--bleed-h,calc(var(--w) * 941 / 1672));
   inset:min(-3vmin,(100dvh - var(--h)) / 2) min(-3vmin,(100vw - var(--w)) / 2);
-  border-image-source:var(--bleed-art,none);border-image-slice:2.6% 0;
+  border-image-source:var(--bleed-art,none);border-image-slice:var(--edge-slice,2.6% 0);
   border-image-width:max(0px,(100dvh - var(--h)) / 2 + 6vmin) 0;
   transform:translateX(var(--bleed-x,0));filter:blur(1.35vmin) brightness(var(--edge-light,.91))
  }
@@ -126,7 +134,9 @@ body:has(#encounter-scene[data-shot="look-down"]:not([hidden])) #dialogue #conve
  #cabinet-scene{--bleed-art:url('seaside/cabinet-closed.png')}
  #cabinet-scene[data-view=interior]{--bleed-art:url('seaside/cabinet-open.png')}
  #computer-scene{--bleed-art:url('seaside/monitor.png');--bleed-w:min(205vw,224dvh)}
- #register-scene{--bleed-art:url('seaside/ledger.png');--bleed-w:min(182vw,188dvh)}
+ /* 竖屏延展桌面时避开上方的黄铜夹。 */
+ :is(#register-scene,#inventory-reader[data-type=register]){--edge-slice:1% 0 4%;--edge-light:1}
+ .register-paper{padding-bottom:min(12px,1vw)}
  #dispensary{--bleed-art:url('seaside/A.png');--bleed-w:min(100vw,200dvh);--bleed-h:min(100dvh,65vw)}
 }
 /* 阴暗房间的阴影只落在布景上 */
