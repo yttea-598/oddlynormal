@@ -581,9 +581,9 @@
     "sha256": "d8a88ed9571f898643b5f0e2de7b402dc003dffc5103086bb887d1adb49dbeda"
   },
   "seaside/clinic-bay.png": {
-    "source": "a443fe256e5f464e6ff619035fe02b6c0af39aa52b3b251c2b57a2efe25ddc0e",
+    "source": "b748dfbdd5400c69e244eed2ba1e2c1b2a202b193e82966405a1b359cdd9c4c9",
     "file": "clinic-bay.webp",
-    "sha256": "176ac0ec4b7b5edbe494c3fb46c05a14ec6c9b759b075363a21388d8efe767da"
+    "sha256": "fd669db42cb87ff835ce493b1b1bdc4615cd5b929060661aa1bbb1626d92d322"
   },
   "seaside/identity-paper.png": {
     "source": "2dc7e9d6bec770e1788cd77c7fbb24c0507fbf47fec077061125f7f4b98b720f",
@@ -594,5 +594,10 @@
     "source": "4f4ccaa55084bc53122dc6d32949c3650167f7987984a68ab5d63cc2de814aa5",
     "file": "archive-binder.webp",
     "sha256": "8874f3347e6da244320f0cd5804d86afa3ba3895b971dff89e2ce32684bd17ae"
+  },
+  "seaside/clinic-bay-en.png": {
+    "source": "79b296dc5d0b6e3fa266a12e54bf6615eb63af9302dfe0da8deb4e14bd126995",
+    "file": "clinic-bay-en.webp",
+    "sha256": "e501b4f4ca10917e4e9ced5e1f1c68e366a923f3cc13df059dc846645ba92872"
   }
 }

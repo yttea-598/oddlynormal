@@ -8853,7 +8853,7 @@ window.Chapter4=(()=>{
   ['seaside/memory-6.png','他们把我带进地下实验室，反复检查我的能力有没有恢复。后来我在镜子里，已经看不到原来那对尖牙了。'],
   ['seaside/memory-7.png','能力永久抑制成功。人类化改造完成。开始清除原始记忆。']
  ];
- const newClinic='seaside/independent-home.png',plaque='seaside/clinic-plaque.png',trialTown='seaside/clinic-bay.png';
+ const newClinic='seaside/independent-home.png',plaque='seaside/clinic-plaque.png';
  const childPhoto=()=>GameState.flags.pharmacistGender==='female'?'seaside/child-f.png':'seaside/child-m.png';
  const adultPhoto=()=>GameState.flags.pharmacistGender==='female'?'seaside/pharmacist-female.png':'seaside/pharmacist-male.png';
  function warmNext(s){
@@ -8905,6 +8905,7 @@ window.Chapter4=(()=>{
   return true;
  }
  function render(state,a){
+  const trialClinic=ClinicLanguage.en?'seaside/clinic-bay-en.png':'seaside/clinic-bay.png';
   const {root,go,bg,button,point,paper,hint,lines,later,save,nextVisit}=a,s=state.step.slice(3);state.chapter4=true;state.evidence||=[];state.zeroTests||=[];
   const to=step=>go('c4-'+step),speak=(rows,next)=>lines(rows,'c4-'+next);
   const showPage=(content,...controls)=>OldAnalyzerUI.readPaper(root,content,controls);
@@ -9222,13 +9223,13 @@ window.Chapter4=(()=>{
     sign.firstChild.src=plaque;root.append(sign);
     const rows=[['？？？','请问，这里可以看诊吗？'],['player','当然，请进。']];
     const special=!state.legacyCareer&&Chapter4Endings.goodCount(state.endings)===0;
-    if(special)PixelArt.warm(trialTown);
+    if(special)PixelArt.warm(trialClinic);
     if(special)rows.push(['？？？','您之前有治疗怪物的经验吗？'],['player','……有一点。']);
     speak(rows,special?'trialSign':'final');break;
    }
    case 'trialSign':{
-    bg(trialTown);
-    PixelArt.prepare(trialTown).then(()=>{if(state.step==='c4-trialSign')later(6000,()=>to('final'))});break;
+    bg(trialClinic);
+    PixelArt.prepare(trialClinic).then(()=>{if(state.step==='c4-trialSign')later(6000,()=>to('final'))});break;
    }
    case 'investigation':
     departmentMail('关于永久调适治疗结果的调查通知',
@@ -9256,7 +9257,7 @@ window.Chapter4=(()=>{
     const card=document.createElement('div');card.className='c4-credits';
     card.dataset.career=end.career;
     const backdrop=new Image();backdrop.className='ending-scene';backdrop.alt='';
-    backdrop.src=end.career==='revoked'?art:trial?trialTown:newClinic;
+    backdrop.src=end.career==='revoked'?art:trial?trialClinic:newClinic;
     root.append(backdrop);
     card.innerHTML='<p>'+(trial?'特殊结局':'结局')+'</p><h1>'+title+'</h1>';
     const outcomes=document.createElement('div');outcomes.className='ending-outcomes';
