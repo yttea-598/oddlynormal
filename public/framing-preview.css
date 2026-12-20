@@ -25,6 +25,11 @@
  #stage:has(>#scene>#chapter-three.research-lamp-on:not([hidden]),>#scene>#chapter-two:not([hidden])>.ch2-scenery:is(.clutter-dark-room,.research-lamp-on)),
  .map-room-visit:has(.map-lab){
   --grain:url('seaside/lab.png') center bottom/100% 1190%;
+  --falloff:linear-gradient(#190f162d,transparent);--join:3px;--lab-shade-top:0px;
+ }
+ #stage:has(>#scene>#chapter-three.research-lamp-on:not([hidden]),>#scene>#chapter-two:not([hidden])>.ch2-scenery[data-room=lab])::before,
+ .map-room-visit:has(.map-lab)::before{
+  content:none;
  }
  #stage:has(>#scene>#chapter-three:not([hidden])[style*="archive2.png"]),
  .map-room-visit:has(.map-basement){
@@ -33,7 +38,6 @@
   --join:.68vw;--plane:perspective(57vw) rotateX(58deg) scale(1.012,1.89);
   --falloff:linear-gradient(transparent,#130f182e);
  }
- #stage:has(>#scene>#chapter-two:not([hidden])>.ch2-scenery.clutter-dark-room){--edge-light:.61}
  #stage:has(>#scene>#background[src="seaside/clinic2.png"]):not(:has(>#scene>#chapter-two:not([hidden])>.ch2-scenery:not(.clutter-dark-room,.research-lamp-on),>#scene>#chapter-three.has-scenery:not([hidden]):not(.research-lamp-on,[style*="archive2.png"]))),
  .map-room-visit:has(.map-clinic,.map-lab,.map-basement){
   --viewW:min(101.15vw,calc(100dvh * 1672 / 941));

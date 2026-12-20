@@ -346,6 +346,47 @@ window.BrewFinish=(()=>{
   if(!alt)icon.setAttribute('aria-hidden','true');
   return icon;
  }
+ // Try whole rows in the space between the bottle and each wooden edge.
+ // A tall, narrow bay puts one bank below the reference instead.
+ function ticketLayout(width,height,count){
+  const portrait=width<height&&width<520;
+  const perBank=portrait?count:count/2;
+  const gx=portrait?Math.max(2,width*.012):Math.max(2.6,Math.min(width*.009,height*.017));
+  const gy=portrait?gx:Math.max(2,Math.min(width*.009,height*.0132));
+  const bottle=Math.min(width*.26,height*.44);
+  const bank=portrait?width:(width-bottle-Math.max(width*.028,10))/2;
+  const available=portrait?height*.78:height;
+  let best;
+  for(let cols=portrait?2:1;cols<=Math.min(perBank,portrait?7:6);cols++){
+   const rows=Math.ceil(perBank/cols);
+   const rowH=(available-(rows-1)*gy)/rows;
+   const w=Math.min(width*(portrait?.394:.23),(bank-(cols-1)*gx)/cols,portrait?Infinity:rowH*2.24);
+   const h=Math.min(w*(portrait?.57:.61),rowH,height*(portrait?.112:.21));
+   // Balance reading size and click area. Prefer fewer empty slots for close ties.
+   const score=portrait?Math.min(w*.49,h)*.64+Math.sqrt(h*w)*.36:
+    Math.sqrt(w*h)+Math.min(w*.141,h*.338)*1.8-w*(cols*rows-perBank)*.006;
+   if(!best||score>best.score)best={cols,rows,w,h,score};
+  }
+  const {cols,rows,w,h}=best;
+  const top=(available-rows*h-(rows-1)*gy)/2;
+  const counts=Array(rows).fill(cols);
+  // Split the short rows between top and bottom. Centre each independently.
+  if(portrait)counts[rows-1]-=rows*cols-perBank;
+  else for(let i=0;i<rows*cols-perBank;i++)counts[i%2?Math.floor(i/2):rows-1-Math.floor(i/2)]--;
+  const slots=[],far=[];
+  counts.forEach((n,r)=>{
+   for(const offset of portrait?[0]:[0,width-bank]){
+    const left=offset+(bank-n*w-(n-1)*gx)/2;
+    for(let col=0;col<n;col++){
+     const x=left+col*(w+gx),y=top+r*(h+gy);
+     if(portrait?y>=available*.29:Math.abs(x+w/2-width/2)>=w*.92+bank*.41||y>height*.5)far.push(slots.length);
+     slots.push({x,y});
+    }
+   }
+  });
+  return {cols,w,h,slots,far};
+ }
+
  function labels(config){
   const {body,round,patient,formula,scheme,say,done,saved}=config;
   const target=targetFor(round,formula,scheme);
@@ -355,20 +396,26 @@ window.BrewFinish=(()=>{
   const ref=ticket(target,'div',patient),bottle=bottleView(config.bottle);
   reference.append(ref);station.append(bottle);body.prepend(station);
   const count=8*round;
-  // Equal groups flank the bottle. Each round fits complete rows on a single tray.
-  const columns=[2,4,4,4,4,6,8,8][round-1];
-  station.style.setProperty('--count',count);
-  station.style.setProperty('--side-cols',columns/2);
-  station.style.setProperty('--rows',count/columns);
-  // Keep one order when the screen rotates. Avoid the inner upper columns
-  // beside the reference and the cells directly below it in the four-column layout.
   const slots=Array.from({length:count},(_,i)=>i);
-  const answerSlots=slots.filter(i=>{
-   const outer=Math.abs(i%columns+.5-columns/2)>columns/4;
-   const nearPortrait=i<count/5&&i%4!==3;
-   return !nearPortrait&&(outer||i>=count/2);
-  });
   let finished=false,order;
+  function fit(width,height){
+   if(finished||!width||!height)return;
+   const {cols,w,h,slots:positions,far}=ticketLayout(width,height,count);
+   station.style.setProperty('--side-cols',cols);
+   station.style.setProperty('--tag-w',w+'px');
+   station.style.setProperty('--tag-h',h+'px');
+   // Only move the printed tickets. A resize must not reshuffle the saved order.
+   const answer=order.indexOf(0);
+   if(far.length&&!far.includes(answer)){
+    const swap=far[(answer+order[0]+order[count-1])%far.length];
+    [positions[answer],positions[swap]]=[positions[swap],positions[answer]];
+   }
+   positions.forEach(({x,y},i)=>{
+    const tag=tray.children[i];
+    tag.style.left=x+'px';tag.style.top=y+'px';
+   });
+  }
+  const sizes=new ResizeObserver(([entry])=>fit(entry.contentRect.width,entry.contentRect.height));
   // The symbol identifies a ticket within its group of eight. Each group has
   // a distinct direction/number pair, independent of tint and border style.
   function candidate(i){
@@ -382,7 +429,7 @@ window.BrewFinish=(()=>{
   }
   function affix(skipped=false){
    if(finished)return;
-   finished=true;
+   finished=true;sizes.disconnect();
    // Keep the bottle in its original slot during the animation, on output and after a save.
    const start=bottle.getBoundingClientRect();
    printLabel(bottle,ref);ref.classList.add('affixed');
@@ -401,12 +448,6 @@ window.BrewFinish=(()=>{
    const keep=Array.isArray(restore?.order)&&size===count&&
     new Set(restore.order).size===size&&restore.order.every(i=>Number.isInteger(i)&&i>=0&&i<size);
    order=keep?restore.order.slice():shuffle(slots.slice());
-   // Swap only the two tickets if a shuffle or an older save puts the match too close.
-   const answer=order.indexOf(0);
-   if(!answerSlots.includes(answer)){
-    const to=answerSlots[Math.floor(Math.random()*answerSlots.length)];
-    [order[answer],order[to]]=[order[to],order[answer]];
-   }
    tray.replaceChildren();
    for(const i of order){
     const el=ticket(candidate(i),'button',patient);tray.append(el);el.onclick=()=>{
@@ -415,10 +456,12 @@ window.BrewFinish=(()=>{
      affix();
     };
    }
+   const bounds=station.getBoundingClientRect();
+   fit(bounds.width,bounds.height);
    say('从候选标签中选出与目标完全相同的一张。');
   }
-  fillTray(saved);
-  return {stop(){finished=true},skip:()=>affix(true),snapshot:()=>({order})};
+  fillTray(saved);sizes.observe(station);
+  return {stop(){finished=true;sizes.disconnect()},skip:()=>affix(true),snapshot:()=>({order})};
  }
  return {filter,cork,labels,confirmStrike,packaged,doseIcon,compoundBottle};
 })();

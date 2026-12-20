@@ -135,12 +135,17 @@ window.Chapter2=(()=>{
    SceneTask.show(text,[],{placement:step==='medical'?'computer':'center'});
   });
  }
+ function deskGrain(art){
+  if(art.querySelector('.desk-grain'))return;
+  const grain=document.createElement('span');grain.className='desk-grain';art.append(grain);
+ }
  function backdrop(image){
   root.style.backgroundImage='none';
   let scenery=root.querySelector('.ch2-scenery');
   if(!image){scenery?.remove();return}
   if(!scenery){scenery=document.createElement('div');scenery.className='ch2-scenery';scenery.setAttribute('aria-hidden','true');root.prepend(scenery)}
   scenery.dataset.room=image===litRoom?'lab':image===overhead?'desk':'';
+  if(image===overhead)deskGrain(scenery);
   const art='url("'+image+'")';
   scenery.style.setProperty('--scene-art',art);
   document.getElementById('stage').style.setProperty('--chapter-two-art',art);
@@ -373,7 +378,7 @@ window.Chapter2=(()=>{
   const art=document.createElement('div');art.className='ch2-scenery';art.style.setProperty('--scene-art','url("'+overhead+'")');
   const pages=[recordPaper('full'),formulary()];
   for(const p of pages){p.classList.add('desk-document');p.tabIndex=0}
-  desk.append(art,...pages);
+  deskGrain(art);desk.append(art,...pages);
   InventoryUI.read('实验记录与药方',desk,{type:'research-desk'});
  }
  function deskView(){

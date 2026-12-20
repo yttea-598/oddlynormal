@@ -52,16 +52,28 @@ async function check(browser,lang){
  assert.equal(await reminder.count(),0);
  const toggle=button('开关台灯','Toggle lamp');
  const bulb=page.locator('.ch2-scenery[data-room=lab]');
+ await page.setViewportSize({width:1470,height:920});
  await toggle.click();
  await page.waitForFunction(()=>{
   const value=Number(getComputedStyle(document.querySelector('.ch2-scenery[data-room=lab]'),'::after').opacity);
   return value>0&&value<1;
  });
  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.ch2-scenery[data-room=lab]'),'::after').opacity==='0');
+ await page.waitForFunction(()=>getComputedStyle(document.querySelector('.ch2-scenery .still-props'),'::after').opacity==='0.6');
+ assert.ok(await bulb.evaluate(el=>{
+  const props=el.querySelector('.still-props'),shade=getComputedStyle(props,'::after');
+  const top=props.getBoundingClientRect().top+parseFloat(shade.top);
+  return top<=.5&&top+parseFloat(shade.height)>=innerHeight-.5&&getComputedStyle(el).boxShadow==='none';
+ }),'Darkness should cover the entire extended floor without a second shadow');
  await toggle.click();
  await bulb.evaluate(el=>Promise.allSettled(el.getAnimations().map(a=>a.finished)));
  await button('查看桌上的两张纸','Read the two sheets on the desk').click();
  await page.locator('#chapter-two[data-step=ink] .ink-lit').waitFor();
+ assert.ok(await page.locator('#chapter-two .ch2-scenery[data-room=desk]').evaluate(art=>{
+  const rect=art.getBoundingClientRect();
+  return rect.top>0&&rect.top<=parseFloat(getComputedStyle(art,'::before').height)&&
+   rect.bottom+parseFloat(getComputedStyle(art,'::after').height)>=innerHeight;
+ }),'Desk grain should reach both edges without stretching the documents');
  await page.evaluate(()=>{
   const desk=document.querySelector('#chapter-two');
   const pulse=window.pulse={samples:[],overlap:false};

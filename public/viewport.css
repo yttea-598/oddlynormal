@@ -117,8 +117,6 @@ body:has(#encounter-scene[data-shot="look-down"]:not([hidden])) #dialogue #conve
  #stage:has(#chapter-three.has-scenery:not([hidden])){--bleed-art:var(--chapter-three-art)}
  #stage:has(#chapter-two:not([hidden])>.ch2-scenery[data-room=lab],#chapter-three.research-lamp-on:not([hidden])),
  .map-room-visit:has(.map-lab){--bleed-x:min(0px,(100vw - var(--viewW)) * .34)}
- #stage:has(#chapter-two:not([hidden])>.ch2-scenery.clutter-dark-room),
- .map-room-visit:has(.map-lab.revisit-dark){--edge-light:.61}
  .map-room-visit:has(.map-gallery){--bleed-art:url('seaside/gallery-wall.png')}
  .map-room-visit:has(.map-lab){--bleed-art:url('seaside/lab.png')}
  .map-room-visit:has(.map-basement){--bleed-art:url('seaside/archive2.png')}
@@ -132,10 +130,10 @@ body:has(#encounter-scene[data-shot="look-down"]:not([hidden])) #dialogue #conve
  #dispensary{--bleed-art:url('seaside/A.png');--bleed-w:min(100vw,200dvh);--bleed-h:min(100dvh,65vw)}
 }
 /* 阴暗房间的阴影只落在布景上 */
-body[data-dread] :is(.ch2-scenery,.map-basement,.map-lab){
+body[data-dread] :is(.ch2-scenery:not([data-room=lab]),.map-basement){
  box-shadow:inset 0 0 16vmin 3vmin #07091485;
 }
-body[data-dread] #chapter-three:not(.light-reaction,[data-step=c4-memory],[data-step=c4-evidenceFlash])::after{
+body[data-dread] #chapter-three:not(.light-reaction,.research-lamp-on,[data-step=c4-memory],[data-step=c4-evidenceFlash])::after{
  content:"";position:absolute;inset:0;pointer-events:none;
  background:radial-gradient(ellipse closest-side,#09151b08 26%,#0c122336 85%,#09071396 152%);
 }
@@ -460,4 +458,44 @@ html[data-art] body #craft-tutorial .ingredient-guide button[aria-pressed=true]{
  #craft-tutorial .ingredient-guide:has(li:nth-child(4)){gap:.22em}
  #craft-tutorial .ingredient-guide:has(li:nth-child(4)) li{padding:.06em 0;line-height:1.12}
  html[data-art] body #craft-tutorial .ingredient-guide button{padding:.27em .65em!important}
+}
+
+/* 暗幕与原画同宽。居中的窄画幅上下补齐，顶对齐的研究室只向下延伸。 */
+#stage #scene:has(>#chapter-two:not([hidden])>.ch2-scenery[data-room=lab],>#chapter-three.research-lamp-on:not([hidden])),
+.map-room-visit .map-visit-frame.map-lab{overflow:visible;z-index:1}
+.map-room-visit:has(.map-lab) nav{z-index:4}
+#chapter-two .ch2-scenery[data-room=lab] .still-props::after,
+:is(#chapter-three.research-lamp-on,.map-visit-frame.map-lab) .lamp-shade{
+ height:max(100dvh,100%);top:var(--lab-shade-top,min(0px,(100% - 100dvh) / 2))
+}
+/* 两张纸、台灯和点击位置沿用原画。只在原画上下延续木纹。 */
+@media (min-aspect-ratio:1/1) and (max-aspect-ratio:1672/941){
+ #inventory-reader[data-type=research-desk] .item-reader-content{overflow:hidden;background:linear-gradient(90deg,#442219,#6f3420 78%,#e4a05c 94%)}
+ :is(.review-desk.research-desk>.ch2-scenery,#chapter-two>.ch2-scenery[data-room=desk]){--extend:calc((100dvh - 100vw * 941 / 1672) * .5 + 2px)}
+ :is(.review-desk.research-desk>.ch2-scenery,#chapter-two>.ch2-scenery[data-room=desk])::before,
+ :is(.review-desk.research-desk>.ch2-scenery,#chapter-two>.ch2-scenery[data-room=desk])::after{
+  content:"";position:absolute;inset:auto 0;height:var(--extend);background-repeat:no-repeat;pointer-events:none;
+ }
+ :is(.review-desk.research-desk>.ch2-scenery,#chapter-two>.ch2-scenery[data-room=desk])::before{
+  bottom:calc(100% - 1px);left:-3vw;right:-3vw;transform:skewX(-16deg) scaleY(-1);transform-origin:right center;
+  background-image:linear-gradient(to bottom,transparent,#1208092c),var(--scene-art);
+  background-position:center,left calc(3vw + var(--extend) * .1434) top;background-size:cover,100vw 11000%;
+ }
+ :is(.review-desk.research-desk>.ch2-scenery,#chapter-two>.ch2-scenery[data-room=desk])::after{
+  top:calc(100% - .5px);transform:scaleY(-1);
+  background-image:linear-gradient(to top,transparent,#13070b28),var(--scene-art);background-position:center,center bottom;background-size:cover,100% 1830%;
+ }
+ body[data-dread] :is(.review-desk.research-desk>.ch2-scenery,#chapter-two>.ch2-scenery[data-room=desk]){box-shadow:none!important}
+ body[data-dread] .review-desk.research-desk::after{content:"";position:absolute;pointer-events:none;inset:calc((100% - 100dvh)/2) 0;box-shadow:inset 0 0 16vmin 3vmin #07091485;z-index:-1}
+
+ :is(.review-desk.research-desk>.ch2-scenery,#chapter-two>.ch2-scenery[data-room=desk])>.desk-grain{
+  position:absolute;left:0;right:0;top:calc(0px - var(--extend));height:calc(var(--extend) + 12px);pointer-events:none;
+  background:linear-gradient(to left,#30181410 45%,#32151448 100%),var(--scene-art) 60% top / 174% 1460% no-repeat;
+  mask-image:linear-gradient(to bottom,black 8%,#000b 60%,transparent 100%),linear-gradient(to right,black 70%,transparent 89%);mask-composite:intersect;
+ }
+ #stage:has(#chapter-two:not([hidden])>.ch2-scenery[data-room=desk]){--viewW:100vw;--edge-content:none}
+ #stage #scene:has(>#chapter-two:not([hidden])>.ch2-scenery[data-room=desk]){overflow:visible}
+ #chapter-two:is(.research-desk,[data-step=answers]):not(.document-view)::before{
+  inset-block:calc((100% - 100dvh) / 2 - 1px)
+ }
 }

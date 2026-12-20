@@ -144,7 +144,22 @@ async function check(page){
   await page.keyboard.press('Space');
   await heat();
   await go('labels',round);
-  await tray(round);
+  const initialTray=await tray(round);
+  const columns=await page.locator('.label-station').evaluate(s=>{
+   const perRow=new Map();
+   for(const tag of s.querySelectorAll('.label-tray button')){
+    perRow.set(tag.offsetTop,(perRow.get(tag.offsetTop)||0)+1);
+   }
+   return Math.max(...perRow.values())/2;
+  });
+  assert.equal(columns,[1,2,2,2,3,3,3,3][round-1]);
+  const order=await page.evaluate(()=>Dispensary.bookmark().station.order);
+  for(const [width,height] of [[390,844],[844,390],[1470,832]]){
+   await page.setViewportSize({width,height});
+   await page.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))));
+   assert.deepEqual(await tray(round),initialTray);
+   assert.deepEqual(await page.evaluate(()=>Dispensary.bookmark().station.order),order);
+  }
   // Replay a legacy shuffle with the match in the first slot beside the reference.
   await page.evaluate(()=>{
    const saved=Dispensary.bookmark(),order=saved.station.order;

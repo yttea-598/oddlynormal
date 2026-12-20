@@ -11,18 +11,22 @@
  background:radial-gradient(ellipse 14% 5.1% at 42% 53.5%,#ffdb922e,transparent);
 }
 .map-visit-frame.map-lab::before{z-index:1}
-/* 同一盏灯在初访、移物和地图回访时都逐渐熄灭。 */
-#chapter-two .ch2-scenery[data-room=lab].clutter-dark-room{filter:brightness(.77) saturate(.88)!important}
+/* 初访、剧情回访与地图回访使用同一层灯光，延伸至原画外的地板。 */
+#chapter-two .ch2-scenery[data-room=lab].clutter-dark-room{filter:none!important}
+#chapter-two .ch2-scenery[data-room=lab] .still-props::after,
 :is(#chapter-three.research-lamp-on,.map-visit-frame.map-lab) .lamp-shade{
- position:absolute;inset:0;pointer-events:none;z-index:3;background:#130f1b;opacity:0;
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0;
+ background:radial-gradient(ellipse 69% 73% at 46% 49%,#100f1a 10%,#080a14 92%);
+ transition:opacity .5s ease-in-out
 }
-:is(#chapter-three.research-lamp-on,.map-visit-frame.map-lab).revisit-dark .lamp-shade{opacity:.25}
+#chapter-two .ch2-scenery[data-room=lab] .still-props::after{z-index:10}
+#chapter-two .ch2-scenery.clutter-dark-room .still-props::after,
+:is(#chapter-three.research-lamp-on,.map-visit-frame.map-lab).revisit-dark .lamp-shade{opacity:.60}
+.map-visit-frame.map-lab.revisit-dark .ch2-aura{opacity:.78}
 :is(#chapter-two .ch2-scenery[data-room=lab],#chapter-three.research-lamp-on,.map-visit-frame.map-lab)::before,
-:is(#chapter-two .ch2-scenery[data-room=lab],#chapter-three.research-lamp-on,.map-visit-frame.map-lab)::after,
-:is(#chapter-three.research-lamp-on,.map-visit-frame.map-lab) .lamp-shade{transition:opacity .5s ease-in-out}
+:is(#chapter-two .ch2-scenery[data-room=lab],#chapter-three.research-lamp-on,.map-visit-frame.map-lab)::after{transition:opacity .5s ease-in-out}
 :is(#chapter-two .ch2-scenery.clutter-dark-room,#chapter-three.revisit-dark,.map-lab.revisit-dark)::before,
 :is(#chapter-two .ch2-scenery.clutter-dark-room,#chapter-three.revisit-dark,.map-lab.revisit-dark)::after{opacity:0}
-#chapter-two .ch2-scenery[data-room=lab]{transition:filter .5s ease-in-out}
 #chapter-two:is(.research-desk,[data-step=answers]) .ch2-scenery{
  background-image:radial-gradient(ellipse 23% 32% at 25% 37%,#ffdf9d29,transparent),var(--scene-art);
 }
@@ -30,7 +34,6 @@
 #stage:has(#chapter-two.research-desk:not([hidden])){--lamp-fade:.5s}
 #stage:has(#chapter-two.research-desk.unlit-desk:not([hidden])){--lamp-fade:.65s;--edge-light:.47}
 #stage:has(#chapter-two.research-desk.ink-peek:not([hidden])){--lamp-fade:.075s}
-#stage:has(#chapter-three.research-lamp-on.revisit-dark:not([hidden])){--edge-light:.68}
 #stage:has(#chapter-two:not([hidden]) .ch2-scenery[data-room=lab],#chapter-three.research-lamp-on:not([hidden]),#chapter-two.research-desk:not([hidden]))::before,
 .map-room-visit:has(.map-lab)::before{transition:filter var(--lamp-fade,.5s) ease-in-out}
 #chapter-two:is(.research-desk,[data-step=answers]):not(.document-view)::before{
