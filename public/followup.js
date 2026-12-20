@@ -100,6 +100,8 @@ window.FollowupChapter=(()=>{
  return {start,print,collect,requestPrint,get printing(){return printing}};
 })();
 window.OldGuide={
+ get purpose(){return `<header><span>能力调适诊所</span><span>Ⅰ</span></header><h1>治疗指南</h1><h2>治疗目的</h2><blockquote>帮助患者安全控制能力。</blockquote><p>改善身体状况，减少能力失控。</p>`},
+ get recipe(){return `<header><span>配方附页</span><span>Ⅱ</span></header><h1><img class="folio-reagent" src="assets/cabinet-bottles/adapt.png" alt="适应药剂图标">适应</h1><dl><div><dt>原料</dt><dd><span class="rx-code">${RegisterScene.symbolMarkup(MedicineRegisterData.rows[7])}8 号</span> · 辅助原料</dd></div><div><dt>规定剂量</dt><dd><strong>2 mL</strong></dd></div><div><dt>配制方法</dt><dd>加热→装瓶→封装</dd></div></dl>`},
  get paperReady(){return PixelArt.prepare('art-revision/guide-page.png')},
  async open(collect=true){
   await OldGuide.paperReady;
@@ -107,10 +109,10 @@ window.OldGuide={
   book.classList.add('single-sheets');
   book.innerHTML=`<div class="folio-stack">
    <section class="folio-spread" data-spread="0" aria-label="治疗指南第一页">
-    <article class="archive-leaf"><header><span>能力调适诊所</span><span>Ⅰ</span></header><h1>治疗指南</h1><h2>治疗目的</h2><blockquote>帮助患者安全控制能力。</blockquote><p>改善身体状况，减少能力失控。</p><button type="button" class="folio-turn forward" data-turn="1" aria-label="翻到第二页，查看配方">下一页 ▶</button></article>
+    <article class="archive-leaf">${this.purpose}<button type="button" class="folio-turn forward" data-turn="1" aria-label="翻到第二页，查看配方">下一页 ▶</button></article>
    </section>
    <section class="folio-spread" data-spread="1" aria-label="治疗指南第二页：适应配方" hidden>
-    <article class="archive-leaf"><header><span>配方附页</span><span>Ⅱ</span></header><h1><img class="folio-reagent" src="assets/cabinet-bottles/adapt.png" alt="适应药剂图标">适应</h1><dl><div><dt>原料</dt><dd><span class="rx-code">${RegisterScene.symbolMarkup(MedicineRegisterData.rows[7])}8 号</span> · 辅助原料</dd></div><div><dt>规定剂量</dt><dd><strong>2 mL</strong></dd></div><div><dt>配制方法</dt><dd>加热→装瓶→封装</dd></div></dl><button type="button" class="folio-turn backward" data-turn="0" aria-label="翻回第一页，查看治疗目的">◀ 上一页</button></article>
+    <article class="archive-leaf">${this.recipe}<button type="button" class="folio-turn backward" data-turn="0" aria-label="翻回第一页，查看治疗目的">◀ 上一页</button></article>
    </section>
   </div><div class="folio-action"><button type="button" data-transcribe hidden>收录至药方</button></div>`;
   const spreads=[...book.querySelectorAll('[data-spread]')],turns=[...book.querySelectorAll('[data-turn]')],add=book.querySelector('[data-transcribe]'),stack=book.querySelector('.folio-stack');

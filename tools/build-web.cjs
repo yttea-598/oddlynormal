@@ -59,6 +59,8 @@ function entryAsset(name){
 const front=entryAsset('seaside/cover-journal.png'),icon=entryAsset('seaside/clipboard.png')
 const modernFont=hash(read('seaside/qiu.ttf'))===font.ttf
 if(modernFont)paths.set('seaside/qiu.woff2',immutable('qiu.woff2',compressed('common.woff2')))
+// The small Latin face is needed before the game bundle, even on first visit.
+paths.set('seaside/oddly-type.woff2','data:font/woff2;base64,'+read('seaside/oddly-type.woff2').toString('base64'))
 const dynamic=pattern=>JSON.stringify(Object.fromEntries([...paths].filter(([name])=>pattern.test(name)).map(([n,p])=>[n.replace(/^seaside\//,'').replace(/\.png$/,''),p])))
 const compile=s=>s.replace(/seaside\/[\w-]+\.(?:png|svg|woff2)\b/g,n=>paths.get(n)||n)
 let html=compile(read('index.html').toString()),js=compile(read('oddly-start.js').toString())

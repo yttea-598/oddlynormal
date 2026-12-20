@@ -100,9 +100,9 @@
     "sha256": "1a70c48f20542b05973e00d1a291940bc0bbde61b73422b5e6a129cbe7a05891"
   },
   "seaside/clinic2.png": {
-    "source": "efa5e1a1f6f83af3765e42026b96bd181a7787984fefac7390f05ba1861aa512",
+    "source": "fccbef107e29f8006cb105e0ac4e9ff40970b369e6e5d31211351997836febb6",
     "file": "clinic2.webp",
-    "sha256": "1049fe4736ec6cfe8865b954208a20e81010b8fc94e1f434ddc5583e7ce3808d"
+    "sha256": "6d091b65885f538a66b7a7f444a63f0ac20b0e276938caeac0c9e547b3a5bb07"
   },
   "seaside/clipboard.png": {
     "source": "4f9af1518d749144a5248c553c2d2d1dd7ebf82562a4365660b81aa5b8cb410c",
@@ -556,9 +556,9 @@
     "sha256": "1bb6a998905fcb9dee22209cff2bf58e84b5ed015ccb3ac514b5806839dc255d"
   },
   "seaside/vitra-sticker.png": {
-    "source": "4ec4e11d0461450c9d99c60263ca91b8c9d6f1b04be622c06fa5daa892361a5a",
+    "source": "a0c81dfe181b337d5320833871bd85dd68dc203a65a55f393ba68b7ffdf86a98",
     "file": "vitra-sticker.webp",
-    "sha256": "2d2f0ff3b85b09c1afc7ebfbe95b105d311f73191763c9672557b00cfadd539f"
+    "sha256": "f51f632a0cb301f3cc28dc3b94aa658128a8ad9cb08049198b85dbe2ee8ffbbe"
   },
   "seaside/vitra-bare.png": {
     "source": "1c6487b1249c6fb92092c410e4e80749d65c6379e95959612281ce3ee3cf93ef",
@@ -589,5 +589,10 @@
     "source": "2dc7e9d6bec770e1788cd77c7fbb24c0507fbf47fec077061125f7f4b98b720f",
     "file": "identity-paper.webp",
     "sha256": "26c121a961987b5725f6d796bb7d3b4958b70c1d9e044742db7e9c0f5fb1756f"
+  },
+  "seaside/archive-binder.png": {
+    "source": "829bbb9115cde78937765488606247c626f503230966c38205cf993e4161a6a9",
+    "file": "archive-binder.webp",
+    "sha256": "3750c779eba5e74595496af8670bd245df46cbb5114b2f9eb51dbb8feb95b736"
   }
 }

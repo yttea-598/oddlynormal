@@ -61,7 +61,7 @@ window.GameSaves=(()=>{
   if(!chapter&&!canCapture())return null;
   let at=JournalReplay.capture(),row={id:'',text:'',kind:'checkpoint'};
   if(!at)return null;
-  if(!chapter&&NarrativeDialogue.active)row={id:at.line||'',text:NarrativeDialogue.text,kind:'line'};
+  if(!chapter&&NarrativeDialogue.active)row={id:at.line||'',text:NarrativeDialogue.sourceText,kind:'line'};
   if(chapter===1){at={stage:'intro',flags:{...GameState.flags},reader:'药剂师'};row.text='工作证'}
   if(chapter===2)at={stage:'chapter2',flags:{...GameState.flags},two:Chapter2.bookmark()};
   if(chapter>=3)at={stage:'chapter3',flags:{...GameState.flags},three:Chapter3.bookmark()};
@@ -159,7 +159,7 @@ window.GameSaves=(()=>{
   function slot(title,r,index){
    const section=document.createElement('section');section.className='save-slot';const copy=document.createElement('div'),h=document.createElement('h3');h.textContent=title;copy.append(h);
    const usable=valid(r),p=document.createElement('p');p.textContent=usable?description(r)+' · '+r.payload.name:r?'存档无法读取':'尚未存档';copy.append(p);
-   if(usable){const time=document.createElement('time');time.dateTime=new Date(r.createdAt).toISOString();time.textContent=new Date(r.createdAt).toLocaleString('zh-CN',{hour12:false});copy.append(time)}
+   if(usable){const time=document.createElement('time');time.dateTime=new Date(r.createdAt).toISOString();time.textContent=new Date(r.createdAt).toLocaleString(ClinicLanguage.en?'en-GB':'zh-CN',{hour12:false});copy.append(time)}
    const actions=document.createElement('div');actions.className='save-slot-actions';
    if(index!==null)actions.append(button('保存',()=>r?confirm('覆盖手动存档 '+(index+1)+'？',()=>saveSlot(index)):saveSlot(index),!frozen));
    actions.append(button('读取',()=>playing?confirm('读取此存档并离开当前场景？',()=>load(r)):load(r),!usable));section.append(copy,actions);body.append(section);
@@ -172,7 +172,7 @@ window.GameSaves=(()=>{
   else chapters.forEach(n=>slot((chapterNames[n]||'第 '+n+' 章')+' · 章节开头',b.chapters[n],null));
  }
  function exportSave(){
-  try{const data={format:'crock-portable-save',version:1,exportedAt:Date.now(),bank:bank(),current:frozen||latest(),endings:JSON.parse(StoryStorage.getItem('crock.endings.v1')||'{}')};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='oddlynormal·见怪不怪_存档_'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);message('存档已导出。请将这个 JSON 文件一起复制到另一台电脑。')}catch{message('导出失败，请保留当前浏览器数据。')}
+  try{const data={format:'crock-portable-save',version:1,exportedAt:Date.now(),bank:bank(),current:frozen||latest(),endings:JSON.parse(StoryStorage.getItem('crock.endings.v1')||'{}')};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=ClinicText('oddlynormal·见怪不怪_存档_')+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);message('存档已导出。请将这个 JSON 文件一起复制到另一台电脑。')}catch{message('导出失败，请保留当前浏览器数据。')}
  }
  async function importSave(file){
   if(!file)return;
@@ -197,13 +197,13 @@ window.GameSaves=(()=>{
   pausedHere=!GameClock.paused;if(pausedHere)GameClock.pause({keepMusic:true});
   if(!dialog){
    dialog=document.createElement('dialog');dialog.id='save-dialog';dialog.setAttribute('aria-labelledby','save-title');
-   dialog.innerHTML='<header><div><small>能力调适诊所 · 旅程档案</small><h1 id="save-title">存档与读取</h1></div></header><section class="chapter-starts" aria-labelledby="chapter-starts-title"><h2 id="chapter-starts-title">从章节开头开始</h2><p>直接检查各章内容，自动备齐前章所需资料；手动存档保留。</p><nav aria-label="选择章节开头"></nav></section><p class="save-help">手动存档随时保留；新章节自动保存至独立档案。</p><div class="save-list"></div><div class="save-confirm" hidden></div><p role="status" aria-live="polite"></p>';
+   dialog.innerHTML='<header><div><small>能力调适诊所</small><h1 id="save-title">存档与读取</h1></div></header><div class="save-scroll"><section class="chapter-starts" aria-labelledby="chapter-starts-title"><h2 id="chapter-starts-title">从章节开头开始</h2><p>直接检查各章内容，自动备齐前章所需资料；手动存档保留。</p><nav aria-label="选择章节开头"></nav></section><p class="save-help">手动存档随时保留；新章节自动保存至独立档案。</p><div class="save-list"></div></div><div class="save-confirm" hidden></div><p role="status" aria-live="polite"></p>';
    for(const [number,title] of Object.entries(chapterNames)){const b=button(title+' · 从开头开始',()=>startChapter(Number(number)));b.dataset.chapterStart=number;dialog.querySelector('.chapter-starts nav').append(b)}
    const transfer=document.createElement('section');transfer.className='save-transfer';const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.hidden=true;input.setAttribute('aria-label','选择导入的游戏存档');input.onchange=()=>{importSave(input.files[0]);input.value=''};transfer.append(button('导出存档',exportSave),button('导入存档',()=>input.click()),input);dialog.querySelector('.save-help').after(transfer);
    dialog.querySelector('header').append(button('返回',close));dialog.addEventListener('cancel',e=>{e.preventDefault();close()});document.body.append(dialog);
   }
   dialog.querySelector('.save-help').textContent='进度会自动保存。三个手动存档可分别保留想回来的位置。';
-  message(live?'选择一个手动存档，保存当前位置。':frozen?'可将最近的自动进度保存到手动存档。':'开始游戏后，这里即可保存和读取进度。');render();dialog.showModal();dialog.querySelector('header button').focus();
+  message(live?'选择一个手动存档，保存当前位置。':frozen?'可将最近的自动进度保存到手动存档。':'开始游戏后，这里即可保存和读取进度。');render();dialog.showModal();dialog.querySelector('.save-scroll').scrollTop=0;dialog.querySelector('header button').focus();
  }
  function resumePending(){
   if(inHistoryReplay)return false;

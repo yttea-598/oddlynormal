@@ -31,7 +31,7 @@ window.BrewFinish=(()=>{
   const board=document.createElement('section');board.className='drain-station';
   board.innerHTML='<div class="drain-readout"><span>引流 <b></b></span><span>整体准确率 <output></output></span></div>'+
   '<svg class="drain-glass" viewBox="0 0 533 640" aria-label="从杯嘴沿玻璃棒跟随绿色圆圈至漏斗内" role="img">'+
-  '<image href="filter-apparatus.png" width="533" height="640"/>'+
+  'inline:filter-apparatus'+
   '<defs><clipPath id="flask-interior"><path d="M181 547L232 448H310L361 547Q361 571 274 571Q181 571 181 547Z"/></clipPath></defs>'+
   '<g clip-path="url(#flask-interior)"><rect class="drain-pool" x="175" width="190" fill="#b35d03" opacity=".85"/></g>'+
   '<path class="filter-drop" d="M274 396l-3 6v3h6v-3z"/>'+
@@ -48,13 +48,38 @@ window.BrewFinish=(()=>{
    r=(radius-shrink*(successes+s/length)/needed)*touchScale;
    target.setAttribute('transform','translate('+rodX()+' '+rodY()+')');ring.setAttribute('r',r);
   }
-  function collected(){
-   meter.textContent=successes+' / '+needed;
-   const depth=85*successes/needed,pool=board.querySelector('.drain-pool');
+  const cup=svg.querySelector('.drain-tilt'),source=svg.querySelector('.drain-source');
+  const brace=svg.querySelector('.drain-brace'),lip=svg.querySelector('.drain-lip'),pool=svg.querySelector('.drain-pool');
+  // Cup interior: x=5..106, floor y=110, pivot (122,0). Area below
+  // the horizontal surface is the difference of two triangles cut by the rim.
+  function remainingArea(slope){
+   const near=Math.max(0,110-16*slope),far=Math.max(0,110-117*slope);
+   return (near*near-far*far)/(2*slope);
+  }
+  const initialSlope=Math.tan(24*Math.PI/180),capacity=remainingArea(initialSlope);
+  function liquidLevels(){
+   const fraction=Math.min(1,(successes+s/length)/needed);
+   const remaining=capacity*(1-fraction);
+   let low=initialSlope,high=110/16;
+   for(let i=0;i<14;i++){
+    const mid=(low+high)/2;
+    if(remainingArea(mid)>remaining)low=mid;else high=mid;
+   }
+   const angle=Math.atan(low),degrees=angle*180/Math.PI;
+   cup.setAttribute('transform','translate(183 57) rotate('+degrees+') translate(-122 0)');
+   source.setAttribute('transform','translate(122 0) rotate('+(-degrees)+')');
+   lip.style.opacity=fraction<1?'1':'0';
+   // The bracket pivots with the glass. The spout and target stay on the rod.
+   const x=183-95*Math.cos(angle)-81*Math.sin(angle),y=57-95*Math.sin(angle)+81*Math.cos(angle);
+   brace.setAttribute('d','M56 82L'+x+' '+y);
+   const depth=85*fraction;
    pool.setAttribute('y',570-depth);pool.setAttribute('height',depth);
    board.style.setProperty('--drip-travel',(165-depth)+'px');
   }
-  function ready(){s=good=t=restLeft=0;nextRest=.7;tracking=false;pointer=null;board.removeAttribute('data-flow');circle()}
+  function ready(){
+   s=good=t=restLeft=0;nextRest=.7;tracking=false;pointer=null;board.removeAttribute('data-flow');
+   meter.textContent=successes+' / '+needed;circle();liquidLevels();
+  }
   function accuracy(){return (100*good/length).toFixed(1)+'%'}
   let latestPointer=null;
   function point(e){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());x=p.x;y=p.y}
@@ -69,14 +94,14 @@ window.BrewFinish=(()=>{
    const hold=Math.min(restLeft,dt);restLeft-=hold;
    const ds=Math.min(length-s,base*(1+variation*Math.sin(5.4*t))*(dt-hold));s+=ds;
    if(!ds)return;
-   circle();
+   circle();liquidLevels();
    const hit=pointer!==null&&onTarget();if(hit)good+=ds;
    const flow=hit?'good':'warn',value=s?(100*good/s).toFixed(1)+'%':'—';
    if(board.dataset.flow!==flow)board.dataset.flow=flow;
    if(score.textContent!==value)score.textContent=value;
    if(s<length)return;
    const passed=good/length>=threshold;
-   if(passed){successes++;collected();ClinicAudio.crystal()}
+   if(passed){successes++;ClinicAudio.crystal()}
    say('本次 '+accuracy()+' · 标准 '+threshold*100+'% · '+(passed?'引流成功':'未达标，请重试'));
    if(successes===needed){complete=true;done();return}
    ready();
@@ -88,10 +113,10 @@ window.BrewFinish=(()=>{
   };
   svg.onpointermove=e=>{if(e.pointerId===pointer)latestPointer=e};
   svg.onpointerup=svg.onpointercancel=svg.onlostpointercapture=e=>{if(e.pointerId===pointer)pointer=null};
-  function reset(){if(complete)return;successes=0;ready();collected();score.textContent='—';say('按住绿色圆圈，沿玻璃棒跟随。整次达到 '+threshold*100+'% 即可。')}
+  function reset(){if(complete)return;successes=0;ready();score.textContent='—';say('按住绿色圆圈，沿玻璃棒跟随。整次达到 '+threshold*100+'% 即可。')}
   const clock=runClock(tick,()=>{pointer=latestPointer=null});ready();
   if(saved?.tracking||saved?.s>0){({s,good,t,restLeft,nextRest}=saved);circle()}
-  collected();score.textContent=s?(100*good/s).toFixed(1)+'%':'—';say('按住绿色圆圈，沿玻璃棒跟随。整次达到 '+threshold*100+'% 即可。');
+  liquidLevels();score.textContent=s?(100*good/s).toFixed(1)+'%':'—';say('按住绿色圆圈，沿玻璃棒跟随。整次达到 '+threshold*100+'% 即可。');
   return {stop:clock.stop,reset,skip(){if(!complete){complete=true;done()}},retry(){
    if(complete)return;ready();score.textContent='—';say('本次引流已复位。按住杯嘴旁的绿色圆圈重新开始。');
   },snapshot:()=>({successes,s,good,t,restLeft,nextRest,r,tracking})};
@@ -129,10 +154,10 @@ window.BrewFinish=(()=>{
    else pair=[poolPick(keys.filter(k=>k!==previous))];
    const stored=saved?.pairs?.[index];
    if(Array.isArray(stored)&&stored.length===pair.length&&stored.every(k=>keys.includes(k)))pair=stored;
-   previous=pair.length===1?pair[0]:'';return {type,pair};
+   previous=pair.length===1?pair[0]:'';return {type,pair,duration:type==='h' ? .65 : type==='c' ? .72 : 0};
   });
   let at=2.05;
-  for(const note of notes){note.at=at;at+=interval+(note.type==='h'?.65:note.type==='c'?.72:0)}
+  for(const note of notes){note.at=at;at+=interval+note.duration}
   const station=document.createElement('section');station.className='cork-station';
   station.innerHTML='<div class="seal-bench"><div class="seal-bottle"><i class="seal-stopper"></i><i class="seal-neck"></i><i class="seal-glass"></i></div><output></output></div><div class="seal-track"><i class="seal-zone"></i></div><div class="seal-keys"></div>';
   body.prepend(station);const track=station.querySelector('.seal-track'),zone=station.querySelector('.seal-zone'),keyRow=station.querySelector('.seal-keys');
@@ -144,14 +169,28 @@ window.BrewFinish=(()=>{
    const mark=document.createElement('b');mark.className='seal-note';mark.dataset.type=note.type;
    mark.textContent=note.type==='d'?note.pair.map(keyName).join(' + '):keyName(note.pair[0]);
    if(note.type==='h'||note.type==='c'){
-    const tail=document.createElement('i');tail.className='seal-sustain';tail.style.width=(travel*(note.type==='h'?.65:.72))+'%';note.fill=document.createElement('i');tail.append(note.fill);
+    const tail=document.createElement('i');tail.className='seal-sustain';note.fill=document.createElement('i');tail.append(note.fill);
     belt.append(tail);note.tail=tail;
     if(note.type==='c'){const second=document.createElement('b');second.className='seal-note';second.textContent='→ '+keyName(note.pair[1]);note.second=second;belt.append(second)}
    }
    belt.append(mark);note.mark=mark;
    mark.style.left=(24+note.at*travel)+'%';
-   if(note.tail)note.tail.style.left=mark.style.left;
-   if(note.second)note.second.style.left=(24+(note.at+.72)*travel)+'%';
+   if(note.second)note.second.style.left=(24+(note.at+note.duration)*travel)+'%';
+  }
+  // 判定点仍在键帽中心。只在键帽尺寸变化时测量，拖尾从右边缘画到下一个键帽左侧。
+  const sustained=notes.filter(note=>note.tail);
+  function placeTails(){
+   for(const {mark,second,tail,duration} of sustained){
+    if(mark.hidden)continue;
+    const start=mark.offsetWidth/2+2,end=second?second.offsetWidth/2+2:0;
+    tail.style.left='calc('+mark.style.left+' + '+start+'px)';
+    tail.style.width='max(0px, calc('+travel*duration+'% - '+(start+end)+'px))';
+   }
+  }
+  const sizes=new ResizeObserver(placeTails);
+  for(const {mark,second} of sustained){
+   sizes.observe(mark);
+   if(second)sizes.observe(second);
   }
   const counter=station.querySelector('output');
   // A single compositor animation carries the whole sequence. The game clock
@@ -216,14 +255,14 @@ window.BrewFinish=(()=>{
    const n=notes[index];
    if(n.fill&&pressedAt!==null){
     // Elapsed hold time, not the distance of the head from the marker.
-    const end=n.type==='h'?pressedAt+.65:n.at+.72;
+    const end=(n.type==='h'?pressedAt:n.at)+n.duration;
     n.fill.style.transform='scaleX('+Math.min(1,(time-pressedAt)/(end-pressedAt))+')';
    }
-   if(n.type==='h'&&pressedAt!==null&&time-pressedAt>=.65){hit();return}
+   if(n.type==='h'&&pressedAt!==null&&time-pressedAt>=n.duration){hit();return}
    let deadline=n.at+tolerance;
    if(pressedAt!==null){
-    if(n.type==='h')deadline=pressedAt+.65;
-    if(n.type==='c')deadline+=.72;
+    if(n.type==='h')deadline=pressedAt+n.duration;
+    if(n.type==='c')deadline+=n.duration;
     if(n.type==='d')deadline=Math.min(deadline,pressedAt+.18);
    }
    if(time>deadline)fail();
@@ -232,7 +271,7 @@ window.BrewFinish=(()=>{
    if(GameClock.paused||finished||held.has(key))return;
    held.add(key);paintKeys();const n=notes[index],delta=time-n.at;
    if(n.type==='c'&&pressedAt!==null){
-    if(key===n.pair[1]&&held.has(n.pair[0])&&Math.abs(delta-.72)<=tolerance)hit();else fail();return;
+    if(key===n.pair[1]&&held.has(n.pair[0])&&Math.abs(delta-n.duration)<=tolerance)hit();else fail();return;
    }
    if(Math.abs(delta)>tolerance||!n.pair.includes(key)){fail();return}
    if(n.type==='s'){hit();return}
@@ -247,7 +286,7 @@ window.BrewFinish=(()=>{
    if(finished||!held.delete(key))return;
    paintKeys();
    if(pressedAt!==null&&notes[index].pair.includes(key)){
-    if(notes[index].type==='h'&&time-pressedAt>=.65)hit();else fail();
+    if(notes[index].type==='h'&&time-pressedAt>=notes[index].duration)hit();else fail();
    }
    paint();
   }
@@ -255,7 +294,7 @@ window.BrewFinish=(()=>{
   for(const event of ['blur','focus','game:pause','visibilitychange']){
    (event==='visibilitychange'?document:window).addEventListener(event,syncMotion,clock.listener);
   }
-  clock.listener.signal.addEventListener('abort',()=>motion.cancel(),{once:true});
+  clock.listener.signal.addEventListener('abort',()=>{sizes.disconnect();motion.cancel()},{once:true});
   for(const code of keys){
    const b=document.createElement('button');b.type='button';b.textContent=keyName(code);b.dataset.key=code;
    b.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();b.setPointerCapture(e.pointerId);down(code)};

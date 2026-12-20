@@ -58,6 +58,7 @@
 <link rel="stylesheet" href="room-explore.css">
 <link rel="stylesheet" href="clinic-polish.css">
 <link rel="stylesheet" href="clinic-computer.css">
+<link rel="stylesheet" href="english.css">
 <!-- 置于合并样式之后。保留与 viewport.css 一致的实际视口单位，在首帧前完成取景。 -->
 <link id="scene-framing" rel="stylesheet" href="framing-preview.css?v=1220-1">
 <script>
@@ -67,6 +68,10 @@
  }
 </script>
 <body>
+<!--language-->
+<!--book-->
+<script src="english.js"></script>
+<script src="locale.js"></script>
 <script src="scene-colour.js"></script><main>
 <section id="stage" aria-label="门诊场景"><div id="scene"><img id="background" alt="门诊全景" draggable="false"><img id="mug-handle-fix" data-clinic="assets/clinic-single-handle-source.png" alt="" aria-hidden="true" draggable="false"><svg id="hotspots" viewBox="0 0 1672 941" preserveAspectRatio="none" aria-label="可互动物品"></svg><span id="tooltip" hidden></span><button id="inventory-bag" aria-label="打开帆布包 · 随身物品"><img data-clinic="assets/canvas-bag.png" alt="帆布包" draggable="false"></button></div></section>
 <section id="dialogue" hidden><div id="portrait"></div><button id="dialogue-next"><b id="speaker"></b><span id="line"></span><small>点击继续 ▸</small></button></section>

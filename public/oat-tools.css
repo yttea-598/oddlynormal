@@ -76,7 +76,7 @@
 #dispensary .process-body .temperature-safe+progress::-webkit-progress-value{background:#a5c18c}
 
 /* Existing SVG viewBox, animated path and liquid mask in brew-finish.js are intentional. */
-#dispensary .drain-station svg.drain-glass{filter:drop-shadow(.11vw .19vw .12vw #4e291933);image-rendering:auto}
+#dispensary .drain-station svg.drain-glass{overflow:visible;filter:drop-shadow(.11vw .19vw .12vw #4e291933);image-rendering:auto}
 #dispensary .drain-station svg.drain-glass image{image-rendering:auto}
 #dispensary .drain-glass .drain-pool{fill:#ce8652;opacity:.94}
 #dispensary .drain-glass .filter-drop{fill:#efb572}

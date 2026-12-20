@@ -44,8 +44,6 @@
 #chapter-three .c4-memory-shot,#chapter-three .c4-flashback img{image-rendering:auto}
 #chapter-three .c4-memory-shot{background-size:cover;background-position:center}
 #chapter-three .c4-flashback>img{max-height:54dvh;margin:auto;display:block}
-#chapter-three .c4-flashback>b{z-index:1;align-self:end;margin-bottom:-.6em}
-#chapter-three .c4-flashback>img.c4-flash-present{animation:none}
 
 /* A landscape master, used at its original ratio. Text scrolls inside the margins. */
 #chapter-three[data-step] .c4-reading.c4-folio,
@@ -73,51 +71,16 @@
 #chapter-three .c4-folio .c4-document h1{font-size:1.45em;color:#793f32;border-color:#b58a62}
 #chapter-three .c4-folio .c4-document h2{margin:.48em 0 .16em;color:#843e34}
 #chapter-three .c4-folio .c4-document p{margin:.18em 0}
-/* 装订的身份记录在剧情里和背包中使用同一版式。 */
-:is(#chapter-three[data-step] .c4-folio>.c4-reading-scroll,#inventory-reader[data-type=zero-document] .item-reader-content):has(>.c4-document[data-file=identity]){
- padding:0!important;background:#f6d89f url('seaside/identity-paper.png') center/cover no-repeat!important;
- border-radius:1.1% 1.1% 1.7% 1.7% / 1.65% 1.65% 2.55% 2.55%;overflow:clip;
- box-shadow:1px 9px 16px #271a1e63;
- --folio-height:calc(var(--paper-width) * 2 / 3);
-}
-:is(#chapter-three .c4-folio,#inventory-reader[data-type=zero-document]) .c4-document[data-file=identity]{
- position:relative;box-sizing:border-box;width:100%;height:100%;max-width:none;
- padding:0 6.5% 0 11%!important;background:linear-gradient(90deg,#783c201e 5%,#95562842 5.4%,#fff4cb66 6%,transparent 8%);
- color:#452d20;font-size:calc(var(--paper-width) * .0255)!important;line-height:1.55;
-}
-.c4-document[data-file=identity] :is(h1,th,b,strong){font-weight:normal}
-.c4-document[data-file=identity]::before,.c4-document[data-file=identity]::after{
- content:"";position:absolute;left:1.9%;top:23%;width:2.55%;aspect-ratio:1;border-radius:50%;
- background:#382011;box-shadow:inset 0 .12em .25em #190f09,0 .09em .07em #ffe4aa,0 -.06em .09em #8f562e;
-}
-.c4-document[data-file=identity]::after{top:73%}
-:is(#chapter-three .c4-folio,#inventory-reader[data-type=zero-document]) .c4-document[data-file=identity] h1{
- display:flex;align-items:center;gap:.32em;height:22%;font-size:1.58em;line-height:1.1;
- letter-spacing:.105em;color:#6b3822;margin:0;padding:0;border:0;
-}
-.c4-document[data-file=identity] h1 svg{width:1em}
-.identity-patient{position:absolute;right:7%;top:11%;transform:translateY(-50%);letter-spacing:.13em}
-.identity-patient b,.c4-document[data-file=identity] .zero-number{
- color:#892e21;font-size:1.35em;line-height:1.1;letter-spacing:.09em;
-}
-.c4-document[data-file=identity] table{width:100%;height:68%;border-collapse:collapse;font:inherit;color:inherit;border-top:2px solid #7f452baa}
-.c4-document[data-file=identity] :is(th,td){border:1px solid #8c523880;vertical-align:middle;padding:0 3%;text-align:left}
-.c4-document[data-file=identity] th{background:#8847100e;width:19%;text-align:center;color:#643820;padding:0;font-size:.9em;white-space:nowrap}
-.c4-document[data-file=identity] tr:last-child{height:19%}
 #chapter-three .c4-folio .paper-turn{width:6%;right:1.7%}
 #chapter-three .c4-folio .paper-turn[data-direction=previous]{left:1.7%}
 #chapter-three .c4-reading:has(.c4-compare-leaf){
  --folio-height:62dvh!important;top:40%!important;transform:translate(-50%,-50%)!important;width:min(90vw,165dvh,1160px)!important;
 }
-#chapter-three .c4-compare-leaf,#chapter-three .c4-flashback .c4-document,
 #chapter-three .c4-flashback .ch3-paper{
  background:#f2e2c3 url('seaside/folio.png') center/cover no-repeat!important;outline:1px solid #ad764c;
  outline-offset:-.58em;box-shadow:0 3px #d5b589,0 6px 11px #1c12183f;
 }
-#chapter-three .c4-compare-leaf{height:var(--folio-height);padding:6% 7%}
-#chapter-three .c4-compare-leaf>.c4-document{font-size:clamp(13px,2.45dvh,21px);line-height:1.45}
-#chapter-three .c4-compare-leaf .c4-score{gap:.5em}
-#chapter-three .c4-compare-leaf .c4-report-row{margin-top:.55em;padding-top:.45em}
+#chapter-three .c4-compare-leaf{height:var(--folio-height);padding:0;background:none}
 #chapter-three .c4-analysis{background:#ad8765;--glass:#243d44;--rim:#c5ab83;--phosphor:#d9e7d3;border-radius:1.35em}
 #chapter-three .c4-analysis[data-instrument=modern]{background:#446377;--glass:#1f333e;--rim:#e5c891;--phosphor:#ffefd0}
 
@@ -266,12 +229,6 @@ body #clinic-map .map-current i{color:#a34b39}
  #chapter-three .c4-mail-memory .computer-frame{display:block}
  #chapter-three .c4-mail-memory :is(.mail-letter,.mail-meta){font-size:11px;line-height:1.25}
  #chapter-three .c4-reading:has(.c4-compare-leaf){--folio-height:63dvh!important;top:36%!important}
- #chapter-three .c4-compare-leaf{padding:4% 6%}
- #chapter-three .c4-compare-leaf>.c4-document{font-size:12px;line-height:1.23}
- #chapter-three .c4-compare-leaf .c4-score{margin:.35em 0;padding:0}
- #chapter-three .c4-compare-leaf .c4-score strong{font-size:1.38em}
- #chapter-three .c4-compare-leaf .c4-report-row{padding-top:.22em;margin-top:.32em}
- #chapter-three .c4-compare-leaf .c4-document h1{margin-bottom:.35em;padding-bottom:.2em;font-size:1.22em}
  #chapter-three .c4-reading.c4-folio:not(:has(.c4-page-actions)){--paper-width:94dvh;top:36%!important}
  #chapter-three[data-step=c4-earlyPage] .c4-reading.c4-folio{top:49%!important}
  #chapter-three .old-analyzer .sample-chamber{min-height:0;height:22dvh;width:21dvh}
@@ -287,10 +244,6 @@ body #clinic-map .map-current i{color:#a34b39}
  #chapter-three .c4-faces figcaption{font-size:10px;text-wrap:balance;line-height:1.2}
  #chapter-three .terminal-approach[data-distance=desktop]{width:min(656vw,730dvh)}
  #chapter-three .c4-reading:has(.c4-compare-leaf){top:38%!important}
- #chapter-three .c4-compare-leaf>.c4-document{font-size:13px;line-height:1.32}
- #chapter-three .c4-compare-leaf .c4-score{margin:.35em 0}
- #chapter-three .c4-compare-leaf .c4-score strong{font-size:1.36em}
- #chapter-three .c4-compare-leaf .c4-report-row{display:block;margin:.28em 0;padding-top:.33em}
  #chapter-three .c4-mail-memory{top:35%;width:min(95vw,71dvh);height:min(98vw,53dvh)}
  #chapter-three .c4-mail-memory .mail-copy .mail-letter,#chapter-three .c4-mail-memory .mail-copy .mail-meta{font-size:12px;line-height:1.45}
  #chapter-three .c4-mail-memory .mail-formula>div{display:flex!important;flex-direction:column;align-items:center}
@@ -421,3 +374,120 @@ body #clinic-map .map-current i{color:#a34b39}
  padding:.28em .72em;border-left:.15em solid #ac4c36;background:#b7824714;
 }
 #computer-scene .investigation-visits strong{display:inline-block;min-width:3em;font-weight:normal}
+
+/* 000 recalls the guide, both analyzer readings and the chart inside one film frame. */
+#chapter-three .c4-flashback{container-type:size}
+.c4-flash-guide,#chapter-three .c4-flashback .c4-comparison{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.3cqw;align-items:stretch;
+ width:100%;height:auto;max-width:none;margin:0;color:#543527;line-height:1.35
+}
+.c4-flash-guide{width:81%;font-size:2.26cqw}
+.c4-flash-guide article{
+ box-sizing:border-box;text-align:left;padding:14% 10% 13% 16%;aspect-ratio:.73;
+ background:url('art-revision/guide-page.png') center/100% 100% no-repeat;
+}
+.c4-flash-guide header,.c4-flash-guide dl div{display:flex;align-items:center;justify-content:space-between}
+.c4-flash-guide header{font-size:.83em;opacity:.8;padding-bottom:.4em;border-bottom:1px solid}
+.c4-flash-guide h1{margin:.58em 0 .7em;font-size:1.47em;line-height:1.12}
+.c4-flash-guide h2{font-size:1.05em;margin:.7em 0 .4em}
+.c4-flash-guide :is(blockquote,p,dl,dd){margin:0;padding:0}
+.c4-flash-guide blockquote{border-left:.15em solid;padding-left:.45em;margin-bottom:.65em}
+.c4-flash-guide .folio-reagent{width:1em;height:1.25em;vertical-align:middle;margin-right:.26em;object-fit:contain}
+.c4-flash-guide dl div{padding:.57em 0;border-top:1px dotted #805a48;flex-wrap:wrap;gap:.25em;font-size:.91em}
+.c4-flash-guide dt{font-weight:bold}
+.c4-flash-guide .medicine-symbol{width:1em;height:1em;vertical-align:middle}
+:lang(en) .c4-flash-guide{font-size:1.99cqw}
+:lang(en) .c4-flash-portrait b{font-size:6.1cqw}
+
+/* The eight archive records use one printed stock, even in inventory and memory cuts.
+   The texture stays fixed while the inner page can scroll on smaller screens. */
+#chapter-three[data-step] .c4-folio>.c4-reading-scroll:has(>.archive-sheet),
+#inventory-reader[data-type=zero-document] .item-reader-content{
+ padding:0!important;background:none!important;box-shadow:1px 9px 16px #271a1e63;
+}
+#chapter-three:is([data-step=c4-testNew],[data-step=c4-testOld]) .c4-reading.c4-folio>.c4-reading-scroll:has(>.archive-sheet){
+ --folio-height:calc(var(--paper-width) * 2 / 3);
+}
+#chapter-three .c4-reading:has(.archive-sheet[data-pending]),.archive-sheet[data-pending],
+#inventory-reader[data-type=zero-document] .item-reader-content:has([data-pending]){visibility:hidden}
+:is(#chapter-three,#inventory-reader) .c4-document.archive-sheet[data-file]{
+ container-type:inline-size;position:relative;display:block;box-sizing:border-box;
+ height:100%;width:100%;min-height:0;max-width:none;margin:0;padding:0!important;
+ overflow:hidden;background:#f1dcb9;outline:none;text-align:left;
+}
+.archive-sheet .archive-stock{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;image-rendering:auto;pointer-events:none}
+.archive-sheet .archive-ink{
+ position:absolute;inset:9.3% 7.25% 9.3% 11%;overflow:auto;overscroll-behavior:contain;
+ scrollbar-width:thin;scrollbar-color:#98724a99 transparent;outline-offset:2px;
+ color:#3e332b;font:clamp(13px,2.53cqw,25px)/1.41 IPix,monospace;letter-spacing:normal;
+}
+.archive-sheet .archive-page{
+ position:relative;display:grid;grid-template-rows:auto 1fr;gap:2.35cqw;box-sizing:border-box;height:100%;min-height:min-content;
+}
+.archive-sheet .archive-page+.archive-page{margin-top:5cqw}
+.archive-heading{
+ display:flex;gap:.6em;align-items:center;justify-content:space-between;color:#364151;
+ border-bottom:2px solid currentColor;padding-bottom:1.8cqw;
+}
+:is(#chapter-three,#inventory-reader) .archive-sheet .archive-heading h1{
+ display:flex;align-items:center;gap:.32em;font:1.55em/1.17 IPix,monospace;letter-spacing:.04em;
+ color:inherit;margin:0;padding:0;border:none;
+}
+.archive-heading svg{height:.98em;width:.98em;flex:none}
+.archive-heading>span{font-size:.86em;letter-spacing:.05em;text-align:right;white-space:nowrap}
+.archive-heading b,.archive-sheet .zero-number{color:#8e3424;font-weight:normal;letter-spacing:.08em;white-space:nowrap}
+.archive-sheet .zero-number{font-size:1.32em;line-height:1.15}
+.archive-sheet table{
+ width:100%;height:100%;border-collapse:collapse;table-layout:fixed;color:inherit;
+ font:inherit;letter-spacing:inherit;text-align:left;
+}
+.archive-sheet :is(th,td){
+ padding:.32em .65em;vertical-align:middle;border:1px solid #57505a80;
+ font:inherit;text-wrap:pretty;overflow-wrap:break-word;
+}
+.archive-sheet .archive-label{width:23.8%}
+.archive-sheet th{text-align:center;color:#364151;background:#61431e0a;padding-inline:.33em}
+:is(#chapter-three,#inventory-reader) .archive-sheet .archive-page td p{margin:0;font:inherit;color:inherit}
+:is(#chapter-three,#inventory-reader) .archive-sheet .archive-page td p+p{margin-top:.11em}
+.archive-sheet .medicine-symbol{width:.9em;height:.9em;vertical-align:-.09em;fill:#904333}
+.archive-sheet .c4-redacted{width:7em;background:#392e2b;overflow:hidden;vertical-align:middle;transform:rotate(-.55deg)}
+.archive-sheet .c4-score{margin:0;display:flex;align-items:center;gap:.85em;color:#8e3424;--ink:#414c5b}
+.archive-sheet .c4-score strong{font-size:1.64em}
+.archive-sheet .c4-score small{font-size:.6em;color:#493828}
+.archive-sheet .c4-score meter{flex:1;min-width:0;height:.58em;margin:0;opacity:.85}
+.archive-stamp{
+ position:absolute;bottom:1.6cqw;right:2.2cqw;display:grid;place-items:center;border:2px solid;
+ color:#96362294;border-radius:50%;width:7.4cqw;height:7.4cqw;transform:rotate(-13deg);pointer-events:none;
+}
+.archive-stamp:before,.archive-stamp:after{content:"";position:absolute;inset:4%;border-radius:50%;border:1px solid}
+.archive-stamp:after{inset:14%;border-style:dotted}
+.archive-stamp svg{width:51%;height:51%}
+:lang(en) .archive-sheet .archive-ink{font-size:max(13px,2.35cqw);line-height:1.28}
+:lang(en) .archive-sheet[data-file=zero] .archive-ink{font-size:max(13px,2.15cqw)}
+:lang(en) .archive-sheet .archive-label{width:25%}
+:lang(en) .archive-heading>span{font-size:.79em;letter-spacing:0}
+html:lang(en) :is(#chapter-three,#inventory-reader) .archive-sheet .archive-heading h1{font-size:1.45em;letter-spacing:0}
+html:lang(en) :is(#chapter-three,#inventory-reader) .archive-sheet[data-file=experiment] .archive-heading h1{font-size:1.22em}
+#chapter-three .c4-folio:has(.archive-sheet) .paper-turn{right:.6%;height:12%;width:5.8%}
+#chapter-three .c4-folio:has(.archive-sheet) .paper-turn[data-direction=previous]{left:.7%;right:auto}
+#chapter-three .c4-compare-leaf{box-shadow:0 6px 14px #23171661}
+#chapter-three .c4-compare-leaf .archive-ink{font-size:max(13px,3.05cqw)}
+#chapter-three .c4-compare-leaf .archive-page{gap:3cqw}
+html:lang(en) #chapter-three .c4-compare-leaf [data-file=zero] .archive-ink{font-size:max(13px,2.46cqw)}
+#chapter-three .c4-compare-leaf .archive-label{width:28%}
+#chapter-three .c4-compare-leaf .archive-heading>span{font-size:.74em}
+#chapter-three .c4-flashback>.archive-sheet[data-file]{width:min(100cqw,148cqh);height:auto;aspect-ratio:1.5}
+#chapter-three .c4-flashback .c4-comparison{height:min(91cqh,44cqw)}
+#chapter-three .c4-flashback .c4-comparison .archive-ink{font-size:3.46cqw;line-height:1.22}
+#chapter-three .c4-flashback>.archive-sheet .archive-ink{font-size:2.45cqw}
+html:lang(en) #chapter-three .c4-flashback>.archive-sheet .archive-ink{font-size:2.07cqw}
+@container (max-width:490px){
+ .archive-sheet .archive-ink{line-height:1.3}
+ :is(#chapter-three,#inventory-reader) .archive-sheet .archive-heading h1{font-size:1.24em}
+ .archive-sheet .archive-heading{flex-wrap:wrap;gap:.25em}
+ .archive-sheet .archive-label{width:29%}
+ .archive-sheet td{padding:.34em .42em}
+ .archive-stamp{display:none}
+ .archive-sheet .archive-heading>span{font-size: .78em}
+ .archive-sheet .zero-number{font-size:1.14em}
+}

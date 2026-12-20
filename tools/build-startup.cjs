@@ -6,7 +6,7 @@ const version=body=>crypto.createHash('sha256').update(body).digest('hex').slice
 const source=fs.readFileSync(path.join(__dirname,'index.source.html'),'utf8');
 const artPaths=Object.entries(require('./seaside.json')).sort((a,b)=>b[0].length-a[0].length);
 const adapt=s=>artPaths.reduce((body,[old,art])=>body.replaceAll(old,art),s);
-let entry=adapt(source);
+let entry=adapt(source).replace('<!--language-->',()=>fs.readFileSync(path.join(__dirname,'language.html'),'utf8'));
 const assets=new Map();
 // Keep each game layer on the same canvas while the outer browser changes size.
 // CSS strings, comments, URLs and media query thresholds are left untouched.
@@ -15,10 +15,26 @@ function frameLengths(css){
  return css.replace(/\/\*[\s\S]*?\*\/|@media[^{]*\{|url\([^)]*\)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|(-?(?:\d+\.)?\d+|-?\.\d+)(dvh|vw|vh|vmin|vmax)\b/g,
   (token,n,unit)=>unit?'calc('+n+' * var(--'+units[unit]+'))':token);
 }
+// The pipe board and its help sheet share these small SVGs. Bundle their
+// sources so even a direct restore paints the devices with the pipe cells.
+function bundledSource(name){
+ const data=adapt(read(name)).trim();
+ if(name==='brew-finish.js'){
+  // Use the same SVG as the pipe icon. Only the live workstation needs movable layers.
+  const svg=read('seaside/oat-filter.svg');
+  const layers=svg.slice(svg.indexOf('<defs>'),svg.lastIndexOf('</svg>'))
+   .replace(/<filter [\s\S]*?<\/filter>/,'').replace(' filter="url(#grain)"','')
+   .replaceAll('id="','id="drain-').replaceAll('url(#','url(#drain-');
+  return data.replace("'inline:filter-apparatus'",()=>JSON.stringify(layers));
+ }
+ if(name!=='alchemy-art.js')return data;
+ return data.replace(/seaside\/oat-[\w-]+\.svg/g,file=>
+  'data:image/svg+xml,'+encodeURIComponent(read(file)).replaceAll("'","%27"));
+}
 function bundle(ext,pattern){
  const list=Array.from(source.matchAll(pattern),match=>match[1]);
  if(!list.length||new Set(list).size!==list.length)throw Error('Invalid startup file list');
- const data=list.map(name=>'/* '+name+' */\n'+adapt(read(name)).trim()).join(ext==='js'?'\n;\n':'\n')+'\n';
+ const data=list.map(name=>'/* '+name+' */\n'+bundledSource(name)).join(ext==='js'?'\n;\n':'\n')+'\n';
  const output=ext==='js'?data+';Chapter1.start();\n':frameLengths(data)+'\n/* viewport.css */\n'+read('viewport.css');
  const name='oddly-start.'+ext;
  if(ext==='js')new vm.Script(output,{filename:name});

@@ -1,6 +1,7 @@
 // 场景8：只校验玩家提交的滚轮值；查资料不会修改数字。
 window.CabinetPuzzle=(()=>{
- const layer=document.querySelector('#cabinet-scene'),plane=layer.querySelector('.cabinet-plane');let busy=false,selected=false,hintPending=false,hintTimer=null;
+ const layer=document.querySelector('#cabinet-scene'),plane=layer.querySelector('.cabinet-plane');let busy=false,selected=false,hintTimer=null;
+ const lockThought={speaker:'player',id:'lock-symbols',text:'（这几个符号……我好像在哪里见过。）'};
  const submit=document.createElement('button');submit.id='cabinet-unlock';submit.textContent='开锁';submit.hidden=true;layer.append(submit);
  const finish=document.createElement('button');finish.id='cabinet-finish-day';finish.textContent='';finish.hidden=true;finish.onclick=()=>CabinetScene.closeDoors();layer.append(finish);
  const folder='<span class="archive-folder-art" aria-hidden="true"></span><span class="archive-folder-label">病历</span>';
@@ -34,7 +35,34 @@ window.CabinetPuzzle=(()=>{
  }
  async function discoverGuide(){await NarrativeDialogue.say({id:'old-guide-discovery',speaker:'player',text:'咦？这里还有一本指南？'});await NarrativeDialogue.hide();}
  function archiveHint(){SceneTask.show('将背包中的 Vitra 病历拖入柜内归档。',['归档'],{placement:'top'})}
- function cancelHint(){GameClock.clearTimeout(hintTimer);hintTimer=null;hintPending=false}
+ function dismissReminder(){
+  if(NarrativeDialogue.held&&document.querySelector('#dialogue[data-entry="lock-symbols"]'))NarrativeDialogue.hide();
+ }
+ function cancelHint(){GameClock.clearTimeout(hintTimer);hintTimer=null;dismissReminder()}
+ function atLock(){
+  return CabinetScene.active&&CabinetScene.view==='lock'&&GameState.flags.reportCollected&&!GameState.flags.cabinetUnlocked;
+ }
+ function waitAtLock(){
+  GameClock.clearTimeout(hintTimer);
+  const interval=250,showAfter=8000,visibleFor=3500;
+  let idle=0;
+  const tick=()=>{
+   if(!atLock()){cancelHint();return}
+   if(busy||CabinetScene.spinning||document.hidden||InventoryUI.active||InventoryUI.readerActive||DialogueJournal.active||
+      NarrativeDialogue.active||StoryPrompt.active||document.querySelector('dialog[open],#menu-actions:not([hidden])')){
+    idle=0;dismissReminder();
+   }else{
+    idle+=interval;
+    if(idle===visibleFor)dismissReminder();
+    if(idle>=showAfter){
+     // 复现心声时保留滚轮和背包的输入，也不重复记入历史。
+     NarrativeDialogue.hold(lockThought,{typeOnce:true});idle=0;
+    }
+   }
+   hintTimer=GameClock.setTimeout(tick,interval);
+  };
+  hintTimer=GameClock.setTimeout(tick,interval);
+ }
  async function lockHint(){
   cancelHint();SceneTask.hide();sync();if(!CabinetScene.active||!GameState.flags.reportCollected||GameState.flags.cabinetUnlocked)return;
   if(['front','left','right'].includes(CabinetScene.view)){
@@ -50,20 +78,20 @@ window.CabinetPuzzle=(()=>{
   if(CabinetScene.view!=='lock')return;
   if((!GameState.flags.lockThought&&!GameState.restoring||NarrativeDialogue.resuming('lock-symbols'))&&!NarrativeDialogue.active){
    GameState.flags.lockThought=true;
-   await NarrativeDialogue.say({speaker:'player',id:'lock-symbols',text:'（这几个符号……我好像在哪里见过。）'});
+   await NarrativeDialogue.say(lockThought);
    await NarrativeDialogue.hide();
-   if(!CabinetScene.active||CabinetScene.view!=='lock'||GameState.flags.cabinetUnlocked)return;
   }
+  if(atLock())waitAtLock();
  }
  function combination(){
   return ['☾','○','❄'].map(symbol=>MedicineRegisterData.rows.find(row=>row.symbol===symbol).number);
  }
  async function unlock(){
   if(busy||GameClock.paused||StoryPrompt.active||InventoryUI.readerActive||CabinetScene.spinning||CabinetScene.view!=='lock'||!GameState.flags.reportCollected||GameState.flags.cabinetUnlocked)return;
-  busy=true;sync();
+  cancelHint();busy=true;sync();
   const expected=combination();
-  if(CabinetScene.digits.some((digit,i)=>digit!==expected[i])){DialogueJournal.action('尝试以 '+CabinetScene.digits.join('')+' 开锁，密码不符。');await StoryPrompt.show(['密码错误，请重新核对线索'],{above:'#lock-wheels'});busy=false;sync();return}
-  DialogueJournal.action('打开了档案柜的密码锁。','unlocked-cabinet');cancelHint();SceneTask.hide();GameState.flags.cabinetUnlocked=true;Chapter1.save('archive');ClinicAudio.unlock();await StoryPrompt.show(['档案柜已解锁。'],{above:'#lock-wheels'});await CabinetScene.showInterior();await GameClock.wait(SceneMotion.duration);GameState.setStage('archive');await StoryPrompt.show(['将背包中的 Vitra 病历拖入柜内归档。'],{placement:'top'});busy=false;sync();archiveHint();
+  if(CabinetScene.digits.some((digit,i)=>digit!==expected[i])){DialogueJournal.action('尝试以 '+CabinetScene.digits.join('')+' 开锁，密码不符。');await StoryPrompt.show(['密码错误，请重新核对线索'],{above:'#lock-wheels'});busy=false;sync();if(atLock())waitAtLock();return}
+  DialogueJournal.action('打开了档案柜的密码锁。','unlocked-cabinet');SceneTask.hide();GameState.flags.cabinetUnlocked=true;Chapter1.save('archive');ClinicAudio.unlock();await StoryPrompt.show(['档案柜已解锁。'],{above:'#lock-wheels'});await CabinetScene.showInterior();await GameClock.wait(SceneMotion.duration);GameState.setStage('archive');await StoryPrompt.show(['将背包中的 Vitra 病历拖入柜内归档。'],{placement:'top'});busy=false;sync();archiveHint();
  }
  async function archive(id,from){
   if(!from||id!==PatientReport.id||!canFile()||GameClock.paused||StoryPrompt.active||NarrativeDialogue.active)return false;

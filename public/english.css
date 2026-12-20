@@ -1,0 +1,73 @@
+html:lang(en){--round:OddlyType,Qiu16,QiuFull,"PingFang SC",sans-serif}
+:where(html:lang(en)) :where(body,button,input,select,textarea){letter-spacing:.0085em}
+/* These scenes give headings and navigation their own explicit pixel font. */
+html:lang(en)[data-art] body :is(
+ #computer-scene #computer-home h1,#computer-scene #computer-report .visit-heading h1,
+ #computer-scene #computer-mail-text .document-bar h1,
+ :is(#computer-scene #computer-mail-text,.c4-mail-memory .memory-mail) .mail-heading h2,
+ #chapter-two .answer-sheet,:is(#chapter-two,.review-desk).research-desk .desk-document,
+ #craft-tutorial .guide-back,#game-menu :is(#puzzle-help,#brewing-help)
+){font-family:var(--round)!important}
+html:lang(en)[data-art] body :is(#dispensary [data-act=close],#computer-back,#register-back,.scene-back,[data-scene-back],.corner-back)::before{
+ font-family:var(--round)!important;font-size:clamp(14px,1.16vw,20px)!important
+}
+html:lang(en) #desktop-mail.unread-mail::after{content:'New mail'}
+html:lang(en) #conversation-next .conversation-text{line-height:1.24;font-size:clamp(15px,1.48vw,28px)}
+html:lang(en) #dialogue:not([data-voice=Vitra],[data-voice=Nox]) #conversation-speaker{font-size:clamp(14px,1.38vw,24px)!important}
+html:lang(en) :is(input,textarea){font-variant-ligatures:none}
+/* English words must wrap as units on both halves of the clue. */
+html:lang(en) :is(#chapter-two,.review-desk).research-desk .desk-document .ink-glyphs{
+ display:block;font-size:1.22em;line-height:1.18;text-align:center;word-spacing:.1em;letter-spacing:0
+}
+html:lang(en) .lab-paper.answer-sheet input{font-size:.86em}
+html:lang(en) #name-form .intake-heading div{min-width:0}
+html:lang(en) #computer-scene #computer-home h1{font-size:4.2cqw!important;letter-spacing:.035em;text-align:center;gap:2cqw}
+html:lang(en) #computer-scene .inbox-rows button{grid-template-columns:7cqw 21cqw minmax(0,1fr) auto 1.7cqw}
+html:lang(en) :is(#computer-scene #computer-mail-text,.c4-mail-memory .memory-mail) .mail-heading h2{font-size:3.55cqw!important;line-height:1.07!important}
+html:lang(en) .bench-status{text-wrap:balance}
+html:lang(en) #conversation-line,html:lang(en) #conversation-measure{overflow-wrap:break-word;word-break:normal}
+
+html:lang(en) .work-instructions strong{margin-inline:.2em}
+html:lang(en) .work-instructions p>strong:first-child{margin-left:0}
+html:lang(en) .mail-meta span{margin-right:.3em}
+html:lang(en) #name-dialog #name-form h2{font-size:clamp(17px,2.85dvh,28px);letter-spacing:0;white-space:normal}
+html:lang(en) #name-form .intake-heading{gap:8px;letter-spacing:0;font-size:clamp(12px,1.7dvh,16px)}
+html:lang(en) #name-form .intake-id{flex:none;letter-spacing:0}
+html:lang(en) .clinic-plaque div{grid-template-columns:minmax(0,1fr);gap:1.1cqw}
+html:lang(en) .clinic-plaque h1{padding:0;font-size:6.3cqw;letter-spacing:.045em}
+html:lang(en) .clinic-plaque p{font-size:3.6cqw;white-space:normal;text-wrap:balance}
+html:lang(en) .ink-glyphs .ink-word{display:inline-block;white-space:nowrap}
+html:lang(en) :is(#chapter-two,.review-desk).research-desk .desk-document .ink-glyphs .glyph{width:auto!important}
+html:lang(en) :is(#chapter-two,.review-desk).research-desk .desk-document .lab-notes{font-size:.89em;line-height:1.27}
+html:lang(en) .mail-heading h2{line-height:1.05;font-size:1.24em}
+html:lang(en) #dispensary .treatment-sheet label{line-height:1.29;text-wrap:balance}
+html:lang(en) #dispensary .treatment-sheet strong{font-size:1.36em}
+html:lang(en) #dispensary .treatment-sheet .treatment-count{font-size:1em}
+/* Allow the full name "Suppressant" on the paper without shrinking the type. */
+@media(min-width:721px){
+ html:lang(en) #dispensary .bench-panel .bench-body .reagent-rack button[data-act=pick]{
+  grid-template-columns:40% 58% 2%!important
+ }
+ html:lang(en) #dispensary .bench-panel .bench-body .reagent-rack button[data-act=pick]::before{
+  inset-inline:40% 2%
+ }
+ html:lang(en) #dispensary .bench-panel .bench-body .reagent-rack button[data-act=pick] .drawer-label{
+  padding-left:8%!important
+ }
+ html:lang(en) #dispensary .bench-panel .bench-body .reagent-rack button[data-act=pick] .drawer-meta{
+  margin-left:8%!important
+ }
+}
+@media(min-width:1001px){
+ html:lang(en) #dispensary .bench-body.stock-body .mixing.has-apparatus .dose-controls>div{
+  width:96%;flex-wrap:nowrap
+ }
+ html:lang(en)[data-art] body #dispensary .bench-panel .bench-body .mixing.has-apparatus .dose-controls>div button[data-act]{
+  flex-basis:auto;min-width:max-content!important;width:auto!important;padding-inline:.37em!important
+ }
+}
+html:lang(en) #dispensary .bench-panel .heat-zone .heat-controls small{
+ max-width:100%;white-space:normal;text-wrap:balance;text-align:center
+}
+/* Keep the typewriter's measurement and painted text in lockstep at the preview size. */
+html:lang(en) #dialogue #conversation-next :is(#conversation-line,#conversation-measure){font-size:clamp(15.1px,1.53vw,24.16px);line-height:1.37}

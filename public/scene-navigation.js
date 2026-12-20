@@ -44,7 +44,7 @@
    if(!b.hasAttribute('aria-label'))b.setAttribute('aria-label',b.textContent.trim());
   }
   const b=target();
-  if(b){const label=b.dataset.sceneBackLabel||({'menu-restart':'返回主菜单','resume-game':'继续游戏'})[b.id]||'返回';b.dataset.cornerLabel='‹　'+label}
+  if(b){const label=b.dataset.sceneBackLabel||({'menu-restart':'返回主菜单','resume-game':'继续游戏'})[b.id]||'返回';b.dataset.cornerLabel='‹　'+ClinicText(label)}
   if(previous!==b&&previous?.matches(':popover-open'))previous.hidePopover();
   previous=b;
   if(b&&!b.hidden&&!b.matches(':popover-open'))b.showPopover();

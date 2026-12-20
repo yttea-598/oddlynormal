@@ -180,7 +180,7 @@ window.Chapter2=(()=>{
    for(const type of events)rail.addEventListener(type,notice);
   });
  }
- function pictureWall(){PixelArt.warm('seaside/lab-door.png');
+ function pictureWall(){
   backdrop(galleryRoom);const rail=document.createElement('div');rail.className='painting-rail';
   // 直接预览已开门的场景也要保持解谜后的顺序，不改存档中的排序。
   const solved=['secret','entrance'].includes(state.step);
@@ -318,7 +318,15 @@ window.Chapter2=(()=>{
   const paper=document.createElement('article');paper.className='lab-paper ink-'+mode;
   paper.innerHTML='<header><h1>能力调试记录</h1></header><section><h2>研究项目</h2><p class="project-id"><span>Project</span> <span>Zero</span></p></section><section><h2>研究目标变更记录</h2><p class="ink-glyphs"></p></section><div class="lab-notes"><div class="former-goal"><h2>原研究目标</h2><p>能力控制</p></div><div><h2>变更说明</h2><p>经医疗管理部门批准，本项目将调整原有研究方向。后续实验不再以帮助患者控制特殊能力为主要目标。</p></div><div><h2>检测要求</h2><p>抑制作用可能掩盖患者的真实身体反应。除特殊能力外，分析仪还应检测患者的身体机能，并记录相关变化。</p></div></div><footer><b>研究室留存</b></footer>';
   const strips=['left','upper','upper','left','upper','left','upper','left','narrow','narrow','left','wide','upper'];
-  Array.from(fullGoal).forEach((ch,i)=>{const g=document.createElement('span');g.textContent=ch;g.className='glyph '+strips[i];paper.querySelector('.ink-glyphs').append(g)});
+  const ink=paper.querySelector('.ink-glyphs');
+  let group=ink;
+  Array.from(ClinicText(fullGoal)).forEach((ch,i)=>{
+   if(ClinicLanguage.en){
+    if(ch===' '){ink.append(' ');group=ink;return}
+    if(group===ink){group=document.createElement('span');group.className='ink-word';ink.append(group)}
+   }
+   const g=document.createElement('span');g.textContent=ch;g.className='glyph '+strips[i%strips.length];group.append(g);
+  });
   const project=paper.querySelector('.project-id');project.textContent='';for(const ch of 'Project Zero'){const g=document.createElement('span');g.className='project-fragment';g.textContent=ch===' '?'\u00a0':ch;project.append(g)}
   return paper;
  }
@@ -382,9 +390,9 @@ window.Chapter2=(()=>{
  function answers(){
   const form=document.createElement('form');form.className='lab-paper answer-sheet';
   form.innerHTML='<header><h1>整理实验记录</h1></header><label>研究项目名称<input name="project" autocomplete="off" required maxlength="80"></label><label>研究目标变更记录<input name="goal" autocomplete="off" required maxlength="100"></label><p class="answer-feedback" role="status"></p>';
-  const fields=[...form.querySelectorAll('input')];fields.forEach((f,i)=>{f.value=state.draftAnswers[i];f.oninput=()=>{state.draftAnswers[i]=f.value;save()}});
+  const fields=[...form.querySelectorAll('input')];fields.forEach((f,i)=>{f.value=state.draftAnswers[i]===fullGoal?ClinicText(fullGoal):state.draftAnswers[i];f.oninput=()=>{state.draftAnswers[i]=f.value;save()}});
   const nav=overlay(form);const submit=tool('整理记录',()=>form.requestSubmit());nav.append(tool('再看字迹',()=>transition('record')),submit);
-  form.onsubmit=e=>{e.preventDefault();if(normalize(fields[0].value)!=='projectzero'||normalize(fields[1].value)!==fullGoal){
+  form.onsubmit=e=>{e.preventDefault();if(normalize(fields[0].value)!=='projectzero'||![fullGoal,normalize(EnglishText[fullGoal]),'eliminatemonsterpowers'].includes(normalize(fields[1].value))){
    form.querySelector('.answer-feedback').textContent='记录内容有误，请重新核对实验记录。';action('核对了实验记录，字迹尚未还原。');return}
    finishRecord();
   };fields[0].focus({preventScroll:true});
@@ -640,7 +648,7 @@ window.Chapter2=(()=>{
  return {labAnalyzer,bookmark,reopenPainting,revisitThought,preview,saved,start,save,report,give,awaitDose:()=>transition('dose'),remix:()=>transition('brew'),
   galleryRevisit,openLabDoor,reviewDesk,recordItem,readFormula:()=>InventoryUI.read('辅助原料配方',formulary(),{type:'lab-archive'}),
   get paintings(){return art.map((src,i)=>({src,name:paintingNames[i]}))},
-  get recordAnswers(){return ['Project Zero',fullGoal]},
+  get recordAnswers(){return ['Project Zero',ClinicText(fullGoal)]},
   get intakeRead(){return !!state?.recorded},
   get recordDone(){return state?.recordDone},
   get galleryArt(){return [galleryRoom,...art]},

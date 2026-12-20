@@ -200,7 +200,7 @@ window.Chapter3=(()=>{
  function terminalPage(page,primary){
   deviceBack();
   const controls=[primary];
-  if(primary.textContent!=='返回主面板')controls.push(button('主面板',()=>go('oldHome')));
+  if(ClinicText(primary.textContent)!==ClinicText('返回主面板'))controls.push(button('主面板',()=>go('oldHome')));
   controls.push(button('关闭设备',()=>go(state.permission?'floor':state.round>=6?'archiveLab':'oldLab')));
   OldAnalyzerUI.readPaper(root,page,controls);
  }

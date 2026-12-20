@@ -60,7 +60,7 @@ window.ClinicHistory = (() => {
   function typeLine(text){
    GameClock.clearTimeout(typeTimer);
    shortcut.hidden=index>2;
-   const glyphs=Array.from(text);
+   const glyphs=Array.from(ClinicText(text));
    let cursor=0;
    typing=true;
    line.textContent='';
@@ -82,7 +82,7 @@ window.ClinicHistory = (() => {
       return;
      }
     }
-    typeTimer=GameClock.setTimeout(tick,window.DialogueSkip?.active?12:65);
+    typeTimer=GameClock.setTimeout(tick,window.DialogueSkip?.active?12:ClinicLanguage.en?25:65);
    }
    tick();
   }

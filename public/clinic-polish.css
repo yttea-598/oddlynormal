@@ -29,13 +29,11 @@ body #recipe-cue svg{width:44px;height:35px;shape-rendering:geometricPrecision;a
 #chapter-three .c4-credits h1{letter-spacing:.16em;margin:.35em 0}
 #chapter-three .c4-credits p{letter-spacing:.38em}
 #chapter-three .c4-credits[data-career=revoked]{color:#ffd1bd}
-#chapter-three .c4-flashback.sealed img{filter:brightness(.25) contrast(1.4)}
-#chapter-three .c4-flashback.sealed b{scale:1.15}
 #chapter-three [data-file=later] del{color:#8a3226;text-decoration-thickness:3px}
 @media(prefers-reduced-motion:no-preference){
  #chapter-three .ending-scene{animation:last-room 9.2s ease-out both}
  #chapter-three .c4-credits{animation:last-title 9.2s ease both}
- #chapter-three .c4-flashback b{animation:case-sealed .21s ease-out both}
+ #chapter-three .c4-flash-portrait b{animation:case-sealed .21s ease-out both}
 }
 @keyframes case-sealed{from{scale:1.65;opacity:.4}to{scale:1;opacity:1}}
 @keyframes last-room{0%{opacity:0}25%{opacity:.68}80%{opacity:.27}100%{opacity:0}}

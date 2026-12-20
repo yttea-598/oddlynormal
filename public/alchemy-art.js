@@ -18,7 +18,7 @@ window.AlchemyArt=(()=>{
     '<path d="M27 2H37V10H27Z" fill="'+fluid+'"/></g></svg>').join('');
   return '<svg class="pipe-art" fill="none" aria-hidden="true" overflow="hidden"><svg viewBox="0 0 64 64">'+glass+'</svg>'+fittings+'</svg>'
  }
- const devices={M:'oat-pipe-mixer.svg',F:'oat-filter.svg',H:'oat-heater.svg',C:'device-cool.png',P:'compound.png'};
- function device(kind){return '<img src="seaside/'+devices[kind]+'" alt="">'}
+ const devices={M:'seaside/oat-pipe-mixer.svg',F:'seaside/oat-filter.svg',H:'seaside/oat-heater.svg',C:'seaside/device-cool.png',P:'seaside/compound.png'};
+ function device(kind){return '<img src="'+devices[kind]+'" alt="">'}
  return {pipe,device}
 })();

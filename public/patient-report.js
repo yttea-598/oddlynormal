@@ -3,7 +3,7 @@ window.PatientReport=(()=>{
  const id='vitra_report';
  // 两名患者的症状录入共用同一段键击节奏。
  function typeSymptoms(line){
-  const text=line.textContent;
+  const text=ClinicText(line.textContent);
   const duration=18*62; // Nox 的 19 次键击，首末键之间的时长。
   const strokes=Array.from(text);
   const interval=duration/Math.max(1,strokes.length-1);

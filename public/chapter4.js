@@ -7,42 +7,68 @@ window.Chapter4=(()=>{
   const row=MedicineRegisterData.rows.find(medicine=>medicine.number===number);
   return `<span class="c4-ingredient">${RegisterScene.symbolMarkup(row)}${row.name}</span>`;
  }).join('、');
- function analysisReport(label,score,heading,note){
-  return '<div class="c4-score"><span>'+label+'</span><strong>'+score+' <small>/ 100</small></strong><meter min="0" max="100" value="'+score+'" aria-label="'+label+'"></meter></div>'+
-   '<div class="c4-report-row"><h2>核心成分</h2><p>' + treatment239 + '。</p></div>'+
-   '<div class="c4-report-row"><h2>'+heading+'</h2><p>'+note+'</p></div>';
+ const paperArt='seaside/archive-binder.png';
+ const row=(label,value)=>'<tr><th scope="row">'+label+'</th><td>'+value+'</td></tr>';
+ const note=text=>'<tr><td colspan="2">'+text+'</td></tr>';
+ function analysisReport(label,score,heading,result){
+  return row(label,'<div class="c4-score"><strong>'+score+' <small>/ 100</small></strong><meter min="0" max="100" value="'+score+'" aria-label="'+label+'"></meter></div>')+
+   row('核心成分','<p>'+treatment239+'。</p>')+row(heading,result);
  }
+ const employee='<strong class="zero-number">STIN20213303</strong>';
  const docs={
-  zero:['Patient #000','<p>编号：000　｜　儿童　｜　种族：吸血鬼</p><h2>治疗目标</h2><p>改善身体状况、适应外部环境，保留原有能力。</p><h2>治疗记录</h2><p>早期：多次稳定治疗。</p><p>后期：多次抑制治疗。</p><p>最终治疗：'+treatment239+'。</p><h2>最终记录</h2><p>原能力反应未检出。零号随后接受额外实验，原有记忆被消除并完成身份重建。</p><p>消除特殊能力后，另行开展记忆清除与外貌改变实验。</p>'],
-  later:['Patient #000','<h2>治疗目标变更</h2><p><del>帮助患者控制能力，改善身体状况。</del></p><p>降低能力反应，继而永久消除怪物能力。</p><h2>后续实验</h2><p>'+treatment239+'：抑制怪物能力 → 消除怪物能力。原能力反应未检出。</p><p>额外外貌转换治疗。</p><p>额外记忆消除治疗。</p><p>最新记录：000 号经后续额外治疗，最终以人类身份重新登记。</p>'],
-  experiment:['Project Zero · 实验报告','<p>零号实验完成后，治疗程序暂封存。</p><h2>研究目标</h2><p><del>帮助怪物安全控制自身能力。</del></p><p>永久消除怪物能力，实施后续人类化改造。</p><h2>实验结论</h2><p>该核心方案可令原能力反应消失。身体疼痛及机能变化仍需跟踪。外貌转换与原始记忆清除须另行实施。</p>'],
-  identity:['身份转换记录',`
-   <div class="identity-patient">病人 <b>000</b></div>
-   <table aria-label="身份转换记录"><tbody>
-    <tr><th scope="row">评估结果</th><td>已符合现行人类社会适应标准。<br>原能力反应未检出。</td></tr>
-    <tr><th scope="row">实验记录</th><td>接受最终治疗后，<br>另行完成记忆消除及身份转换实验。</td></tr>
-    <tr><th scope="row">处理结果</th><td>原有记忆已消除。<br>原身份封存，重新建立工作人员个人档案。</td></tr>
-    <tr><th scope="row">工作人员编号</th><td><strong class="zero-number">STIN20213303</strong></td></tr>
-   </tbody></table>`],
-  old:['旧药剂分析仪',analysisReport('和谐指数',55,'身体反应','身体疼痛、特殊能力大幅减弱。未见自主控制改善。')],
+  zero:['Patient #000',note('编号：000　｜　儿童　｜　种族：吸血鬼')+
+   row('治疗目标','改善身体状况、适应外部环境，保留原有能力。')+
+   row('治疗记录','<p>早期：多次稳定治疗。</p><p>后期：多次抑制治疗。</p><p>最终治疗：'+treatment239+'。</p>')+
+   row('最终记录','<p>原能力反应未检出。零号随后接受额外实验，原有记忆被消除并完成身份重建。</p><p>消除特殊能力后，另行开展记忆清除与外貌改变实验。</p>')],
+  later:['Patient #000',
+   row('治疗目标变更','<p><del>帮助患者控制能力，改善身体状况。</del></p><p>降低能力反应，继而永久消除怪物能力。</p>')+
+   row('后续实验','<p>'+treatment239+'：抑制怪物能力 → 消除怪物能力。原能力反应未检出。</p><p>额外外貌转换治疗。</p><p>额外记忆消除治疗。</p><p>最新记录：000 号经后续额外治疗，最终以人类身份重新登记。</p>')],
   modern:['新药剂分析仪',analysisReport('官方和谐指数',100,'评价','特殊能力反应已达到现行调适标准。')],
-  staff:['工作人员档案','<p>工作人员编号：STIN20213303</p><p>原身份：Patient #000</p><p>原种族：吸血鬼</p><p>身份重建：已完成</p><p>记忆处理：已完成</p>']
+  old:['旧药剂分析仪',analysisReport('和谐指数',55,'身体反应','身体疼痛、特殊能力大幅减弱。未见自主控制改善。')],
+  experiment:['Project Zero · 实验报告',note('零号实验完成后，治疗程序暂封存。')+
+   row('研究目标','<p><del>帮助怪物安全控制自身能力。</del></p><p>永久消除怪物能力，实施后续人类化改造。</p>')+
+   row('实验结论','该核心方案可令原能力反应消失。身体疼痛及机能变化仍需跟踪。外貌转换与原始记忆清除须另行实施。')],
+  form:['000 号信息采集表',row('姓名','<span class="c4-redacted" aria-label="已涂黑">██████</span>')+
+   row('编号','000')+row('附件','身份转换记录、封存照片')],
+  identity:['身份转换记录',
+   row('评估结果','已符合现行人类社会适应标准。<br>原能力反应未检出。')+
+   row('实验记录','接受最终治疗后，<br>另行完成记忆消除及身份转换实验。')+
+   row('处理结果','原有记忆已消除。<br>原身份封存，重新建立工作人员个人档案。')+
+   row('工作人员编号',employee)],
+  staff:['工作人员档案',row('工作人员编号',employee)+row('原身份','Patient #000')+row('原种族','吸血鬼')+
+   row('身份重建','已完成')+row('记忆处理','已完成')]
  };
- function sheet(key){const [title,html]=docs[key],p=document.createElement('article');p.className='c4-document';p.dataset.file=key;const sample=key==='old'||key==='modern' ? '<p class="c4-report-sample">'+VisitRecords.sampleLabel(null,'000号')+'</p>' : '';
-  const seal=key==='identity'?'<svg aria-hidden="true" viewBox="0 0 50 52" fill="currentColor"><rect x="15" y="1" width="20" height="6" rx="1.6"/><path fill-rule="evenodd" d="M19 9h12v7a18.7 18.7 0 1 1-12 0ZM22 23v7h-7v6h7v7h6v-7h7v-6h-7v-7Z"/></svg>':'';
-  p.innerHTML='<h1>'+seal+title+'</h1>'+sample+html;return p}
- // A short attachment opens at the top edge of its cover report, including after a restore or resize.
- function dossier(root,page,turn=null){
-  const reader=OldAnalyzerUI.readPaper(root,page,[],turn);
-  reader.classList.add('c4-dossier');
-  const leaf=reader.firstElementChild;
-  if(turn)leaf.append(turn);
-  if(page.dataset.file==='experiment')return;
-  const reference=leaf.cloneNode(false);
-  reference.classList.add('c4-dossier-reference');
-  reference.inert=true;reference.setAttribute('aria-hidden','true');
-  reference.append(sheet('experiment'));reader.append(reference);
+ const seal='<svg aria-hidden="true" viewBox="0 0 50 52" fill="currentColor"><rect x="15" y="1" width="20" height="6" rx="1.6"/><path fill-rule="evenodd" d="M19 9h12v7a18.7 18.7 0 1 1-12 0ZM22 23v7h-7v6h7v7h6v-7h7v-6h-7v-7Z"/></svg>';
+ function recordPage(key){
+  const [title,rows]=docs[key],keys=Object.keys(docs);
+  const sample=key==='old'||key==='modern'?note(VisitRecords.sampleLabel(null,'000号')):'';
+  const number=String(keys.indexOf(key)+1).padStart(2,'0')+' / '+String(keys.length).padStart(2,'0');
+  const stamp=key==='form'||key==='identity'?'<i class="archive-stamp" aria-hidden="true">'+seal+'</i>':'';
+  return '<section class="archive-page"><div class="archive-heading"><h1>'+seal+title+'</h1>'+
+   '<span><span>病人</span> 000 · <b>'+number+'</b></span></div>'+
+   '<table aria-label="'+title+'"><colgroup><col class="archive-label"><col></colgroup><tbody>'+sample+rows+'</tbody></table>'+stamp+'</section>';
  }
+ // The complete stock is one image. Keep its text and controls out of the first
+ // paint until both the paper and the game typeface are ready, including cold restores.
+ function sheet(key,withLater=false){
+  const page=document.createElement('article'),stock=new Image();
+  page.className='c4-document archive-sheet';page.dataset.file=key;page.dataset.pending='';
+  page.innerHTML='<div class="archive-ink" tabindex="0">'+recordPage(key)+(withLater?recordPage('later'):'')+'</div>';
+  stock.alt='';stock.className='archive-stock';stock.fetchPriority='high';
+  const printed=new Promise(resolve=>{
+   stock.onload=()=>stock.decode().then(resolve,resolve);
+   stock.onerror=()=>{stock.remove();resolve()}; // Fall back to plain stock if the file is unavailable.
+   stock.src=paperArt;
+  });
+  page.prepend(stock);
+  const font=document.fonts.load('20px IPix',ClinicLanguage.en?'Patient #000':page.textContent);
+  page.paperReady=Promise.allSettled([printed,font]).then(()=>{delete page.dataset.pending});
+  return page;
+ }
+ function dossier(root,page,turn=null){
+  OldAnalyzerUI.readPaper(root,page,[],turn).classList.add('c4-dossier');
+ }
+
  function memoryShot(root){
   const shot=document.createElement('div');shot.className='c4-memory-shot';
   const frame=document.createElement('div');frame.className='c4-memory-frame';frame.setAttribute('aria-hidden','true');
@@ -101,11 +127,7 @@ window.Chapter4=(()=>{
    if(!docs[key])continue;
    const name=key==='modern'||key==='old'?docs[key][0]+'检测报告':key==='zero'?'Patient #000 病例':docs[key][0];
    GameState.addItem({id:'zero-'+key,name,icon:'assets/report-icon.svg',inspect:()=>{
-    const page=sheet(key);page.tabIndex=0;
-    if(key==='zero'){
-     page.querySelector('h1').textContent=name;
-     if(state.evidence.includes('later'))page.insertAdjacentHTML('beforeend',docs.later[1]);
-    }
+    const page=sheet(key,key==='zero'&&state.evidence.includes('later'));
     InventoryUI.read(name,page,{type:'zero-document'});page.scrollTop=0;
    }});
   }
@@ -208,7 +230,7 @@ window.Chapter4=(()=>{
    terminalHit('consent');
   }
   let w,h,wall,signal,hero,count;
-  const consent='同意';
+  const consent=ClinicText('同意');
   const moving=[];
   const typeface='"Songti SC","STSong","SimSun",serif';
   const layer=()=>{const a=document.createElement('canvas');a.width=w;a.height=h;return a.getContext('2d')};
@@ -217,7 +239,7 @@ window.Chapter4=(()=>{
    w=canvas.width=Math.round(innerWidth*scale);h=canvas.height=Math.round(innerHeight*scale);
    signal=layer();hero=layer();
    if(refused&&!terminal){wall=layer();count=0;moving.length=0}
-   const rows=w<h?['欢迎','回家']:['欢迎回家'];
+   const rows=ClinicLanguage.en?(w<h?['WELCOME','HOME']:['WELCOME HOME']):w<h?['欢迎','回家']:['欢迎回家'];
    hero.font='900 200px '+typeface;
    const m=hero.measureText(rows[0]),height=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;
    const gap=height*1.03;
@@ -227,7 +249,8 @@ window.Chapter4=(()=>{
    hero.shadowColor='#ff0015';hero.shadowBlur=13;
    rows.forEach((text,i)=>{
     const y=m.actualBoundingBoxAscent-height/2+(i-(rows.length-1)/2)*gap;
-    hero.strokeText(text,-m.width/2,y);hero.fillText(text,-m.width/2,y);
+    const x=-hero.measureText(text).width/2;
+    hero.strokeText(text,x,y);hero.fillText(text,x,y);
    });
   }
   function stamp(ctx,word,jump,opacity=1){
@@ -237,8 +260,8 @@ window.Chapter4=(()=>{
    ctx.font='bold '+size+'px '+typeface;
    ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';
    for(let i=0;i<consent.length;i++){
-    const d=(i-.5)*size*.98;
-    const slip=size*(word.slips[i]+(word.split===i?jump*.78:0));
+    const d=(i-(consent.length-1)/2)*size*(ClinicLanguage.en&&!vertical ? .62 : .98);
+    const slip=size*((word.slips[i]||0)+(word.split===i?jump*.78:0));
     ctx.fillText(consent[i],vertical?slip:d,vertical?d:slip);
    }
    ctx.restore();
@@ -353,11 +376,12 @@ window.Chapter4=(()=>{
  const adultPhoto=()=>GameState.flags.pharmacistGender==='female'?'ui-assets/pharmacist-female.png':'ui-assets/pharmacist-male.png';
  function warmNext(s){
   switch(s){
-   case 'title':case 'enter':case 'case':PixelArt.warm('seaside/folio.png',bottleArt);break;
+   case 'title':case 'enter':case 'case':PixelArt.prepare(paperArt,'high');PixelArt.warm(bottleArt);break;
+   case 'tests':case 'testNew':case 'testOld':case 'experiment':case 'mailRecall':PixelArt.prepare(paperArt,'high');break;
    case 'earlyPage':case 'sample':case 'samplePickup':PixelArt.prepare(bottleArt,'high');break;
    case 'identityForm':case 'badge':PixelArt.warm('art-revision/staff-credential.png',adultPhoto());break;
    case 'welcome':case 'desktop':PixelArt.warm(childPhoto(),adultPhoto(),'art-revision/guide-page.png');break;
-   case 'faces':PixelArt.warm('art-revision/guide-page.png',frames[0][0]);break;
+   case 'faces':PixelArt.warm(paperArt,'art-revision/guide-page.png',frames[0][0]);break;
    case 'evidenceFlash':PixelArt.warm(frames[0][0]);break;
    case 'realization':case 'tomorrow':case 'arrivalThought':case 'returnAppointment':Chapter3.warmVisit(7);break;
    case 'lastAppointment':Chapter3.warmVisit(8);break;
@@ -487,8 +511,7 @@ window.Chapter4=(()=>{
     dossier(root,sheet('experiment'),turn);break;
    }
    case 'identityForm':{
-    const form=paper('<h1>000 号信息采集表</h1><dl class="c4-fields"><dt>姓名</dt><dd><span class="c4-redacted" aria-label="已涂黑">██████</span></dd><dt>编号</dt><dd>000</dd><dt>附件</dt><dd>身份转换记录、封存照片</dd></dl>');
-    const turn=button('查看身份转换记录',()=>keep('identity','identity'));dossier(root,form,turn);
+    const turn=button('查看身份转换记录',()=>keep('identity','identity'));dossier(root,sheet('form'),turn);
     a.idle(10000,()=>hint('这里还有一份身份转换资料，也许可以解释 000 号的去向。'));break;
    }
    case 'identity':
@@ -580,28 +603,52 @@ window.Chapter4=(()=>{
     desktop.append(wrap);lens.append(desktop);Promise.all([...wrap.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))).then(()=>{if(state.step==='c4-faces')speak([['player','（！！！）'],['player','（怎么可能……这个人是我……吗？？）'],['player','（我的头好疼！）']],'evidenceFlash')});break}
    case 'evidenceFlash':{
     const shot=memoryShot(root),flash=document.createElement('div');flash.className='c4-flashback';shot.append(flash);
-    const cut=content=>{flash.classList.remove('sealed');flash.replaceChildren(content);memoryCut(shot)};
+    const cut=content=>{flash.replaceChildren(content);memoryCut(shot)};
     const photo=(src,alt)=>{const img=new Image();img.src=src;img.alt=alt;return img};
     const marks=paper('<h1>最终治疗</h1>'+treatment239);
-    const pair=document.createElement('div');pair.className='c4-comparison';pair.append(sheet('modern'),sheet('old'));
+    const pair=document.createElement('div'),chart=sheet('zero');pair.className='c4-comparison';pair.append(sheet('modern'),sheet('old'));
     const child=photo(childPhoto(),'零号童年档案照');
     const stamp=document.createElement('b');stamp.textContent='变成人类';
-    const guide=photo('art-revision/guide-page.png','旧指南'),adult=photo(adultPhoto(),'当前工作人员照片');
+    // Both leaves use the same text as the guide in the bag. The artwork is only paper.
+    const guide=document.createElement('div');guide.className='c4-flash-guide';
+    for(const html of [OldGuide.purpose,OldGuide.recipe]){
+     const leaf=document.createElement('article');leaf.innerHTML=html;guide.append(leaf);
+    }
+    const adult=photo(adultPhoto(),'当前工作人员照片');
+    const portrait=document.createElement('div');portrait.className='c4-flash-portrait';
     adult.className='c4-flash-present';
-    for(const img of [guide,child,adult,...pair.querySelectorAll('img')])img.decode().catch(()=>{});
+    const portraitsReady=Promise.all([child,adult].map(img=>img.decode().catch(()=>{})));
+    for(const img of guide.querySelectorAll('img'))img.decode().catch(()=>{});
     PixelArt.prepare(frames[0][0],'low');
     terminalHit('memory');cut(marks);
     later(740,()=>cut(guide));
-    later(1480,()=>cut(pair));
-    later(2320,()=>cut(sheet('zero')));
-    later(3100,()=>cut(child));
-    later(3560,()=>{terminalHit('memory');flash.append(stamp)});
-    later(4050,()=>flash.classList.add('sealed'));
-    later(4470,()=>cut(adult));
-    later(5500,async()=>{
-     await PixelArt.prepare(frames[0][0]);
-     if(shot.isConnected&&state.step==='c4-evidenceFlash')to('memory');
-    });break;
+    // Slow restores keep the previous frame until the next set of pages is ready.
+    later(2160,async()=>{
+     await Promise.all([chart,...pair.children].map(page=>page.paperReady));
+     if(!shot.isConnected||state.step!=='c4-evidenceFlash')return;
+     cut(pair);
+     later(1560,()=>cut(chart));
+     later(2760,showPortraits);
+    });
+    // 等照片解码完成再计时。印章和成年照叠在同一张童年照上，转场不清空相框。
+    async function showPortraits(){
+     await portraitsReady;
+     if(!shot.isConnected||state.step!=='c4-evidenceFlash')return;
+     if(child.naturalWidth){
+      portrait.append(child);cut(portrait);
+      later(460,()=>{terminalHit('memory');portrait.append(stamp)});
+     }
+     later(1370,()=>{
+      if(!adult.naturalWidth)return;
+      if(!portrait.isConnected)cut(portrait);
+      portrait.append(adult);
+     });
+     later(2400,async()=>{
+      await PixelArt.prepare(frames[0][0]);
+      if(shot.isConnected&&state.step==='c4-evidenceFlash')to('memory');
+     });
+    }
+    break;
    }
    case 'memory':{
     const shot=memoryShot(root);
@@ -774,4 +821,4 @@ window.addEventListener('narrative:line',({detail})=>{
   if(lens.isConnected&&Chapter3.step==='c4-recognition'&&dialogue.dataset.entry===detail.id&&NarrativeDialogue.active)NarrativeDialogue.next();
  },(first?3940:1440)+2000);
 });
-window.TerminalVoice=(()=>{let voice=null,resume=false;function stop(){voice?.pause();voice=null;resume=false}function play(key){stop();voice=new Audio('chapter2-art/terminal-'+key+'.wav');voice.volume=ChapterAudio.level('sfx')*.7;voice.play().catch(()=>{});return voice}window.addEventListener('narrative:line',e=>{stop();if(e.detail.role==='终端')play(e.detail.text.includes('持续识别')?'recognize':'closer')});window.addEventListener('game:pause',e=>{if(e.detail.paused){resume=!!voice&&!voice.paused;voice?.pause()}else if(resume){resume=false;voice?.play().catch(()=>{})}});window.addEventListener('volume:sfx',()=>{if(voice)voice.volume=ChapterAudio.level('sfx')*.7});window.addEventListener('pagehide',stop);return {play,stop};})();
+window.TerminalVoice=(()=>{let voice=null,resume=false;function stop(){voice?.pause();voice=null;resume=false}const file=key=>'chapter2-art/terminal-'+key+(ClinicLanguage.en?'-en':'')+'.wav';function play(key){stop();voice=new Audio(file(key));voice.volume=ChapterAudio.level('sfx')*.7;voice.play().catch(()=>{});return voice}window.addEventListener('narrative:line',e=>{stop();if(e.detail.role==='终端')play(e.detail.text.includes('持续识别')?'recognize':'closer')});window.addEventListener('game:pause',e=>{if(e.detail.paused){resume=!!voice&&!voice.paused;voice?.pause()}else if(resume){resume=false;voice?.play().catch(()=>{})}});window.addEventListener('volume:sfx',()=>{if(voice)voice.volume=ChapterAudio.level('sfx')*.7});window.addEventListener('pagehide',stop);return {file,play,stop};})();

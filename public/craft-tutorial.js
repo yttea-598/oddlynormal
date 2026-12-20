@@ -125,7 +125,8 @@ window.CraftTutorial = (() => {
   finish(false);
  }
  function show(key,{automatic=false,round=1,targets,onSkip,pipe}={}){
-  if(key==='stock'||key==='measure'||key==='pipe')onSkip=null;
+  // Only the player's explicit help request may expose the skip control.
+  if(automatic||key==='stock'||key==='measure'||key==='pipe')onSkip=null;
   const lesson=pipe?pipeLesson(pipe,round):lessons[key];if(!lesson||active||GameClock.paused)return false;
   const seen=GameState.flags.craftTutorialSeen||{};
   if(automatic&&(inHistoryReplay||seen[key]||round!==(lesson.round||1)))return false;
@@ -215,5 +216,5 @@ window.CraftTutorial = (() => {
  },true);
  window.addEventListener('keyup',e=>{if(active){e.preventDefault();e.stopImmediatePropagation()}},true);
  dialog.addEventListener('cancel',e=>e.preventDefault());window.addEventListener('resize',()=>{if(active)outline()});
- return {show,showPuzzle,confirmSkip,get active(){return !!active},get lesson(){return active?.key||null},get keepMusic(){return !!active?.keepMusic}};
+ return {show,showPuzzle,get active(){return !!active},get lesson(){return active?.key||null},get keepMusic(){return !!active?.keepMusic}};
 })();

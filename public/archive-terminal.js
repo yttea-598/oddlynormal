@@ -16,7 +16,7 @@ window.ArchiveTerminal=(()=>{
  function prepare(){
   if(!request&&location.protocol!=='file:'){
    // If the early request failed, allow the typing phase to try again.
-   request=fetch('chapter2-art/terminal-home-000.wav').then(r=>r.ok?r.arrayBuffer():null)
+   request=fetch(TerminalVoice.file('home-000')).then(r=>r.ok?r.arrayBuffer():null)
     .catch(()=>null).then(bytes=>{if(!bytes)request=null;return bytes});
   }
  }
@@ -79,7 +79,8 @@ window.ArchiveTerminal=(()=>{
   cursor.className='archive-cursor';
   const events=[];
   let time=0,index=0;
-  for(const [text,wait,style] of rows){
+  for(const [source,wait,style] of rows){
+   const text=ClinicText(source);
    const row=document.createElement('div');
    row.className='archive-line '+(style||'');
    events.push({at:time,row});time+=105;

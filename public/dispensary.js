@@ -88,9 +88,8 @@ window.Dispensary = (() => {
   // Prepare audio before the first timed input, including direct game previews.
   if(!browsing&&!preparing()&&!ClinicAudio.context)ClinicAudio.start();
   if(!browsing&&!preparing()){
-   if(phase==='stock')PixelArt.warm('seaside/oat-dose.svg','seaside/oat-pipette.svg','seaside/A.png','seaside/oat-pipe-mixer.svg');
-   if(phase==='heat')PixelArt.warm('seaside/oat-pipe-mixer.svg',compoundBottle());
-   if(phase==='cork')PixelArt.warm(compoundBottle());
+   if(phase==='stock')PixelArt.warm('seaside/oat-dose.svg','seaside/oat-pipette.svg','seaside/A.png');
+   if(phase==='heat'||phase==='cork')PixelArt.warm(compoundBottle());
   }
   // Pin the chart before revealing the cabinet. Rotating pipes and changing tools never reattach it.
   renderCaseNote();DialogueJournal.action('打开了配药柜。');shelf.hidden=false;document.querySelector('main').inert=true;back.hidden=false;
@@ -311,11 +310,8 @@ window.Dispensary = (() => {
    delete tubes[activeId];message='当前量杯已清空。';DialogueJournal.action('清空了'+name+'量杯。');
   }else{
    if(!t.ml){say('量杯为空，不计入配方。');return}
-   t.ok=t.ml===doses[activeId];message=t.ok?'当前原料取量已确认。':name+'取量不对，请核对药方。';
-   if(!t.ok){
-    const advice=t.ml<doses[activeId]?'取量不足，可继续滴加。':'取量过多，请清空量杯后重新取量。';
-    StoryPrompt.show([name+'取量不对。当前为 '+t.ml+' mL，'+advice]);
-   }
+   t.ok=t.ml===doses[activeId];
+   message=t.ok?'当前原料取量已确认。':name+(t.ml<doses[activeId]?'取量不足，可继续滴加。':'取量过多，请清空后重取。');
    DialogueJournal.action('核对'+name+'取量 '+t.ml+' mL。'+message);
   }
   if(round>=7){updateDirection();directionChange(before)}
@@ -477,7 +473,7 @@ window.Dispensary = (() => {
   stopHeat();phase='heat';clearBody(round>=3?({3:'加热 · 中幅往返',4:'加热 · 缓升快降',5:'加热 · 连续变向',6:'加热 · 大幅快降',7:'加热 · 双向追踪',8:'加热 · 最终调配'})[round]:second?'加热 · 反向节奏':'加热 · 基础跟随');back.hidden=true;
   heat={pointer:32,center:50,progress:0,time:0,started:false,last:0,inside:false,...savedHeat,controller:new AbortController(),inputs:new Set()};
   body.innerHTML='<div class="heat-zone"><div class="heat-apparatus"><div class="heater-illustration"><img src="display-art/heater-16bit.png" alt="玻璃药瓶与黄铜酒精灯"><span class="burner-flame" aria-hidden="true"></span></div></div><div class="heat-controls"><div class="thermometer" tabindex="0" role="button" aria-label="按住空格或温度计升温，松开回落"><span class="heat-slide"><i class="safe-band"></i></span><span class="heat-slide"><b class="heat-needle"></b></span><span class="thermo-rail" aria-hidden="true"></span></div><small>按住空格升温 · 松开回落</small></div></div><div class="heat-meter" role="progressbar" aria-label="加热进度" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="process-actions"></div>';
-  body.querySelector('.process-actions').append(button('reset-heat','重置本关'),button('skip','跳过本轮'));queueBrewingHelp();
+  body.querySelector('.process-actions').append(button('reset-heat','重置本关'));queueBrewingHelp();
   const area=body.querySelector('.heat-zone'),control=area.querySelector('.thermometer'),band=area.querySelector('.safe-band'),needle=area.querySelector('.heat-needle'),gauge=body.querySelector('.heat-meter'),fill=gauge.firstElementChild,heater=area.querySelector('.heater-illustration');
   control.setAttribute('aria-keyshortcuts','Space Enter');
   band.style.height=width+'%';
@@ -619,7 +615,7 @@ window.Dispensary = (() => {
    }});v.align();break}
    case 'pick':pick(Number(b.dataset.id));break;case 'empty-tube':measure('empty');break;case 'drop':case 'measure':case 'empty':measure(b.dataset.act);break;case 'mix':mix();break;
    case 'rotate':if(!locked&&phase==='pipe'){const i=Number(b.dataset.cell);cells[i]=board.rotate(cells[i]);DialogueJournal.action('转动第 '+(Math.floor(i/board.size)+1)+' 行第 '+(i%board.size+1)+' 列的管道，端口为 '+cells[i]+'。');ClinicAudio.wheel();pipeView(true)}break;
-   case 'reset-board':DialogueJournal.action('重置了本段管道。');resetPipeStage();break;case 'skip':if(CraftTutorial.confirmSkip(b))completeHeat(true);break;case 'reset-heat':DialogueJournal.action('重置了加热器。');heatView();break;
+   case 'reset-board':DialogueJournal.action('重置了本段管道。');resetPipeStage();break;case 'reset-heat':DialogueJournal.action('重置了加热器。');heatView();break;
    case 'retry-flow':station?.retry?.();break;
    case 'reset-station':station?.reset();break;case 'take':take();break;
   }

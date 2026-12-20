@@ -13,6 +13,7 @@ async function test(browser){
  const visible=selector=>page.locator(selector).first().waitFor({state:'visible'})
  const menu=async (resume=false,history=false)=>{
   await page.goto(url.href)
+  if(await page.locator('#language-picker[open]').count())await page.locator('[data-lang="zh"]').click()
   await visible('#book-start .art-ready .journal-item')
   const items=page.locator('#book-start .journal-item')
   const labels=['开始游戏','继续游戏','读取存档','结局回顾','设置']
@@ -45,6 +46,7 @@ async function test(browser){
  console.log('Settings, endings, start and continue passed')
  for(const chapter of [1,2,3,4]){
   await page.goto(url.href)
+  if(await page.locator('#language-picker[open]').count())await page.locator('[data-lang="zh"]').click()
   await click('读取存档')
   await visible('#save-dialog[open]')
   await Promise.all([page.waitForNavigation(),page.locator('[data-chapter-start="'+chapter+'"]').click()])

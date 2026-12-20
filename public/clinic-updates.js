@@ -240,7 +240,11 @@ window.PatientEmotion=(()=>{
   const [,word,after]=beat,line=document.querySelector('#conversation-line');
   if(detail.role==='Vitra')Encounter.warmPose(after);
   turn=new MutationObserver(async ()=>{
-   if(!line.textContent.includes(word))return;
+   // English clauses can change order. Keep the original cue's relative timing.
+   if(ClinicLanguage.en){
+    const fraction=(detail.text.indexOf(word)+word.length)/detail.text.length;
+    if(line.textContent.length<Math.floor(fraction*NarrativeDialogue.text.length))return;
+   }else if(!line.textContent.includes(word))return;
    turn.disconnect();
    if(!NarrativeDialogue.active||document.querySelector('#dialogue').dataset.entry!==detail.id)return;
    if(detail.role==='Vitra')await Encounter.pose(after);

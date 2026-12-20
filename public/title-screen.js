@@ -7,6 +7,8 @@ window.TitleScreen = (() => {
  // 题字沿用游戏的 SVG，直接在书页上以红墨印出，离线同样可见。
  function journalCover(world){
   world.classList.add('journal-world');
+  const english=ClinicLanguage.en;
+  world.classList.toggle('journal-en',english);
   const fallback='seaside/cover-journal.png',source=window.bookCoverURL||fallback;
   world.innerHTML=`<svg class="journal-desk" aria-hidden="true">
    <defs>
@@ -26,10 +28,10 @@ window.TitleScreen = (() => {
    <img class="title-landscape" fetchpriority="high" src="${source}" alt="" draggable="false">
    <img class="journal-vitra" src="seaside/vitra-sticker.png" alt="" draggable="false">
    <div class="journal-identity">
-    <h1 aria-label="oddlynormal·见怪不怪"><img src="art-revision/title-wordmark.svg" alt="" draggable="false"></h1>
-    <div class="journal-latin" aria-hidden="true"><i></i>oddlynormal<i></i></div>
+    ${english?'<h1>Oddly<br>Normal</h1>':`<h1 aria-label="oddlynormal·见怪不怪"><img src="art-revision/title-wordmark.svg" alt="" draggable="false"></h1>
+    <div class="journal-latin" aria-hidden="true"><i></i>oddlynormal<i></i></div>`}
    </div>
-   <nav class="title-menu journal-menu" aria-label="主菜单"></nav>
+   <nav class="title-menu journal-menu" aria-label="${english?'Main menu':'主菜单'}"></nav>
    <svg class="journal-seal" viewBox="0 0 80 80" aria-hidden="true" fill="none">
     <defs><filter id="journal-ink"><feFlood flood-color="#863d35"/><feComposite in2="SourceAlpha" operator="in"/></filter></defs>
   <g stroke="currentColor"><circle cx="40" cy="40" r="37" stroke-width="2.1" stroke-dasharray="66 2 87 1 72 4"/><circle cx="40" cy="40" r="32" stroke-width="1.3"/><path d="M14 41h5m42 0h5M40 13v4m0 45v5" stroke-width="1.9"/></g>
@@ -48,13 +50,14 @@ window.TitleScreen = (() => {
   }
  }
  function journalEntry(menu,label,handler,disabled){
+  label=ClinicLanguage.menu(label);
   // Safari 默认不会把焦点移到鼠标点选的按钮。弹窗关闭后应回到目录的这一行。
   const b=PixelUI.button(label,e=>{b.focus({preventScroll:true});handler(e)},{disabled});
   b.className='journal-item';b.setAttribute('aria-label',label);
   const page=document.createElement('em');
   page.setAttribute('aria-hidden','true');page.textContent=String(menu.childElementCount+1).padStart(2,'0');
   b.append(document.createElement('i'),page);
-  if(disabled)b.title='暂无存档';
+  if(disabled)b.title=ClinicLanguage.en?'No save data':'暂无存档';
   const mark=()=>{
    if(b.disabled)return;
    menu.querySelector('.chosen')?.classList.remove('chosen');b.classList.add('chosen');
@@ -90,6 +93,7 @@ window.TitleScreen = (() => {
   const journal=document.documentElement.dataset.cover==='journal';
   if(journal)journalCover(world);
   else world.innerHTML='<div class="title-art"><img class="title-landscape" fetchpriority="high" src="seaside/cover-'+document.documentElement.dataset.cover+'.png" alt="" draggable="false"><div class="title-identity"><h1 class="title-wordmark" aria-label="oddlynormal·见怪不怪"><img src="art-revision/title-wordmark.svg" alt="" draggable="false"></h1></div></div><nav class="title-menu" aria-label="主菜单"></nav><div class="title-bottom"><span>药剂 · 诊疗 · 小镇旧事</span></div>';
+  if(!journal&&ClinicLanguage.en)world.querySelector('.title-identity').innerHTML='<h1>Oddly Normal</h1>';
   const menu=world.querySelector('.title-menu');
   // Small enamel motifs for the same menu actions as the original title.
  const motifs={
@@ -102,7 +106,7 @@ window.TitleScreen = (() => {
    const b=PixelUI.button(label,handler,{symbol,disabled});b.classList.add('title-entry');
    const icon=b.querySelector('svg');icon.setAttribute('viewBox','0 0 64 64');icon.removeAttribute('shape-rendering');icon.innerHTML='<g stroke="#694536" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+motifs[symbol]+'</g>';
    b.setAttribute('aria-label',label);const details=document.createElement('small');details.textContent=description;b.append(details);menu.append(b);return b}
-  const startButton=entry('开始游戏','开启新的故事','door',()=>{if(s||s2||current){const q=shell('旅程档案','开启新的旅程？');q.insertAdjacentHTML('beforeend','<p class="title-confirm-copy">上次旅程将结束；手动存档仍会保留。</p>');action(q,'重新开始',begin);action(q,'返回',open)}else begin()});
+  const startButton=entry('开始游戏','开启新的故事','door',()=>{if(s||s2||current){const q=shell('能力调适诊所','开启新的旅程？');q.insertAdjacentHTML('beforeend','<p class="title-confirm-copy">上次旅程将结束；手动存档仍会保留。</p>');action(q,'重新开始',begin);action(q,'返回',open)}else begin()});
   PixelArt.onIntent(startButton,()=>world.classList.contains('art-ready')?[ClinicHistory.firstArt]:[]);
   entry('继续游戏',current||s||s2?'接续上次的旅程':'暂无存档','book',()=>{full();if(current){GameSaves.load(current);return}root.hidden=true;if(s2&&(!s||s.stage==='scene8_complete'))Chapter2.start({resume:true,origin:s||{name:s2.name||'药剂师',flags:{introComplete:true,guideCollected:true,registerCollected:true,basicRead:true,oldGuideCollected:true},journal:[],historyVersion:2}});else Chapter1.restore(s)},!current&&!s&&!s2);
   const load=()=>GameSaves.open(),endings=()=>Chapter4.openEndings();

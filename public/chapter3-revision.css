@@ -29,8 +29,6 @@
 #chapter-two .appointment-card p{font:clamp(34px,4.3dvh,66px)/1.2 IPix;margin:.4em 0}
 #inventory-reader[data-type=old-guide] .archive-book.single-sheets,#inventory-reader[data-type=old-guide]:has(#dialogue:not([hidden])) .archive-book.single-sheets{left:0;width:min(430px,84vw,49dvh)}
 #inventory-reader[data-type=old-guide] #dialogue{left:50%;bottom:2dvh;width:min(840px,92vw);transform:translateX(-50%)}
-/* The booklet keeps the same inset while the dialogue enters and leaves. */
-#inventory-reader[data-type=old-guide] .item-reader-content,#inventory-reader[data-type=old-guide]:has(#dialogue:not([hidden])) .item-reader-content{padding-top:3dvh}
 /* Ink on physical paper. These selectors deliberately exclude computer chrome. */
 :is(.item-paper,.archive-leaf,.register-paper,.old-guide-paper,.lab-paper,.ch3-paper,.patient-order-note,.tutorial-paper){font-family:IPix,serif;color:#654a33}
 :is(.item-paper,.archive-leaf,.lab-paper,.ch3-paper) :is(header,footer,section,dl>div,blockquote){border-color:#94735288;border-radius:0}

@@ -82,7 +82,7 @@
 .journal-vitra{
  position:absolute;left:26.9%;top:72.1%;width:9.85%;height:17.5%;
  transform:rotate(8deg);
- filter:drop-shadow(.035cqw .09cqw .035cqw #ab693b88) drop-shadow(.11cqw .2cqw .13cqw #75371166);
+ filter:drop-shadow(.055cqw .1cqw .05cqw #ae714780) drop-shadow(.17cqw .26cqw .17cqw #743b1b78);
  pointer-events:none;image-rendering:auto
 }
 @media(min-aspect-ratio:1672/941){
@@ -125,7 +125,13 @@
  background:#a1322b;clip-path:polygon(0 42%,65% 47%,50% 0,100% 50%,48% 100%,65% 57%,0 58%)
 }
 .journal-item:enabled:active{transform:translateY(.14cqw)}
-#title-screen .journal-item:focus-visible{outline:1px dashed currentColor!important;outline-offset:.7cqw}
+/* 鼠标和键盘共用目录已有的红色箭头与圈码。 */
+#title-screen .journal-item:focus{outline:none!important}
+#title-screen .journal-en .journal-identity h1{font:normal min(4.85cqw,8.6cqh)/1.13 OddlyType,monospace!important;text-align:center;letter-spacing:.025em}
+#title-screen .journal-en .journal-item{font:normal min(1.72cqw,3.4cqh)/1.1 OddlyType,monospace!important;letter-spacing:.01em}
+#title-screen .journal-en .journal-item span{font:inherit!important;letter-spacing:inherit;text-indent:0}
+#title-screen .journal-en .journal-item em{font:normal min(1.5cqw,3cqh)/1.1 OddlyType,monospace!important}
+#title-screen .journal-en output{font-family:OddlyType,monospace}
 .journal-item:disabled{opacity:.71;cursor:default}
 .journal-seal{color:#ae4d3f;opacity:.84;width:3.42cqw;height:3.42cqw;bottom:13.2%;left:69.19%;transform:rotate(-9deg)}
 /* 已有进度时附加第六项历史回顾。 */

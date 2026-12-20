@@ -1,0 +1,63 @@
+// Exercise a cold chapter restore, page turns and bag inspection against a delayed paper.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const root=new URL(process.argv[2]);
+
+async function check(browser,lang){
+ const page=await browser.newPage({viewport:{width:1470,height:832},reducedMotion:'reduce'});
+ page.setDefaultTimeout(8500);
+ const errors=[],paper=[];
+ page.on('pageerror',err=>errors.push(err.message));
+ let release;
+ const gate=new Promise(resolve=>{release=resolve});
+ await page.route(/\/(?:archive-binder|identity-paper|folio)\.png(?:\.webp)?(?:\?.*)?$/,async route=>{
+  paper.push(route.request().url());
+  if(paper.length===1)await gate;
+  await route.continue();
+ });
+ await page.goto(new URL('?mode=explore&demo=experimentFile&lang='+lang,root).href,{waitUntil:'domcontentloaded'});
+ const pending=page.locator('.archive-sheet[data-pending]');
+ await pending.waitFor({state:'attached'});
+ await page.waitForTimeout(450);
+ assert.equal(await pending.locator('table').isVisible(),false);
+ assert.equal(await page.locator('.paper-turn').isVisible(),false);
+ assert.equal(paper.length,1);assert.match(paper[0],/archive-binder/);
+ release();
+ async function visible(key){
+  const sheet=page.locator('.c4-reading .archive-sheet[data-file='+key+']');
+  await sheet.waitFor();
+  assert(await sheet.locator('.archive-stock').evaluate(img=>img.complete&&img.naturalWidth>0));
+  assert(await sheet.locator('.archive-ink').evaluate(ink=>ink.scrollHeight<=ink.clientHeight+1&&ink.scrollWidth<=ink.clientWidth+1));
+  if(lang==='en')assert.doesNotMatch(await sheet.innerText(),/\p{Script=Han}/u);
+  return sheet;
+ }
+ await visible('experiment');
+ await page.locator('.paper-turn').click();
+ const form=await visible('form');
+ assert.equal(await form.locator('.c4-redacted').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(57, 46, 43)');
+ await page.locator('.paper-turn').click();
+ const identity=await visible('identity');
+ assert.equal(await identity.locator('.zero-number').textContent(),'STIN20213303');
+ assert.equal(new Set(paper).size,1);
+ await page.goto(new URL('?mode=explore&demo=earlyPage&lang='+lang,root).href);
+ await visible('zero');
+ await page.locator('.paper-turn').click();
+ await visible('later');
+ await page.locator('.paper-turn').click();
+ await visible('zero');
+ await page.evaluate(()=>GameState.inventory.find(item=>item.id==='zero-zero').inspect());
+ const ink=page.locator('#inventory-reader[open] .archive-sheet .archive-ink');
+ await ink.waitFor();
+ assert.equal(await ink.locator('table').count(),2);
+ await ink.evaluate(el=>el.scrollTop=el.scrollHeight);
+ assert(await ink.evaluate(el=>el.scrollTop>0&&el.querySelectorAll('table')[1].getBoundingClientRect().bottom<=el.getBoundingClientRect().bottom+1));
+ await page.locator('#inventory-reader .item-reader-close').click();
+ assert.deepEqual(errors,[]);
+ await page.close();
+ console.log(lang,'archive cold load, record turns and inventory OK');
+}
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome'});
+ try{for(const lang of ['zh','en'])await check(browser,lang)}
+ finally{await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1});

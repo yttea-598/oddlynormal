@@ -22,6 +22,7 @@
 <linearGradient id="liquid" x1="0" y1="0" x2=".25" y2="1">
  <stop stop-color="#e7b273"/><stop offset=".55" stop-color="#ce8c50"/><stop offset="1" stop-color="#b77041"/>
 </linearGradient>
+<clipPath id="cup-inside"><path d="M5 5H121L106 17V100Q104 110 55 110Q5 110 5 99Z"/></clipPath>
 <!-- Grain clipped to the artwork, leaving the background transparent. -->
 <filter id="grain" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB">
  <feTurbulence type="fractalNoise" baseFrequency=".31 .48" numOctaves="3" seed="13"/>
@@ -47,15 +48,18 @@
 <g fill="#d9ab79"><ellipse cx="57" cy="108" rx="7.5" ry="3"/><ellipse cx="440" cy="143" rx="8" ry="3"/></g>
 <!-- Retort clamp attached to left post; spout touches rod start. -->
 <g transform="translate(0 10)">
-<rect x="53" y="75" width="95" height="13" rx="4" fill="url(#flat)"/>
-<path d="M56 74L148 120" fill="none" stroke="#885637" stroke-width="17"/>
-<g transform="translate(183 57) rotate(24) translate(-122 0)">
+<path class="drain-brace" d="M56 82L82 102" fill="none" stroke="url(#flat)" stroke-width="14"/>
+<g class="drain-tilt" transform="translate(183 57) rotate(24) translate(-122 0)">
  <path d="M2 2H122L110 15V102Q110 115 53 115Q-1 115 -1 102V12Z" fill="url(#glass)" stroke="#dabe9e" stroke-width="4"/>
- <path d="M5 52L105 7L119 2L106 17V100Q104 110 55 110Q5 110 5 99Z" fill="url(#liquid)"/>
- <ellipse cx="55" cy="29.8" rx="54" ry="5" transform="rotate(-24 55 29.8)" fill="#e7b477"/>
+ <g clip-path="url(#cup-inside)">
+  <g class="drain-source" transform="translate(122 0) rotate(-24)">
+   <rect x="-165" y="0" width="165" height="115" fill="url(#liquid)"/>
+   <path d="M-165 0H0V3Q-82 9 -165 3Z" fill="#edbb7d"/>
+  </g>
+ </g>
  <path d="M-4 2C-7 -8 89 -9 111 -3L122 0Q95 12 2 8Q-7 8 -4 2Z" fill="#ad896c" stroke="url(#rim)" stroke-width="5"/>
  <path d="M6 4Q68 -5 106 1Q64 6 6 4" fill="#956c55"/>
- <path d="M95 11L118 1L121 1L101 13Z" fill="#e7b477"/>
+ <path class="drain-lip" d="M103 13L118 1L121 1L106 16Z" fill="#e7b477"/>
  <path d="M76 32H98M86 42H98M76 52H98M86 62H98M76 72H98M86 82H98M76 92H98" fill="none" stroke="#ead7b9" stroke-width="3" opacity=".8"/>
  <path d="M10 17Q6 34 10 50M10 74L11 96" fill="none" stroke="#ebd7bc" opacity=".46" stroke-width="5"/>
  <path d="M-9 65Q12 72 49 72V91Q10 91 -9 83Z" fill="url(#flat)"/>

@@ -60,7 +60,7 @@ module.exports=function bookStart({html,js,css,menuFont,first,wordmark,pack,view
   menu.setAttribute('aria-busy','true')
   if((fresh||label==='继续游戏')&&!document.fullscreenElement)document.documentElement.requestFullscreen?.()?.catch(()=>{})
   const status=document.createElement('output')
-  status.textContent='载入中…';world.append(status)
+  status.textContent=ClinicLanguage.en?'Loading…':'载入中…';world.append(status)
   launch()
  },label==='继续游戏'&&!progress)
  // Match PixelArt.onIntent. Moving onto Start or focusing it can warm the
@@ -111,7 +111,7 @@ module.exports=function bookStart({html,js,css,menuFont,first,wordmark,pack,view
   document.removeEventListener('keydown',focusMenu)
   if(!wrap.isConnected)return
   const focused=shadow.activeElement?.getAttribute('aria-label')
-  const selected=choice||focused
+  const selected=choice?ClinicLanguage.menu(choice):focused
   wrap.remove()
   const entry=[...document.querySelectorAll('#title-screen .journal-menu button')].find(b=>b.getAttribute('aria-label')===selected)
   if(!entry||entry.disabled)return
@@ -130,14 +130,14 @@ module.exports=function bookStart({html,js,css,menuFont,first,wordmark,pack,view
  html=html.replace(code,'')
  const font=html.match(/<link rel="preload" [^>]*as="font"[^>]*>/)[0]
  html=html.replace(font,'')
- const preload=`<script>if(document.documentElement.dataset.cover==='journal'&&!location.search&&window.top===window&&document.querySelector('link[as="image"]')){let image=document.createElement('link');image.rel='preload';image.as='image';image.href='${wordmark}';image.fetchPriority='high';document.head.append(image)}</script>`
+ const preload=`<script>if(!ClinicLanguage.en&&document.documentElement.dataset.cover==='journal'&&!location.search&&window.top===window&&document.querySelector('link[as="image"]')){let image=document.createElement('link');image.rel='preload';image.as='image';image.href='${wordmark}';image.fetchPriority='high';document.head.append(image)}</script>`
  const retry=`<script>
  window.addEventListener('error',e=>{
   if(!e.target.matches?.('link[rel="stylesheet"],script[src]'))return
   document.getElementById('book-start')?.remove()
   document.documentElement.classList.remove('story-loading')
   if(document.getElementById('retry-boot'))return
-  const b=document.createElement('button');b.id='retry-boot';b.textContent='加载中断，点击重试'
+  const b=document.createElement('button');b.id='retry-boot';b.textContent=ClinicLanguage.en?'Load failed. Click to retry.':'加载中断，点击重试'
   b.style='position:fixed;z-index:99999;top:45%;left:50%;transform:translateX(-50%);font-size:18px;padding:1em;background:#fff0cf;color:#583828'
   b.onclick=()=>location.reload();document.body.append(b)
  },true)
@@ -200,5 +200,5 @@ module.exports=function bookStart({html,js,css,menuFont,first,wordmark,pack,view
  if(!book||book.hasAttribute('data-pending'))start()
  })()
  </script>`
- return html.replace('<body>',()=>'<body>'+retry+preload+init).replace('</body>',()=>boot+'</body>')
+ return html.replace('<!--book-->',()=>retry+preload+init).replace('</body>',()=>boot+'</body>')
 }

@@ -23,7 +23,7 @@
    // Only the open letter advances. Its surroundings belong to the back action.
    if(!target.closest('#computer-scene .mail-copy'))return null;
    const next=$('#computer-scene:not([inert],[data-loading-art]) .mail-accept');
-   return next?.textContent==='继续'?next:null;
+   return next?.textContent===ClinicText('继续')?next:null;
   }
   return $('#title-screen.film-screen:not([hidden]) .history-advance,#chapter-three[data-step="c4-revoked"]:not([hidden]) .c4-page-actions button');
  }

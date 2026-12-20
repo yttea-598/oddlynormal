@@ -47,8 +47,8 @@ body #printer-output{top:87.7%;left:71.2%;width:9.42%;height:8.2%}
 #dispensary .bench-panel .pipe-grid .device:has(.port-S) .device-icon{inset:3% 9% 17%!important}
 #dispensary .bench-panel .pipe-grid .device:has(.port-E) .device-icon{inset:6% 18% 6% 2%!important}
 #dispensary .bench-panel .pipe-grid .device:has(.port-W) .device-icon{inset:6% 2% 6% 18%!important}
-#dispensary .bench-panel .pipe-grid .device .device-icon:has(img[src$="oat-filter.svg"],img[src$="oat-heater.svg"]){background:#78533e!important;border-radius:24%;padding:3%}
-#dispensary .bench-panel .pipe-grid .device .device-icon img:is([src$="oat-filter.svg"],[src$="oat-heater.svg"]){filter:saturate(.78);opacity:1}
+#dispensary .bench-panel .pipe-grid .device .device-icon:is([data-kind=F],[data-kind=H]){background:#78533e!important;border-radius:24%;padding:3%}
+#dispensary .bench-panel .pipe-grid .device .device-icon:is([data-kind=F],[data-kind=H]) img{filter:saturate(.78);opacity:1}
 #craft-tutorial .tutorial-demo svg{shape-rendering:geometricPrecision}
 @media(max-aspect-ratio:6/5){
  #dispensary .bench-panel>header{left:42%}

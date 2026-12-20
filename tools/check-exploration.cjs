@@ -96,6 +96,14 @@ async function check(page){
   await back();
   await click('#cabinet-old-guide');
   await page.locator('#inventory-reader[open] .archive-book').waitFor();
+  const checkCentered=async()=>assert(await page.locator('#inventory-reader[open] .folio-stack').evaluate(el=>{
+   const r=el.getBoundingClientRect();
+   return Math.abs(r.left+r.width/2-innerWidth/2)<1&&Math.abs(r.top+r.height/2-innerHeight/2)<1;
+  }),'The guide and recipe should stay centered');
+  await checkCentered();
+  await click('#inventory-reader [data-turn="1"]');
+  await page.locator('#inventory-reader [data-turn="0"]:visible').waitFor();
+  await checkCentered();
   await back();
   await back();
   await back();
@@ -194,6 +202,10 @@ async function check(page){
   await click('[data-guide-close]');
  }
  await page.goto(new URL('?mode=explore&demo=filter&round=5',url).href);
+ await page.locator('#craft-tutorial[open]').waitFor();
+ assert.equal(await page.locator('[data-act=skip],[data-skip-craft]').count(),0);
+ await page.keyboard.press('Escape');
+ await click('#brewing-help');
  await page.locator('[data-skip-craft]:visible').waitFor();
  assert.equal(await page.locator('[data-intro=skip]').count(),0);
  await click('[data-skip-craft]');

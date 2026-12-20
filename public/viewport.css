@@ -1,5 +1,5 @@
 /* 画面延至整窗，文字和 HUD 只用视口内的安全字级。素材、人物、光晕、热区
-   以下面同一个 1672 × 941 画幅等比变换，不能各自使用 object-fit:cover。 */
+   以同一个 1672 × 941 画幅为基准同步变换，不能各自使用 object-fit:cover。 */
 :root{
  --unitW:1vw;--unitH:1dvh;--frameX:0px;--frameY:0px;
  --unitMin:min(var(--unitW),var(--unitH));--unitMax:max(var(--unitW),var(--unitH));
@@ -48,6 +48,23 @@
  }
 }
 #stage,.map-room-visit{width:100vw;height:100dvh}
+/* 纸本身居中，两页共用位置，收录按钮不参与纸张的高度计算。 */
+#inventory-reader[data-type=old-guide] .item-reader-content,
+#inventory-reader[data-type=old-guide]:has(#dialogue:not([hidden])) .item-reader-content{
+ height:100dvh;align-items:center;padding:0
+}
+#inventory-reader[data-type=old-guide] .archive-book.single-sheets .folio-action{
+ position:absolute;top:100%;inset-inline:0;margin-top:min(10px,1dvh);height:auto;min-height:0
+}
+#inventory-reader[data-type=old-guide] #dialogue{
+ bottom:1.3dvh;width:min(92vw,115dvh,960px)
+}
+#inventory-reader[data-type=old-guide] #dialogue #conversation-next:is(:enabled,:disabled){
+ min-height:min(14.7dvh,148px);padding-block:2dvh 1.5dvh
+}
+#inventory-reader[data-type=old-guide] #dialogue :is(#conversation-line,#conversation-measure){
+ font-size:clamp(13px,2.8dvh,24px)
+}
 .map-room-visit .map-visit-frame,
 #encounter-scene .encounter-background{
  inset:50% auto auto 50%;width:var(--viewW);height:auto;aspect-ratio:1672/941;
@@ -59,11 +76,22 @@ body:has(#encounter-scene[data-shot="look-down"]:not([hidden])) #dialogue #conve
  min-height:min(15.3dvh,clamp(111px,11.3vw,158px));
  padding-block:min(4%,3.3dvh) min(3%,2.2dvh)
 }
-/* 只延续相邻的画边，保持书架、窗台和地平线的高度。原画与热区仍共用同一画幅。 */
+/* 宽窗口：布景和所有百分比热区共享同一画框。保留桌面底部的出纸口，
+   不再把两侧 1.8% 的像素拉成长条。角色仍按原比例绘制。 */
 @media(aspect-ratio > 1.88){
- :root{--edge-slice:0 1.8%;--edge-top:0px;--edge-side:6vmin}
+ :root{--viewW:min(100vw,240dvh)}
+ #stage #scene,#cabinet-scene .cabinet-frame,
+ .map-room-visit .map-visit-frame,#encounter-scene .encounter-background{
+  height:min(106dvh,calc(var(--viewW) * 941 / 1672));aspect-ratio:auto
+ }
+ #cabinet-scene #cabinet-view,#encounter-scene .encounter-background{object-fit:fill}
+ #dispensary .bench-layout{width:var(--viewW)}
+ #scene #vitra-seated{
+  width:min(27.4%,51.6dvh)!important;left:51.2%!important;translate:-50% 0!important
+ }
 }
-@media(aspect-ratio < 1.58),(aspect-ratio > 1.88){
+/* 较高的窗口只延续上、下画边。 */
+@media(aspect-ratio < 1.58){
  #stage:has(#background[src])::before,
  .map-room-visit::before,
  #encounter-scene .encounter-visual:has(.encounter-background[src]:not([hidden]))::before,
@@ -74,8 +102,8 @@ body:has(#encounter-scene[data-shot="look-down"]:not([hidden])) #dialogue #conve
   content:var(--edge-content,"");position:absolute;pointer-events:none;
   --w:var(--bleed-w,var(--viewW));--h:var(--bleed-h,calc(var(--w) * 941 / 1672));
   inset:min(-3vmin,(100dvh - var(--h)) / 2) min(-3vmin,(100vw - var(--w)) / 2);
-  border-image-source:var(--bleed-art,none);border-image-slice:var(--edge-slice,2.6% 0);
-  border-image-width:max(0px,(100dvh - var(--h)) / 2 + var(--edge-top,6vmin)) max(0px,(100vw - var(--w)) / 2 + var(--edge-side,0px));
+  border-image-source:var(--bleed-art,none);border-image-slice:2.6% 0;
+  border-image-width:max(0px,(100dvh - var(--h)) / 2 + 6vmin) 0;
   transform:translateX(var(--bleed-x,0));filter:blur(1.35vmin) brightness(var(--edge-light,.91))
  }
  #chapter-three[data-step=floor],
@@ -334,7 +362,9 @@ body #scene #vitra-seated{filter:none!important}
 body #chapter-two .ch2-ghost:is(.seated,.through-wall),body #chapter-three .ch3-nox{
  bottom:34.8%;width:15.3%;height:28%;max-height:none;object-position:center
 }
+#dispensary .seal-track .seal-note{z-index:1}
 #dispensary .seal-track .seal-sustain{
+ z-index:0;
  overflow:hidden;background:#c99a6a;box-shadow:inset 0 1px 2px #65391e66,0 0 0 1px #714937;
  height:clamp(7px,1.38dvh,14px)
 }

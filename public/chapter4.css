@@ -198,8 +198,14 @@ body:has(#chapter-three:not([hidden]):is([data-step=c4-permission],[data-step=c4
 .c4-flashback{width:min(82vw,800px);height:65%;display:grid;place-items:center}
 .c4-flashback>*{grid-area:1/1}
 .c4-flashback>img{max-width:100%;max-height:54dvh;object-fit:contain;image-rendering:pixelated}
-.c4-flashback b{align-self:end;color:#962f25;background:#ead4ac;border:6px double currentColor;padding:.12em .4em;font:clamp(24px,4vw,56px) IPix,monospace;transform:rotate(-8deg)}
-.c4-flash-present{background:#211d22;animation:c4-face .7s both}
+.c4-flash-portrait{position:relative;height:94%;aspect-ratio:1;container-type:inline-size;isolation:isolate}
+.c4-flash-portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.c4-flash-portrait b{
+ position:absolute;left:50%;bottom:11%;translate:-50% 0;transform:rotate(-8deg);
+ font:11cqw/1.15 IPix,monospace;white-space:nowrap;color:#81261c;mix-blend-mode:multiply;
+ padding:.1em .27em;border:.11em double currentColor
+}
+.c4-flash-present{z-index:1;animation:c4-face .42s ease-in-out both}
 .c4-flashback>.ch3-paper{position:static;transform:none;height:auto}
 .c4-credits{width:88vw;color:#e8d5b6;font-family:IPix,monospace}
 .c4-credits h1{font-size:clamp(30px,5vw,76px)}
@@ -281,13 +287,6 @@ body:has(#chapter-three:not([hidden]):is([data-step=c4-permission],[data-step=c4
  .c4-folio:has(.paper-turn)>.c4-reading-scroll{padding-inline:55px}
 }
 
-/* Keep a shared origin and text column from the report's opening line through its last attachment. */
-.c4-reading.c4-dossier>.c4-reading-scroll{
- position:relative;padding-inline:clamp(30px,5vw,63px) max(52px,clamp(30px,5vw,63px));
-}
-.c4-dossier-reference{visibility:hidden;pointer-events:none}
-.c4-dossier:has(.c4-dossier-reference)>.c4-reading-scroll:first-child{position:absolute;inset:0 0 auto}
-#chapter-three .c4-dossier .paper-turn{right:4px}
 /* The image moves inside a stationary film gate. Dialogue and interface are outside both layers. */
 .c4-memory-shot{
  position:absolute;inset:-3px;background:var(--third-art) center/100% 100% no-repeat;

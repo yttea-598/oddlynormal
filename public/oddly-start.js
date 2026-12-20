@@ -1,3 +1,1762 @@
+/* english.js */
+/* Source strings are stable identifiers shared with the Chinese script and saves. */
+window.EnglishText = {
+  "配药柜": "Dispensary",
+  "电脑": "Computer",
+  "打印机": "Printer",
+  "药剂分析仪": "Analyzer",
+  "药剂登记表": "Ingredient Register",
+  "病历柜": "Records Cabinet",
+  "场景加载中…": "Loading scene…",
+  "场景未载入 · 点击重试": "Scene unavailable · Click to retry",
+  "未知剧情阶段": "Unknown story stage",
+  "这瓶药会帮助你稳定魔力，减少石化意外触发，也会缓解紧张。": "This will help stabilize your magic, prevent accidental petrification and ease your anxiety.",
+  "所以它不能压制我的石化能力？": "So it won't suppress my power to turn people to stone?",
+  "不能。但它会让你的能力变得更好控制。不过你仍然需要佩戴护目镜，不能完全排除意外风险。": "No. It'll give you more control. There's still a chance of an accident, though, so keep wearing your goggles.",
+  "我还是能使用自己的能力，对吗？": "I'll still be able to use my powers, right?",
+  "那我愿意试试。我努力一下吧！": "Then I'd like to try it. I'll do my best!",
+  "不要忘记下次的复诊时间。": "Remember to come back for your next appointment.",
+  "这瓶药会降低石化能力，从根源上减少石化发生的可能性，同时缓解紧张。": "This potion will weaken your power, making accidents less likely. It'll ease your anxiety, too.",
+  "听起来不错。": "Sounds good.",
+  "希望它能有用……": "I hope it works…",
+  "能帮我通过这次的公司评估。": "I need to pass my performance review.",
+  "预计改善能力控制，保留能力。": "Should improve control while preserving the power.",
+  "预计降低能力强度。": "Should reduce the strength of the power.",
+  "日期": "Date",
+  "病历": "Medical Records",
+  "记录药剂师": "Recorded by",
+  "药剂师": "Pharmacist",
+  "症状记录": "Symptoms",
+  "美杜莎": "Medusa",
+  "非自主石化；事故后精神紧张。": "Involuntary petrification and anxiety after the accident.",
+  "发作经过": "Incident",
+  "上周产品展示时护目镜开裂，与同事对视后使对方石化。同事现已恢复。": "Goggles cracked during a product demo last week. Eye contact turned a coworker to stone. The coworker has recovered.",
+  "患者自述": "Patient's words",
+  "“我一想到会石化别人就好紧张”": "“Just thinking about turning someone to stone makes me nervous.”",
+  "病历需要本次接诊的药剂选择": "Select a treatment to complete this record.",
+  "主诉": "Chief complaint",
+  "工作中难以控制石化能力，曾意外石化同事。": "Difficulty controlling petrification at work. Accidentally petrified a coworker.",
+  "处方": "Prescription",
+  "治疗方案": "Treatment",
+  "官方和谐指数": "Official Harmony Index",
+  "Vitra 的诊疗记录": "Vitra's case notes",
+  "内心": "Thoughts",
+  "帆布包 · 随身物品": "Canvas Bag · Inventory",
+  "物品栏为空": "Bag is empty",
+  "暂无说明": "No description",
+  "使用": "Use",
+  "画面载入中…": "Loading…",
+  "画面未载入 · 点击重试": "Couldn't load · Click to retry",
+  "直接点击药剂": "Click the potion",
+  "档案柜": "File Cabinet",
+  "台灯": "Desk Lamp",
+  "查看邮件": "Read mail",
+  "新邮件": "New mail",
+  "现行调适指南": "Current Adjustment Guide",
+  "药方": "Recipes",
+  "物品栏": "Inventory",
+  "接诊病人": "See patient",
+  "阅读附件": "Read attachment",
+  "点击附件": "Open attachment",
+  "空白处": "empty space",
+  "返回门诊": "Return to clinic",
+  "点击背包上方的信封查看": "Click the envelope above your bag to read",
+  "点击桌上的电脑查看": "Use the computer on the desk to view",
+  "点击配药柜": "Open the dispensary",
+  "查看台灯旁的实验记录": "Read the lab notes beside the lamp",
+  "查看实验记录": "Read lab notes",
+  "查看档案柜中的实验报告。": "Check the reports in the file cabinet.",
+  "翻开桌上的「000」病历本，查看实验报告。": "Open file 000 on the desk and read the report.",
+  "轻点任意处继续": "Click anywhere to continue",
+  "系统提示不可重叠": "Another prompt is already open",
+  "见怪不怪": "Oddly Normal",
+  "设置": "Settings",
+  "背景音乐": "Music",
+  "游戏音效": "Sound effects",
+  "进入全屏": "Full screen",
+  "此窗口不支持全屏": "Full screen unavailable",
+  "退出全屏": "Exit full screen",
+  "完成": "Done",
+  "选择原料": "Choose ingredients",
+  "根据症状选择一种药底和所需的辅助原料。点选药瓶，按压滴管逐一取量。": "Choose one base and the additives that match the symptoms. Select each bottle and use the dropper to measure it.",
+  "按药方核对剂量，逐一确认取量后，点击“开始制备”。": "Check each dose against the recipe. Confirm every amount, then select “Start mixing”.",
+  "原料取量": "Measure ingredients",
+  "点击胶头滴管，每次加入 1 mL 原料。量杯可取 1 至 5 mL。点「确认取量」后才核对剂量。": "Press the dropper for 1 mL at a time. The cup holds 1–5 mL. Select “Confirm dose” to check the amount.",
+  "药液加热": "Heat the potion",
+  "按住空格键升温，松开降温。也可以用鼠标按住加热区。": "Hold Space to heat and release to cool. You can also hold the heating area with the mouse.",
+  "让白色指针尽量留在移动的绿色区域内。指针在绿色区域内时进度增加，偏离时进度下降。进度条填满即可完成加热。": "Keep the white marker in the moving green zone. Progress rises inside the zone and falls outside. Fill the bar to finish heating.",
+  "点击「重置本关」可以重新尝试。": "Select “Reset” to try again.",
+  "连续引流": "Guided pour",
+  "按住杯嘴旁的绿色圆圈，随它沿玻璃棒向下移动。偏离或松手时，圆圈会继续前进。": "Hold the green circle by the spout and follow it down the glass rod. It keeps moving if you slip or let go.",
+  "每次引流成功，圆圈会缩小。到达滤纸时按整条路径计算准确率。未达标可重试本次引流，已收集的药液会保留。": "The circle shrinks after each successful pour. Accuracy is scored over the whole path. Retry a missed pour without losing the liquid already collected.",
+  "塞瓶塞": "Cork the bottle",
+  "按键会从右侧移入绿色判定区。对准刻线时按对应的键，也可以点击屏幕按键。完成整串指令即可压紧瓶塞。": "Keys move in from the right. Press the matching key at the line in the green zone or tap it on screen. Complete the sequence to seal the bottle.",
+  "塞瓶塞 · 长按": "Corking · Hold",
+  "遇到有拖尾的指令，在刻线处按下并保持到拖尾变满。提前松开需重新塞瓶塞。": "When a key has a tail, press at the line and hold until the tail fills. Releasing early restarts the sequence.",
+  "塞瓶塞 · 双键": "Corking · Two keys",
+  "两个键以加号相连时，在绿色区域内同时按下这两个键。先按的键保持到第二键按下。": "For keys joined by a plus sign, press both in the green zone. Hold the first until you press the second.",
+  "塞瓶塞 · 组合": "Corking · Combos",
+  "遇到箭头时，在第一键到线时按住它。等箭头末端的第二键到线，再按第二键。": "Hold the first key when it reaches the line. Press the key at the arrow tip when it reaches the line, too.",
+  "贴标签": "Label the bottle",
+  "对照一直显示的目标标签，核对颜色、中心符号、边框、方向和编号。点击完全相同的一张贴到药瓶上。": "Match the sample's color, symbol, border, direction and number. Select the exact match to label the bottle.",
+  "按住 ↑": "Hold ↑",
+  "松开 ↓": "Release ↓",
+  "全部原料": "All ingredients",
+  "从各药瓶下方出发，用三通把所有原料汇成一路，从": "Use T-junctions to combine all bottle outlets into one pipe. Connect it to the beaker from the",
+  "方接入烧杯。": "side.",
+  "从": "From",
+  "的": "of",
+  "方引出，接到": "side to",
+  "方入口。这一段只需接通这两处。": "inlet. Only these two points need connecting.",
+  "没有找到能通过核查的接法，请返回检查本段管道。": "No valid route found. Check this section of pipe.",
+  "数字表示还要点几次。": "Numbers show how many more clicks each tile needs.",
+  "没有数字的格子不用转。": "Leave unnumbered tiles as they are.",
+  "隐藏次数": "Hide counts",
+  "返回游戏": "Back to game",
+  "第": "No.",
+  "关　·　管道": "· Pipe",
+  "行第": ", column",
+  "列点": "· Click",
+  "次": "times",
+  "本段接通图。": "Solution for this section.",
+  "管道连接 · 第": "Pipes · Section",
+  "段": "section",
+  "每点一次，管道顺时针转 90°。金框是目标。": "Each click turns a pipe 90° clockwise. Aim for the gold border.",
+  "确认跳过？": "Skip this step?",
+  "‹　返回": "‹ Back",
+  "操作说明": "Instructions",
+  "点击任意位置继续": "Click anywhere to continue",
+  "通关攻略": "Solution",
+  "跳过小游戏": "Skip minigame",
+  "点「通关攻略」查看接通图和旋转次数。": "Open “Solution” to see the route and turn counts.",
+  "显示次数": "Show counts",
+  "历史回顾": "History",
+  "存档 / 读档": "Save / Load",
+  "歇一会儿": "Take a break",
+  "继续游戏": "Continue",
+  "开启背景音乐": "Music on",
+  "关闭背景音乐": "Mute music",
+  "关闭了背景音乐。": "Music off.",
+  "开启了背景音乐。": "Music on.",
+  "暂停了游戏。": "Game paused.",
+  "继续": "Continue",
+  "继续了游戏。": "Game resumed.",
+  "暂停": "Pause",
+  "返回了主菜单。": "Returned to title.",
+  "打开了游戏菜单。": "Opened the menu.",
+  "收起了游戏菜单。": "Closed the menu.",
+  "阅读完毕后，点击左上角返回，或点击电脑旁的空白处。": "When finished, click Back at the top left or click outside the computer.",
+  "阅读完毕后，点击左上角返回，或点击纸张旁的空白处。": "When finished, click Back at the top left or click outside the page.",
+  "三位黄铜滚轮锁": "Three-digit brass combination lock",
+  "位": "digit",
+  "减一": "down one",
+  "加一": "up one",
+  "玻璃病历柜": "Glass file cabinet",
+  "玻璃病历柜正面": "Glass-fronted records cabinet",
+  "查看密码锁": "Inspect lock",
+  "点击": "Click",
+  "左": "left",
+  "右": "right",
+  "柜门，合上档案柜": "door to close the cabinet",
+  "点击柜门，合上了档案柜。": "Closed the cabinet doors.",
+  "柜门已经关好，可以点击左上角返回诊室。": "Cabinet closed. Click Back to return to the clinic.",
+  "打开档案柜": "Open cabinet",
+  "先关好柜门": "Close the doors first",
+  "返回诊疗室": "Back to clinic",
+  "关好柜门": "Close cabinet",
+  "打开了档案柜视图。": "Inspected the file cabinet.",
+  "关闭了档案柜，返回诊疗室。": "Closed the cabinet and returned to the clinic.",
+  "查看了柜门上的密码锁。": "Inspected the combination lock.",
+  "诊所负责帮助怪物": "The clinic helps monsters",
+  "适应现代社会": "adapt to modern society",
+  "，减少特殊能力对社会环境的影响。": "and limits the impact of special powers on society.",
+  "接诊准备": "Before treatment",
+  "先观察患者，再查阅": "Observe the patient. Then check",
+  "和": "and",
+  "，核对症状、原料作用与剂量。": "for symptoms, effects and doses.",
+  "配药原则": "Mixing rules",
+  "每份药剂只能选一种药底。": "Use one base per potion.",
+  "稳定或抑制，两者必选其一。": "Choose either Stabilizer or Suppressant.",
+  "按症状选择已掌握的辅助原料，在配药柜中按规定剂量制备。": "Pick available additives to match the symptoms. Use the prescribed amounts at the dispensary.",
+  "自动留样": "Automatic sampling",
+  "每次配药都会自动留样，留样储存在": "A sample of every potion is kept in the",
+  "中，便于检查配方及治疗记录。": "for checking recipes and treatment history.",
+  "给药": "Administration",
+  "取出药剂后返回诊疗室。核对无误，选择": "Return to the clinic with the potion. Check it and select",
+  "确认给药": "Give potion",
+  "。需要调整配方时，选择": ". To change the recipe, select",
+  "重新配药": "Remix",
+  "评估标准": "Assessment",
+  "和谐指数": "Harmony Index",
+  "越高，表示患者越符合现行社会适应标准。": "— Higher scores indicate closer compliance with current social adjustment standards.",
+  "读完了入职工作说明。": "Read the staff instructions.",
+  "诊所电脑": "Clinic computer",
+  "工作流程与现行调适标准的通知": "Clinic Procedures",
+  "发件人：": "From: ",
+  "医疗管理部门": "Medical Administration",
+  "主题：": "Subject: ",
+  "关于工作流程与现行调适标准": "Current Treatment Standards",
+  "欢迎加入能力调适诊所。": "Welcome to the Ability Adjustment Clinic.",
+  "请在": "Please read the attached staff instructions",
+  "首次接诊前": "before",
+  "阅读随信附上的工作说明。": "your first consultation.",
+  "每次配药都会": "Each potion is",
+  "，留样储存在": ". Find the samples in the",
+  "中。": ".",
+  "现行调适指南.pdf（3.2 MB）": "Current Adjustment Guide.pdf (3.2 MB)",
+  "，阅读工作说明": "to read the staff instructions",
+  "工作说明": "Staff Instructions",
+  "能力调适诊所": "Ability Adjustment Clinic",
+  "邮件": "Mail",
+  "‹ 返回": "‹ Back",
+  "回忆中的诊所邮箱": "Clinic mailbox in memory",
+  "收件箱": "Inbox",
+  "共": "Total",
+  "封": "messages",
+  "年": "year",
+  "通知": "Notice",
+  "附件": "Attachment",
+  "未读": "Unread",
+  "待接诊": "Waiting",
+  "待处理": "Pending",
+  "新病历": "New record",
+  "记录症状": "Log symptoms",
+  "离开电脑，返回诊疗室": "Leave the computer and return to the clinic",
+  "返回上一级": "Go back",
+  "查看了收件箱。": "Checked the inbox.",
+  "打开了电脑桌面。": "Opened the desktop.",
+  "查看了医疗管理部门的邮件。": "Read the message from Medical Administration.",
+  "打开了附件《现行调适指南》。": "Opened the Current Adjustment Guide.",
+  "查看了永久调适方案通知。": "Read the Permanent Adjustment notice.",
+  "查阅了": "Read",
+  "的复诊病历。": "follow-up record.",
+  "查阅了 Nox 的治疗报告。": "Read Nox's report.",
+  "查看并记录了 Nox 的症状。": "Logged Nox's symptoms.",
+  "查看了 Vitra 的治疗报告。": "Read Vitra's report.",
+  "查看并记录了 Vitra 的症状。": "Logged Vitra's symptoms.",
+  "关闭附件，返回邮件": "Close attachment",
+  "关闭收件箱": "Close inbox",
+  "返回电脑主页": "Desktop",
+  "返回收件箱": "Inbox",
+  "邮件：新的复诊预约": "New follow-up appointment",
+  "邮件：新的永久调适通知": "New Permanent Adjustment notice",
+  "打印病历": "Print record",
+  "离开了诊所电脑。": "Left the computer.",
+  "编号与符号对应柜内原料。按病症查阅作用。": "Match the numbers and symbols to the bottles. Check effects against symptoms.",
+  "剂量见药方。": "See recipes for doses.",
+  "稳定": "Stabilizer",
+  "稳定魔力波动，控制非自主释放，保留能力。": "Regulates magic and prevents involuntary use while preserving powers.",
+  "抑制": "Suppressant",
+  "降低能力强度与释放频率，减少对外界的影响。": "Reduces the strength and frequency of powers to limit their effects on others.",
+  "舒缓": "Calm",
+  "缓解焦虑、精神压力及不适。": "Relieves anxiety, stress and discomfort.",
+  "感官增强": "Perception",
+  "增强动态目标与空间边界的辨识能力。": "Improves tracking of moving objects and spatial boundaries.",
+  "活力": "Vitality",
+  "恢复体力与精神，缓解持续疲劳。": "Restores energy and relieves persistent fatigue.",
+  "恢复": "Restore",
+  "恢复受损或衰退的机能，如持续视力下降。": "Restores declining functions, such as failing eyesight.",
+  "治愈": "Heal",
+  "促进局部裂纹、擦伤与创口恢复。": "Heals cracks, scrapes and wounds.",
+  "适应": "Adapt",
+  "提高对光照、噪声及振动等环境刺激的耐受。": "Builds tolerance to light, noise and vibrations.",
+  "冷却": "Cool",
+  "降低异常体温，缓解魔力积热。": "Lowers body temperature and disperses excess magical heat.",
+  "药剂登记表特写": "Ingredient Register",
+  "序号": "No.",
+  "符号": "Symbol",
+  "药剂类型": "Ingredient",
+  "功能": "Effect",
+  "查看了药剂登记表。": "Opened the register.",
+  "收起了药剂登记表。": "Closed the register.",
+  "请问，里面有人吗？": "Hello? Is anyone in there?",
+  "有的，请进。": "Yes, come in.",
+  "您能先别看我的眼睛吗？": "Could you please avoid looking into my eyes for a moment?",
+  "……什么？": "…What?",
+  "一会就好！我要给我的头发戴个眼镜。": "Just a second! I need to put goggles on my hair.",
+  "您好！我是 Vitra，一只美杜莎。": "Hello! I'm Vitra, a Medusa.",
+  "您好……": "Hello…",
+  "别担心，只要我戴着眼镜，您暂时还是安全的。": "Don't worry. As long as I keep these on, you're safe. For now.",
+  "好的，Vitra，请坐。有什么我可以帮您的吗？": "Have a seat, Vitra. What can I do for you?",
+  "有什么药可以不再让我把别人变成石头吗？": "Is there a potion that could stop me turning people to stone?",
+  "上周产品展示会上，我头发的防护眼镜突然裂了。我的同事过来帮忙，刚好和它对上了眼……": "At last week's product demo, a pair of goggles on my hair cracked. My coworker came over to help and looked one of them right in the eye…",
+  "他被石化了？": "He turned to stone?",
+  "是的，不过他已经恢复了！": "Yes, but he's fine now!",
+  "公司要求我重新接受能力安全评估，在拿到新的证明之前，我不能继续负责现场项目。": "My company wants another power safety assessment. Until I'm cleared, I can't run any on-site projects.",
+  "我一想到会石化别人就好紧张": "Just thinking about turning someone to stone makes me nervous.",
+  "所以您希望用药物控制能力？": "So you'd like medication to control your powers?",
+  "我不想再伤害别人，而且我没那么多钱去买那么多副眼镜！我头上的每一条蛇都需要佩戴眼镜！": "I don't want to hurt anyone again. And I can't afford all these goggles! Every snake on my head needs a pair!",
+  "我明白了。我们看看有哪些治疗方案。": "I understand. Let's look at your options.",
+  "我先确认一下你的情况。": "Let me check a few things first.",
+  "稳定药": "Stabilizing potion",
+  "抑制药": "Suppressant potion",
+  "药剂师登记": "Staff Sign-in",
+  "工作编号": "Staff ID",
+  "选择性别": "Gender",
+  "男": "Male",
+  "女": "Female",
+  "姓名": "Name",
+  "领取工作证": "Get ID card",
+  "1—12 个字，后续对话会使用这个名字。": "1–12 characters. This name will appear in conversations.",
+  "请输入 1—12 个字的名字。": "Enter a name of 1–12 characters.",
+  "轻点任意处继续 ▸": "Click anywhere to continue ▸",
+  "终端": "Terminal",
+  "上一句对话尚未完成": "Finish the previous line first.",
+  "。点击继续": "Click to continue",
+  "他已经恢复了": "He's fine now",
+  "我一想到会石化别人": "Just thinking about turning someone to stone",
+  "我得把两个问题": "I have to consider both",
+  "登记表早就": "The register already",
+  "但我其实并不害怕": "But I'm not actually afraid",
+  "这和 Vitra": "This is just like Vitra",
+  "奇怪": "Strange",
+  "可是旧版": "But the old one",
+  "这里到底": "What exactly is this place",
+  "Vitra 接诊": "Vitra's visit",
+  "Vitra 坐在病人椅上": "Vitra seated in the clinic",
+  "没有戴护目镜，蛇发静静地垂着": "Goggles off, snakes hanging quietly",
+  "低落地捧着摘下的护目镜": "Holding her goggles sadly",
+  "平静": "Calm",
+  "和小蛇一起开心地微笑": "Smiling with her snakes",
+  "担忧": "Worried",
+  "低落": "Sad",
+  "指着头发上的小蛇": "Pointing to a snake in her hair",
+  "，所有小蛇佩戴双镜片护目镜": ", all snakes wearing goggles",
+  "桌面上的破损护目镜": "Broken goggles on desk",
+  "向下看门槛与迈入的双脚，没有镜子": "Feet crossing the threshold",
+  "诊所门口": "Clinic doorway",
+  "查看了破损的护目镜。": "Inspected the broken goggles.",
+  "观察 Vitra 的反应后，点击电脑打开病历，记录本次症状。": "Observe Vitra. Open her record on the computer and log her symptoms.",
+  "留样": "Samples",
+  "选择留样查看配方。": "Select a sample to see the recipe.",
+  "选择已留存的治疗样本。": "Select a stored sample.",
+  "暂无可检测样本": "No samples available",
+  "仍检出能力反应，未达到统一调适标准。": "Power detected. Uniform standard not met.",
+  "能力反应降低，持续抑制可能削弱原有能力。": "Power reduced. Continued suppression may weaken it further.",
+  "检测了": "Tested",
+  "的留样，和谐指数为": "sample. Harmony Index",
+  "· 检测结果": "· Results",
+  "｜　和谐指数": "· Harmony Index",
+  "000号": "No. 000",
+  "零号历史留样": "Sample 000",
+  "留样检测": "Sample analysis",
+  "打开背包查看已获得的资料": "Open your bag to review collected items.",
+  "本机存档写入失败，请保持此页面打开。": "Unable to save. Please keep this page open.",
+  "跳": "Skip",
+  "药剂师半身证件照": "Pharmacist ID photo",
+  "工作证": "ID card",
+  "旧指南": "Old Guide",
+  "点击药剂登记表，了解全部九种原料的名称、符号、编号及功能。": "Open the register to review all nine ingredients, their symbols, numbers and effects.",
+  "点击配药柜，查看储备原料及当前已掌握的配方。": "Open the dispensary to check your stock and recipes.",
+  "她的石化能力还不稳定，而且这次事故让她很紧张。我得把两个问题都考虑进去。": "Her petrification is unstable, and the accident has left her anxious. I have to consider both.",
+  "点击配药柜，根据本次症状和药方完成配药。": "Open the dispensary. Use the symptoms and recipes to make the potion.",
+  "第一章": "Chapter 1",
+  "已收录至背包，可随时查看。": "Saved in your bag for later.",
+  "登记了药剂师姓名。": "Registered the pharmacist's name.",
+  "这就是我要负责的诊所？看起来已经很久没有人来过了。": "So this is the clinic I'm taking over? It looks like no one's been here in ages.",
+  "你收到一封新邮件。点击桌上的电脑查看。": "New mail. Click the computer to read it.",
+  "从存档继续游戏。": "Resumed saved game.",
+  "历史回顾暂时只保存在本页。": "History is only available on this page for now.",
+  "配置版本或尺寸不匹配": "Version or size mismatch",
+  "物品配置无效": "Invalid item configuration",
+  "区域超出画面": "Region out of bounds",
+  "轮廓无效": "Invalid outline",
+  "忽略无法读取的本机配置": "Ignored unreadable local settings",
+  "宽度": "Width",
+  "高度": "Height",
+  "已保存在当前浏览器；重新打开同一地址仍有效。建议同时导出 JSON 备份。": "Saved in this browser. Export a JSON backup as well.",
+  "浏览器存储不可用，请导出 JSON 保存。": "Browser storage unavailable. Export as JSON.",
+  "配置已复制": "Settings copied",
+  "剪贴板不可用，请使用导出 JSON。": "Clipboard unavailable. Export JSON instead.",
+  "已导入，点击保存配置可保留到下次启动。": "Imported. Save to keep these settings.",
+  "导入失败：": "Import failed",
+  "已恢复默认，点击保存配置使其持久生效。": "Defaults restored. Save to keep them.",
+  "随身物品": "Inventory",
+  "收起了背包。": "Closed bag.",
+  "打开了背包。": "Opened bag.",
+  "查看了「": "Viewed “",
+  "药剂师工作证": "Staff ID",
+  "收起了「": "Put away “",
+  "将背包中的 Vitra 病历拖入柜内归档。": "Drag Vitra's record from your bag into the cabinet.",
+  "成品已放入背包": "Potion added to bag",
+  "已放入背包": "Added to bag",
+  "收到一封新邮件。": "New mail received.",
+  "收取打印机出纸口的 Vitra 纸质病历": "Collect Vitra's record from the printer",
+  "病历 · Vitra": "Record · Vitra",
+  "正在打印……": "Printing…",
+  "Vitra 的病历报告已生成，请点击电脑查看。": "Vitra's report is ready. Open it on the computer.",
+  "可在病历签名旁点击“打印病历”，也可以点击诊疗室的打印机。": "Select “Print record” by the signature or click the printer in the clinic.",
+  "打印了 Vitra 的病历。": "Printed Vitra's record.",
+  "打印完成，点击打印机出纸口的病历。": "Printing complete. Click the page in the output tray.",
+  "出纸口": "Output tray",
+  "从出纸口取下了病历。": "Collected the printed record.",
+  "病历已保存至物品栏": "Record added to bag",
+  "点击档案柜，将纸质病历归档。": "Click the cabinet to file the record.",
+  "治疗指南": "Treatment Guide",
+  "治疗目的": "Treatment aims",
+  "帮助患者安全控制能力。": "Help patients control their powers safely.",
+  "改善身体状况，减少能力失控。": "Improve health and prevent loss of control.",
+  "下一页 ▶": "Next ▶",
+  "配方附页": "Recipe insert",
+  "原料": "Ingredient",
+  "8 号": "No. 8",
+  "· 辅助原料": "· Additive",
+  "规定剂量": "Dose",
+  "配制方法": "Preparation",
+  "加热→装瓶→封装": "Heat → Bottle → Seal",
+  "◀ 上一页": "◀ Previous",
+  "收录至药方": "Save recipe",
+  "翻到了旧指南的配方附页。": "Turned to the recipe insert.",
+  "翻回了治疗指南。": "Returned to the treatment guide.",
+  "原来柜里那瓶适应原料要用 2 mL。登记表早就写了它的作用，却一直没有给我配制方法。": "So I need 2 mL of Adapt. The register listed its effect all along, but never told me how to use it.",
+  "将「适应」收进了背包中的药方。": "Added Adapt to the recipe book.",
+  "适应已收录至药方。": "Adapt recipe saved.",
+  "请先关好柜门，再返回诊疗室。": "Close the cabinet doors, then return to the clinic.",
+  "（这几个符号……我好像在哪里见过。）": "(Those symbols… I've seen them somewhere.)",
+  "开锁": "Unlock",
+  "病历归档位置": "File record here",
+  "已归档的 Vitra 病历": "Vitra's filed record",
+  "查看治疗指南": "Read Treatment Guide",
+  "柜子怎么还锁着？": "Why is the cabinet still locked?",
+  "咦？这里还有一本指南？": "Huh? Another guide?",
+  "归档": "File",
+  "请开锁。": "Unlock the cabinet.",
+  "尝试以": "Tried",
+  "开锁，密码不符。": ". Incorrect code.",
+  "密码错误，请重新核对线索": "Incorrect code. Check your clues.",
+  "打开了档案柜的密码锁。": "Unlocked the cabinet.",
+  "档案柜已解锁。": "Cabinet unlocked.",
+  "归档了 Vitra 的纸质病历。": "Filed Vitra's printed record.",
+  "点击柜内的指南。": "Click the guide inside the cabinet.",
+  "指南": "Guide",
+  "引流": "Pour",
+  "整体准确率": "Accuracy",
+  "本次": "Result",
+  "· 标准": "· Target",
+  "引流成功": "Pour complete",
+  "未达标，请重试": "Missed target. Retry",
+  "按住绿色圆圈，沿玻璃棒跟随。整次达到": "Follow the circle down the rod. Aim for",
+  "% 即可。": "%.",
+  "本次引流已复位。按住杯嘴旁的绿色圆圈重新开始。": "Pour reset. Hold the green circle by the spout to begin.",
+  "空格": "Space",
+  "封装成功": "Sealed",
+  "瓶塞": "Cork",
+  "跟随指令，在绿色区域内按下对应键。": "Press the matching key in the green zone.",
+  "瓶塞滑开了。跟随新一遍指令，再试一次。": "The cork slipped. Try the sequence again.",
+  "瓶塞已压紧。": "Bottle sealed.",
+  "瓶塞压入了一点。": "Cork pressed down a little.",
+  "按键已释放，重新对准判定区。": "Key released. Line up with the marker again.",
+  "赭红": "Red",
+  "苔绿": "Green",
+  "灰蓝": "Blue",
+  "藤紫": "Purple",
+  "琥珀": "Amber",
+  "单线": "Solid",
+  "双线": "Double",
+  "虚线": "Dashed",
+  "已封装的药剂": "Sealed potion",
+  "目标标签": "Target label",
+  "标签不匹配。再核对颜色、符号、边框、方向和编号。": "No match. Check color, symbol, border, direction and number.",
+  "从候选标签中选出与目标完全相同的一张。": "Choose the exact match for the target label.",
+  "本次患者症状": "Patient symptoms",
+  "按压工作台上的滴管": "Press the dropper",
+  "药剂已取出": "Potion collected",
+  "Vitra 正等着你的决定。": "Vitra is waiting for your decision.",
+  "准备完成。可以继续查看药瓶，或点击“开始接诊”。": "Ready. Inspect more bottles or select “See patient”.",
+  "请先点击“药方”，了解用量与制作顺序。": "Read “Recipes” to check doses and mixing order.",
+  "请查看“药剂登记表”，了解各原料的作用。": "Read the Ingredient Register to check effects.",
+  "点击“开始接诊”，返回诊疗室迎接第一位病人。": "Select “See patient” to return and meet your first patient.",
+  "开工前，请查看药方，了解用量与制作顺序。点击药瓶可以了解各原料的作用。": "Before starting, read the recipes for doses and preparation steps. Select a bottle to see its effects.",
+  "非自主石化": "Involuntary petrification",
+  "事故后精神紧张": "Anxiety after accident",
+  "幽灵": "Ghost",
+  "非自主穿墙": "Involuntary phasing",
+  "机器振动时身体不稳": "Unsteady near vibrating machines",
+  "本次接诊": "Patient",
+  "按症状选药，剂量请查药方。": "Match symptoms. Check doses in Recipes.",
+  "重看当前操作说明": "Review instructions",
+  "查看本轮配药攻略": "Mixing guide",
+  "打开了配药柜。": "Opened the dispensary.",
+  "关闭了配药柜。": "Closed the dispensary.",
+  "工作准备还未完成。请打开配药柜，": "Preparation incomplete. Open the dispensary and",
+  "查看药方。": "read the recipes.",
+  "查看药剂登记表。": "read the register.",
+  "第一章·档案柜旧指南附页": "Ch. 1 · Old Guide insert",
+  "第二章·研究室桌上药方": "Ch. 2 · Lab desk recipe",
+  "第三章·旧分析仪配方资料": "Ch. 3 · Old analyzer records",
+  "稳定魔力波动": "Stabilizes magic",
+  "降低能力强度": "Weakens powers",
+  "缓解焦虑与不适": "Relieves anxiety",
+  "恢复受损机能": "Restores lost function",
+  "提高环境耐受": "Builds tolerance",
+  "改善疲劳": "Eases fatigue",
+  "加强感官辨识": "Sharpens perception",
+  "促进局部损伤恢复": "Repairs local injuries",
+  "降低异常体温，缓解魔力过热": "Reduces fever and excess magical heat",
+  "四种及以上原料时：混合 → 过滤 → 加热 → 装瓶 → 封装。": "4+ ingredients. Mix → Filter → Heat → Bottle → Seal.",
+  "过滤": "Filter",
+  "每份药剂只能选一种药底": "Use one base per potion",
+  "稳定与抑制作用相冲，两者必选其一。": "Stabilizer and Suppressant conflict. Pick one.",
+  "辅助原料": "Additives",
+  "按本轮症状选择": "Match the symptoms",
+  "本轮需": "Use",
+  "种不同原料：1 种药底 ＋": "ingredients. One base plus",
+  "种辅助原料。": "additives.",
+  "选用三种及以下原料时：混合 → 加热 → 装瓶 → 封装。": "Up to 3 ingredients. Mix → Heat → Bottle → Seal.",
+  "本轮顺序": "Steps",
+  "混合": "Mix",
+  "加热": "Heat",
+  "装瓶": "Bottle",
+  "抑制、舒缓、冷却 ＋ 2 种对症辅料。": "Suppressant, Calm and Cool + 2 additives.",
+  "本轮需 1 种药底 ＋": "Use 1 base +",
+  "当前治疗方向已更改为永久调适方案。": "Treatment changed to Permanent Adjustment.",
+  "当前治疗方向已更改为普通抑制治疗。": "Treatment changed to standard suppression.",
+  "治疗方向已更改为对症治疗。": "Switched to symptom relief.",
+  "药剂已制作完成。": "Potion complete.",
+  "永久调适可能永久改变患者的特殊能力。": "Permanent Adjustment may alter powers forever.",
+  "治疗方案单": "Treatment plan",
+  "石化": "petrification",
+  "穿墙": "phasing",
+  "请选择治疗方案": "Choose a treatment",
+  "对症治疗": "Symptom Relief",
+  "1 种药底 ＋ 4 种辅料": "1 base + 4 additives",
+  "药底选「稳定」或「抑制」，": "Choose Stabilizer or Suppressant.",
+  "按": "Use",
+  "的症状配齐 5 种原料。": "symptoms to choose 5 ingredients.",
+  "帮助控制或减弱": "Helps control or weaken",
+  "能力。": "powers.",
+  "永久调适": "Permanent Adjustment",
+  "3 种固定原料 ＋ 2 种辅料": "3 required + 2 additives",
+  "先选抑制、舒缓、冷却，": "Choose Suppressant, Calm and Cool.",
+  "再按": "Then use",
+  "的症状选 2 种辅料。": "symptoms to choose 2 additives.",
+  "可能永久消除": "May permanently remove",
+  "请先勾选一项方案。": "Select a treatment.",
+  "按美杜莎的症状配齐 5 种原料。": "Pick five ingredients for Vitra’s symptoms.",
+  "按幽灵的症状配齐 5 种原料。": "Pick five ingredients for Nox’s symptoms.",
+  "再按美杜莎的症状选 2 种辅料。": "Choose two additives for Vitra’s symptoms.",
+  "再按幽灵的症状选 2 种辅料。": "Choose two additives for Nox’s symptoms.",
+  "帮助控制或减弱石化能力。": "Control or reduce petrification.",
+  "帮助控制或减弱穿墙能力。": "Control or reduce phasing.",
+  "可能永久消除石化能力。": "Vitra may lose the power of petrification for good.",
+  "可能永久消除穿墙能力。": "Nox may lose the ability to phase for good.",
+  "开始配药": "Start mixing",
+  "永久调适可能永久改变患者的特殊能力。对症治疗可选稳定或抑制药底。": "Permanent Adjustment may alter powers forever. Symptom Relief uses Stabilizer or Suppressant.",
+  "本次选择将影响游戏结局，请谨慎选择。": "This choice affects the ending. Choose carefully.",
+  "锁定": "Locked",
+  "已掌握": "Known",
+  "号": "No.",
+  "开始接诊": "See patient",
+  "可查阅库存及当前已掌握的配方。": "Review stock and available recipes.",
+  "对症治疗（稳定）": "Relief (Stabilizer)",
+  "对症治疗（普通抑制）": "Relief (Suppressant)",
+  "永久调适方案": "Permanent Adjustment",
+  "对症治疗方案": "Symptom Relief",
+  "治疗方向未确定": "No plan selected",
+  "按压垂直滴管，向量杯滴入 1 mL": "Add 1 mL to the cup",
+  "选择原料后，按压滴管取量。": "Choose an ingredient, then press the dropper.",
+  "开始制备": "Start mixing",
+  "按压滴管，每滴 1 mL": "1 mL per drop",
+  "确认取量": "Confirm dose",
+  "清空量杯": "Empty cup",
+  "查阅了「": "Checked the effect of “",
+  "」的作用。": "”.",
+  "尚未掌握配方，暂不能用于配药。": "Recipe unknown. This ingredient is unavailable.",
+  "查看了锁定的「": "Inspected locked ingredient “",
+  "」原料。": "”.",
+  "目前尚未掌握这种原料的配制方法，暂时无法使用。请先获取对应配方。": "Find the recipe before using this ingredient.",
+  "选取了": "Selected",
+  "原料。": "ingredient.",
+  "，已掌握": ", learned",
+  "稳定与抑制不能混用，请先移除原药底。": "Bases conflict. Empty the other base first.",
+  "已达到本轮原料种数，请先清空一个量杯。": "Ingredient limit reached. Empty a cup first.",
+  "量杯已满（5 mL）。可确认取量或清空量杯。": "Cup full (5 mL). Confirm or empty it.",
+  "向": "Added",
+  "量杯滴入 1 mL。当前": "1 mL. Now",
+  "当前量杯已清空。": "Cup emptied.",
+  "清空了": "Emptied",
+  "量杯。": "cup.",
+  "量杯为空，不计入配方。": "Empty cups don't count.",
+  "当前原料取量已确认。": "Dose confirmed.",
+  "取量不足，可继续滴加。": "dose too low. Add more.",
+  "取量过多，请清空后重取。": "dose too high. Empty and refill.",
+  "核对": "Checked",
+  "取量": "dose",
+  "还有原料未确认，请逐一核对并确认取量。": "Confirm each dose before mixing.",
+  "尝试制备药剂，尚未选择药底。": "Tried mixing without a base.",
+  "必须实际取量稳定或抑制中的一种作为药底。": "Measure either Stabilizer or Suppressant first.",
+  "尝试制备药剂，原料或剂量与配方不符。": "Mixing failed. Check ingredients and doses.",
+  "当前配方不符合治疗要求，请重新检查原料及剂量。": "Check your ingredients and doses against the recipe.",
+  "当前配方不属于永久调适方案，治疗方向已更改为普通抑制治疗。": "This formula is for standard suppression. Permanent Adjustment is no longer selected.",
+  "开始制备：": "Mixing",
+  "烧杯": "Beaker",
+  "成品瓶": "Bottle",
+  "稳定魔力波动，保留": "Stabilizes magic and preserves",
+  "能力，减少失控。": "while improving control.",
+  "降低": "Reduces",
+  "能力的强度，减少非自主发动。": "strength and involuntary activation.",
+  "缓解事故后的紧张情绪。": "Eases anxiety after the accident.",
+  "缓解紧张情绪。": "Eases anxiety.",
+  "帮助辨认移动中的目标。": "Helps track moving objects.",
+  "增强对身体边界的感知。": "Improves awareness of body boundaries.",
+  "缓解持续疲劳，补充体力。": "Relieves fatigue and restores energy.",
+  "帮助恢复持续衰退的视力。": "Restores declining eyesight.",
+  "帮助恢复衰退的身体机能。": "Restores lost function.",
+  "帮助迟迟未愈的伤口愈合。": "Helps stubborn wounds heal.",
+  "修复局部擦伤。": "Repairs scrapes.",
+  "帮助眼睛适应强光刺激。": "Helps eyes adjust to bright light.",
+  "帮助身体在机器振动时保持稳定。": "Maintains stability around vibrating machinery.",
+  "散去积聚的魔力热量。": "Disperses excess magical heat.",
+  "与抑制、冷却配合，构成永久调适的固定组合。": "Combines with Suppressant and Cool for Permanent Adjustment.",
+  "配药攻略": "Mixing guide",
+  "· 配药攻略": "· Mixing guide",
+  "永久调适会消除特殊能力，影响结局。": "Permanent Adjustment removes powers and affects the ending.",
+  "稳定和抑制只能选一种药底。": "Choose only one base.",
+  "按药方取量，每按一次滴管加 1 mL。每种原料都点「确认取量」，最后点「开始制备」。": "Each drop adds 1 mL. Check the recipe and confirm each dose. Then select “Start mixing”.",
+  "返回配药": "Back to mixing",
+  "上": "top",
+  "下": "bottom",
+  "管道制药台": "Mixing station",
+  "行": "row",
+  "列管道盘面": "columns",
+  "药剂 ·": "Potion ·",
+  "方": "side",
+  "入口": "inlet",
+  "出口": "outlet",
+  "列管道，端口": "pipe ports",
+  "重置本段管道": "Reset pipes",
+  "原料向下流出。用三通合成一路，从": "Join the bottle outlets with T-junctions. Enter from the",
+  "方流出，接入": "outlet to",
+  "方入口。": "inlet.",
+  "接通了": "Connected",
+  "管道连通，正在输送药液……": "Pipes connected. Transferring potion…",
+  "加热 · 中幅往返": "Heat · Steady swings",
+  "加热 · 缓升快降": "Heat · Quick drops",
+  "加热 · 连续变向": "Heat · Changing course",
+  "加热 · 大幅快降": "Heat · Steep drops",
+  "加热 · 双向追踪": "Heat · Two-way tracking",
+  "加热 · 最终调配": "Heat · Final mixture",
+  "加热 · 反向节奏": "Heat · Reverse rhythm",
+  "加热 · 基础跟随": "Heat · Basic tracking",
+  "按住空格升温 · 松开回落": "Hold Space to heat · Release to cool",
+  "重置本关": "Reset",
+  "按住空格或加热区升温，松开回落。在绿色区域累计": "Hold Space to heat. Release to cool. Stay in green for",
+  "秒。": "s.",
+  "温度适宜 · 加热进度增加": "In range · Progress rising",
+  "偏离绿色区域 · 加热进度下降": "Out of range · Progress falling",
+  "按住加热器升温。": "Pressed heater.",
+  "松开了加热器。": "Released heater.",
+  "跳过了本轮加热。": "Skipped heating.",
+  "完成了加热。": "Finished heating.",
+  "本轮加热已跳过。": "Heating skipped.",
+  "加热完成。": "Heating complete.",
+  "过滤 · 连续引流": "Filter · Guided pour",
+  "封装 · 塞瓶塞": "Seal · Cork",
+  "封装 · 贴标签": "Seal · Label",
+  "重试本次": "Retry",
+  "完成了连续引流过滤。": "Finished filtering.",
+  "完成了瓶塞封装。": "Corked the bottle.",
+  "贴上了匹配的药剂标签。": "Applied the matching label.",
+  "标签已贴好，封装完成。": "Label applied. Bottle sealed.",
+  "复方药剂": "Compound potion",
+  "返回诊疗室确认给药，或重新配药。": "Return to the clinic to give the potion or remix it.",
+  "制药完成": "Potion complete",
+  "取出药剂": "Collect potion",
+  "制药完成！点击取出药剂。": "Potion ready. Click to collect.",
+  "取出了调配好的成品。": "Collected the finished potion.",
+  "决定重新配药。": "Chose to remix.",
+  "药剂尚未完成本轮所需工艺，请重新配药。": "Potion incomplete. Mix it again.",
+  "将调配好的药剂交给了 Vitra。": "Gave Vitra the potion.",
+  "转动第": "Rotated pipe in row",
+  "列的管道，端口为": "column, ports",
+  "重置了本段管道。": "Reset this pipe section.",
+  "重置了加热器。": "Reset heater.",
+  "正等着你的决定。": "is waiting for your decision.",
+  "Nox 正等着你的决定。": "Nox is waiting for your decision.",
+  "诊所历史记录": "Clinic history",
+  "两个世界": "Two worlds",
+  "在这片大陆上生活着两个族群——人类和怪物。": "Two peoples share this continent — humans and monsters.",
+  "人类拥有先进科技，却缺乏自然资源。": "Humans had advanced technology but few natural resources.",
+  "怪物世界则有着丰富的资源。": "The monster world was rich in resources.",
+  "战争": "War",
+  "多年前，为夺取资源，人类向怪物世界发动侵略战争。": "Years ago, humans invaded the monster world to seize those resources.",
+  "长期的战争，让双方损失惨重。": "The long war took a terrible toll on both sides.",
+  "共存协定": "The Coexistence Accord",
+  "最终，双方签订《共存协定》。": "At last, both sides signed the Coexistence Accord.",
+  "怪物得以进入人类城市、使用先进科技；": "Monsters gained access to human cities and their technology.",
+  "人类则通过合作开发，获取自然资源。": "In return, humans gained resources through joint development.",
+  "歪歪镇": "Crooktown",
+  "随着交流深入，人类科技逐渐传入怪物世界。": "As contact grew, human technology spread through the monster world.",
+  "歪歪镇，也在现代化的浪潮中发展起来。": "Crooktown, too, grew with the tide of modernization.",
+  "现代生活的难题": "The costs of modern life",
+  "然而，新的生活也带来了困扰。": "But modern life brought new problems.",
+  "例如，狼人因变身打乱工作，": "Werewolves found their transformations disrupted their work.",
+  "吸血鬼则难以适应城市的日间作息。": "Vampires struggled with the city's daylight hours.",
+  "诊所开业": "The clinic opens",
+  "于是，人类政府成立了能力调适诊所，": "So the human government opened the Ability Adjustment Clinic.",
+  "以药剂帮助怪物调适自身能力，": "Its potions helped monsters adapt their powers",
+  "适应现代城市生活。": "to modern city life.",
+  "诊所关闭": "The clinic closes",
+  "然而，在几年前，诊所突然关闭。": "Then, a few years ago, the clinic abruptly closed.",
+  "原因无从得知，这里也逐渐被遗忘。": "No one knew why. In time, the place was forgotten.",
+  "政府派遣": "A government posting",
+  "如今，人类政府决定重启诊所。": "Now the human government has decided to reopen the clinic.",
+  "而你，作为政府派遣的药剂师，": "You are the pharmacist sent by the government",
+  "将接手这里的工作。": "to take charge here.",
+  "长按空格快进对话": "Hold Space to fast-forward",
+  "字幕播放中": "Playing subtitles",
+  "轻点任意处继续　▸": "Click anywhere to continue ▸",
+  "重温": "Replay",
+  "重置了管道。": "Reset pipes.",
+  "接通了融合容器。": "Connected mixing vessel.",
+  "接通了融合。": "Connected mixer.",
+  "接通了烧杯。": "Connected beaker.",
+  "接通了加热器。": "Connected heater.",
+  "接通了冷却器。": "Connected cooler.",
+  "重置了冷却盘。": "Reset cooler.",
+  "将药液送入成品瓶。": "Transferred potion to the bottle.",
+  "该记录缺少场景进度，请选择相邻的对话。": "This entry has no checkpoint. Try a nearby line.",
+  "画框 ·": "Painting ·",
+  "药剂手册": "Potion Manual",
+  "旧药方": "Old Recipe",
+  "治愈与冷却配方": "Heal and Cool Recipes",
+  "辅助原料配方": "Additive Recipes",
+  "实验记录与药方": "Lab Notes and Recipes",
+  "Patient #000 · 早期病历": "Patient #000 · Initial record",
+  "Patient #000 · 后续病历": "Patient #000 · Later record",
+  "Patient #000 · 第一页": "Patient #000 · Page 1",
+  "Patient #000 · 第二页": "Patient #000 · Page 2",
+  "历史留样 · 新药剂分析仪": "Archived samples · New analyzer",
+  "历史留样 · 旧药剂分析仪": "Archived samples · Old analyzer",
+  "两份调适指南": "Two adjustment guides",
+  "关闭 ×": "Close ×",
+  "系统提示": "Notice",
+  "Vitra 的纸质病历": "Vitra's printed record",
+  "获得了「": "Obtained “",
+  "那只药瓶上有三个符号……我喝了下去。": "The bottle had three symbols on it… I drank it.",
+  "把挡路的杂物": "The clutter blocking the way",
+  "杂物好像把前往通道的路挡住了，先把杂物移到两边吧。": "Clutter is blocking the passage. Move it to either side first.",
+  "（档案柜的密码……）": "(The cabinet code…)",
+  "（抑制、舒缓、冷却……这是000号当时喝下的药？）": "(Suppressant, Calm, Cool… Is this what 000 drank?)",
+  "给 Vitra 使用了": "Gave Vitra",
+  "诊所提示": "Clinic notice",
+  "Vitra（美杜莎）": "Vitra (Medusa)",
+  "继续 ▸": "Continue ▸",
+  "从这条记录继续游戏，替换当前自动进度": "Resume here and replace current autosave",
+  "还没有剧情记录。": "No history yet.",
+  "选择对话后将从该处继续，当前自动进度会更新。手动存档保留。": "Resume from a line to update your autosave. Manual saves are kept.",
+  "把密码锁拨至": "Set the lock to",
+  "后排木箱": "Back crate",
+  "大木箱": "Large crate",
+  "收纳盒": "Storage box",
+  "旧书": "Old book",
+  "卷纸": "Paper roll",
+  "卷纸篮": "Paper basket",
+  "两界": "Two Worlds",
+  "烽火": "War",
+  "盟约": "Accord",
+  "开业": "Opening Day",
+  "研究目标变更为消除怪物能力": "New goal: eliminate monster powers",
+  "非自主穿墙；外部机械振动引起身体不稳。": "Involuntary phasing and instability caused by machine vibrations.",
+  "不好意思……我想我可能需要一点帮助。": "Excuse me… I think I might need some help.",
+  "我一听到机器运作的声音，就会莫名其妙地穿到隔壁的办公室或者穿过桌子。但我其实并不害怕这种声音。": "Whenever I hear machines running, I slip into the next office or right through my desk. But the sound doesn't actually scare me.",
+  "平时想穿墙时，也控制不了吗？": "And when you want to go through a wall, can you control it?",
+  "对呀！我上次想穿过墙去拿我的杯子，结果撞了一脑袋包。": "No! Last time I tried to go through a wall for my cup, I ended up with a lump on my head.",
+  "机器在运转时身体就会不稳定，可 Nox 并不害怕。这和 Vitra 的情况不太一样。": "Machines make Nox unstable, but there's no fear. That's different from Vitra.",
+  "……Nox 去哪里了？": "…Where did Nox go?",
+  "抱歉，我没控制好自己，我又不小心穿墙了……": "Sorry, I lost control and slipped through the wall again…",
+  "题外话，你们里边那个房间多久没打扫了？全是灰，还有台特别旧的机器。": "By the way, when did you last clean that back room? It's so dusty, and there's a really old machine.",
+  "啊？我才打扫过啊！": "What? I just cleaned it!",
+  "那里特别窄，而且好黑呀！": "It's so cramped and dark in there!",
+  "现在不是白天吗？怎么会黑，先去隔壁看看吧。": "In broad daylight? I'd better check next door.",
+  "这不是很亮吗？": "It's bright in here, isn't it?",
+  "这几幅画好像可以动……": "These paintings seem to move…",
+  "难不成是传说中的密室。": "Could this be the secret room I've heard about?",
+  "奇怪……这几幅画好像在哪里见过。": "Strange… Where have I seen these paintings before?",
+  "这里落了好多灰……桌上放着文件，旁边那台旧机器，好像是药剂分析仪。": "So much dust… There are papers on the desk. That old machine looks like a potion analyzer.",
+  "那里有个台灯，说不定还能用。": "There's a desk lamp. Maybe it still works.",
+  "（这两张纸上好像写着些什么东西。）": "(There's something written on these two sheets.)",
+  "原来这里真的还有一个房间。": "There really is another room back here.",
+  "奇怪……为什么这些字只写了一半？": "Strange… Why is half the writing missing?",
+  "刚才纸上是不是有什么东西亮了一下？": "Did something on that page just glow?",
+  "这些字迹……好像刚好对应之前缺失的部分。": "Those strokes… They fit the missing parts perfectly.",
+  "消除怪物能力？可是旧版指南里明明说，诊所的目的是帮助怪物控制自己的能力……这里到底发生过什么？": "Eliminate monster powers? But the old guide said the clinic helped monsters control their powers… What happened here?",
+  "现在了解更多药的用法了，以后就能处理更复杂的病情了。": "Now that I know how to use more ingredients, I can treat more complex cases.",
+  "第二章暂时只保存在本页。": "Chapter 2 is only saved on this page for now.",
+  "放回桌上": "Put down",
+  "再看字迹": "Check Ink",
+  "回到诊疗室": "Back to clinic",
+  "返回主菜单": "Main Menu",
+  "完整实验记录": "Complete Lab Notes",
+  "打开病历": "Open record",
+  "Nox，系红领结的幽灵": "Nox, a ghost with a red bow tie",
+  "查看画框「": "Inspect painting “",
+  "交换了第": "Swapped paintings",
+  "幅与第": "and",
+  "幅画。": ".",
+  "没有反应。": "Nothing happened.",
+  "还原了实验记录。": "Restored the lab notes.",
+  "移动这幅画": "Move painting",
+  "能力调试记录": "Power Adjustment Log",
+  "研究项目": "Project",
+  "研究目标变更记录": "Revised goal",
+  "原研究目标": "Original objective",
+  "能力控制": "Power control",
+  "变更说明": "Amendment",
+  "经医疗管理部门批准，本项目将调整原有研究方向。后续实验不再以帮助患者控制特殊能力为主要目标。": "Medical Administration has approved a new research direction. Helping patients control their powers is no longer our primary goal.",
+  "检测要求": "Testing",
+  "抑制作用可能掩盖患者的真实身体反应。除特殊能力外，分析仪还应检测患者的身体机能，并记录相关变化。": "Suppression may mask physical responses. The analyzer must track changes in physical function as well as powers.",
+  "研究室留存": "Lab copy",
+  "原料 05": "Ingredient 05",
+  "原料 04": "Ingredient 04",
+  "★ 配制方法　 加热 → 装瓶 → 封装": "★ Heat → Bottle → Seal",
+  "打开了研究室的台灯。": "Turned on the lab lamp.",
+  "关闭了研究室的台灯。": "Turned off the lab lamp.",
+  "这台旧药剂分析仪积了好多灰……现在还不知道该怎么用。": "This old analyzer is covered in dust… I don't know how to use it yet.",
+  "关闭台灯": "Switch off",
+  "打开台灯": "Switch on",
+  "旧药剂分析仪": "Old Analyzer",
+  "整理记录": "Reconstruct",
+  "开始整理实验记录。": "Started restoring the lab notes.",
+  "查看辅助原料配方": "View additive recipes",
+  "翻看了桌上的辅助原料药方。": "Read the additive recipes on the desk.",
+  "收录药方": "Save recipes",
+  "获得了「活力」和「感官增强」药方。": "Obtained Vitality and Perception recipes.",
+  "活力与感官增强已收录至药方": "Vitality and Perception recipes saved",
+  "标": "target",
+  "变": "change",
+  "为": "to",
+  "整理实验记录": "Reconstruct the Log",
+  "研究项目名称": "Project name",
+  "记录内容有误，请重新核对实验记录。": "Incorrect entry. Check the lab notes.",
+  "核对了实验记录，字迹尚未还原。": "Checked the notes. The missing text is still unclear.",
+  "查看电脑病历": "View medical records",
+  "我会帮助你学会控制穿墙，减少环境对你的影响。": "I'll help you control your phasing and make your surroundings less disruptive.",
+  "太好了，这样我就能慢慢学会控制它了。": "Great! I can learn to control it, little by little.",
+  "这瓶药会降低你穿墙的能力，从根源上减少意外。": "This will weaken your phasing so accidents are less likely.",
+  "希望至少能让我安心工作吧。": "I hope I can at least work in peace.",
+  "已保存 Nox 的病历和官方和谐指数。": "Nox's record and official Harmony Index saved.",
+  "我上次想穿过墙去拿我的杯子，结果撞了一脑袋包。": "I tried to go through a wall for my cup and got a lump on my head.",
+  "给药记录 · 和谐指数": "Treatment · Harmony Index",
+  "稳定 3 mL ＋ 适应 2 mL。能力波动预计减少，能力强度保留。": "Stabilizer 3 mL + Adapt 2 mL. Improved control expected, powers preserved.",
+  "抑制 3 mL ＋ 适应 2 mL。穿墙能力强度预计降低。": "Suppressant 3 mL + Adapt 2 mL. Weaker phasing expected.",
+  "检测治疗留样": "Test sample",
+  "第二章": "Chapter 2",
+  "点击电脑打开病历，记录本次症状。": "Open the patient's record on the computer and log the symptoms.",
+  "打开电脑": "Use computer",
+  "根据本次症状，在配药柜中配制药剂。": "Mix a potion for these symptoms at the dispensary.",
+  "打开配药柜": "Open dispensary",
+  "前往隔壁房间": "Go next door",
+  "前往隔壁房间。": "Went next door.",
+  "进入隐藏研究室": "Enter hidden lab",
+  "穿过画后的暗道，走进了隐藏研究室。": "Entered the lab through the passage behind the paintings.",
+  "画后露出了一条通道。": "A passage opened behind the paintings.",
+  "开关台灯": "Toggle lamp",
+  "查看桌上的两张纸": "Read the two sheets on the desk",
+  "查看了桌上的实验记录。": "Read the lab notes.",
+  "记录旁边还压着一份辅助原料配方。": "There's an additive recipe tucked under the notes.",
+  "将调配好的药剂交给了 Nox。": "Gave Nox the potion.",
+  "也许该翻看另一张纸了。": "Maybe I should check the other sheet.",
+  "持续视力衰退": "Declining vision",
+  "动态目标辨识困难": "Trouble tracking motion",
+  "我可以一定程度上控制自己的能力了，但我还没有通过公司的评估……": "I have some control now, but I still haven't passed my assessment…",
+  "我通过短期评估了，但感觉我的小蛇们最近精神不佳，我的眼睛也越来越差……": "I passed the short-term assessment, but my snakes seem listless, and my eyesight's getting worse…",
+  "而且现在连电脑上的字都看不清，有时候移动的画面也跟不上。": "I can't even read my screen now. Sometimes I can't follow things as they move.",
+  "休息之后呢？": "Even after resting?",
+  "还是会模糊。而且有些时候我以为自己已经可以控制我的能力了，我还是会不小心石化别人。": "It's still blurry. And just when I think I'm in control, I still turn people to stone by accident.",
+  "那我根据你的情况重新配药吧。": "I'll adjust your prescription.",
+  "这次会帮助你重新控制石化能力，也会缓解视力和感知的状况。": "This should help you regain control and improve your vision and perception.",
+  "只要能正常看清东西，我愿意再试试看。": "If it means I can see clearly, I'll try again.",
+  "这次会进一步降低石化能力，同时改善你目前的身体不适。": "This will weaken your petrification further and ease the discomfort.",
+  "希望这次之后，我的工作和生活都能恢复正常吧。": "I hope I can get my life and work back to normal.",
+  "能力控制异常": "Poor power control",
+  "持续疲劳": "Persistent fatigue",
+  "伤口无法愈合": "Wound won't heal",
+  "我感觉比之前好多了，偶尔还可以主动穿墙。不过工作时还是要一直集中精神确保自己不会意外穿墙，特别累……": "I'm much better! I can even phase on purpose sometimes. But concentrating all day so I don't slip through something is exhausting…",
+  "我已经很少意外穿墙了，但有时候连自己想穿也穿不过去，工作一天下来特别累……": "I hardly ever phase by accident now. Sometimes I can't even do it when I want to. I'm exhausted after work…",
+  "还有，你看这里。我被机器划到后一直没有愈合。": "And look here. I cut myself on a machine and it still hasn't healed.",
+  "这个药会继续帮助你控制能力，同时也会减缓疲劳和帮助伤口愈合。": "This should help with control and fatigue, and help that cut heal.",
+  "好。等身体舒服一点儿，我再练习怎么控制它。": "Okay. I'll practice controlling it when I feel a bit better.",
+  "这次会降低穿墙能力，也会处理你的疲劳和伤口。": "This will reduce your phasing and treat the fatigue and the cut.",
+  "希望我以后不会在睡觉的时候掉到地板下面去……虽然我还是很想保留我穿墙的能力。": "I hope I won't fall through the floor in my sleep anymore… I still really want to keep my powers, though.",
+  "石化能力控制异常": "Poor petrification control",
+  "持续视力问题": "Persistent blurred vision",
+  "强光刺激": "Light sensitivity",
+  "紧张情绪": "Anxiety",
+  "现在石化比以前好控制了，视力也好了一些，但还没有完全恢复。": "Petrification's easier to control. My eyesight's a little better, but it hasn't fully recovered.",
+  "这次公司给我的评估分数更高了，可我的蛇不怎么动了，眼睛还是经常模糊。": "My score went up, but my snakes hardly move. My vision still blurs a lot.",
+  "最近公司让我重新负责展示工作。会议室的投影灯一开，眼睛就很不舒服。我还是会因为担心再次伤到别人而紧张。": "I'm giving presentations again. The projector hurts my eyes, and I'm still scared I'll hurt someone.",
+  "这次会针对你的视力、光线刺激和紧张分别处理，继续让你掌握自己的能力。": "I'll treat your vision, sensitivity to light and anxiety while helping you stay in control.",
+  "好的，嘶嘶。": "Okay. Hiss, hiss.",
+  "这次会降低石化强度，同时处理你的其他症状。": "This will weaken your petrification and treat the other symptoms.",
+  "穿墙能力控制异常": "Poor phasing control",
+  "外部机械振动引起身体不稳": "Machine-induced instability",
+  "持续性疲劳": "Chronic fatigue",
+  "身体边界感知迟钝": "Poor body awareness",
+  "我的伤口痊愈了！现在比之前更能控制身体了。但是工作环境一复杂，还是会有问题。": "My cut healed! I have more control now, but I still struggle when things get hectic at work.",
+  "我的伤口痊愈了！可是我最近想穿墙的时候总是做不到，经常得像人类一样找门，好不方便吧……": "My cut healed! But I keep having to look for doors like humans do. It's so inconvenient…",
+  "而且机器运转的时候还是会影响我，工作一会儿就很累。": "The machines still affect me. I get tired so quickly.",
+  "而且我分不清什么时候可以穿过桌子或者墙，有时候都撞上去了，好痛……": "I can't tell when I can go through a desk or a wall. Sometimes I hit it. It really hurts…",
+  "我会继续改善你对身体的控制，同时让你更容易感知周围环境。": "I'll help you keep control and sense your surroundings more clearly.",
+  "太好啦。": "Wonderful!",
+  "这个药会进一步降低你的穿墙反应，同时改善疲劳和感知困难。": "This will weaken your phasing further and help with fatigue and perception.",
+  "我明白了……那我到时候是不是没有穿墙能力了……": "I see… Will I lose my ability to phase, then…?",
+  "诊疗室": "Clinic",
+  "隔壁房间": "Next room",
+  "隐藏研究室": "Hidden lab",
+  "地下室": "Basement",
+  "地图": "Map",
+  "打开诊所地图": "Open clinic map",
+  "返回": "Back",
+  "返回门前": "Back to door",
+  "，当前位置": ", current location",
+  "，已探索": ", explored",
+  "诊所平面图": "Clinic floor plan",
+  "已探索房间与通道": "Explored rooms and passages",
+  "当前位置 ·": "You are here ·",
+  "点击房间前往 · 仅显示已探索区域": "Select a room to travel · Explored areas only",
+  "返回历史研究档案": "Back to research archives",
+  "返回主面板": "Main panel",
+  "关闭设备": "Power off",
+  "稳定治疗": "Stabilization",
+  "普通抑制治疗": "Standard suppression",
+  "永久调适完成，特殊能力预计将被彻底消除。": "Permanent Adjustment complete. Powers expected to disappear.",
+  "特殊能力进一步减弱。": "Powers weakened further.",
+  "穿墙能力进一步减弱。": "Phasing weakened further.",
+  "能力控制有所改善，保留原有特殊能力。": "Improved control. Powers preserved.",
+  "能力波动预计减少，保留原有穿墙能力。": "More stable phasing expected. Powers preserved.",
+  "能力异常": "Power instability",
+  "机能衰退": "Declining function",
+  "局部擦伤": "Abrasions",
+  "外部光照刺激": "Light sensitivity",
+  "魔力积热": "Magical heat buildup",
+  "我能更好地控制好自己石化的能力了，而且眼睛也在好转，但……有些地方还没恢复……": "I'm getting better at controlling my petrification, and my eyesight's improving. But… some things still aren't right…",
+  "公司的报告说我越来越符合标准了，可是我的眼睛和小蛇们都没恢复到原来的样子。": "My company says I'm getting closer to the standard, but my eyes and my snakes still aren't back to normal.",
+  "灯光还是会刺激眼睛，最近蛇发根部发烫，而且感觉皮肤特别脆弱，带个护目镜都会磨破皮肤。视力也有点模糊。": "Light hurts my eyes. The roots of my snakes feel hot and my skin's so delicate that even my goggles rub it raw. My vision's a little blurry, too.",
+  "我会继续帮助你控制石化，也会处理眼睛、擦伤和积热的情况。": "We'll keep working on control. I'll treat your eyes, scrapes and heat buildup, too.",
+  "那太好了！我确实想要自己能够控制它。": "That's great! I really do want to control it myself.",
+  "这次使用的是医疗管理部门强烈推荐的调适方案。它能彻底消除你的石化能力，但这个过程可能无法逆转。": "Medical Administration strongly recommends this treatment. It can eliminate your petrification completely, but it may be irreversible.",
+  "彻底消除？那就是说……我以后再也不会把别人变成石头了？": "Completely? So… I'll never turn anyone to stone again?",
+  "是的，但你也可能永远失去这项能力。": "Yes. You may lose that power forever.",
+  "……至少公司以后不用再担心我了。": "…At least my company won't have to worry about me anymore.",
+  "身体机能衰弱": "Physical weakness",
+  "外部环境振动": "External vibrations",
+  "最近我已经能自主决定什么时候穿墙了。": "Lately I've been able to decide when I go through walls.",
+  "医生！我越来越难穿过墙壁了。有时身体明明很轻，却什么都做不了。": "Doctor! It's getting harder to go through walls. Sometimes I feel light as air, but nothing happens.",
+  "机器振动还是会让我不舒服，最近工作一久身体就发烫、很累。休息后身体边缘也会变得虚弱，偶尔还是失控。": "The vibrations still bother me. I get hot and tired after working a while. Even after a rest, my outline fades and I sometimes lose control.",
+  "这次的药会继续帮助你稳定身体，减少外界振动对你的影响，也能缓解疲劳和魔力积热。": "This will help stabilize you, reduce the effects of vibration and ease fatigue and magical heat buildup.",
+  "那我以后还是可以自己穿墙，对吧？": "So I'll still be able to go through walls if I want to, right?",
+  "我们会尽量保留你的能力，帮助你重新控制它，而不是把它消除。": "We'll do our best to preserve your power and help you regain control of it.",
+  "那就好！我还想继续做一个能穿墙的幽灵呢。": "Good! I still want to be a ghost who can walk through walls.",
+  "这次使用的是医疗管理部门强烈推荐的永久调适方案。它能彻底消除你的穿墙能力，但这个过程可能无法逆转。": "Medical Administration strongly recommends Permanent Adjustment. It can eliminate your phasing completely, but it may be irreversible.",
+  "彻底消除？那就是说……我以后再也不能穿墙了？": "Completely? So… I'll never go through walls again?",
+  "是的，不过这样也不会再发生意外穿墙的情况。": "That's right. You won't slip through by accident anymore, either.",
+  "好吧……": "Okay…",
+  "这次的治疗会继续抑制能力，减弱石化反应。": "We'll continue suppression to reduce your petrification response.",
+  "行。": "All right.",
+  "这次的治疗会降低你穿墙能力的强度，同时处理身体疲劳和魔力积热的问题。": "This will weaken your phasing and help with fatigue and excess magical heat.",
+  "所以不是永久消除，对吧？": "So I won't lose it forever, right?",
+  "不是永久调适方案，但你的穿墙能力还是会进一步减弱。": "This isn't Permanent Adjustment, but your phasing will get weaker.",
+  "好吧……希望这次之后，我至少不用再担心突然掉进地板里了。": "Okay… I hope at least I can stop worrying about falling through the floor.",
+  "当然。": "Of course.",
+  "哎呀！不要乱动！": "Hey! Hold still!",
+  "你们的眼镜很贵的！": "Your goggles cost a fortune!",
+  "虽然还是挺麻烦的，不过……": "It's still a bit of a hassle, but…",
+  "这样才像我嘛。": "I feel like myself again.",
+  "谢谢您，药剂师。": "Thank you, pharmacist.",
+  "哇！": "Wow!",
+  "诶？还在地板上！": "Huh? I'm still on the floor!",
+  "医生，您看！": "Doctor, look!",
+  "哈哈！这次是我自己决定的！": "Ha! That time I chose to do it!",
+  "对了，您之前被我发现的那个旧房间，现在应该已经打扫干净了吧？": "By the way, did you finally clean that old room I found?",
+  "……嗯。已经整理过了。": "…Yes. It's all tidied up.",
+  "那就好！谢谢您！": "Good! Thank you!",
+  "下次再见啦！": "See you next time!",
+  "您看！她们最近又开始动了。": "Look! They've started moving again.",
+  "虽然有几条还是没有以前那么活泼，我也还不能完全控制石化，但是已经可以继续参加公司的项目了。": "A few still aren't as lively as before. I can't fully control my petrification yet, but I'm back on projects at work.",
+  "公司让我先从一些风险比较小的工作开始做。我觉得这样挺好的。": "They're starting me on lower-risk work. I'm happy with that.",
+  "上周我又参加了一次产品展示会！": "I gave another product demo last week!",
+  "这次投影灯打开的时候，我的眼睛也没有以前那么难受了。": "When the projector came on, it barely hurt my eyes this time.",
+  "最重要的是，我已经可以在紧张的时候主动控制石化了！": "Best of all, I can control my petrification even when I'm nervous!",
+  "我永久通过了公司的安全评估。": "I've got permanent safety clearance at work.",
+  "这次他们没有要求我额外提交什么证明。": "They didn't ask for any extra paperwork this time.",
+  "我终于可以正常工作了！": "I can finally work normally!",
+  "不过，她们最近很少醒过来。": "But lately, they hardly ever wake up.",
+  "偶尔还会动一下，可是比以前安静了好多。": "They still move now and then, but they're so quiet.",
+  "医生，如果我不再继续使用抑制能力的药，她们还会恢复吗？": "Doctor, if I stop taking the suppressant, will they get better?",
+  "我不能保证，但我们还可以观察和尝试其他治疗方法。": "I can't promise that. We can keep monitoring them and try other treatments.",
+  "好……那下次再来找您吧。": "Okay… I'll come back, then.",
+  "医生，您不用避开我的眼睛了。": "Doctor, you can look me in the eye now.",
+  "我已经不会石化任何人了。": "I can't turn anyone to stone anymore.",
+  "公司说，我现在是整个部门最安全的员工。": "My company says I'm the safest employee in the whole department.",
+  "我本来还打算月底发工资之后，给她们换几副新的。": "I was going to buy them new goggles when I got paid this month.",
+  "现在看来好像不用了。": "I guess there's no need now.",
+  "我最近还是会在早上起来的时候，下意识地帮她们找眼镜。": "I still catch myself looking for their goggles in the morning.",
+  "医生，我真的不能再让她们醒过来了吗？": "Doctor, is there really no way to wake them up again?",
+  "没关系。": "It's okay.",
+  "至少我明天可以正常上班了。": "At least I can go to work as usual tomorrow.",
+  "虽然现在有时候还是穿不过去，但是我已经能感觉到自己的身体什么时候会发生变化了。": "Sometimes I still can't get through, but now I can feel when my body's about to change.",
+  "至少不用每次都毫无准备地撞进墙里。": "At least I don't keep running headfirst into walls without warning.",
+  "最近办公室的机器再怎么响，我都不会突然穿到隔壁去了！": "No matter how loud the machines get, I don't slip into the next office anymore!",
+  "昨天我还特意站在墙边练习了好久。": "Yesterday I spent ages practicing by the wall.",
+  "我最近总是忘记带钥匙。": "I keep forgetting my keys.",
+  "以前回家的时候，只要直接穿过去就可以了。": "I used to just walk through the wall when I got home.",
+  "现在必须要走正门了。": "Now I have to use the front door.",
+  "昨天我又试了一次，还是穿不过去。": "I tried again yesterday. Still couldn't get through.",
+  "之后还有可能通过调整治疗方案改善，但目前不能确定恢复程度。": "We might be able to adjust your treatment, but I can't say how much you'll recover.",
+  "那我还会来复诊的。": "Then I'll come back for another checkup.",
+  "在那之前，看来只能先养成带钥匙的习惯了。": "Until then, I'd better get used to carrying my keys.",
+  "请进。": "Come in.",
+  "医生，我昨天回家之后，又试了一次穿墙。": "Doctor, I tried walking through a wall again when I got home yesterday.",
+  "我还是没有穿过去。": "I still couldn't do it.",
+  "一开始我还以为是药效还没过。": "At first I thought the potion hadn't worn off.",
+  "但现在看好像不是这样。": "Now I don't think that's it.",
+  "我小时候第一次学会穿墙的时候，妈妈可高兴了，给我买了爱吃的乐之郎果冻！": "When I first learned to phase, Mom was so happy she bought me my favorite JellyJoy cups!",
+  "她还说，每只幽灵都应该学会怎么在墙里面找到方向。": "She said every ghost should learn to find their way inside a wall.",
+  "我以前一直觉得，这种事情和漂浮一样简单。": "It always felt as easy as floating.",
+  "医生，我以后算是一只幽灵吗？": "Doctor, do I still count as a ghost?",
+  "没关系啦。": "It's fine, really.",
+  "我现在也不会突然掉进地板了。": "I don't fall through the floor anymore either.",
+  "啊，忘记了。": "Oh. I forgot.",
+  "Nox 背对着你穿过窗户，向楼下飘去": "Nox turns away, slips through the window and floats downstairs.",
+  "全员复工": "Back to Work",
+  "最安全的员工": "The Safest Employee",
+  "自由穿行": "Free Passage",
+  "请走正门": "Use the Front Door",
+  "新的开始": "A New Beginning",
+  "零号的继承者": "Zero's Successor",
+  "特殊结局": "Special Ending",
+  "试营业": "Soft Opening",
+  "医者自医": "Heal Thyself",
+  "没能治好患者，但成功改变了自己的命运。": "You couldn't cure your patients, but you changed your own fate.",
+  "使用 239": "Used 239",
+  "旧版回访": "Earlier follow-up",
+  "一位患者好转": "One patient improved",
+  "两位患者好转": "Both patients improved",
+  "两次稳定治疗": "Two stabilizing treatments",
+  "三至四次稳定治疗": "Three or four stabilizing treatments",
+  "长期普通抑制": "Long-term suppression",
+  "239 永久调适": "239 Permanent Adjustment",
+  "成就记录无效。": "Invalid achievement.",
+  "未知的结局记录。": "Unknown ending.",
+  "结局记录无效。": "Invalid ending.",
+  "结局与治疗记录不一致。": "Ending and treatment history do not match.",
+  "结局暂未写入本机，请保留当前页面。": "Ending not saved. Keep this page open.",
+  "未解锁": "Locked",
+  "结局预览": "Preview",
+  "结局回顾": "Endings",
+  "使用永久调适": "Permanent Adjustment used",
+  "隐藏成就": "Secret achievement",
+  "正在验证工作人员身份......": "Verifying staff identity…",
+  "检测到重复身份记录。": "Duplicate identity detected.",
+  "正在比对封存档案......": "Checking sealed records…",
+  "两周后": "Two weeks later",
+  "治疗病历": "Treatment records",
+  "封存线索": "Sealed evidence",
+  "复诊来信": "Follow-up letters",
+  "实验报告": "Lab report",
+  "零号信息采集表": "Patient Zero intake form",
+  "方案回忆": "Treatment memory",
+  "工作人员管理系统": "Staff Management System",
+  "第四章": "Chapter 4",
+  "地下病历": "Basement records",
+  "零号病历": "Zero's medical file",
+  "早期病历": "Early record",
+  "后续病历": "Later record",
+  "桌上的留样": "Sample on desk",
+  "封存实验报告": "Sealed lab report",
+  "复诊预约": "Follow-up appointment",
+  "历史留样": "Archived samples",
+  "双仪器检测": "Dual analysis",
+  "旧仪器报告": "Old analyzer report",
+  "新仪器报告": "New analyzer report",
+  "历史方案": "Past treatment",
+  "身份转换记录": "Identity Change Record",
+  "核对工作证": "Check ID card",
+  "撞到主机": "Bumped the computer",
+  "身份终端": "ID terminal",
+  "模拟身份验证": "Identity check",
+  "正在识别": "Scanning",
+  "欢迎回家": "Welcome home",
+  "零号档案": "File Zero",
+  "身份档案": "Identity file",
+  "封存记忆": "Sealed memories",
+  "零号的身份": "Zero's identity",
+  "第二天": "The Next Day",
+  "Nox 复诊预约": "Nox’s Follow-up",
+  "美杜莎回访": "Vitra’s Follow-up",
+  "美杜莎结局": "Vitra’s Ending",
+  "幽灵回访": "Nox’s Follow-up",
+  "幽灵结局": "Nox’s Ending",
+  "最终工作评估": "Final Performance Review",
+  "工作评估邮件": "Performance Review Email",
+  "辞职申请": "Resignation",
+  "新的诊所": "A New Clinic",
+  "几周后": "A Few Weeks Later",
+  "调查通知": "Notice of Investigation",
+  "执业资格": "Pharmacist’s License",
+  "旅程终点": "Journey’s End",
+  "（这怎么跟我的工作编号一样？！）": "(How can that be my employee ID?!)",
+  "核心成分": "Active Ingredients",
+  "编号：000　｜　儿童　｜　种族：吸血鬼": "ID 000  ·  Child  ·  Vampire",
+  "治疗目标": "Treatment Goal",
+  "改善身体状况、适应外部环境，保留原有能力。": "Improve general health and tolerance to environmental conditions while preserving innate powers.",
+  "治疗记录": "Treatment Record",
+  "早期：多次稳定治疗。": "Early treatment: repeated doses of Stabilizer.",
+  "后期：多次抑制治疗。": "Later treatment: repeated doses of Suppressant.",
+  "最终治疗：": "Final treatment:",
+  "最终记录": "Final Report",
+  "原能力反应未检出。零号随后接受额外实验，原有记忆被消除并完成身份重建。": "No trace of the original power detected. Subject Zero underwent further experiments to erase memories and establish a new identity.",
+  "消除特殊能力后，另行开展记忆清除与外貌改变实验。": "After eliminating the subject’s powers, conduct separate experiments to erase memories and alter physical appearance.",
+  "治疗目标变更": "Revised Treatment Goal",
+  "帮助患者控制能力，改善身体状况。": "Help the patient control their powers and improve their health.",
+  "降低能力反应，继而永久消除怪物能力。": "Reduce activity, then permanently eliminate monster powers.",
+  "后续实验": "Further Experiments",
+  "：抑制怪物能力 → 消除怪物能力。原能力反应未检出。": ": Suppress monster powers → Eliminate monster powers. No trace of the original power detected.",
+  "额外外貌转换治疗。": "Additional procedure to alter physical appearance.",
+  "额外记忆消除治疗。": "Additional procedure to erase memories.",
+  "最新记录：000 号经后续额外治疗，最终以人类身份重新登记。": "Latest entry: Following further treatment, Patient 000 was registered as human.",
+  "Project Zero · 实验报告": "Project Zero · Experimental Report",
+  "零号实验完成后，治疗程序暂封存。": "The treatment protocol was sealed away after the experiment on Subject Zero.",
+  "研究目标": "Research Goal",
+  "帮助怪物安全控制自身能力。": "Help monsters safely control their powers.",
+  "永久消除怪物能力，实施后续人类化改造。": "Permanently eliminate monster powers, then proceed with human conversion.",
+  "实验结论": "Findings",
+  "该核心方案可令原能力反应消失。身体疼痛及机能变化仍需跟踪。外貌转换与原始记忆清除须另行实施。": "The core formula can eliminate all signs of the original power. Pain and changes in bodily functions require monitoring. Altering appearance and erasing memories require separate procedures.",
+  "病人": "Patient",
+  "评估结果": "Assessment",
+  "已符合现行人类社会适应标准。": "Meets current standards for integration into human society.",
+  "原能力反应未检出。": "No trace of the original power detected.",
+  "实验记录": "Procedure",
+  "接受最终治疗后，": "After the final treatment,",
+  "另行完成记忆消除及身份转换实验。": "separate procedures were performed to erase memories and change identity.",
+  "处理结果": "Outcome",
+  "原有记忆已消除。": "Original memories erased.",
+  "原身份封存，重新建立工作人员个人档案。": "Former identity sealed. A new staff record has been created.",
+  "工作人员编号": "Employee ID",
+  "身体反应": "Physical Response",
+  "身体疼痛、特殊能力大幅减弱。未见自主控制改善。": "Pain and a marked loss of power. No improvement in voluntary control.",
+  "新药剂分析仪": "New Analyzer",
+  "评价": "Assessment",
+  "特殊能力反应已达到现行调适标准。": "Power activity now meets current adjustment standards.",
+  "工作人员档案": "Staff Record",
+  "工作人员编号：STIN20213303": "Employee ID: STIN20213303",
+  "原身份：Patient #000": "Former identity: Patient #000",
+  "原种族：吸血鬼": "Original species: Vampire",
+  "身份重建：已完成": "New identity: Complete",
+  "记忆处理：已完成": "Memory erasure: Complete",
+  "零号历史留样，直立的琥珀色玻璃瓶，瓶口塞着软木塞，瓶身横贴着微微落灰的旧纸签": "Subject Zero’s archived sample. An upright amber vial with a cork and a dusty old label.",
+  "正在读取中": "Reading…",
+  "检测报告": "Analysis Report",
+  "Patient #000 病例": "Patient #000 · Medical Record",
+  "身份验证": "Verify Identity",
+  "同意": "Allow",
+  "欢迎": "Welcome",
+  "回家": "Home",
+  "我曾经也住在歪歪镇。那时候，我每天和街上的怪物朋友们一起玩。": "I used to live in Crooktown, too. Every day I’d go out into the street and play with my monster friends.",
+  "那天的阳光太强了。我抬手去挡，但是手和脸都已经被烧伤了，只能去诊所求助。": "The sun was so bright that day. I tried to shield my face, but my hands and face were already burned. I had to go to the clinic.",
+  "医生一次又一次递给我药剂。可每次照镜子，脸上的烧伤都还在。": "The doctors gave me potion after potion. But every time I looked in the mirror, the burns were still there.",
+  "医生又检查了一遍。他们发现我的能力消失了。几天后，他们收起我的病历，拿出了另一份计划。": "They ran another test. My powers were gone. A few days later, they put my chart away and brought out a different plan.",
+  "他们把我带进地下实验室，反复检查我的能力有没有恢复。后来我在镜子里，已经看不到原来那对尖牙了。": "They took me to a basement lab and kept checking to see if my powers had come back. Then one day, I looked in the mirror and my fangs were gone.",
+  "能力永久抑制成功。人类化改造完成。开始清除原始记忆。": "Permanent suppression successful. Human conversion complete. Begin erasure of original memories.",
+  "关于": "Regarding",
+  "永久调适治疗结果的调查": "Investigation into Permanent Adjustment Outcomes",
+  "本次诊疗周期的工作评估": "Performance Review for This Treatment Cycle",
+  "（桌上好像有什么东西，点开看看吧……）": "(There’s something on the desk. I should take a look…)",
+  "翻开 000 号病历本中的实验报告": "Open the experimental report in Patient 000’s chart",
+  "查看 000 号早期病历": "Read Patient 000’s early records",
+  "点击桌上标注“000”的旧病历。": "Select the old chart marked “000” on the desk.",
+  "下一页": "Next page",
+  "上一页": "Previous page",
+  "（这些符号……看上去很眼熟。）": "(These symbols… I’ve seen them before.)",
+  "（这还有一支药剂，是不是就是他最后用的？我去检测一下。不过新的药剂分析仪和旧的药剂分析仪好像不一样，我得都检测一下。）": "(There’s a vial here, too. Could it be the last potion they gave him? I should test it. The new analyzer looks different from the old one. I’d better try both.)",
+  "查看桌上的历史留样": "Inspect the archived sample",
+  "查看病历旁横放的旧药瓶。": "Look at the old vial lying next to the chart.",
+  "收起": "Close",
+  "· 已检测": "· Analyzed",
+  "对照两份报告": "Compare Reports",
+  "（和刚刚收到的方案完全一样……）": "(It’s exactly the same as the formula they just sent me…)",
+  "（原来所谓的新治疗，就是这里过去做过的实验。）": "(So this “new treatment” is an experiment they ran here years ago.)",
+  "（原来所谓的和谐指数百分百，就是把怪物的所有原始能力都消灭掉！！）": "(So that’s what a 100% Harmony Index means. Wiping out every power a monster was born with!)",
+  "（他们现在让我使用特别有效的新方案，原来就是为了把这种方法用在更多怪物身上，消除他们的能力。）": "(That’s why they keep pushing this “highly effective” treatment. They want me to use it on more monsters and take away their powers.)",
+  "（这里好像还有一些资料……）": "(Looks like there’s more here…)",
+  "下一页：零号信息采集表": "Next: Subject Zero’s Intake Form",
+  "000 号信息采集表": "Patient 000 · Intake Form",
+  "编号": "ID",
+  "身份转换记录、封存照片": "Identity Change Record and Sealed Photo",
+  "查看身份转换记录": "View Identity Change Record",
+  "这里还有一份身份转换资料，也许可以解释 000 号的去向。": "This record might explain what happened to Patient 000.",
+  "（这不是我们诊所的工作人员编号吗？）": "(Isn’t that one of our clinic’s employee IDs?)",
+  "持续识别到人员，请进行人脸识别。": "Person detected. Please verify your identity with a face scan.",
+  "请靠近一点。": "Please move a little closer.",
+  "见怪不怪正在访问你的摄像头": "Oddly Normal is requesting access to your camera",
+  "拒绝": "Deny",
+  "000 档案": "File 000",
+  "· 童年": "· Childhood",
+  "· 当前身份": "· Current Identity",
+  "（怎么可能……这个人是我……吗？？）": "(How is that possible…? Is that… me?)",
+  "（我的头好疼！）": "(My head hurts!)",
+  "最终治疗": "Final Treatment",
+  "零号童年档案照": "Subject Zero’s childhood photo",
+  "变成人类": "Made Human",
+  "当前工作人员照片": "Current staff photo",
+  "电脑记录": "Computer Log",
+  "回忆": "Memories",
+  "（我原来是只怪物。他们把我的能力和记忆消除了，把我登记成新的身份……然后让我用同样的方法治疗其他怪物。）": "(I used to be a monster. They took my powers, erased my memories, gave me a new identity… and had me do the same thing to other monsters.)",
+  "（他们重开这家诊所，是想让同样的事情发生在更多怪物身上。）": "(They reopened this clinic so they could do it to even more monsters.)",
+  "（我该怎么办？）": "(What do I do now?)",
+  "（有人来复诊了……我先去工作吧……）": "(Someone’s here for a follow-up… I should get back to work.)",
+  "尚有诊疗记录未完成，请返回存档继续接诊。": "Some records are incomplete. Load a save to finish seeing your patients.",
+  "本次诊疗周期已结束。": "This treatment cycle is complete.",
+  "经审核，你未采用医疗管理部门推荐的永久调适方案。": "Our review indicates that you did not follow the Medical Administration’s recommendation to use Permanent Adjustment.",
+  "现要求你继续执行现行诊疗标准，并在下一诊疗周期重新评估患者的能力调适情况。": "You are required to continue following current treatment standards and reassess your patients’ powers in the next treatment cycle.",
+  "又是一样的要求……他们还是不满意。": "The same demands again… They’re still not satisfied.",
+  "明明是想帮助他们，最后却让他们失去了那么多……我真的做对了吗？": "All I wanted was to help them. They lost so much because of me… Did I really do the right thing?",
+  "如果当时能作出不同的选择，结果应该会更圆满吧？": "If I’d made different choices, could things have turned out better?",
+  "可是，他们明明已经比以前好多了。": "But they’re doing so much better than before.",
+  "以前他们决定了我的一切，一直在操控我……": "They used to decide everything for me. They were pulling the strings all along…",
+  "但现在，我可以自己决定要不要继续留在这里。": "Now I can decide for myself whether to stay.",
+  "能力调适诊所　／　人事管理": "Ability Adjustment Clinic  /  Personnel",
+  "离职申请": "Resignation",
+  "辞职申请书": "Letter of Resignation",
+  "申请人": "Applicant",
+  "现任岗位": "Current Position",
+  "医疗管理部门：": "To the Medical Administration,",
+  "经慎重考虑，我决定辞去能力调适诊所药剂师一职。今后，我希望由自己决定如何行医，也希望患者能自己选择接受怎样的治疗。": "After careful consideration, I resign from my post as pharmacist at the Ability Adjustment Clinic. I want to decide how I practice, and I want my patients to choose their own treatment.",
+  "离岗前，我会逐一核对在诊患者的病历、处方和复诊安排，清点药剂与留样，按规定办理工作交接。恳请批准。": "Before I leave, I will review every active chart, prescription and follow-up appointment, take inventory of all potions and samples, and complete the required handover. Please accept my resignation.",
+  "提交辞职申请": "Submit Resignation",
+  "半年后": "Six Months Later",
+  "好好诊所": "All Well Clinic",
+  "帮助每一位患者了解并控制自己的能力": "Helping patients understand and control their powers",
+  "请问，这里可以看诊吗？": "Excuse me, are you seeing patients?",
+  "当然，请进。": "Of course. Come in.",
+  "您之前有治疗怪物的经验吗？": "Have you treated monsters before?",
+  "……有一点。": "…A little.",
+  "关于永久调适治疗结果的调查通知": "Notice of Investigation into Permanent Adjustment Outcomes",
+  "近期复查发现，你负责的下列永久调适治疗记录出现不可逆的能力损伤及持续性身体异常。": "A recent review of the following Permanent Adjustment cases found irreversible damage to patients’ powers and persistent physical symptoms.",
+  "就诊日期": "Visit Date",
+  "经调查，相关药剂由你负责配制并确认给药。": "Our investigation confirmed that you prepared these potions and authorized their administration.",
+  "按照诊疗管理规定，药剂师应对最终给药决定及患者后续治疗结果承担相应责任。": "Under clinic regulations, the pharmacist bears responsibility for the final decision to administer each potion and for the subsequent outcomes.",
+  "现决定撤销你的药剂师执业资格，并终止你在本诊所的工作。": "Your pharmacist’s license is hereby revoked and your employment at this clinic is terminated.",
+  "等等……": "Wait…",
+  "这不是他们批准的方案吗？": "Wasn’t this the treatment they approved?",
+  "原身份": "Former Identity",
+  "原种族": "Original Species",
+  "吸血鬼": "Vampire",
+  "身份重建": "Identity Change",
+  "已完成": "Complete",
+  "记忆处理": "Memory Erasure",
+  "工作状态": "Employment Status",
+  "执业资格已撤销": "License revoked",
+  "结局": "Ending",
+  "隐藏成就已解锁": "Hidden achievement unlocked",
+  "持续识别": "Monitoring",
+  "结局转场": "Ending transition",
+  "旧分析仪扩展报告": "Old Analyzer · Extended Report",
+  "嘶嘶": "Hiss…",
+  "既往诊疗记录": "Previous Visits",
+  "· 和谐指数": "· Harmony Index",
+  "能力波动预计改善。": "Power fluctuations should ease.",
+  "能力强度预计进一步降低。": "Power is expected to weaken further.",
+  "药剂检测报告": "Potion Analysis",
+  "旧分析仪 ·": "Old Analyzer ·",
+  "能力控制改善，未见新增机能损伤风险。": "Improved control. No additional risk of impaired bodily function detected.",
+  "能力减弱，但自主控制未改善；存在进一步视力衰退风险。": "Power has weakened without improving voluntary control. Risk of further vision loss.",
+  "配方成分": "Ingredients",
+  "♡ 治愈": "♡ Heal",
+  "❄ 冷却": "❄ Cool",
+  "四原料制药": "Four-Ingredient Potions",
+  "融合 → 过滤 → 加热 → 装瓶 → 封装": "Mix → Filter → Heat → Bottle → Seal",
+  "四种及以上原料，融合后须经过滤网，再进行加热、装瓶和封装。": "For four or more ingredients, filter the mixture before heating, bottling and sealing.",
+  "减少特殊能力对社会环境的影响": "Reduce the impact of special powers on society",
+  "帮助患者安全控制能力，改善身体状况": "Help patients control their powers safely and improve their health",
+  "，减少能力失控。": ", reducing loss of control.",
+  "配制方法　加热 → 装瓶 → 封装": "Method: Heat → Bottle → Seal",
+  "主面板": "Main panel",
+  "读取药剂成分与身体机能反应": "Analyze potion ingredients and physical responses",
+  "配方资料": "Formulas",
+  "辅助原料与制药工艺": "Additives and brewing methods",
+  "核对治疗指南后开放": "Compare both treatment guides to unlock",
+  "历史研究档案": "Research Archive",
+  "研究记录与封存资料": "Study logs and sealed files",
+  "尚无调阅任务": "No pending requests",
+  "旧分析仪扩展报告已放入背包": "Extended report added to bag",
+  "第三章": "Chapter 3",
+  "查看 Nox 的伤口": "Examine Nox’s wound",
+  "点击 Nox 身体右下方的伤口，放大查看。": "Select the wound on Nox’s lower right side to take a closer look.",
+  "根据病症和药剂手册，在配药柜中完成配药。": "Use the symptoms and potion manual to prepare the prescription at the cabinet.",
+  "这次能缓解不适，但先前衰退的能力还没有恢复。": "This should ease the discomfort, but the powers you lost haven’t returned.",
+  "身体稳定了一些，但之前衰退的能力还需要继续观察。": "Your condition is a little more stable. We still need to monitor the loss of power.",
+  "对于上次你提出的问题，我现在暂时没法给你一个确切的回复，我还需要一些时间去研究……": "I still can’t give you a definite answer to your question from last time. I need a little longer to look into it…",
+  "好的……": "Okay…",
+  "对了，药剂师，我一直想问……这个和谐指数到底是根据什么计算出来的？它真的能说明我的身体有好转吗？": "By the way, I’ve been meaning to ask… How do they work out the Harmony Index? Does it actually tell me if I’m getting better?",
+  "检测需要一些时间，下次复诊时如果出了结果我会告诉你。": "The tests will take some time. If the results are ready by your next visit, I’ll let you know.",
+  "初诊开的抑制剂让她通过了公司的评估，可小蛇的精神和她的视力反而变差了。分数高也未必等于身体好转……": "The Suppressant I gave her the first time got her through the company assessment. But her snakes have less energy and her eyesight is worse. A high score doesn’t mean she’s healthier…",
+  "初诊开的稳定剂让她能控制一些石化反应，却没能通过公司的评估。身体的变化，似乎没有完整地反映在这个分数里。": "The Stabilizer I gave her the first time helped her control the petrification, but she failed the company assessment. That score doesn’t tell the whole story.",
+  "先打开电脑，把她初诊和这次复诊的病历放在一起核对：药底、官方和谐指数，以及她自己说的身体变化。": "I should compare her records on the computer. What base did I use, what was her official Harmony Index, and how did she say she felt?",
+  "查看 Vitra 完整病历": "Read Vitra’s full record",
+  "打开电脑中的病历，查看 Vitra 在 10 月 14 日的治疗记录。": "Open Records on the computer and check Vitra’s October 14 entry.",
+  "初诊病历给抑制剂的评价很高，但她这次说身体不舒服。报告只写了能力强度降低，没有说明视力和身体机能的代价。": "The first report rated the Suppressant highly, but now she feels unwell. It mentions weaker powers, yet says nothing about the cost to her eyesight or health.",
+  "初诊病历里稳定剂的分数不高，可她已经能控制一部分能力。报告为什么只评价能力变化，却不记录身体有没有好转？": "The Stabilizer scored poorly on her first visit, yet she’s gained some control. Why does the report only track changes in power and say nothing about her health?",
+  "现行的和谐指数，会不会更看重能力对外界的影响，而不是患者本人的健康？只看分数，恐怕还不能决定下一次该怎么用药。": "Does the Harmony Index give more weight to how powers affect others than to the patient’s health? I can’t choose the next prescription on scores alone.",
+  "旧研究记录提过身体机能检测。我把这次复诊的同一份留样交给旧分析仪，然后再对比看看两边的报告。": "The old research logs mentioned testing bodily functions. I’ll run the same sample through the old analyzer and compare the two reports.",
+  "点击左上角地图，前往隐藏研究室检测同一份样本。": "Use the map at the top left to visit the secret lab and test the same sample.",
+  "检测": "Analyze",
+  "点击旧分析仪，检测「": "Select the old analyzer and test “",
+  "配方成分已载入": "Ingredients loaded",
+  "Vitra留样": "Vitra’s Sample",
+  "开始检测": "Start Analysis",
+  "样本检测中": "Testing sample",
+  "正在分析身体机能反应……": "Analyzing physical responses…",
+  "正在检测留样": "Testing retained sample",
+  "保存检测报告": "Save Report",
+  "两台设备对药剂的评价正好相反……这个的评判标准到底是什么……": "The two machines gave this potion opposite ratings… What are they actually measuring?",
+  "打开左下角背包中的两份调适指南，核对其治疗目标。": "Open both adjustment guides in your bag at the bottom left and compare their treatment goals.",
+  "两份指南的治疗目标不同：现行标准强调减少能力对外界的影响，旧标准还关注患者自己的控制和身体状况。难怪同一份留样会得到相反的评价……": "The current guide focuses on how powers affect others. The old one also considers control and health. No wonder the same sample got opposite ratings…",
+  "旧分析仪的主面板里还有“配方资料”。回去看看，或许有改善这些身体症状的办法。": "I saw a Formulas section on the old analyzer. Maybe there’s something there that could help with these symptoms.",
+  "将治愈、冷却配方收录至药方。": "Add Heal and Cool to Recipes.",
+  "治愈与冷却已收录至药方。收到一封新邮件。": "Heal and Cool added to Recipes. New mail received.",
+  "几天后": "A Few Days Later",
+  "打开电脑查看新邮件": "Check the new email on the computer",
+  "重新启用？也就是说，这种治疗方法以前就已经使用过了？": "Bringing it back? Does that mean they’ve used this treatment before?",
+  "之前发现的零号计划，研究目标也是消除怪物能力……这两件事会不会有什么联系？": "Project Zero was meant to eliminate monster powers, too… Could there be a connection?",
+  "打开电脑查看邮件": "Check email on the computer",
+  "点击左上角地图，前往隐藏研究室查阅历史实验记录。": "Use the map at the top left to go to the secret lab and read the old experiment logs.",
+  "查看旧分析仪历史记录": "Check the old analyzer’s history",
+  "01　能力控制治疗": "01  Power Control Therapy",
+  "02　抑制药剂反应记录": "02  Suppressant Response Log",
+  "04　治疗对象病历": "04  Subject Records",
+  "原始档案已转移": "Original files transferred",
+  "已归档": "Archived",
+  "设备维护与档案转移记录": "Maintenance and File Transfers",
+  "原始档案已转移至封存区，本设备无法读取。": "Original files moved to sealed storage. They can no longer be read on this device.",
+  "为什么这两份档案被转移了？怎么还有封存区？": "Why did they move these two files? And what’s this about sealed storage?",
+  "既然档案被转移过，应该会留下相关记录吧。": "If they moved the files, there must be a record of it somewhere.",
+  "研究项目终止后，Project Zero的原始数据及病历已停止电子调阅，相关纸质档案仍保存在本研究室的地下诊疗室。": "When Project Zero ended, digital access to its raw data and medical records was suspended. The paper files remain in the basement clinic below this lab.",
+  "如需查阅原始资料，请在本设备中申请调阅。": "To view the original documents, submit a request on this device.",
+  "申请调阅": "Request Access",
+  "这里居然还有一个地下空间……那些被封存的实验记录肯定就在那里了。": "There’s a basement here… That’s where those sealed experiment logs must be.",
+  "调阅申请已确认": "Request Approved",
+  "地下通道正在开启……": "Opening basement passage…",
+  "地下通道已开启，通行权限正常。": "Basement passage open. Access granted.",
+  "什么声音？": "What was that?",
+  "点击右上角「关闭设备」，查看声音传来的地方。": "Select “Power off” at the top right and look for the source of the sound.",
+  "通道状态": "Passage Status",
+  "返回研究室": "Back to Lab",
+  "入口已经打开了，通行权限也没有问题……": "The entrance is open, and I have clearance…",
+  "关于重新启用永久调适方案的通知": "Notice of Reinstatement of Permanent Adjustment",
+  "关于重新启用永久调适方案": "Reinstating Permanent Adjustment",
+  "经医疗管理部门审核，诊所将于下一阶段重新启用永久调适方案。该方案已通过早期临床实验验证，是一种": "Following review by the Medical Administration, the clinic will resume Permanent Adjustment in the next phase. Early clinical trials showed that this is a",
+  "非常有效且通用的调适配方": "highly effective, broadly applicable formula",
+  "本次正式下发核心配方：": "The core formula is as follows:",
+  "另配两种针对患者症状的辅助原料。使用五种原料，经管道融合、过滤、加热、装瓶及封装后制成。": "Add two ingredients for the patient’s symptoms. Mix all five in the pipes, then filter, heat, bottle and seal.",
+  "（好像有东西挡住了……）": "(Something seems to be in the way…)",
+  "通往地下诊疗室的入口": "Entrance to the basement clinic",
+  "移开": "Move aside",
+  "确认地下通道状态": "Check basement passage",
+  "2026年10月14日 09:20": "Oct 14, 2026 09:20",
+  "2026年10月15日 14:15": "Oct 15, 2026 14:15",
+  "2026年10月18日 11:10": "Oct 18, 2026 11:10",
+  "2026年10月19日 15:40": "Oct 19, 2026 15:40",
+  "2026年10月23日 09:35": "Oct 23, 2026 09:35",
+  "2026年10月24日 13:50": "Oct 24, 2026 13:50",
+  "2026年10月29日 10:25": "Oct 29, 2026 10:25",
+  "2026年10月29日 16:05": "Oct 29, 2026 16:05",
+  "病历 ·": "Record ·",
+  "日期不详": "Date unknown",
+  "能力强度预计降低。": "Power is expected to weaken.",
+  "按患者及日期查阅病历": "Browse by patient and date",
+  "其他病历": "Other records",
+  "返回当前病历": "Current record",
+  "收到一封新邮件，点击查看": "New mail. Click to read.",
+  "收到一封新邮件": "New mail received",
+  "暂时没有新邮件。": "No new mail.",
+  "· 复诊预约": "· Follow-up",
+  "药剂师，您好！": "Dear Pharmacist,",
+  "您有一位患者预约了复诊，请提前做好接诊准备。": "A patient has scheduled a follow-up. Please prepare for the appointment.",
+  "预约时间": "Appointment",
+  "准备接诊": "See Patient",
+  "但我还没有": "But I haven’t",
+  "但感觉": "But it feels",
+  "不过工作": "But work",
+  "但有时候": "But sometimes",
+  "但还没有": "But not yet",
+  "可我的蛇": "But my snakes",
+  "但是工作": "But work",
+  "可是我": "But I",
+  "但……": "But…",
+  "可是我的": "But my",
+  "太好了，这样": "That’s great",
+  "题外话": "Aside",
+  "放大查看 Nox 的伤口": "Examine Nox’s wound",
+  "返回试玩菜单": "Back to Demo Menu",
+  "返回完整游戏": "Back to Full Game",
+  "暂无存档": "No save data",
+  "第二章 试玩": "Chapter 2 Demo",
+  "继续 第二章 试玩": "Continue Demo",
+  "开始 第二章 试玩": "Start Demo",
+  "读取存档": "Load Game",
+  "查看诊所历史记录": "View Clinic History",
+  "重新试玩 第二章": "Replay Chapter 2",
+  "重新开始试玩？": "Restart the demo?",
+  "重新开始": "Restart",
+  "药剂 · 诊疗 · 小镇旧事": "Potions · Patients · Small-Town Secrets",
+  "开始游戏": "New Game",
+  "开启新的故事": "Start a new story",
+  "开启新的旅程？": "Start a new game?",
+  "上次旅程将结束；手动存档仍会保留。": "This will end your current run. Your manual saves will be kept.",
+  "接续上次的旅程": "Resume your previous game",
+  "声音与画面": "Sound and Display",
+  "诊所历史载入中…": "Loading clinic history…",
+  "进入 第二章": "Enter Chapter 2",
+  "返回诊疗室。": "Return to the clinic.",
+  "药剂师报到": "Pharmacist Check-in",
+  "诊所邮件": "Clinic Mail",
+  "调适指南": "Adjustment Guide",
+  "配药准备": "Preparing to Brew",
+  "患者来访": "A Patient Arrives",
+  "Vitra 问诊": "Vitra’s Consultation",
+  "配制药剂": "Brewing",
+  "治疗反馈": "Treatment Feedback",
+  "治疗报告": "Treatment Report",
+  "收取病历": "Collect Record",
+  "病历归档": "File Record",
+  "章节交接": "Between Chapters",
+  "章节开场": "Chapter Opening",
+  "Nox 来访": "Nox Arrives",
+  "观察 Nox": "Examine Nox",
+  "Nox 病历": "Nox’s Record",
+  "诊所里的异动": "A Noise in the Clinic",
+  "前往隔壁": "Go Next Door",
+  "旧储藏室": "Old Storeroom",
+  "整理画作": "Arrange Paintings",
+  "隐藏通道": "Secret Passage",
+  "研究室": "Research Lab",
+  "隐藏字迹": "Hidden Writing",
+  "拼合记录": "Reconstruct the Record",
+  "旧配方": "Old Formula",
+  "收录配方": "Save Formula",
+  "复诊预约邮件": "Follow-up Email",
+  "本章结束": "End of Chapter",
+  "存档目录暂时无法读取，请保留此浏览器的数据。": "Cannot read the save directory. Please keep your browser data.",
+  "存档未能写入，请保持此页面打开。": "Could not write save data. Please keep this page open.",
+  "复诊问询": "Follow-up Consultation",
+  "观察病症": "Check Symptoms",
+  "复诊病历": "Follow-up Record",
+  "复诊结束": "End of Follow-up",
+  "查阅新报告": "Read New Report",
+  "检测疑问": "Questions About the Test",
+  "前往研究室": "Go to the Lab",
+  "旧分析仪": "Old Analyzer",
+  "旧分析仪主面板": "Old Analyzer Menu",
+  "Vitra 复诊预约": "Vitra’s Follow-up",
+  "选择留样": "Select Sample",
+  "检测留样": "Test Sample",
+  "扩展报告": "Extended Report",
+  "对照检测结果": "Compare Results",
+  "核对指南": "Compare Guides",
+  "配方档案": "Formula Archive",
+  "阅读配方": "Read Formula",
+  "新配方": "New Formula",
+  "医疗管理部门邮件": "Medical Administration Email",
+  "封存档案": "Sealed Files",
+  "档案转移记录": "File Transfer Log",
+  "调阅申请": "Access Request",
+  "地下入口": "Basement Entrance",
+  "地下诊疗室已开放": "Basement Clinic Open",
+  "轮 ·": "Round ·",
+  "诊所": "Clinic",
+  "开头": "Start",
+  "开头重新开始？手动存档会保留。": "from the beginning? Manual saves will be kept.",
+  "确认": "Confirm",
+  "取消": "Cancel",
+  "请回到游戏，待当前场景显示完成后再存档。": "Return to the game and let the scene finish loading before saving.",
+  "已保存至手动存档": "Saved to slot",
+  "保存失败，原有存档未被覆盖。请保持此页面打开。": "Save failed. Your old save is intact. Please keep this page open.",
+  "这个存档无法读取，请选择其他存档。": "This save can’t be read. Please choose another.",
+  "暂时无法读取存档，请保持此页面打开。": "Cannot read save data. Please keep this page open.",
+  "暂时无法读取存档。": "Cannot read save data right now.",
+  "存档目录暂时无法读取。请保留当前浏览器的数据。": "Cannot read the save directory. Please keep your browser data.",
+  "存档无法读取": "Unreadable save",
+  "尚未存档": "Empty slot",
+  "保存": "Save",
+  "覆盖手动存档": "Overwrite slot",
+  "读取": "Load",
+  "读取此存档并离开当前场景？": "Load this save and leave the current scene?",
+  "手动存档": "Manual Save",
+  "最近自动存档": "Last Autosave",
+  "章节自动存档": "Chapter Autosaves",
+  "进入新章节时，会在这里自动保存。": "An autosave will appear here when you enter a new chapter.",
+  "章": "Chapter",
+  "· 章节开头": "· Chapter Start",
+  "oddlynormal·见怪不怪_存档_": "OddlyNormal_Save_",
+  "存档已导出。请将这个 JSON 文件一起复制到另一台电脑。": "Save exported. Copy the JSON file to your other computer.",
+  "导出失败，请保留当前浏览器数据。": "Export failed. Please keep your browser data.",
+  "存档文件过大。": "Save file too large.",
+  "文件不是有效的游戏存档。": "This isn’t a valid game save.",
+  "导入后将替换本浏览器的手动存档和当前进度，已解锁结局会合并。建议先导出原存档。": "Importing will replace manual saves and current progress in this browser. Unlocked endings will be merged. Export your saves first if you want a backup.",
+  "导入成功。可以读取手动存档或继续导入的进度。": "Import complete. Load a manual save or continue the imported game.",
+  "导入未完成，已保留原存档。": "Import canceled. Your saves are intact.",
+  "无法读取这个文件，原存档未改变。": "Could not read the file. Your saves are intact.",
+  "分场试玩不存档。可从试玩入口进入完整游戏。": "Scene previews do not save progress. Open the full game from the demo menu.",
+  "存档与读取": "Save & Load",
+  "从章节开头开始": "Start a Chapter",
+  "直接检查各章内容，自动备齐前章所需资料；手动存档保留。": "Start with everything needed from earlier chapters. Your manual saves will be kept.",
+  "手动存档随时保留；新章节自动保存至独立档案。": "Manual saves are kept. Each chapter has its own autosave.",
+  "· 从开头开始": "· Start",
+  "选择导入的游戏存档": "Choose a save file",
+  "导出存档": "Export Saves",
+  "导入存档": "Import Saves",
+  "进度会自动保存。三个手动存档可分别保留想回来的位置。": "Progress saves automatically. Use the three manual slots to keep places you’d like to revisit.",
+  "选择一个手动存档，保存当前位置。": "Choose a slot to save your current position.",
+  "可将最近的自动进度保存到手动存档。": "You can copy the latest autosave to a manual slot.",
+  "开始游戏后，这里即可保存和读取进度。": "Start a game to save or load progress here.",
+  "这个场景未能载入，可返回主菜单选择其他存档。": "This scene could not load. Return to the main menu and choose another save.",
+  "查看通关攻略": "Show Walkthrough",
+  "返回解谜": "Back to Puzzle",
+  "下一页 · 查看答案": "Next · Solution",
+  "档案柜密码": "Cabinet Code",
+  "锁上的图案和《药剂登记表》里的符号相同。从左到右依次是": "The symbols match the Ingredient Register. From left to right they are",
+  "号）": ")",
+  "。取每种原料的编号，就是密码。": ". Use the ingredient numbers as the code.",
+  "把中间一排调到": "Set the middle row to",
+  "，再点「开锁」。": ", then select “Unlock”.",
+  "画框的顺序": "Painting Order",
+  "回想开场的历史。人类和怪物原本分居两界，后来人类为夺取资源发动战争。双方签订《共存协定》后，怪物进入人类城市，诊所才开业，帮助他们适应新生活。": "Remember the opening story. Humans and monsters lived apart until humans went to war over resources. After the Coexistence Accord, monsters moved into human cities. The clinic opened to help them adjust.",
+  "按上图从左到右排好。拖动画框交换位置，或点开一幅画，选「移动这幅画」，再点另一幅。": "Arrange the paintings as shown, from left to right. Drag to swap, or open one, choose “Move Painting” and select another.",
+  "拼出实验记录": "Reconstruct the Experiment Log",
+  "开灯": "Light on",
+  "关灯": "Light off",
+  "合起来": "Combined",
+  "开灯时，纸上的字只写了一半。关灯后，发光的笔画正好补上同一个字缺失的部分。上图以第一个字为例。": "With the light on, only part of each letter is visible. In the dark, glowing strokes fill in the gaps. The first letter is shown above.",
+  "点亮台灯，查看桌上的纸。再点台灯切换明暗，把同一位置的笔画叠起来。两种光线都看过后，点「整理记录」。": "Turn on the lamp and inspect the paper. Toggle the light to match the strokes in each position. Once you’ve seen both views, select “Reconstruct”.",
+  "完整记录": "Full Record",
+  "项目名称写在纸张上方。「能力控制」是原来的目标，变更说明写明研究方向已经调整。把两种光线下的笔画合起来，才能读出新的目标。": "The project name is at the top. Power control was the original goal. The amendment says the goal has changed. Combine the strokes from both views to read the new goal.",
+  "回到「整理记录」，亲手填入上面两行内容，再点「整理记录」提交。": "Return to “Reconstruct”, enter the two lines above, then select “Reconstruct” to submit.",
+  "找出地下室入口": "Find the Basement",
+  "移开杂物": "Clear the Clutter",
+  "露出入口": "Reveal Entrance",
+  "系统已经确认地下通道开启、通行权限正常。清走杂物后，右下角的地板还被药剂师的对话框挡着。": "The system confirmed the passage is open and you have access. After the clutter is gone, the dialogue box still covers the floor at the bottom right.",
+  "把右侧六件杂物逐件拖到画面边缘松手。按住下方的对话框向上拖，再点露出的地板入口。": "Drag each of the six items on the right to the edge and release. Drag the dialogue box up, then select the exposed hatch.",
+  "核对工作人员编号": "Check Your Employee ID",
+  "《身份转换记录》写着，病人 000 的原身份已封存，诊所为其建立了工作人员档案。记录末尾的编号和你工作证上的编号完全相同。": "The Identity Change Record says Patient 000’s former identity was sealed and a staff record was created. The number at the bottom matches your employee ID exactly.",
+  "点左下角的背包，打开「工作证」，对照上图核对编号。": "Open your bag at the bottom left, select “Staff ID” and compare the number with the one above.",
+  "点问号，查看当前谜题的通关攻略。": "Select the question mark for a walkthrough of this puzzle.",
+  "美杜莎初诊 · 敲门": "Vitra’s First Visit · A Knock",
+  "点击桌上的纸张，看看上面写了什么。": "Select the paper on the desk to read it.",
+  "纸张": "Paper",
+  "查看药剂登记表": "Open Ingredient Register",
+  "查阅配药柜": "Open Potion Cabinet",
+  "查阅电脑": "Use Computer",
+  "查看打印的病历": "Read Printed Record",
+  "查看旧药剂分析仪": "Inspect Old Analyzer",
+  "查阅 000 号病历本": "Read Patient 000’s Chart",
+  "000 号病历本": "Patient 000’s Chart",
+  "查看历史留样": "Examine Archived Sample",
+  "进入地下室": "Enter Basement",
+  "前往已探索的房间": "Visit a room you’ve explored",
+  "重看对白和剧情": "Review dialogue and scenes",
+  "菜单": "Menu",
+  "存档、声音和设置": "Saves, sound and settings",
+  "查看通知和预约": "View mail and appointments",
+  "背包": "Bag",
+  "查阅物品和资料": "View items and documents",
+  "工作证已放入背包": "Staff ID added to bag",
+  "诊所操作说明": "Clinic Controls",
+  "点「？」查看配方答案和操作教程。": "Select “?” for recipes and instructions.",
+  "部分小游戏还可在这里选择「跳过小游戏」。": "Some activities also let you select “Skip Minigame” here.",
+  "点问号，查看操作说明或通关攻略。": "Select the question mark for instructions or a walkthrough.",
+  "点击继续 ▸": "Click to continue ▸",
+  "门诊场景": "Clinic",
+  "门诊全景": "Clinic overview",
+  "可互动物品": "Interactive objects",
+  "打开帆布包 · 随身物品": "Open bag · Items",
+  "帆布包": "Bag",
+  "关闭弹窗": "Close dialog",
+  "交互区域校准": "Calibrate hotspots",
+  "拖动范围移动；拖动右下角方块缩放。数值使用原图像素。": "Drag a region to move it. Drag its lower right corner to resize in source pixels.",
+  "保存配置": "Save layout",
+  "导出 JSON": "Export JSON",
+  "复制 JSON": "Copy JSON",
+  "导入 JSON": "Import JSON",
+  "恢复默认": "Reset defaults",
+  "切换剧情门控测试": "Toggle story gates",
+  "药剂师姓名": "Pharmacist name",
+  "输入你的名字": "Enter your name",
+  "主菜单": "Main menu",
+  "章节": "Chapter",
+  "oddlynormal·见怪不怪": "Oddly Normal",
+  "她的石化能力还不稳定，而且这次事故让她很紧张。": "Her petrification is unstable, and the accident has left her anxious.",
+  "我得把两个问题都考虑进去。": "I have to consider both.",
+  "原来柜里那瓶适应原料要用 2 mL。": "So I need 2 mL of Adapt.",
+  "登记表早就写了它的作用，却一直没有给我配制方法。": "The register listed its effect all along, but never told me how to use it.",
+  "我一听到机器运作的声音，就会莫名其妙地穿到隔壁的办公室或者穿过桌子。": "Whenever I hear machines running, I slip into the next office or right through my desk.",
+  "但我其实并不害怕这种声音。": "But the sound doesn’t actually scare me.",
+  "机器在运转时身体就会不稳定，可 Nox 并不害怕。": "Machines make Nox unstable, but there’s no fear.",
+  "这和 Vitra 的情况不太一样。": "That’s different from Vitra.",
+  "消除怪物能力？": "Eliminate monster powers?",
+  "可是旧版指南里明明说，诊所的目的是帮助怪物控制自己的能力……": "But the old guide said the clinic helped monsters control their powers…",
+  "这里到底发生过什么？": "What happened here?",
+  "第2章": "Chapter 2",
+  "第3章": "Chapter 3",
+  "第4章": "Chapter 4",
+  "Nox 身体右侧的伤口": "Wound on Nox’s right side",
+  "工作人员证件照": "Staff ID photo",
+  "感官增强药瓶": "Perception vial",
+  "桌上的原式黄铜夹板与药剂登记表": "Brass clipboard and Ingredient Register on the desk",
+  "活力药瓶": "Vitality vial",
+  "玻璃药瓶与黄铜酒精灯": "Glass flask and brass spirit lamp",
+  "诊所电脑邮件界面": "Clinic inbox",
+  "适应药剂图标": "Adapt icon",
+  "九种药剂的序号、符号、类型与功能": "Numbers, symbols, types and effects of the nine ingredients",
+  "从左到右：月牙、圆圈、雪花": "Left to right: crescent, circle, snowflake",
+  "从杯嘴沿玻璃棒跟随绿色圆圈至漏斗内": "Follow the green circle along the rod from the spout into the funnel",
+  "关闭历史回顾": "Close history",
+  "关闭地图": "Close map",
+  "关闭登记表，返回门诊": "Close register and return to the clinic",
+  "关闭设置": "Close settings",
+  "关闭资料，返回原场景": "Close document and go back",
+  "关闭邮件，返回电脑主页": "Close mail and return to the desktop",
+  "关闭配药柜": "Close dispensary",
+  "加热进度": "Heating progress",
+  "工作说明，可上下滚动阅读": "Staff instructions. Scroll to read.",
+  "已发现的入口": "Discovered entrances",
+  "已涂黑": "Redacted",
+  "按住空格或温度计升温，松开回落": "Hold Space or the thermometer to heat. Release to cool.",
+  "查看不同配方": "Compare recipes",
+  "查看破损护目镜，点击继续": "Inspect the broken goggles. Click to continue.",
+  "治疗指南第一页": "Treatment guide, page one",
+  "治疗指南第二页：适应配方": "Treatment guide, page two: Adapt recipe",
+  "翻到第二页，查看配方": "Go to page two to see the recipe",
+  "翻回第一页，查看治疗目的": "Go to page one to read the treatment goal",
+  "药剂登记表，完整一页": "Full Ingredient Register",
+  "选择章节开头": "Choose a chapter",
+  "阅读附件：工作说明": "Open attachment: Staff Instructions",
+  "药瓶": "vial",
+  "下方出口": "bottom outlet",
+  "上方出口": "top outlet",
+  "右方出口": "right outlet",
+  "左方出口": "left outlet",
+  "稳定药剂": "Stabilizing potion",
+  "抑制药剂": "Suppressant potion",
+  "药剂": "potion",
+  "回到桌上": "Back to Desk",
+  "已收录": "Added",
+  "全部": "All",
+  "编号：": "ID:",
+  "日期不详 · 000号留样": "Sample 000 · Date unknown",
+  "000号留样": "Sample 000",
+  "关闭": "Close",
+  "药剂师登记表": "Staff Registration",
+  "药剂师编号": "Staff ID",
+  "新药剂分析仪 ·": "New Analyzer ·",
+  "反馈": "Feedback"
+};
+;
+/* locale.js */
+// Localize at the presentation boundary. The story, journal, puzzle IDs and
+// saves keep their original values, even when restoring across languages.
+window.ClinicText=(()=>{
+ if(!ClinicLanguage.en)return text=>text;
+ const catalog=EnglishText,han=/\p{Script=Han}/u;
+ const canonical=s=>s.replace(/(?:\.{3,}|…+)/g,'…').replace(/＋/g,'+').replace(/\s+/g,' ').trim();
+ const lookup=new Map(),prefixes=new Map();
+ for(const [key,value] of Object.entries(catalog)){
+  const source=canonical(key);
+  lookup.set(source,value);
+  const first=source[0];
+  if(!prefixes.has(first))prefixes.set(first,[]);
+  prefixes.get(first).push(source);
+ }
+ for(const list of prefixes.values())list.sort((a,b)=>b.length-a.length);
+ const months='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+ const missing=new Set();
+ const marks=new Map(Object.entries({'、':', ','。':'.','（':'(', '）':')','：':': ','，':', ','！':'!','？':'?','（！！！）':'(!!!)','？？？':'???'}));
+ function translate(text){
+  if(typeof text!=='string')return text;
+  if(!han.test(text))return marks.get(text)||text;
+  if(text.includes('\n'))return text.split('\n').map(translate).join('\n');
+  const key=canonical(text);
+  const name=window.GameState?.pharmacistName;
+  if(name&&key===name&&name!=='药剂师')return text;
+  let en=lookup.get(key);
+  if(!en){
+   if(key.startsWith('（')&&key.endsWith('）'))en='('+translate(key.slice(1,-1))+')';
+   else en=compound(key);
+  }
+  en=en.replace(/\b1 additives\b/g,'1 additive').replace(/(Section \d+) section/g,'$1').replace(/(\d) %/g,'$1%');
+  if(han.test(en))missing.add(key);
+  return text.slice(0,text.length-text.trimStart().length)+en+text.slice(text.trimEnd().length);
+ }
+ // Some strings combine a patient's name, dose, chapter or date at runtime.
+ // Match complete phrases before fragments, never substituting inside English.
+ function compound(key){
+  const mailCount=key.match(/^共\s*(\d+)\s*封$/);
+  if(mailCount)return mailCount[1]+(mailCount[1]==='1'?' message':' messages');
+  const file=key.match(/^(Vitra|Nox)\s*病历\s*·\s*(\d+)月(\d+)日$/);
+  if(file)return file[1]+' · '+months[file[2]-1]+' '+Number(file[3]);
+  const restart=key.match(/^从第([一二三四])章开头重新开始？手动存档会保留。$/);
+  if(restart)return 'Restart Chapter '+('一二三四'.indexOf(restart[1])+1)+'? Your manual saves will be kept.';
+  const s=key.replace(/(?:(\d{4})年)?(\d{1,2})月(\d{1,2})日/g,(_,y,m,d)=>' '+months[m-1]+' '+Number(d)+(y?', '+y:'')+' ')
+   .replace(/第\s*(\d+)\s*轮/g,'Round $1').replace(/第\s*(\d+)\s*章/g,'Chapter $1')
+   .replace(/第\s*(\d+)\s*次/g,'#$1').replace(/第\s*(\d+)\s*页/g,'Page $1');
+  if(lookup.has(s))return lookup.get(s);
+  let out='';
+  for(let i=0;i<s.length;){
+   const match=prefixes.get(s[i])?.find(k=>s.startsWith(k,i));
+   if(!match){out+=s[i++];continue}
+   out+=' '+lookup.get(match)+' ';i+=match.length;
+  }
+  const punctuation={'（':'(','）':')','，':', ','、':', ','：':': ','！':'! ','？':'? ','。':'. ','；':'. ','「':'“','」':'”','《':'“','》':'”','　':' '};
+  return out.replace(/[（），、：！？。；「」《》　]/g,c=>punctuation[c])
+   .replace(/\s+/g,' ').replace(/\s+([.,!?:)”])/g,'$1').replace(/([“(])\s+/g,'$1').trim();
+ }
+ translate.missing=missing;
+ const attributes=['title','aria-label','aria-description','aria-valuetext','alt','placeholder'];
+ const ignore='script,style,textarea,[translate="no"]';
+ function localize(node){
+  if(node.nodeType===Node.TEXT_NODE){
+   if(node.parentElement?.closest(ignore))return;
+   const value=node.data;
+   if(!/[\p{Script=Han}、。（）：，！？]/u.test(value))return;
+   let result=translate(value);
+   // Inline emphasis is adjacent to Chinese text without word spaces.
+   if(node.parentElement?.matches('p,li,.mail-meta div,#attachment-hint,.guide-copy label,figcaption')){
+    if(node.previousSibling&&/^[a-zA-Z0-9“]/.test(result))result=' '+result;
+    if(node.nextSibling&&/[a-zA-Z0-9,.:)!”]$/.test(result))result+=' ';
+   }
+   if(result!==node.data)node.data=result;
+  }else if(node.nodeType===Node.ELEMENT_NODE){
+   for(const key of attributes){
+    const value=node.getAttribute(key);
+    if(value&&han.test(value)&&!node.closest(ignore)){
+     const result=translate(value);
+     if(result!==value)node.setAttribute(key,result);
+    }
+   }
+  }
+ }
+ function scan(node){
+  localize(node);
+  if(node.nodeType!==Node.ELEMENT_NODE||node.matches(ignore))return;
+  const walker=document.createTreeWalker(node,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);
+  while(walker.nextNode())localize(walker.currentNode);
+ }
+ // One observer covers dialog portals, SVG labels, history and late scene
+ // changes without replacing live controls, handlers or player input.
+ const observer=new MutationObserver(records=>{
+  const added=new Set();
+  for(const record of records){
+   if(record.type==='childList'){for(const child of record.addedNodes)if(child.isConnected)added.add(child)}
+   else if(record.target.isConnected)localize(record.target);
+  }
+  for(const node of added)if(!added.has(node.parentNode))scan(node);
+ });
+ scan(document.body);
+ observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:attributes});
+ return translate;
+})();
+;
 /* scene-colour.js */
 document.documentElement.dataset.art='gouache';
 ;
@@ -24,8 +1783,8 @@ window.SceneTrace=(()=>{
    'M242 565 Q242 548 259 548 H545 Q563 548 563 566 V765 Q563 781 547 781 H462 V795 Q488 794 490 814 L534 814 Q542 814 544 823 L552 887 Q552 901 544 902 L229 901 Q218 900 223 882 L250 820 Q252 814 265 814 L318 814 Q318 795 345 795 V781 H258 Q242 781 242 765 Z '+
    'M516 781 C527 818 576 787 594 831 L600 830 C581 785 533 810 522 781 Z '+
    'M575 842 C575 831 602 827 618 828 Q629 829 635 845 Q648 865 644 877 Q638 890 605 886 C588 885 569 857 575 842 Z'),
-  printer:region([1108,657,305,215],
-   'M1110 726 Q1110 703 1119 702 L1166 701 Q1168 658 1180 658 L1310 657 Q1327 658 1329 701 L1362 701 Q1367 701 1371 707 L1410 751 Q1413 755 1413 761 L1413 850 Q1412 858 1404 858 L1398 858 L1398 868 Q1397 872 1392 872 L1373 872 Q1368 872 1368 858 L1169 858 L1169 867 Q1169 872 1165 872 L1142 872 Q1137 872 1137 858 L1133 856 L1110 823 Q1108 820 1108 812 Z'),
+  printer:region([1106,692,304,181],
+   'M1106 716 Q1106 711 1114 699 Q1117 692 1128 692 L1350 692 Q1362 692 1368 699 L1406 748 Q1410 752 1410 760 L1409 848 Q1409 860 1400 860 L1400 868 Q1400 873 1396 873 L1374 873 Q1370 873 1370 868 L1370 861 L1170 861 L1170 869 Q1170 873 1165 873 L1144 873 Q1139 873 1139 868 L1139 858 Q1136 857 1133 852 L1109 820 Q1106 816 1106 809 Z'),
   medicine_analyzer:region([324,266,224,165],
    'M325 422 L325 331 C325 290 353 266 396 266 C427 266 447 281 456 300 C466 278 529 273 542 307 Q544 313 538 315 L538 403 L542 405 L542 414 L548 416 L548 427 Q511 435 456 428 Q451 431 421 430 L349 430 Q325 430 325 422 Z'),
   medicine_register:region([719,727,293,185],
@@ -401,7 +2160,7 @@ window.PatientReport=(()=>{
  const id='vitra_report';
  // 两名患者的症状录入共用同一段键击节奏。
  function typeSymptoms(line){
-  const text=line.textContent;
+  const text=ClinicText(line.textContent);
   const duration=18*62; // Nox 的 19 次键击，首末键之间的时长。
   const strokes=Array.from(text);
   const interval=duration/Math.max(1,strokes.length-1);
@@ -562,14 +2321,16 @@ window.ChapterAudio=(()=>{
 window.HintText = (() => {
  const actions=['药剂分析仪','直接点击药剂','电脑','配药柜','打印机','档案柜','台灯','查看邮件','新邮件','现行调适指南','药剂登记表','药方','物品栏','接诊病人','阅读附件','点击附件','空白处','返回门诊'];
  function render(element,text,terms=actions){
-  const words=[...new Set(terms)].filter(Boolean).sort((a,b)=>b.length-a.length);
+  text=ClinicText(text);
+  const words=[...new Set(Array.from(terms,ClinicText))].filter(Boolean).sort((a,b)=>b.length-a.length);
+  const search=ClinicLanguage.en?text.toLowerCase():text;
   const fragment=document.createDocumentFragment();let cursor=0;
   while(cursor<text.length){
    let start=text.length,word='';
-   for(const term of words){const found=text.indexOf(term,cursor);if(found>=0&&found<start){start=found;word=term}}
+   for(const term of words){const found=search.indexOf(ClinicLanguage.en?term.toLowerCase():term,cursor);if(found>=0&&found<start){start=found;word=term}}
    fragment.append(document.createTextNode(text.slice(cursor,start)));
    if(!word)break;
-   const mark=document.createElement('strong');mark.className='hint-emphasis';mark.textContent=word;fragment.append(mark);cursor=start+word.length;
+   const mark=document.createElement('strong');mark.className='hint-emphasis';mark.textContent=text.slice(start,start+word.length);fragment.append(mark);cursor=start+word.length;
   }
   element.replaceChildren(fragment);
  }
@@ -1473,7 +3234,8 @@ window.CraftTutorial = (() => {
   finish(false);
  }
  function show(key,{automatic=false,round=1,targets,onSkip,pipe}={}){
-  if(key==='stock'||key==='measure'||key==='pipe')onSkip=null;
+  // Only the player's explicit help request may expose the skip control.
+  if(automatic||key==='stock'||key==='measure'||key==='pipe')onSkip=null;
   const lesson=pipe?pipeLesson(pipe,round):lessons[key];if(!lesson||active||GameClock.paused)return false;
   const seen=GameState.flags.craftTutorialSeen||{};
   if(automatic&&(inHistoryReplay||seen[key]||round!==(lesson.round||1)))return false;
@@ -1563,7 +3325,7 @@ window.CraftTutorial = (() => {
  },true);
  window.addEventListener('keyup',e=>{if(active){e.preventDefault();e.stopImmediatePropagation()}},true);
  dialog.addEventListener('cancel',e=>e.preventDefault());window.addEventListener('resize',()=>{if(active)outline()});
- return {show,showPuzzle,confirmSkip,get active(){return !!active},get lesson(){return active?.key||null},get keepMusic(){return !!active?.keepMusic}};
+ return {show,showPuzzle,get active(){return !!active},get lesson(){return active?.key||null},get keepMusic(){return !!active?.keepMusic}};
 })();
 ;
 /* game-menu.js */
@@ -1779,7 +3541,7 @@ window.ComputerScene=(()=>{
  const layer=document.createElement('section');layer.id='computer-scene';layer.hidden=true;layer.setAttribute('aria-label','诊所电脑');
  layer.innerHTML=`<div class="computer-frame"><img loading="lazy" class="computer-base" src="seaside/monitor.png" alt="诊所电脑邮件界面" draggable="false">
  <div id="computer-mail-text">
- <div class="mail-copy"><header class="mail-heading"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M2 2h28v20H2zM2 3l14 11L30 3M2 22l9-9m19 9-9-9"/></svg><h2>工作流程与现行调适标准的通知</h2></header><div class="mail-meta"><div><span>发件人：</span>医疗管理部门</div><div><span>主题：</span>关于工作流程与现行调适标准</div></div><div class="mail-letter"><p>欢迎加入能力调适诊所。</p><p>请在<strong class="hint-emphasis">首次接诊前</strong>阅读随信附上的工作说明。</p><p>每次配药都会<strong>自动留样</strong>，留样储存在<strong>药剂分析仪</strong>中。</p></div><button id="mail-attachment" class="computer-hotspot" aria-label="阅读附件：工作说明" aria-describedby="attachment-hint"><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M4 1h10l6 6v20H4zM14 1v7h6M8 13h8M8 18h8M8 22h5"/></svg><span class="attachment-label">现行调适指南.pdf（3.2 MB）</span><span class="attachment-open" aria-hidden="true">↗</span></button><span id="attachment-hint"><strong class="hint-emphasis">点击附件</strong>，阅读工作说明</span></div>
+ <div class="mail-copy"><header class="mail-heading"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M2 2h28v20H2zM2 3l14 11L30 3M2 22l9-9m19 9-9-9"/></svg><h2>工作流程与现行调适标准的通知</h2></header><div class="mail-meta"><div><span>发件人：</span>医疗管理部门</div><div><span>主题：</span>关于工作流程与现行调适标准</div></div><div class="mail-letter"><p>欢迎加入能力调适诊所。</p><p>${ClinicLanguage.en?'Please read the attached instructions <strong class="hint-emphasis">before your first consultation</strong>.':'请在<strong class="hint-emphasis">首次接诊前</strong>阅读随信附上的工作说明。'}</p><p>${ClinicLanguage.en?'A sample of each potion is <strong>saved automatically</strong> in the <strong>Analyzer</strong>.':'每次配药都会<strong>自动留样</strong>，留样储存在<strong>药剂分析仪</strong>中。'}</p></div><button id="mail-attachment" class="computer-hotspot" aria-label="阅读附件：工作说明" aria-describedby="attachment-hint"><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M4 1h10l6 6v20H4zM14 1v7h6M8 13h8M8 18h8M8 22h5"/></svg><span class="attachment-label">现行调适指南.pdf（3.2 MB）</span><span class="attachment-open" aria-hidden="true">↗</span></button><span id="attachment-hint"><strong class="hint-emphasis">点击附件</strong>，阅读工作说明</span></div>
  <div id="computer-document" hidden><header class="document-bar"><img loading="lazy" src="seaside/guide.png" alt=""><h1>工作说明</h1></header><article class="guide-copy" id="work-guide" tabindex="0" aria-label="工作说明，可上下滚动阅读">
 ${WorkGuide.html}</article></div>
  <button id="mail-close" class="computer-hotspot" aria-label="关闭邮件，返回电脑主页"></button>
@@ -2210,7 +3972,7 @@ window.NameEntry=(()=>{
 window.NarrativeDialogue=(()=>{
  const box=document.querySelector('#dialogue');document.body.append(box);box.innerHTML='<button id="conversation-next" type="button"><span id="conversation-speaker"></span><span class="conversation-text"><span id="conversation-measure" aria-hidden="true"></span><span id="conversation-line" aria-hidden="true"></span></span><small id="conversation-continue">轻点任意处继续 ▸</small></button>';
  const button=box.querySelector('button'),speaker=box.querySelector('#conversation-speaker'),line=box.querySelector('#conversation-line'),more=box.querySelector('small');
- let text='',characters=[],cursor=0,timer=null,resolveLine=null,opening=false,typing=false,visibilityAnimation=null,visibilityVersion=0;
+ let text='',sourceText='',characters=[],cursor=0,timer=null,resolveLine=null,opening=false,typing=false,visibilityAnimation=null,visibilityVersion=0;
  let endOnReveal=false;
  function speakerName(entry,playerName=GameState.pharmacistName){
   if(entry.speaker==='player')return playerName;
@@ -2228,7 +3990,7 @@ window.NarrativeDialogue=(()=>{
   if(endOnReveal){more.hidden=true;finishPage();return}
   more.textContent='轻点任意处继续 ▸';more.hidden=false;
  }
- function tick(){if(cursor>=characters.length){reveal();return}cursor++;paintLine();if(endOnReveal&&cursor===characters.length){reveal();return}timer=GameClock.setTimeout(tick,26)}
+ function tick(){if(cursor>=characters.length){reveal();return}cursor++;paintLine();if(endOnReveal&&cursor===characters.length){reveal();return}timer=GameClock.setTimeout(tick,ClinicLanguage.en?12:26)}
  async function showPage(entry,{host=document.body,advanceOnReveal=false}={}){
   if(!entry?.text?.trim())return;
   if(resolveLine)throw Error('上一句对话尚未完成');
@@ -2240,13 +4002,13 @@ window.NarrativeDialogue=(()=>{
   box.dataset.entry=entry.id||'';
   box.dataset.kind=entry.speaker==='player'&&entry.text.startsWith('（')?'thought':'speech';
   endOnReveal=advanceOnReveal;
-  const wasHidden=box.hidden;opening=wasHidden;button.disabled=false;text=entry.text;characters=Array.from(text);cursor=1;typing=true;paintLine();box.querySelector('#conversation-measure').textContent=text;
+  const wasHidden=box.hidden;opening=wasHidden;button.disabled=false;sourceText=entry.text;text=ClinicText(sourceText);characters=Array.from(text);cursor=1;typing=true;paintLine();box.querySelector('#conversation-measure').textContent=text;
   box.dataset.voice=entry.speaker;speaker.textContent=speakerName(entry);
   speaker.style.fontSize=Array.from(speaker.textContent).length>8?'clamp(17px,1.7vw,23px)':'';
-  button.setAttribute('aria-label',speaker.textContent+'：'+text+(endOnReveal?'':'。点击继续'));more.textContent='';more.hidden=true;
+  button.setAttribute('aria-label',ClinicText(speaker.textContent)+(ClinicLanguage.en?': ':'：')+text+(endOnReveal?'':ClinicLanguage.en?' Click to continue.':'。点击继续'));more.textContent='';more.hidden=true;
   const completed=new Promise(resolve=>resolveLine=resolve);
   // 首个字与框体同时出现，打字与入场并行；连续台词不留下空白帧。
-  box.hidden=false;timer=GameClock.setTimeout(tick,26);
+  box.hidden=false;timer=GameClock.setTimeout(tick,ClinicLanguage.en?12:26);
   window.dispatchEvent(new CustomEvent('narrative:line',{detail:{...entry,role:entry.speaker,speaker:speaker.textContent}}));window.dispatchEvent(new Event('statechange'));
   if(wasHidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches){visibilityAnimation=GameClock.animate(box,[{opacity:0},{opacity:1}],{duration:200,easing:'ease-in-out'});try{await visibilityAnimation.finished}catch{}}
   if(version!==visibilityVersion)return completed;
@@ -2293,15 +4055,15 @@ window.NarrativeDialogue=(()=>{
   if(resolveLine||!entry?.text)return;
   ++visibilityVersion;visibilityAnimation?.cancel();visibilityAnimation=null;
   GameClock.clearTimeout(timer);timer=null;opening=false;typing=false;
-  text=format(entry);characters=Array.from(text);cursor=characters.length;
+  sourceText=format(entry);text=ClinicText(sourceText);characters=Array.from(text);cursor=characters.length;
   box.dataset.entry=entry.id||'';box.dataset.kind='thought';box.dataset.passive='true';
   box.dataset.voice=entry.speaker;speaker.textContent=speakerName(entry);
   paintLine();box.querySelector('#conversation-measure').textContent=text;
-  more.hidden=true;button.disabled=true;button.setAttribute('aria-label',speaker.textContent+'：'+text);
+  more.hidden=true;button.disabled=true;button.setAttribute('aria-label',ClinicText(speaker.textContent)+(ClinicLanguage.en?': ':'：')+text);
   if(box.parentNode!==document.body)document.body.append(box);box.hidden=false;
   if(repeatEvery||typeOnce){
    // Reuse the passive frame so the bag remains operable while the thought repeats.
-   const letterDelay=32;
+   const letterDelay=ClinicLanguage.en?15:32;
    // 从本次首字到下次首字计时，暂停时仍由 GameClock 保留剩余时间。
    const rest=Math.max(letterDelay,repeatEvery-(characters.length-1)*letterDelay);
    function typeThought(){
@@ -2327,7 +4089,7 @@ window.NarrativeDialogue=(()=>{
  }
  button.onclick=next;
  UI.dialogue=async rows=>{for(const row of rows)await say(row);await hide()};UI.next=next;
- return {say,next,hide,hold,format,speakerName,resuming:id=>resumePage?.split('~')[0]===id,resumeAt:id=>{resumePage=id},get active(){return !box.hidden&&!box.dataset.passive},get held(){return !box.hidden&&!!box.dataset.passive},get typing(){return typing},get busy(){return opening},get text(){return text},get speaker(){return speaker.textContent}};
+ return {say,next,hide,hold,format,speakerName,resuming:id=>resumePage?.split('~')[0]===id,resumeAt:id=>{resumePage=id},get active(){return !box.hidden&&!box.dataset.passive},get held(){return !box.hidden&&!!box.dataset.passive},get typing(){return typing},get busy(){return opening},get sourceText(){return sourceText},get text(){return text},get speaker(){return speaker.textContent}};
 })();
 ;
 /* encounter.js */
@@ -3000,6 +4762,8 @@ window.FollowupChapter=(()=>{
  return {start,print,collect,requestPrint,get printing(){return printing}};
 })();
 window.OldGuide={
+ get purpose(){return `<header><span>能力调适诊所</span><span>Ⅰ</span></header><h1>治疗指南</h1><h2>治疗目的</h2><blockquote>帮助患者安全控制能力。</blockquote><p>改善身体状况，减少能力失控。</p>`},
+ get recipe(){return `<header><span>配方附页</span><span>Ⅱ</span></header><h1><img class="folio-reagent" src="seaside/adapt.png" alt="适应药剂图标">适应</h1><dl><div><dt>原料</dt><dd><span class="rx-code">${RegisterScene.symbolMarkup(MedicineRegisterData.rows[7])}8 号</span> · 辅助原料</dd></div><div><dt>规定剂量</dt><dd><strong>2 mL</strong></dd></div><div><dt>配制方法</dt><dd>加热→装瓶→封装</dd></div></dl>`},
  get paperReady(){return PixelArt.prepare('seaside/old-manual.png')},
  async open(collect=true){
   await OldGuide.paperReady;
@@ -3007,10 +4771,10 @@ window.OldGuide={
   book.classList.add('single-sheets');
   book.innerHTML=`<div class="folio-stack">
    <section class="folio-spread" data-spread="0" aria-label="治疗指南第一页">
-    <article class="archive-leaf"><header><span>能力调适诊所</span><span>Ⅰ</span></header><h1>治疗指南</h1><h2>治疗目的</h2><blockquote>帮助患者安全控制能力。</blockquote><p>改善身体状况，减少能力失控。</p><button type="button" class="folio-turn forward" data-turn="1" aria-label="翻到第二页，查看配方">下一页 ▶</button></article>
+    <article class="archive-leaf">${this.purpose}<button type="button" class="folio-turn forward" data-turn="1" aria-label="翻到第二页，查看配方">下一页 ▶</button></article>
    </section>
    <section class="folio-spread" data-spread="1" aria-label="治疗指南第二页：适应配方" hidden>
-    <article class="archive-leaf"><header><span>配方附页</span><span>Ⅱ</span></header><h1><img class="folio-reagent" src="seaside/adapt.png" alt="适应药剂图标">适应</h1><dl><div><dt>原料</dt><dd><span class="rx-code">${RegisterScene.symbolMarkup(MedicineRegisterData.rows[7])}8 号</span> · 辅助原料</dd></div><div><dt>规定剂量</dt><dd><strong>2 mL</strong></dd></div><div><dt>配制方法</dt><dd>加热→装瓶→封装</dd></div></dl><button type="button" class="folio-turn backward" data-turn="0" aria-label="翻回第一页，查看治疗目的">◀ 上一页</button></article>
+    <article class="archive-leaf">${this.recipe}<button type="button" class="folio-turn backward" data-turn="0" aria-label="翻回第一页，查看治疗目的">◀ 上一页</button></article>
    </section>
   </div><div class="folio-action"><button type="button" data-transcribe hidden>收录至药方</button></div>`;
   const spreads=[...book.querySelectorAll('[data-spread]')],turns=[...book.querySelectorAll('[data-turn]')],add=book.querySelector('[data-transcribe]'),stack=book.querySelector('.folio-stack');
@@ -3060,7 +4824,8 @@ window.OldGuide={
 /* cabinet-puzzle.js */
 // 场景8：只校验玩家提交的滚轮值；查资料不会修改数字。
 window.CabinetPuzzle=(()=>{
- const layer=document.querySelector('#cabinet-scene'),plane=layer.querySelector('.cabinet-plane');let busy=false,selected=false,hintPending=false,hintTimer=null;
+ const layer=document.querySelector('#cabinet-scene'),plane=layer.querySelector('.cabinet-plane');let busy=false,selected=false,hintTimer=null;
+ const lockThought={speaker:'player',id:'lock-symbols',text:'（这几个符号……我好像在哪里见过。）'};
  const submit=document.createElement('button');submit.id='cabinet-unlock';submit.textContent='开锁';submit.hidden=true;layer.append(submit);
  const finish=document.createElement('button');finish.id='cabinet-finish-day';finish.textContent='';finish.hidden=true;finish.onclick=()=>CabinetScene.closeDoors();layer.append(finish);
  const folder='<span class="archive-folder-art" aria-hidden="true"></span><span class="archive-folder-label">病历</span>';
@@ -3094,7 +4859,34 @@ window.CabinetPuzzle=(()=>{
  }
  async function discoverGuide(){await NarrativeDialogue.say({id:'old-guide-discovery',speaker:'player',text:'咦？这里还有一本指南？'});await NarrativeDialogue.hide();}
  function archiveHint(){SceneTask.show('将背包中的 Vitra 病历拖入柜内归档。',['归档'],{placement:'top'})}
- function cancelHint(){GameClock.clearTimeout(hintTimer);hintTimer=null;hintPending=false}
+ function dismissReminder(){
+  if(NarrativeDialogue.held&&document.querySelector('#dialogue[data-entry="lock-symbols"]'))NarrativeDialogue.hide();
+ }
+ function cancelHint(){GameClock.clearTimeout(hintTimer);hintTimer=null;dismissReminder()}
+ function atLock(){
+  return CabinetScene.active&&CabinetScene.view==='lock'&&GameState.flags.reportCollected&&!GameState.flags.cabinetUnlocked;
+ }
+ function waitAtLock(){
+  GameClock.clearTimeout(hintTimer);
+  const interval=250,showAfter=8000,visibleFor=3500;
+  let idle=0;
+  const tick=()=>{
+   if(!atLock()){cancelHint();return}
+   if(busy||CabinetScene.spinning||document.hidden||InventoryUI.active||InventoryUI.readerActive||DialogueJournal.active||
+      NarrativeDialogue.active||StoryPrompt.active||document.querySelector('dialog[open],#menu-actions:not([hidden])')){
+    idle=0;dismissReminder();
+   }else{
+    idle+=interval;
+    if(idle===visibleFor)dismissReminder();
+    if(idle>=showAfter){
+     // 复现心声时保留滚轮和背包的输入，也不重复记入历史。
+     NarrativeDialogue.hold(lockThought,{typeOnce:true});idle=0;
+    }
+   }
+   hintTimer=GameClock.setTimeout(tick,interval);
+  };
+  hintTimer=GameClock.setTimeout(tick,interval);
+ }
  async function lockHint(){
   cancelHint();SceneTask.hide();sync();if(!CabinetScene.active||!GameState.flags.reportCollected||GameState.flags.cabinetUnlocked)return;
   if(['front','left','right'].includes(CabinetScene.view)){
@@ -3110,20 +4902,20 @@ window.CabinetPuzzle=(()=>{
   if(CabinetScene.view!=='lock')return;
   if((!GameState.flags.lockThought&&!GameState.restoring||NarrativeDialogue.resuming('lock-symbols'))&&!NarrativeDialogue.active){
    GameState.flags.lockThought=true;
-   await NarrativeDialogue.say({speaker:'player',id:'lock-symbols',text:'（这几个符号……我好像在哪里见过。）'});
+   await NarrativeDialogue.say(lockThought);
    await NarrativeDialogue.hide();
-   if(!CabinetScene.active||CabinetScene.view!=='lock'||GameState.flags.cabinetUnlocked)return;
   }
+  if(atLock())waitAtLock();
  }
  function combination(){
   return ['☾','○','❄'].map(symbol=>MedicineRegisterData.rows.find(row=>row.symbol===symbol).number);
  }
  async function unlock(){
   if(busy||GameClock.paused||StoryPrompt.active||InventoryUI.readerActive||CabinetScene.spinning||CabinetScene.view!=='lock'||!GameState.flags.reportCollected||GameState.flags.cabinetUnlocked)return;
-  busy=true;sync();
+  cancelHint();busy=true;sync();
   const expected=combination();
-  if(CabinetScene.digits.some((digit,i)=>digit!==expected[i])){DialogueJournal.action('尝试以 '+CabinetScene.digits.join('')+' 开锁，密码不符。');await StoryPrompt.show(['密码错误，请重新核对线索'],{above:'#lock-wheels'});busy=false;sync();return}
-  DialogueJournal.action('打开了档案柜的密码锁。','unlocked-cabinet');cancelHint();SceneTask.hide();GameState.flags.cabinetUnlocked=true;Chapter1.save('archive');ClinicAudio.unlock();await StoryPrompt.show(['档案柜已解锁。'],{above:'#lock-wheels'});await CabinetScene.showInterior();await GameClock.wait(SceneMotion.duration);GameState.setStage('archive');await StoryPrompt.show(['将背包中的 Vitra 病历拖入柜内归档。'],{placement:'top'});busy=false;sync();archiveHint();
+  if(CabinetScene.digits.some((digit,i)=>digit!==expected[i])){DialogueJournal.action('尝试以 '+CabinetScene.digits.join('')+' 开锁，密码不符。');await StoryPrompt.show(['密码错误，请重新核对线索'],{above:'#lock-wheels'});busy=false;sync();if(atLock())waitAtLock();return}
+  DialogueJournal.action('打开了档案柜的密码锁。','unlocked-cabinet');SceneTask.hide();GameState.flags.cabinetUnlocked=true;Chapter1.save('archive');ClinicAudio.unlock();await StoryPrompt.show(['档案柜已解锁。'],{above:'#lock-wheels'});await CabinetScene.showInterior();await GameClock.wait(SceneMotion.duration);GameState.setStage('archive');await StoryPrompt.show(['将背包中的 Vitra 病历拖入柜内归档。'],{placement:'top'});busy=false;sync();archiveHint();
  }
  async function archive(id,from){
   if(!from||id!==PatientReport.id||!canFile()||GameClock.paused||StoryPrompt.active||NarrativeDialogue.active)return false;
@@ -3353,8 +5145,8 @@ window.AlchemyArt=(()=>{
     '<path d="M27 2H37V10H27Z" fill="'+fluid+'"/></g></svg>').join('');
   return '<svg class="pipe-art" fill="none" aria-hidden="true" overflow="hidden"><svg viewBox="0 0 64 64">'+glass+'</svg>'+fittings+'</svg>'
  }
- const devices={M:'oat-pipe-mixer.svg',F:'oat-filter.svg',H:'oat-heater.svg',C:'device-cool.png',P:'compound.png'};
- function device(kind){return '<img src="seaside/'+devices[kind]+'" alt="">'}
+ const devices={M:'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22140%22%20height%3D%22156%22%20viewBox%3D%220%200%20140%20156%22%3E%0A%20%3Ctitle%3E%E5%B8%A6%E5%88%BB%E5%BA%A6%E7%9A%84%E7%8E%BB%E7%92%83%E7%83%A7%E6%9D%AF%3C%2Ftitle%3E%0A%20%3Cdefs%3E%0A%20%20%3ClinearGradient%20id%3D%22glass%22%3E%0A%20%20%20%3Cstop%20stop-color%3D%22%23ead0b2%22%20stop-opacity%3D%22.7%22%2F%3E%3Cstop%20offset%3D%22.24%22%20stop-color%3D%22%23ead6bf%22%20stop-opacity%3D%22.47%22%2F%3E%0A%20%20%20%3Cstop%20offset%3D%22.69%22%20stop-color%3D%22%23dbc9b1%22%20stop-opacity%3D%22.35%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e6c5a3%22%20stop-opacity%3D%22.59%22%2F%3E%0A%20%20%3C%2FlinearGradient%3E%0A%20%20%3ClinearGradient%20id%3D%22rim%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%3Cstop%20stop-color%3D%22%23eed5b6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23be9a7c%22%2F%3E%0A%20%20%3C%2FlinearGradient%3E%0A%20%20%3ClinearGradient%20id%3D%22blue%22%20x2%3D%22.23%22%20y2%3D%221%22%3E%0A%20%20%20%3Cstop%20stop-color%3D%22%23759cb1%22%2F%3E%3Cstop%20offset%3D%22.63%22%20stop-color%3D%22%23587e99%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2348667d%22%2F%3E%0A%20%20%3C%2FlinearGradient%3E%0A%20%3C%2Fdefs%3E%0A%20%3Cellipse%20cx%3D%2272%22%20cy%3D%22144%22%20rx%3D%2254%22%20ry%3D%227%22%20fill%3D%22%2345271e%22%20opacity%3D%22.32%22%2F%3E%0A%20%3Cpath%20d%3D%22M9%2023Q16%2010%2073%2010Q119%2010%20128%2021L124%2032V131Q124%20146%2073%20146Q22%20146%2022%20131V42Q22%2031%209%2023Z%22%20fill%3D%22url(%23glass)%22%20stroke%3D%22url(%23rim)%22%20stroke-width%3D%226%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%3Cpath%20d%3D%22M28%2078H118V129Q118%20139%2073%20139Q28%20139%2028%20129Z%22%20fill%3D%22url(%23blue)%22%2F%3E%0A%20%3Cellipse%20cx%3D%2273%22%20cy%3D%2278%22%20rx%3D%2245%22%20ry%3D%227%22%20fill%3D%22%239bc5ce%22%2F%3E%0A%20%3Cpath%20d%3D%22M9%2023Q23%2014%2045%2014Q118%208%20128%2021Q122%2031%2074%2031Q38%2031%2024%2025Z%22%20fill%3D%22%23795740%22%20stroke%3D%22%23f6dfbf%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%3Cpath%20d%3D%22M36%2041V65M36%2083V120%22%20stroke%3D%22%23faead0%22%20opacity%3D%22.75%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%3Cpath%20d%3D%22M82%2046H109M96%2062H109M82%2078H109M96%2094H109M82%20110H109M96%20126H109%22%20fill%3D%22none%22%20stroke%3D%22%23fff1d8%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3C%2Fsvg%3E%0A',F:'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22533%22%20height%3D%22640%22%20viewBox%3D%220%200%20533%20640%22%3E%0A%3Cdefs%3E%0A%3ClinearGradient%20id%3D%22glass%22%3E%0A%20%3Cstop%20stop-color%3D%22%23e6c4ab%22%20stop-opacity%3D%22.66%22%2F%3E%3Cstop%20offset%3D%22.16%22%20stop-color%3D%22%23efd6ba%22%20stop-opacity%3D%22.47%22%2F%3E%0A%20%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%23e3d1b9%22%20stop-opacity%3D%22.31%22%2F%3E%3Cstop%20offset%3D%22.87%22%20stop-color%3D%22%23c6b9aa%22%20stop-opacity%3D%22.37%22%2F%3E%0A%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23dfc7b0%22%20stop-opacity%3D%22.61%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%3ClinearGradient%20id%3D%22rim%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%3Cstop%20stop-color%3D%22%23f3dcbd%22%2F%3E%3Cstop%20offset%3D%22.44%22%20stop-color%3D%22%23dcc1a6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23b9987e%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%3ClinearGradient%20id%3D%22brass%22%3E%0A%20%3Cstop%20stop-color%3D%22%23865738%22%2F%3E%3Cstop%20offset%3D%22.18%22%20stop-color%3D%22%23bf8c56%22%2F%3E%0A%20%3Cstop%20offset%3D%22.45%22%20stop-color%3D%22%23cf9e64%22%2F%3E%3Cstop%20offset%3D%22.85%22%20stop-color%3D%22%23a97247%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23805037%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%3ClinearGradient%20id%3D%22flat%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%3Cstop%20stop-color%3D%22%23cc9d68%22%2F%3E%3Cstop%20offset%3D%22.19%22%20stop-color%3D%22%23c28a56%22%2F%3E%0A%20%3Cstop%20offset%3D%22.88%22%20stop-color%3D%22%23a76d43%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23855238%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%3ClinearGradient%20id%3D%22enamel%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%3Cstop%20stop-color%3D%22%23e6cfae%22%2F%3E%3Cstop%20offset%3D%22.1%22%20stop-color%3D%22%23dcc09f%22%2F%3E%3Cstop%20offset%3D%22.85%22%20stop-color%3D%22%23c8a27c%22%2F%3E%3Cstop%20offset%3D%22.95%22%20stop-color%3D%22%23b38560%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%238d5c43%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%3ClinearGradient%20id%3D%22liquid%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%22.25%22%20y2%3D%221%22%3E%0A%20%3Cstop%20stop-color%3D%22%23e7b273%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23ce8c50%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23b77041%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%3CclipPath%20id%3D%22cup-inside%22%3E%3Cpath%20d%3D%22M5%205H121L106%2017V100Q104%20110%2055%20110Q5%20110%205%2099Z%22%2F%3E%3C%2FclipPath%3E%0A%3C!--%20Grain%20clipped%20to%20the%20artwork%2C%20leaving%20the%20background%20transparent.%20--%3E%0A%3Cfilter%20id%3D%22grain%22%20x%3D%22-3%25%22%20y%3D%22-3%25%22%20width%3D%22106%25%22%20height%3D%22106%25%22%20color-interpolation-filters%3D%22sRGB%22%3E%0A%20%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.31%20.48%22%20numOctaves%3D%223%22%20seed%3D%2213%22%2F%3E%0A%20%3CfeColorMatrix%20values%3D%22.88%20.16%20.08%200%20-.04%20.86%20.15%20.08%200%20-.06%20.83%20.15%20.08%200%20-.08%200%200%200%200%20.115%22%2F%3E%0A%20%3CfeComposite%20in2%3D%22SourceAlpha%22%20operator%3D%22in%22%2F%3E%0A%20%3CfeBlend%20in2%3D%22SourceGraphic%22%20mode%3D%22overlay%22%2F%3E%0A%3C%2Ffilter%3E%0A%0A%3C%2Fdefs%3E%0A%3Cg%20filter%3D%22url(%23grain)%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%0A%3C!--%20Common%20weighted%20base%2C%20two%20posts%20and%20screw%20collars.%20--%3E%0A%3Cellipse%20cx%3D%22261%22%20cy%3D%22601%22%20rx%3D%22245%22%20ry%3D%2220%22%20fill%3D%22%233f251f%22%20opacity%3D%22.29%22%2F%3E%0A%3Cpath%20d%3D%22M43%20555H480Q496%20555%20498%20567L503%20593Q503%20608%20485%20608H36Q17%20608%2018%20595L24%20568Q25%20555%2043%20555%22%20fill%3D%22%2387573d%22%2F%3E%0A%3Cpath%20d%3D%22M42%20555H478Q496%20555%20498%20568L501%20588Q503%20599%20488%20599H33Q18%20599%2021%20588L24%20568Q26%20555%2042%20555%22%20fill%3D%22url(%23enamel)%22%2F%3E%0A%3Cpath%20d%3D%22M46%20556H475Q495%20556%20495%20565L497%20574Q498%20580%20484%20580H35Q22%20580%2026%20573L29%20562Q31%20556%2046%20556%22%20fill%3D%22%23ddbc98%22%2F%3E%0A%3Cpath%20d%3D%22M61%20594H445%22%20stroke%3D%22%23a87554%22%20stroke-width%3D%223%22%20opacity%3D%22.65%22%2F%3E%0A%3Cg%20fill%3D%22url(%23brass)%22%3E%0A%20%3Crect%20x%3D%2249%22%20y%3D%22108%22%20width%3D%2215%22%20height%3D%22460%22%20rx%3D%225%22%2F%3E%0A%20%3Crect%20x%3D%22432%22%20y%3D%22143%22%20width%3D%2216%22%20height%3D%22425%22%20rx%3D%225%22%2F%3E%0A%20%3Cpath%20d%3D%22M32%20566L37%20538Q38%20532%2044%20532H69Q76%20532%2077%20539L81%20566Q70%20578%2032%20566%22%2F%3E%0A%20%3Cpath%20d%3D%22M415%20566L420%20538Q421%20532%20427%20532H452Q459%20532%20460%20539L464%20566Q453%20578%20415%20566%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20fill%3D%22%23d9ab79%22%3E%3Cellipse%20cx%3D%2257%22%20cy%3D%22108%22%20rx%3D%227.5%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%22440%22%20cy%3D%22143%22%20rx%3D%228%22%20ry%3D%223%22%2F%3E%3C%2Fg%3E%0A%3C!--%20Retort%20clamp%20attached%20to%20left%20post%3B%20spout%20touches%20rod%20start.%20--%3E%0A%3Cg%20transform%3D%22translate(0%2010)%22%3E%0A%3Cpath%20class%3D%22drain-brace%22%20d%3D%22M56%2082L82%20102%22%20fill%3D%22none%22%20stroke%3D%22url(%23flat)%22%20stroke-width%3D%2214%22%2F%3E%0A%3Cg%20class%3D%22drain-tilt%22%20transform%3D%22translate(183%2057)%20rotate(24)%20translate(-122%200)%22%3E%0A%20%3Cpath%20d%3D%22M2%202H122L110%2015V102Q110%20115%2053%20115Q-1%20115%20-1%20102V12Z%22%20fill%3D%22url(%23glass)%22%20stroke%3D%22%23dabe9e%22%20stroke-width%3D%224%22%2F%3E%0A%20%3Cg%20clip-path%3D%22url(%23cup-inside)%22%3E%0A%20%20%3Cg%20class%3D%22drain-source%22%20transform%3D%22translate(122%200)%20rotate(-24)%22%3E%0A%20%20%20%3Crect%20x%3D%22-165%22%20y%3D%220%22%20width%3D%22165%22%20height%3D%22115%22%20fill%3D%22url(%23liquid)%22%2F%3E%0A%20%20%20%3Cpath%20d%3D%22M-165%200H0V3Q-82%209%20-165%203Z%22%20fill%3D%22%23edbb7d%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%3C%2Fg%3E%0A%20%3Cpath%20d%3D%22M-4%202C-7%20-8%2089%20-9%20111%20-3L122%200Q95%2012%202%208Q-7%208%20-4%202Z%22%20fill%3D%22%23ad896c%22%20stroke%3D%22url(%23rim)%22%20stroke-width%3D%225%22%2F%3E%0A%20%3Cpath%20d%3D%22M6%204Q68%20-5%20106%201Q64%206%206%204%22%20fill%3D%22%23956c55%22%2F%3E%0A%20%3Cpath%20class%3D%22drain-lip%22%20d%3D%22M103%2013L118%201L121%201L106%2016Z%22%20fill%3D%22%23e7b477%22%2F%3E%0A%20%3Cpath%20d%3D%22M76%2032H98M86%2042H98M76%2052H98M86%2062H98M76%2072H98M86%2082H98M76%2092H98%22%20fill%3D%22none%22%20stroke%3D%22%23ead7b9%22%20stroke-width%3D%223%22%20opacity%3D%22.8%22%2F%3E%0A%20%3Cpath%20d%3D%22M10%2017Q6%2034%2010%2050M10%2074L11%2096%22%20fill%3D%22none%22%20stroke%3D%22%23ebd7bc%22%20opacity%3D%22.46%22%20stroke-width%3D%225%22%2F%3E%0A%20%3Cpath%20d%3D%22M-9%2065Q12%2072%2049%2072V91Q10%2091%20-9%2083Z%22%20fill%3D%22url(%23flat)%22%2F%3E%0A%20%3Cpath%20d%3D%22M35%2072Q54%2068%2060%2074L59%2089Q56%2094%2037%2091Z%22%20fill%3D%22%23896348%22%2F%3E%0A%3C%2Fg%3E%0A%3Crect%20x%3D%2240%22%20y%3D%2265%22%20width%3D%2233%22%20height%3D%2235%22%20rx%3D%226%22%20fill%3D%22url(%23brass)%22%2F%3E%0A%3Ccircle%20cx%3D%2256%22%20cy%3D%2282%22%20r%3D%228%22%20fill%3D%22%23785039%22%2F%3E%3Cpath%20d%3D%22M53%2085l6-6%22%20stroke%3D%22%23bd9169%22%20stroke-width%3D%223%22%2F%3E%0A%3C%2Fg%3E%0A%3C!--%20Lower%20vessel%20matches%20the%20original%20animated%20liquid%20mask%20in%20brew-finish.js.%20--%3E%0A%3Cellipse%20cx%3D%22272%22%20cy%3D%22571%22%20rx%3D%22109%22%20ry%3D%2211%22%20fill%3D%22%23543728%22%20opacity%3D%22.35%22%2F%3E%0A%3Cpath%20d%3D%22M247%20350Q247%20344%20271%20344T296%20350V408C296%20425%20372%20535%20370%20549Q370%20579%20271%20579T171%20549C169%20534%20247%20426%20247%20408Z%22%20stroke%3D%22%23caa987%22%20stroke-width%3D%226%22%20fill%3D%22url(%23glass)%22%2F%3E%0A%3Cpath%20d%3D%22M253%20361V408Q253%20414%20245%20427L184%20539M359%20542L297%20428%22%20fill%3D%22none%22%20stroke%3D%22%23e4cbb0%22%20stroke-opacity%3D%22.63%22%20stroke-width%3D%225%22%2F%3E%0A%3Cpath%20d%3D%22M239%20347C239%20335%20304%20335%20304%20347V356C304%20366%20239%20366%20239%20356Z%22%20fill%3D%22url(%23rim)%22%2F%3E%0A%3Cellipse%20cx%3D%22271.5%22%20cy%3D%22347%22%20rx%3D%2226%22%20ry%3D%225%22%20fill%3D%22%23785442%22%2F%3E%0A%3Cpath%20d%3D%22M258%20315V388Q272%20397%20285%20388V315Z%22%20stroke%3D%22%23d7b79a%22%20fill%3D%22url(%23glass)%22%20stroke-width%3D%224%22%2F%3E%0A%3Cpath%20d%3D%22M242%20353Q271%20362%20301%20353%22%20stroke%3D%22%23e3c6a5%22%20fill%3D%22none%22%20stroke-width%3D%226%22%2F%3E%0A%3C!--%20Glass%20cone%20above%20the%20receiving%20flask.%20The%20paper%20never%20projects%20beyond%20the%20glass%20rim.%20--%3E%0A%3Cg%20transform%3D%22translate(272%20320)%20scale(.82%20.68)%20translate(-272%20-320)%22%3E%0A%3Cpath%20d%3D%22M153%20172Q264%20183%20391%20172L285%20320Q275%20325%20258%20320Z%22%20fill%3D%22url(%23glass)%22%20stroke%3D%22%23e0c4a4%22%20stroke-width%3D%226%22%2F%3E%0A%3Cellipse%20cx%3D%22272%22%20cy%3D%22172%22%20rx%3D%22118%22%20ry%3D%2217%22%20fill%3D%22%23926e5a%22%20stroke%3D%22%23dabea3%22%20stroke-width%3D%227%22%2F%3E%0A%3Cpath%20d%3D%22M184%20196Q273%20211%20360%20196L278%20308Q272%20312%20265%20308Z%22%20fill%3D%22%23dcc4a3%22%2F%3E%0A%3Cpath%20d%3D%22M201%20204L269%20303L222%20205M253%20205L271%20307L274%20206M317%20205L275%20303L345%20201%22%20fill%3D%22%23c6a481%22%2F%3E%0A%3Cpath%20d%3D%22M184%20196Q261%20171%20360%20196Q269%20219%20184%20196%22%20fill%3D%22%23e3caac%22%2F%3E%0A%3Cpath%20d%3D%22M197%20197Q277%20181%20349%20197Q282%20212%20197%20197%22%20fill%3D%22%23ad835e%22%2F%3E%0A%3C%2Fg%3E%0A%3Cpath%20d%3D%22M183%2067L276%20270%22%20fill%3D%22none%22%20stroke%3D%22%23d5bd9e%22%20stroke-width%3D%2216%22%2F%3E%0A%3Cpath%20d%3D%22M183%2067L276%20270%22%20fill%3D%22none%22%20stroke%3D%22%23f0dec1%22%20stroke-width%3D%227%22%20stroke-opacity%3D%22.69%22%2F%3E%0A%3Cg%20transform%3D%22translate(272%20320)%20scale(.82%20.68)%20translate(-272%20-320)%22%3E%0A%3Cpath%20d%3D%22M163%20177Q272%20202%20382%20177%22%20fill%3D%22none%22%20stroke%3D%22%23e1c4a4%22%20stroke-width%3D%226%22%2F%3E%0A%3Cpath%20d%3D%22M222%20212L260%20260L282%20295L322%20214Q270%20227%20222%20212%22%20fill%3D%22%23eed9bd%22%20opacity%3D%22.39%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(0%2017)%22%3E%0A%3Cpath%20d%3D%22M334%20274H442%22%20fill%3D%22none%22%20stroke%3D%22%23916044%22%20stroke-width%3D%2214%22%2F%3E%0A%3Cpath%20d%3D%22M334%20270H442%22%20fill%3D%22none%22%20stroke%3D%22%23c48e58%22%20stroke-width%3D%225%22%2F%3E%0A%3Crect%20x%3D%22423%22%20y%3D%22251%22%20width%3D%2234%22%20height%3D%2244%22%20rx%3D%226%22%20fill%3D%22url(%23brass)%22%2F%3E%0A%3Cpath%20d%3D%22M454%20271H469%22%20stroke%3D%22%23895334%22%20stroke-width%3D%2211%22%2F%3E%0A%3Crect%20x%3D%22463%22%20y%3D%22258%22%20width%3D%2212%22%20height%3D%2228%22%20rx%3D%225%22%20fill%3D%22url(%23brass)%22%2F%3E%0A%3Cpath%20d%3D%22M216%20263Q272%20285%20334%20263L334%20279Q269%20298%20216%20279Z%22%20fill%3D%22url(%23flat)%22%2F%3E%0A%3Cpath%20d%3D%22M217%20263Q272%20282%20333%20263%22%20stroke%3D%22%23d5aa79%22%20fill%3D%22none%22%20stroke-width%3D%224%22%2F%3E%0A%3C%2Fg%3E%0A%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A%0A',H:'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22440%22%20height%3D%22600%22%20viewBox%3D%220%200%20440%20600%22%3E%0A%3Cdefs%3E%0A%3ClinearGradient%20id%3D%22glass%22%3E%0A%20%3Cstop%20stop-color%3D%22%23e6c4ab%22%20stop-opacity%3D%22.66%22%2F%3E%3Cstop%20offset%3D%22.16%22%20stop-color%3D%22%23efd6ba%22%20stop-opacity%3D%22.47%22%2F%3E%0A%20%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%23e3d1b9%22%20stop-opacity%3D%22.31%22%2F%3E%3Cstop%20offset%3D%22.87%22%20stop-color%3D%22%23c6b9aa%22%20stop-opacity%3D%22.37%22%2F%3E%0A%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23dfc7b0%22%20stop-opacity%3D%22.61%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%3ClinearGradient%20id%3D%22rim%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%3Cstop%20stop-color%3D%22%23f3dcbd%22%2F%3E%3Cstop%20offset%3D%22.44%22%20stop-color%3D%22%23dcc1a6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23b9987e%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%3ClinearGradient%20id%3D%22brass%22%3E%0A%20%3Cstop%20stop-color%3D%22%23865738%22%2F%3E%3Cstop%20offset%3D%22.18%22%20stop-color%3D%22%23bf8c56%22%2F%3E%0A%20%3Cstop%20offset%3D%22.45%22%20stop-color%3D%22%23cf9e64%22%2F%3E%3Cstop%20offset%3D%22.85%22%20stop-color%3D%22%23a97247%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23805037%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%3ClinearGradient%20id%3D%22flat%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%3Cstop%20stop-color%3D%22%23cc9d68%22%2F%3E%3Cstop%20offset%3D%22.19%22%20stop-color%3D%22%23c28a56%22%2F%3E%0A%20%3Cstop%20offset%3D%22.88%22%20stop-color%3D%22%23a76d43%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23855238%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%3ClinearGradient%20id%3D%22enamel%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%3Cstop%20stop-color%3D%22%23e6cfae%22%2F%3E%3Cstop%20offset%3D%22.1%22%20stop-color%3D%22%23dcc09f%22%2F%3E%3Cstop%20offset%3D%22.85%22%20stop-color%3D%22%23c8a27c%22%2F%3E%3Cstop%20offset%3D%22.95%22%20stop-color%3D%22%23b38560%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%238d5c43%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%3ClinearGradient%20id%3D%22liquid%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%22.25%22%20y2%3D%221%22%3E%0A%20%3Cstop%20stop-color%3D%22%23e7b273%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23ce8c50%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23b77041%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%3C!--%20Grain%20clipped%20to%20the%20artwork%2C%20leaving%20the%20background%20transparent.%20--%3E%0A%3Cfilter%20id%3D%22grain%22%20x%3D%22-3%25%22%20y%3D%22-3%25%22%20width%3D%22106%25%22%20height%3D%22106%25%22%20color-interpolation-filters%3D%22sRGB%22%3E%0A%20%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.31%20.48%22%20numOctaves%3D%223%22%20seed%3D%2213%22%2F%3E%0A%20%3CfeColorMatrix%20values%3D%22.88%20.16%20.08%200%20-.04%20.86%20.15%20.08%200%20-.06%20.83%20.15%20.08%200%20-.08%200%200%200%200%20.115%22%2F%3E%0A%20%3CfeComposite%20in2%3D%22SourceAlpha%22%20operator%3D%22in%22%2F%3E%0A%20%3CfeBlend%20in2%3D%22SourceGraphic%22%20mode%3D%22overlay%22%2F%3E%0A%3C%2Ffilter%3E%0A%0A%3C%2Fdefs%3E%0A%3Cg%20filter%3D%22url(%23grain)%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%0A%3Cellipse%20cx%3D%22218%22%20cy%3D%22560%22%20rx%3D%22193%22%20ry%3D%2224%22%20fill%3D%22%2340251d%22%20opacity%3D%22.32%22%2F%3E%0A%3Crect%20x%3D%2258%22%20y%3D%22535%22%20width%3D%2244%22%20height%3D%2235%22%20fill%3D%22%23523d38%22%20rx%3D%228%22%2F%3E%0A%3Crect%20x%3D%22338%22%20y%3D%22535%22%20width%3D%2244%22%20height%3D%2235%22%20fill%3D%22%23523d38%22%20rx%3D%228%22%2F%3E%0A%3Cpath%20d%3D%22M34%20500Q52%20484%20215%20484T406%20500L413%20540Q404%20560%20221%20562T27%20540Z%22%20fill%3D%22url(%23enamel)%22%2F%3E%0A%3Cellipse%20cx%3D%22220%22%20cy%3D%22505%22%20rx%3D%22188%22%20ry%3D%2223%22%20fill%3D%22%23e1c09c%22%2F%3E%0A%3Cellipse%20cx%3D%22220%22%20cy%3D%22502%22%20rx%3D%22166%22%20ry%3D%2217%22%20fill%3D%22%23bd9877%22%2F%3E%0A%3Cpath%20d%3D%22M60%20532Q201%20553%20380%20532%22%20fill%3D%22none%22%20stroke%3D%22%23a06849%22%20stroke-width%3D%224%22%2F%3E%0A%3Cg%20fill%3D%22url(%23brass)%22%3E%0A%20%3Crect%20x%3D%2265%22%20y%3D%22182%22%20width%3D%2218%22%20height%3D%22325%22%20rx%3D%226%22%2F%3E%0A%20%3Crect%20x%3D%22356%22%20y%3D%22182%22%20width%3D%2218%22%20height%3D%22325%22%20rx%3D%226%22%2F%3E%0A%20%3Crect%20x%3D%2251%22%20y%3D%22470%22%20width%3D%2246%22%20height%3D%2241%22%20rx%3D%228%22%2F%3E%0A%20%3Crect%20x%3D%22342%22%20y%3D%22470%22%20width%3D%2246%22%20height%3D%2241%22%20rx%3D%228%22%2F%3E%0A%3C%2Fg%3E%0A%3Cpath%20d%3D%22M72%20260Q211%20216%20366%20260%22%20stroke%3D%22%23855935%22%20stroke-width%3D%2219%22%20fill%3D%22none%22%2F%3E%0A%3Cpath%20d%3D%22M177%2045H263V93C263%20117%20340%20128%20340%20225C340%20297%20287%20345%20219%20345C153%20345%20100%20294%20100%20226C100%20130%20177%20117%20177%2093Z%22%20fill%3D%22url(%23glass)%22%20stroke%3D%22%23d8b89b%22%20stroke-width%3D%228%22%2F%3E%0A%3Cpath%20d%3D%22M117%20188Q218%20193%20323%20188C351%20271%20293%20336%20218%20336C139%20336%2089%20265%20117%20188%22%20fill%3D%22url(%23liquid)%22%2F%3E%0A%3Cellipse%20cx%3D%22220%22%20cy%3D%22187%22%20rx%3D%22103%22%20ry%3D%2210%22%20fill%3D%22%23ecc07f%22%2F%3E%0A%3Cpath%20d%3D%22M118%20239Q126%20294%20176%20319M186%2067V94Q186%20113%20166%20124M278%20134Q300%20147%20308%20167%22%20stroke%3D%22%23f3e1c7%22%20stroke-width%3D%227%22%20fill%3D%22none%22%20opacity%3D%22.48%22%2F%3E%0A%3Cpath%20d%3D%22M164%2043C162%2020%20275%2020%20276%2043V55C273%2072%20165%2072%20164%2055Z%22%20fill%3D%22url(%23rim)%22%2F%3E%0A%3Cellipse%20cx%3D%22220%22%20cy%3D%2243%22%20rx%3D%2246%22%20ry%3D%228%22%20fill%3D%22%23775240%22%2F%3E%0A%3Cpath%20d%3D%22M73%20251C107%20276%20310%20276%20367%20251V271C303%20295%20120%20295%2073%20271Z%22%20fill%3D%22url(%23flat)%22%2F%3E%0A%3Cpath%20d%3D%22M77%20253C130%20274%20286%20274%20363%20253%22%20fill%3D%22none%22%20stroke%3D%22%23dcaa75%22%20stroke-width%3D%225%22%2F%3E%0A%3Cg%20fill%3D%22url(%23brass)%22%3E%0A%20%3Crect%20x%3D%2254%22%20y%3D%22230%22%20width%3D%2240%22%20height%3D%2255%22%20rx%3D%229%22%2F%3E%3Crect%20x%3D%22345%22%20y%3D%22230%22%20width%3D%2240%22%20height%3D%2255%22%20rx%3D%229%22%2F%3E%0A%20%3Crect%20x%3D%2260%22%20y%3D%22177%22%20width%3D%2228%22%20height%3D%2215%22%20rx%3D%226%22%2F%3E%3Crect%20x%3D%22351%22%20y%3D%22177%22%20width%3D%2228%22%20height%3D%2215%22%20rx%3D%226%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20stroke%3D%22%23825739%22%20stroke-width%3D%225%22%20fill%3D%22%23d4a775%22%3E%3Ccircle%20cx%3D%2274%22%20cy%3D%22256%22%20r%3D%229%22%2F%3E%3Ccircle%20cx%3D%22365%22%20cy%3D%22256%22%20r%3D%229%22%2F%3E%3C%2Fg%3E%0A%3Cg%20fill%3D%22%23f0cd94%22%3E%0A%20%3Ccircle%20cx%3D%22186%22%20cy%3D%22219%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%22193%22%20cy%3D%22233%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%22229%22%20cy%3D%22301%22%20r%3D%225%22%2F%3E%3Ccircle%20cx%3D%22250%22%20cy%3D%22213%22%20r%3D%224%22%2F%3E%0A%3C%2Fg%3E%0A%3Cellipse%20cx%3D%22220%22%20cy%3D%22504%22%20rx%3D%2286%22%20ry%3D%2213%22%20fill%3D%22%23724a3c%22%20opacity%3D%22.56%22%2F%3E%0A%3Cpath%20d%3D%22M199%20422H241V435Q241%20440%20272%20448Q308%20461%20293%20494C286%20511%20154%20511%20147%20494Q132%20461%20168%20448Q199%20440%20199%20435Z%22%20fill%3D%22url(%23glass)%22%20stroke%3D%22%23d1ae8b%22%20stroke-width%3D%226%22%2F%3E%0A%3Cpath%20d%3D%22M153%20472H287Q294%20499%20266%20499H175Q148%20499%20153%20472%22%20fill%3D%22%23d1b392%22%2F%3E%0A%3Cpath%20d%3D%22M220%20405V464Q220%20475%20232%20479%22%20stroke%3D%22%23805841%22%20stroke-width%3D%229%22%20fill%3D%22none%22%2F%3E%0A%3Cpath%20d%3D%22M189%20415Q219%20408%20251%20415V431Q220%20441%20189%20431Z%22%20fill%3D%22url(%23brass)%22%2F%3E%0A%3Cellipse%20cx%3D%22220%22%20cy%3D%22415%22%20rx%3D%2231%22%20ry%3D%225%22%20fill%3D%22%23d6ac7c%22%2F%3E%0A%3Cellipse%20cx%3D%22220%22%20cy%3D%22412%22%20rx%3D%228%22%20ry%3D%225%22%20fill%3D%22%236e4136%22%2F%3E%0A%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A%0A',C:'seaside/device-cool.png',P:'seaside/compound.png'};
+ function device(kind){return '<img src="'+devices[kind]+'" alt="">'}
  return {pipe,device}
 })();
 ;
@@ -3466,7 +5258,7 @@ window.BrewFinish=(()=>{
   const board=document.createElement('section');board.className='drain-station';
   board.innerHTML='<div class="drain-readout"><span>引流 <b></b></span><span>整体准确率 <output></output></span></div>'+
   '<svg class="drain-glass" viewBox="0 0 533 640" aria-label="从杯嘴沿玻璃棒跟随绿色圆圈至漏斗内" role="img">'+
-  '<image href="seaside/oat-filter.svg" width="533" height="640"/>'+
+  "<defs>\n<linearGradient id=\"drain-glass\">\n <stop stop-color=\"#e6c4ab\" stop-opacity=\".66\"/><stop offset=\".16\" stop-color=\"#efd6ba\" stop-opacity=\".47\"/>\n <stop offset=\".5\" stop-color=\"#e3d1b9\" stop-opacity=\".31\"/><stop offset=\".87\" stop-color=\"#c6b9aa\" stop-opacity=\".37\"/>\n <stop offset=\"1\" stop-color=\"#dfc7b0\" stop-opacity=\".61\"/>\n</linearGradient>\n<linearGradient id=\"drain-rim\" x2=\"0\" y2=\"1\">\n <stop stop-color=\"#f3dcbd\"/><stop offset=\".44\" stop-color=\"#dcc1a6\"/><stop offset=\"1\" stop-color=\"#b9987e\"/>\n</linearGradient>\n<linearGradient id=\"drain-brass\">\n <stop stop-color=\"#865738\"/><stop offset=\".18\" stop-color=\"#bf8c56\"/>\n <stop offset=\".45\" stop-color=\"#cf9e64\"/><stop offset=\".85\" stop-color=\"#a97247\"/><stop offset=\"1\" stop-color=\"#805037\"/>\n</linearGradient>\n<linearGradient id=\"drain-flat\" x2=\"0\" y2=\"1\">\n <stop stop-color=\"#cc9d68\"/><stop offset=\".19\" stop-color=\"#c28a56\"/>\n <stop offset=\".88\" stop-color=\"#a76d43\"/><stop offset=\"1\" stop-color=\"#855238\"/>\n</linearGradient>\n<linearGradient id=\"drain-enamel\" x2=\"0\" y2=\"1\">\n <stop stop-color=\"#e6cfae\"/><stop offset=\".1\" stop-color=\"#dcc09f\"/><stop offset=\".85\" stop-color=\"#c8a27c\"/><stop offset=\".95\" stop-color=\"#b38560\"/><stop offset=\"1\" stop-color=\"#8d5c43\"/>\n</linearGradient>\n<linearGradient id=\"drain-liquid\" x1=\"0\" y1=\"0\" x2=\".25\" y2=\"1\">\n <stop stop-color=\"#e7b273\"/><stop offset=\".55\" stop-color=\"#ce8c50\"/><stop offset=\"1\" stop-color=\"#b77041\"/>\n</linearGradient>\n<clipPath id=\"drain-cup-inside\"><path d=\"M5 5H121L106 17V100Q104 110 55 110Q5 110 5 99Z\"/></clipPath>\n<!-- Grain clipped to the artwork, leaving the background transparent. -->\n\n\n</defs>\n<g stroke-linejoin=\"round\" stroke-linecap=\"round\">\n<!-- Common weighted base, two posts and screw collars. -->\n<ellipse cx=\"261\" cy=\"601\" rx=\"245\" ry=\"20\" fill=\"#3f251f\" opacity=\".29\"/>\n<path d=\"M43 555H480Q496 555 498 567L503 593Q503 608 485 608H36Q17 608 18 595L24 568Q25 555 43 555\" fill=\"#87573d\"/>\n<path d=\"M42 555H478Q496 555 498 568L501 588Q503 599 488 599H33Q18 599 21 588L24 568Q26 555 42 555\" fill=\"url(#drain-enamel)\"/>\n<path d=\"M46 556H475Q495 556 495 565L497 574Q498 580 484 580H35Q22 580 26 573L29 562Q31 556 46 556\" fill=\"#ddbc98\"/>\n<path d=\"M61 594H445\" stroke=\"#a87554\" stroke-width=\"3\" opacity=\".65\"/>\n<g fill=\"url(#drain-brass)\">\n <rect x=\"49\" y=\"108\" width=\"15\" height=\"460\" rx=\"5\"/>\n <rect x=\"432\" y=\"143\" width=\"16\" height=\"425\" rx=\"5\"/>\n <path d=\"M32 566L37 538Q38 532 44 532H69Q76 532 77 539L81 566Q70 578 32 566\"/>\n <path d=\"M415 566L420 538Q421 532 427 532H452Q459 532 460 539L464 566Q453 578 415 566\"/>\n</g>\n<g fill=\"#d9ab79\"><ellipse cx=\"57\" cy=\"108\" rx=\"7.5\" ry=\"3\"/><ellipse cx=\"440\" cy=\"143\" rx=\"8\" ry=\"3\"/></g>\n<!-- Retort clamp attached to left post; spout touches rod start. -->\n<g transform=\"translate(0 10)\">\n<path class=\"drain-brace\" d=\"M56 82L82 102\" fill=\"none\" stroke=\"url(#drain-flat)\" stroke-width=\"14\"/>\n<g class=\"drain-tilt\" transform=\"translate(183 57) rotate(24) translate(-122 0)\">\n <path d=\"M2 2H122L110 15V102Q110 115 53 115Q-1 115 -1 102V12Z\" fill=\"url(#drain-glass)\" stroke=\"#dabe9e\" stroke-width=\"4\"/>\n <g clip-path=\"url(#drain-cup-inside)\">\n  <g class=\"drain-source\" transform=\"translate(122 0) rotate(-24)\">\n   <rect x=\"-165\" y=\"0\" width=\"165\" height=\"115\" fill=\"url(#drain-liquid)\"/>\n   <path d=\"M-165 0H0V3Q-82 9 -165 3Z\" fill=\"#edbb7d\"/>\n  </g>\n </g>\n <path d=\"M-4 2C-7 -8 89 -9 111 -3L122 0Q95 12 2 8Q-7 8 -4 2Z\" fill=\"#ad896c\" stroke=\"url(#drain-rim)\" stroke-width=\"5\"/>\n <path d=\"M6 4Q68 -5 106 1Q64 6 6 4\" fill=\"#956c55\"/>\n <path class=\"drain-lip\" d=\"M103 13L118 1L121 1L106 16Z\" fill=\"#e7b477\"/>\n <path d=\"M76 32H98M86 42H98M76 52H98M86 62H98M76 72H98M86 82H98M76 92H98\" fill=\"none\" stroke=\"#ead7b9\" stroke-width=\"3\" opacity=\".8\"/>\n <path d=\"M10 17Q6 34 10 50M10 74L11 96\" fill=\"none\" stroke=\"#ebd7bc\" opacity=\".46\" stroke-width=\"5\"/>\n <path d=\"M-9 65Q12 72 49 72V91Q10 91 -9 83Z\" fill=\"url(#drain-flat)\"/>\n <path d=\"M35 72Q54 68 60 74L59 89Q56 94 37 91Z\" fill=\"#896348\"/>\n</g>\n<rect x=\"40\" y=\"65\" width=\"33\" height=\"35\" rx=\"6\" fill=\"url(#drain-brass)\"/>\n<circle cx=\"56\" cy=\"82\" r=\"8\" fill=\"#785039\"/><path d=\"M53 85l6-6\" stroke=\"#bd9169\" stroke-width=\"3\"/>\n</g>\n<!-- Lower vessel matches the original animated liquid mask in brew-finish.js. -->\n<ellipse cx=\"272\" cy=\"571\" rx=\"109\" ry=\"11\" fill=\"#543728\" opacity=\".35\"/>\n<path d=\"M247 350Q247 344 271 344T296 350V408C296 425 372 535 370 549Q370 579 271 579T171 549C169 534 247 426 247 408Z\" stroke=\"#caa987\" stroke-width=\"6\" fill=\"url(#drain-glass)\"/>\n<path d=\"M253 361V408Q253 414 245 427L184 539M359 542L297 428\" fill=\"none\" stroke=\"#e4cbb0\" stroke-opacity=\".63\" stroke-width=\"5\"/>\n<path d=\"M239 347C239 335 304 335 304 347V356C304 366 239 366 239 356Z\" fill=\"url(#drain-rim)\"/>\n<ellipse cx=\"271.5\" cy=\"347\" rx=\"26\" ry=\"5\" fill=\"#785442\"/>\n<path d=\"M258 315V388Q272 397 285 388V315Z\" stroke=\"#d7b79a\" fill=\"url(#drain-glass)\" stroke-width=\"4\"/>\n<path d=\"M242 353Q271 362 301 353\" stroke=\"#e3c6a5\" fill=\"none\" stroke-width=\"6\"/>\n<!-- Glass cone above the receiving flask. The paper never projects beyond the glass rim. -->\n<g transform=\"translate(272 320) scale(.82 .68) translate(-272 -320)\">\n<path d=\"M153 172Q264 183 391 172L285 320Q275 325 258 320Z\" fill=\"url(#drain-glass)\" stroke=\"#e0c4a4\" stroke-width=\"6\"/>\n<ellipse cx=\"272\" cy=\"172\" rx=\"118\" ry=\"17\" fill=\"#926e5a\" stroke=\"#dabea3\" stroke-width=\"7\"/>\n<path d=\"M184 196Q273 211 360 196L278 308Q272 312 265 308Z\" fill=\"#dcc4a3\"/>\n<path d=\"M201 204L269 303L222 205M253 205L271 307L274 206M317 205L275 303L345 201\" fill=\"#c6a481\"/>\n<path d=\"M184 196Q261 171 360 196Q269 219 184 196\" fill=\"#e3caac\"/>\n<path d=\"M197 197Q277 181 349 197Q282 212 197 197\" fill=\"#ad835e\"/>\n</g>\n<path d=\"M183 67L276 270\" fill=\"none\" stroke=\"#d5bd9e\" stroke-width=\"16\"/>\n<path d=\"M183 67L276 270\" fill=\"none\" stroke=\"#f0dec1\" stroke-width=\"7\" stroke-opacity=\".69\"/>\n<g transform=\"translate(272 320) scale(.82 .68) translate(-272 -320)\">\n<path d=\"M163 177Q272 202 382 177\" fill=\"none\" stroke=\"#e1c4a4\" stroke-width=\"6\"/>\n<path d=\"M222 212L260 260L282 295L322 214Q270 227 222 212\" fill=\"#eed9bd\" opacity=\".39\"/>\n</g>\n<g transform=\"translate(0 17)\">\n<path d=\"M334 274H442\" fill=\"none\" stroke=\"#916044\" stroke-width=\"14\"/>\n<path d=\"M334 270H442\" fill=\"none\" stroke=\"#c48e58\" stroke-width=\"5\"/>\n<rect x=\"423\" y=\"251\" width=\"34\" height=\"44\" rx=\"6\" fill=\"url(#drain-brass)\"/>\n<path d=\"M454 271H469\" stroke=\"#895334\" stroke-width=\"11\"/>\n<rect x=\"463\" y=\"258\" width=\"12\" height=\"28\" rx=\"5\" fill=\"url(#drain-brass)\"/>\n<path d=\"M216 263Q272 285 334 263L334 279Q269 298 216 279Z\" fill=\"url(#drain-flat)\"/>\n<path d=\"M217 263Q272 282 333 263\" stroke=\"#d5aa79\" fill=\"none\" stroke-width=\"4\"/>\n</g>\n</g>\n"+
   '<defs><clipPath id="flask-interior"><path d="M181 547L232 448H310L361 547Q361 571 274 571Q181 571 181 547Z"/></clipPath></defs>'+
   '<g clip-path="url(#flask-interior)"><rect class="drain-pool" x="175" width="190" fill="#b35d03" opacity=".85"/></g>'+
   '<path class="filter-drop" d="M274 396l-3 6v3h6v-3z"/>'+
@@ -3483,13 +5275,38 @@ window.BrewFinish=(()=>{
    r=(radius-shrink*(successes+s/length)/needed)*touchScale;
    target.setAttribute('transform','translate('+rodX()+' '+rodY()+')');ring.setAttribute('r',r);
   }
-  function collected(){
-   meter.textContent=successes+' / '+needed;
-   const depth=85*successes/needed,pool=board.querySelector('.drain-pool');
+  const cup=svg.querySelector('.drain-tilt'),source=svg.querySelector('.drain-source');
+  const brace=svg.querySelector('.drain-brace'),lip=svg.querySelector('.drain-lip'),pool=svg.querySelector('.drain-pool');
+  // Cup interior: x=5..106, floor y=110, pivot (122,0). Area below
+  // the horizontal surface is the difference of two triangles cut by the rim.
+  function remainingArea(slope){
+   const near=Math.max(0,110-16*slope),far=Math.max(0,110-117*slope);
+   return (near*near-far*far)/(2*slope);
+  }
+  const initialSlope=Math.tan(24*Math.PI/180),capacity=remainingArea(initialSlope);
+  function liquidLevels(){
+   const fraction=Math.min(1,(successes+s/length)/needed);
+   const remaining=capacity*(1-fraction);
+   let low=initialSlope,high=110/16;
+   for(let i=0;i<14;i++){
+    const mid=(low+high)/2;
+    if(remainingArea(mid)>remaining)low=mid;else high=mid;
+   }
+   const angle=Math.atan(low),degrees=angle*180/Math.PI;
+   cup.setAttribute('transform','translate(183 57) rotate('+degrees+') translate(-122 0)');
+   source.setAttribute('transform','translate(122 0) rotate('+(-degrees)+')');
+   lip.style.opacity=fraction<1?'1':'0';
+   // The bracket pivots with the glass. The spout and target stay on the rod.
+   const x=183-95*Math.cos(angle)-81*Math.sin(angle),y=57-95*Math.sin(angle)+81*Math.cos(angle);
+   brace.setAttribute('d','M56 82L'+x+' '+y);
+   const depth=85*fraction;
    pool.setAttribute('y',570-depth);pool.setAttribute('height',depth);
    board.style.setProperty('--drip-travel',(165-depth)+'px');
   }
-  function ready(){s=good=t=restLeft=0;nextRest=.7;tracking=false;pointer=null;board.removeAttribute('data-flow');circle()}
+  function ready(){
+   s=good=t=restLeft=0;nextRest=.7;tracking=false;pointer=null;board.removeAttribute('data-flow');
+   meter.textContent=successes+' / '+needed;circle();liquidLevels();
+  }
   function accuracy(){return (100*good/length).toFixed(1)+'%'}
   let latestPointer=null;
   function point(e){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());x=p.x;y=p.y}
@@ -3504,14 +5321,14 @@ window.BrewFinish=(()=>{
    const hold=Math.min(restLeft,dt);restLeft-=hold;
    const ds=Math.min(length-s,base*(1+variation*Math.sin(5.4*t))*(dt-hold));s+=ds;
    if(!ds)return;
-   circle();
+   circle();liquidLevels();
    const hit=pointer!==null&&onTarget();if(hit)good+=ds;
    const flow=hit?'good':'warn',value=s?(100*good/s).toFixed(1)+'%':'—';
    if(board.dataset.flow!==flow)board.dataset.flow=flow;
    if(score.textContent!==value)score.textContent=value;
    if(s<length)return;
    const passed=good/length>=threshold;
-   if(passed){successes++;collected();ClinicAudio.crystal()}
+   if(passed){successes++;ClinicAudio.crystal()}
    say('本次 '+accuracy()+' · 标准 '+threshold*100+'% · '+(passed?'引流成功':'未达标，请重试'));
    if(successes===needed){complete=true;done();return}
    ready();
@@ -3523,10 +5340,10 @@ window.BrewFinish=(()=>{
   };
   svg.onpointermove=e=>{if(e.pointerId===pointer)latestPointer=e};
   svg.onpointerup=svg.onpointercancel=svg.onlostpointercapture=e=>{if(e.pointerId===pointer)pointer=null};
-  function reset(){if(complete)return;successes=0;ready();collected();score.textContent='—';say('按住绿色圆圈，沿玻璃棒跟随。整次达到 '+threshold*100+'% 即可。')}
+  function reset(){if(complete)return;successes=0;ready();score.textContent='—';say('按住绿色圆圈，沿玻璃棒跟随。整次达到 '+threshold*100+'% 即可。')}
   const clock=runClock(tick,()=>{pointer=latestPointer=null});ready();
   if(saved?.tracking||saved?.s>0){({s,good,t,restLeft,nextRest}=saved);circle()}
-  collected();score.textContent=s?(100*good/s).toFixed(1)+'%':'—';say('按住绿色圆圈，沿玻璃棒跟随。整次达到 '+threshold*100+'% 即可。');
+  liquidLevels();score.textContent=s?(100*good/s).toFixed(1)+'%':'—';say('按住绿色圆圈，沿玻璃棒跟随。整次达到 '+threshold*100+'% 即可。');
   return {stop:clock.stop,reset,skip(){if(!complete){complete=true;done()}},retry(){
    if(complete)return;ready();score.textContent='—';say('本次引流已复位。按住杯嘴旁的绿色圆圈重新开始。');
   },snapshot:()=>({successes,s,good,t,restLeft,nextRest,r,tracking})};
@@ -3564,10 +5381,10 @@ window.BrewFinish=(()=>{
    else pair=[poolPick(keys.filter(k=>k!==previous))];
    const stored=saved?.pairs?.[index];
    if(Array.isArray(stored)&&stored.length===pair.length&&stored.every(k=>keys.includes(k)))pair=stored;
-   previous=pair.length===1?pair[0]:'';return {type,pair};
+   previous=pair.length===1?pair[0]:'';return {type,pair,duration:type==='h' ? .65 : type==='c' ? .72 : 0};
   });
   let at=2.05;
-  for(const note of notes){note.at=at;at+=interval+(note.type==='h'?.65:note.type==='c'?.72:0)}
+  for(const note of notes){note.at=at;at+=interval+note.duration}
   const station=document.createElement('section');station.className='cork-station';
   station.innerHTML='<div class="seal-bench"><div class="seal-bottle"><i class="seal-stopper"></i><i class="seal-neck"></i><i class="seal-glass"></i></div><output></output></div><div class="seal-track"><i class="seal-zone"></i></div><div class="seal-keys"></div>';
   body.prepend(station);const track=station.querySelector('.seal-track'),zone=station.querySelector('.seal-zone'),keyRow=station.querySelector('.seal-keys');
@@ -3579,14 +5396,28 @@ window.BrewFinish=(()=>{
    const mark=document.createElement('b');mark.className='seal-note';mark.dataset.type=note.type;
    mark.textContent=note.type==='d'?note.pair.map(keyName).join(' + '):keyName(note.pair[0]);
    if(note.type==='h'||note.type==='c'){
-    const tail=document.createElement('i');tail.className='seal-sustain';tail.style.width=(travel*(note.type==='h'?.65:.72))+'%';note.fill=document.createElement('i');tail.append(note.fill);
+    const tail=document.createElement('i');tail.className='seal-sustain';note.fill=document.createElement('i');tail.append(note.fill);
     belt.append(tail);note.tail=tail;
     if(note.type==='c'){const second=document.createElement('b');second.className='seal-note';second.textContent='→ '+keyName(note.pair[1]);note.second=second;belt.append(second)}
    }
    belt.append(mark);note.mark=mark;
    mark.style.left=(24+note.at*travel)+'%';
-   if(note.tail)note.tail.style.left=mark.style.left;
-   if(note.second)note.second.style.left=(24+(note.at+.72)*travel)+'%';
+   if(note.second)note.second.style.left=(24+(note.at+note.duration)*travel)+'%';
+  }
+  // 判定点仍在键帽中心。只在键帽尺寸变化时测量，拖尾从右边缘画到下一个键帽左侧。
+  const sustained=notes.filter(note=>note.tail);
+  function placeTails(){
+   for(const {mark,second,tail,duration} of sustained){
+    if(mark.hidden)continue;
+    const start=mark.offsetWidth/2+2,end=second?second.offsetWidth/2+2:0;
+    tail.style.left='calc('+mark.style.left+' + '+start+'px)';
+    tail.style.width='max(0px, calc('+travel*duration+'% - '+(start+end)+'px))';
+   }
+  }
+  const sizes=new ResizeObserver(placeTails);
+  for(const {mark,second} of sustained){
+   sizes.observe(mark);
+   if(second)sizes.observe(second);
   }
   const counter=station.querySelector('output');
   // A single compositor animation carries the whole sequence. The game clock
@@ -3651,14 +5482,14 @@ window.BrewFinish=(()=>{
    const n=notes[index];
    if(n.fill&&pressedAt!==null){
     // Elapsed hold time, not the distance of the head from the marker.
-    const end=n.type==='h'?pressedAt+.65:n.at+.72;
+    const end=(n.type==='h'?pressedAt:n.at)+n.duration;
     n.fill.style.transform='scaleX('+Math.min(1,(time-pressedAt)/(end-pressedAt))+')';
    }
-   if(n.type==='h'&&pressedAt!==null&&time-pressedAt>=.65){hit();return}
+   if(n.type==='h'&&pressedAt!==null&&time-pressedAt>=n.duration){hit();return}
    let deadline=n.at+tolerance;
    if(pressedAt!==null){
-    if(n.type==='h')deadline=pressedAt+.65;
-    if(n.type==='c')deadline+=.72;
+    if(n.type==='h')deadline=pressedAt+n.duration;
+    if(n.type==='c')deadline+=n.duration;
     if(n.type==='d')deadline=Math.min(deadline,pressedAt+.18);
    }
    if(time>deadline)fail();
@@ -3667,7 +5498,7 @@ window.BrewFinish=(()=>{
    if(GameClock.paused||finished||held.has(key))return;
    held.add(key);paintKeys();const n=notes[index],delta=time-n.at;
    if(n.type==='c'&&pressedAt!==null){
-    if(key===n.pair[1]&&held.has(n.pair[0])&&Math.abs(delta-.72)<=tolerance)hit();else fail();return;
+    if(key===n.pair[1]&&held.has(n.pair[0])&&Math.abs(delta-n.duration)<=tolerance)hit();else fail();return;
    }
    if(Math.abs(delta)>tolerance||!n.pair.includes(key)){fail();return}
    if(n.type==='s'){hit();return}
@@ -3682,7 +5513,7 @@ window.BrewFinish=(()=>{
    if(finished||!held.delete(key))return;
    paintKeys();
    if(pressedAt!==null&&notes[index].pair.includes(key)){
-    if(notes[index].type==='h'&&time-pressedAt>=.65)hit();else fail();
+    if(notes[index].type==='h'&&time-pressedAt>=notes[index].duration)hit();else fail();
    }
    paint();
   }
@@ -3690,7 +5521,7 @@ window.BrewFinish=(()=>{
   for(const event of ['blur','focus','game:pause','visibilitychange']){
    (event==='visibilitychange'?document:window).addEventListener(event,syncMotion,clock.listener);
   }
-  clock.listener.signal.addEventListener('abort',()=>motion.cancel(),{once:true});
+  clock.listener.signal.addEventListener('abort',()=>{sizes.disconnect();motion.cancel()},{once:true});
   for(const code of keys){
    const b=document.createElement('button');b.type='button';b.textContent=keyName(code);b.dataset.key=code;
    b.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();b.setPointerCapture(e.pointerId);down(code)};
@@ -3913,9 +5744,8 @@ window.Dispensary = (() => {
   // Prepare audio before the first timed input, including direct game previews.
   if(!browsing&&!preparing()&&!ClinicAudio.context)ClinicAudio.start();
   if(!browsing&&!preparing()){
-   if(phase==='stock')PixelArt.warm('seaside/oat-dose.svg','seaside/oat-pipette.svg','seaside/A.png','seaside/oat-pipe-mixer.svg');
-   if(phase==='heat')PixelArt.warm('seaside/oat-pipe-mixer.svg',compoundBottle());
-   if(phase==='cork')PixelArt.warm(compoundBottle());
+   if(phase==='stock')PixelArt.warm('seaside/oat-dose.svg','seaside/oat-pipette.svg','seaside/A.png');
+   if(phase==='heat'||phase==='cork')PixelArt.warm(compoundBottle());
   }
   // Pin the chart before revealing the cabinet. Rotating pipes and changing tools never reattach it.
   renderCaseNote();DialogueJournal.action('打开了配药柜。');shelf.hidden=false;document.querySelector('main').inert=true;back.hidden=false;
@@ -4136,11 +5966,8 @@ window.Dispensary = (() => {
    delete tubes[activeId];message='当前量杯已清空。';DialogueJournal.action('清空了'+name+'量杯。');
   }else{
    if(!t.ml){say('量杯为空，不计入配方。');return}
-   t.ok=t.ml===doses[activeId];message=t.ok?'当前原料取量已确认。':name+'取量不对，请核对药方。';
-   if(!t.ok){
-    const advice=t.ml<doses[activeId]?'取量不足，可继续滴加。':'取量过多，请清空量杯后重新取量。';
-    StoryPrompt.show([name+'取量不对。当前为 '+t.ml+' mL，'+advice]);
-   }
+   t.ok=t.ml===doses[activeId];
+   message=t.ok?'当前原料取量已确认。':name+(t.ml<doses[activeId]?'取量不足，可继续滴加。':'取量过多，请清空后重取。');
    DialogueJournal.action('核对'+name+'取量 '+t.ml+' mL。'+message);
   }
   if(round>=7){updateDirection();directionChange(before)}
@@ -4302,7 +6129,7 @@ window.Dispensary = (() => {
   stopHeat();phase='heat';clearBody(round>=3?({3:'加热 · 中幅往返',4:'加热 · 缓升快降',5:'加热 · 连续变向',6:'加热 · 大幅快降',7:'加热 · 双向追踪',8:'加热 · 最终调配'})[round]:second?'加热 · 反向节奏':'加热 · 基础跟随');back.hidden=true;
   heat={pointer:32,center:50,progress:0,time:0,started:false,last:0,inside:false,...savedHeat,controller:new AbortController(),inputs:new Set()};
   body.innerHTML='<div class="heat-zone"><div class="heat-apparatus"><div class="heater-illustration"><img src="seaside/oat-heater.svg" alt="玻璃药瓶与黄铜酒精灯"><span class="burner-flame" aria-hidden="true"></span></div></div><div class="heat-controls"><div class="thermometer" tabindex="0" role="button" aria-label="按住空格或温度计升温，松开回落"><span class="heat-slide"><i class="safe-band"></i></span><span class="heat-slide"><b class="heat-needle"></b></span><span class="thermo-rail" aria-hidden="true"></span></div><small>按住空格升温 · 松开回落</small></div></div><div class="heat-meter" role="progressbar" aria-label="加热进度" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="process-actions"></div>';
-  body.querySelector('.process-actions').append(button('reset-heat','重置本关'),button('skip','跳过本轮'));queueBrewingHelp();
+  body.querySelector('.process-actions').append(button('reset-heat','重置本关'));queueBrewingHelp();
   const area=body.querySelector('.heat-zone'),control=area.querySelector('.thermometer'),band=area.querySelector('.safe-band'),needle=area.querySelector('.heat-needle'),gauge=body.querySelector('.heat-meter'),fill=gauge.firstElementChild,heater=area.querySelector('.heater-illustration');
   control.setAttribute('aria-keyshortcuts','Space Enter');
   band.style.height=width+'%';
@@ -4444,7 +6271,7 @@ window.Dispensary = (() => {
    }});v.align();break}
    case 'pick':pick(Number(b.dataset.id));break;case 'empty-tube':measure('empty');break;case 'drop':case 'measure':case 'empty':measure(b.dataset.act);break;case 'mix':mix();break;
    case 'rotate':if(!locked&&phase==='pipe'){const i=Number(b.dataset.cell);cells[i]=board.rotate(cells[i]);DialogueJournal.action('转动第 '+(Math.floor(i/board.size)+1)+' 行第 '+(i%board.size+1)+' 列的管道，端口为 '+cells[i]+'。');ClinicAudio.wheel();pipeView(true)}break;
-   case 'reset-board':DialogueJournal.action('重置了本段管道。');resetPipeStage();break;case 'skip':if(CraftTutorial.confirmSkip(b))completeHeat(true);break;case 'reset-heat':DialogueJournal.action('重置了加热器。');heatView();break;
+   case 'reset-board':DialogueJournal.action('重置了本段管道。');resetPipeStage();break;case 'reset-heat':DialogueJournal.action('重置了加热器。');heatView();break;
    case 'retry-flow':station?.retry?.();break;
    case 'reset-station':station?.reset();break;case 'take':take();break;
   }
@@ -4627,7 +6454,7 @@ window.ClinicHistory = (() => {
   function typeLine(text){
    GameClock.clearTimeout(typeTimer);
    shortcut.hidden=index>2;
-   const glyphs=Array.from(text);
+   const glyphs=Array.from(ClinicText(text));
    let cursor=0;
    typing=true;
    line.textContent='';
@@ -4649,7 +6476,7 @@ window.ClinicHistory = (() => {
       return;
      }
     }
-    typeTimer=GameClock.setTimeout(tick,window.DialogueSkip?.active?12:65);
+    typeTimer=GameClock.setTimeout(tick,window.DialogueSkip?.active?12:ClinicLanguage.en?25:65);
    }
    tick();
   }
@@ -5326,7 +7153,7 @@ window.Chapter2=(()=>{
    for(const type of events)rail.addEventListener(type,notice);
   });
  }
- function pictureWall(){PixelArt.warm('seaside/lab-door.png');
+ function pictureWall(){
   backdrop(galleryRoom);const rail=document.createElement('div');rail.className='painting-rail';
   // 直接预览已开门的场景也要保持解谜后的顺序，不改存档中的排序。
   const solved=['secret','entrance'].includes(state.step);
@@ -5464,7 +7291,15 @@ window.Chapter2=(()=>{
   const paper=document.createElement('article');paper.className='lab-paper ink-'+mode;
   paper.innerHTML='<header><h1>能力调试记录</h1></header><section><h2>研究项目</h2><p class="project-id"><span>Project</span> <span>Zero</span></p></section><section><h2>研究目标变更记录</h2><p class="ink-glyphs"></p></section><div class="lab-notes"><div class="former-goal"><h2>原研究目标</h2><p>能力控制</p></div><div><h2>变更说明</h2><p>经医疗管理部门批准，本项目将调整原有研究方向。后续实验不再以帮助患者控制特殊能力为主要目标。</p></div><div><h2>检测要求</h2><p>抑制作用可能掩盖患者的真实身体反应。除特殊能力外，分析仪还应检测患者的身体机能，并记录相关变化。</p></div></div><footer><b>研究室留存</b></footer>';
   const strips=['left','upper','upper','left','upper','left','upper','left','narrow','narrow','left','wide','upper'];
-  Array.from(fullGoal).forEach((ch,i)=>{const g=document.createElement('span');g.textContent=ch;g.className='glyph '+strips[i];paper.querySelector('.ink-glyphs').append(g)});
+  const ink=paper.querySelector('.ink-glyphs');
+  let group=ink;
+  Array.from(ClinicText(fullGoal)).forEach((ch,i)=>{
+   if(ClinicLanguage.en){
+    if(ch===' '){ink.append(' ');group=ink;return}
+    if(group===ink){group=document.createElement('span');group.className='ink-word';ink.append(group)}
+   }
+   const g=document.createElement('span');g.textContent=ch;g.className='glyph '+strips[i%strips.length];group.append(g);
+  });
   const project=paper.querySelector('.project-id');project.textContent='';for(const ch of 'Project Zero'){const g=document.createElement('span');g.className='project-fragment';g.textContent=ch===' '?'\u00a0':ch;project.append(g)}
   return paper;
  }
@@ -5528,9 +7363,9 @@ window.Chapter2=(()=>{
  function answers(){
   const form=document.createElement('form');form.className='lab-paper answer-sheet';
   form.innerHTML='<header><h1>整理实验记录</h1></header><label>研究项目名称<input name="project" autocomplete="off" required maxlength="80"></label><label>研究目标变更记录<input name="goal" autocomplete="off" required maxlength="100"></label><p class="answer-feedback" role="status"></p>';
-  const fields=[...form.querySelectorAll('input')];fields.forEach((f,i)=>{f.value=state.draftAnswers[i];f.oninput=()=>{state.draftAnswers[i]=f.value;save()}});
+  const fields=[...form.querySelectorAll('input')];fields.forEach((f,i)=>{f.value=state.draftAnswers[i]===fullGoal?ClinicText(fullGoal):state.draftAnswers[i];f.oninput=()=>{state.draftAnswers[i]=f.value;save()}});
   const nav=overlay(form);const submit=tool('整理记录',()=>form.requestSubmit());nav.append(tool('再看字迹',()=>transition('record')),submit);
-  form.onsubmit=e=>{e.preventDefault();if(normalize(fields[0].value)!=='projectzero'||normalize(fields[1].value)!==fullGoal){
+  form.onsubmit=e=>{e.preventDefault();if(normalize(fields[0].value)!=='projectzero'||![fullGoal,normalize(EnglishText[fullGoal]),'eliminatemonsterpowers'].includes(normalize(fields[1].value))){
    form.querySelector('.answer-feedback').textContent='记录内容有误，请重新核对实验记录。';action('核对了实验记录，字迹尚未还原。');return}
    finishRecord();
   };fields[0].focus({preventScroll:true});
@@ -5786,7 +7621,7 @@ window.Chapter2=(()=>{
  return {labAnalyzer,bookmark,reopenPainting,revisitThought,preview,saved,start,save,report,give,awaitDose:()=>transition('dose'),remix:()=>transition('brew'),
   galleryRevisit,openLabDoor,reviewDesk,recordItem,readFormula:()=>InventoryUI.read('辅助原料配方',formulary(),{type:'lab-archive'}),
   get paintings(){return art.map((src,i)=>({src,name:paintingNames[i]}))},
-  get recordAnswers(){return ['Project Zero',fullGoal]},
+  get recordAnswers(){return ['Project Zero',ClinicText(fullGoal)]},
   get intakeRead(){return !!state?.recorded},
   get recordDone(){return state?.recordDone},
   get galleryArt(){return [galleryRoom,...art]},
@@ -6534,7 +8369,7 @@ window.ArchiveTerminal=(()=>{
  function prepare(){
   if(!request&&location.protocol!=='file:'){
    // If the early request failed, allow the typing phase to try again.
-   request=fetch('chapter2-art/terminal-home-000.wav').then(r=>r.ok?r.arrayBuffer():null)
+   request=fetch(TerminalVoice.file('home-000')).then(r=>r.ok?r.arrayBuffer():null)
     .catch(()=>null).then(bytes=>{if(!bytes)request=null;return bytes});
   }
  }
@@ -6597,7 +8432,8 @@ window.ArchiveTerminal=(()=>{
   cursor.className='archive-cursor';
   const events=[];
   let time=0,index=0;
-  for(const [text,wait,style] of rows){
+  for(const [source,wait,style] of rows){
+   const text=ClinicText(source);
    const row=document.createElement('div');
    row.className='archive-line '+(style||'');
    events.push({at:time,row});time+=105;
@@ -6641,42 +8477,68 @@ window.Chapter4=(()=>{
   const row=MedicineRegisterData.rows.find(medicine=>medicine.number===number);
   return `<span class="c4-ingredient">${RegisterScene.symbolMarkup(row)}${row.name}</span>`;
  }).join('、');
- function analysisReport(label,score,heading,note){
-  return '<div class="c4-score"><span>'+label+'</span><strong>'+score+' <small>/ 100</small></strong><meter min="0" max="100" value="'+score+'" aria-label="'+label+'"></meter></div>'+
-   '<div class="c4-report-row"><h2>核心成分</h2><p>' + treatment239 + '。</p></div>'+
-   '<div class="c4-report-row"><h2>'+heading+'</h2><p>'+note+'</p></div>';
+ const paperArt='seaside/archive-binder.png';
+ const row=(label,value)=>'<tr><th scope="row">'+label+'</th><td>'+value+'</td></tr>';
+ const note=text=>'<tr><td colspan="2">'+text+'</td></tr>';
+ function analysisReport(label,score,heading,result){
+  return row(label,'<div class="c4-score"><strong>'+score+' <small>/ 100</small></strong><meter min="0" max="100" value="'+score+'" aria-label="'+label+'"></meter></div>')+
+   row('核心成分','<p>'+treatment239+'。</p>')+row(heading,result);
  }
+ const employee='<strong class="zero-number">STIN20213303</strong>';
  const docs={
-  zero:['Patient #000','<p>编号：000　｜　儿童　｜　种族：吸血鬼</p><h2>治疗目标</h2><p>改善身体状况、适应外部环境，保留原有能力。</p><h2>治疗记录</h2><p>早期：多次稳定治疗。</p><p>后期：多次抑制治疗。</p><p>最终治疗：'+treatment239+'。</p><h2>最终记录</h2><p>原能力反应未检出。零号随后接受额外实验，原有记忆被消除并完成身份重建。</p><p>消除特殊能力后，另行开展记忆清除与外貌改变实验。</p>'],
-  later:['Patient #000','<h2>治疗目标变更</h2><p><del>帮助患者控制能力，改善身体状况。</del></p><p>降低能力反应，继而永久消除怪物能力。</p><h2>后续实验</h2><p>'+treatment239+'：抑制怪物能力 → 消除怪物能力。原能力反应未检出。</p><p>额外外貌转换治疗。</p><p>额外记忆消除治疗。</p><p>最新记录：000 号经后续额外治疗，最终以人类身份重新登记。</p>'],
-  experiment:['Project Zero · 实验报告','<p>零号实验完成后，治疗程序暂封存。</p><h2>研究目标</h2><p><del>帮助怪物安全控制自身能力。</del></p><p>永久消除怪物能力，实施后续人类化改造。</p><h2>实验结论</h2><p>该核心方案可令原能力反应消失。身体疼痛及机能变化仍需跟踪。外貌转换与原始记忆清除须另行实施。</p>'],
-  identity:['身份转换记录',`
-   <div class="identity-patient">病人 <b>000</b></div>
-   <table aria-label="身份转换记录"><tbody>
-    <tr><th scope="row">评估结果</th><td>已符合现行人类社会适应标准。<br>原能力反应未检出。</td></tr>
-    <tr><th scope="row">实验记录</th><td>接受最终治疗后，<br>另行完成记忆消除及身份转换实验。</td></tr>
-    <tr><th scope="row">处理结果</th><td>原有记忆已消除。<br>原身份封存，重新建立工作人员个人档案。</td></tr>
-    <tr><th scope="row">工作人员编号</th><td><strong class="zero-number">STIN20213303</strong></td></tr>
-   </tbody></table>`],
-  old:['旧药剂分析仪',analysisReport('和谐指数',55,'身体反应','身体疼痛、特殊能力大幅减弱。未见自主控制改善。')],
+  zero:['Patient #000',note('编号：000　｜　儿童　｜　种族：吸血鬼')+
+   row('治疗目标','改善身体状况、适应外部环境，保留原有能力。')+
+   row('治疗记录','<p>早期：多次稳定治疗。</p><p>后期：多次抑制治疗。</p><p>最终治疗：'+treatment239+'。</p>')+
+   row('最终记录','<p>原能力反应未检出。零号随后接受额外实验，原有记忆被消除并完成身份重建。</p><p>消除特殊能力后，另行开展记忆清除与外貌改变实验。</p>')],
+  later:['Patient #000',
+   row('治疗目标变更','<p><del>帮助患者控制能力，改善身体状况。</del></p><p>降低能力反应，继而永久消除怪物能力。</p>')+
+   row('后续实验','<p>'+treatment239+'：抑制怪物能力 → 消除怪物能力。原能力反应未检出。</p><p>额外外貌转换治疗。</p><p>额外记忆消除治疗。</p><p>最新记录：000 号经后续额外治疗，最终以人类身份重新登记。</p>')],
   modern:['新药剂分析仪',analysisReport('官方和谐指数',100,'评价','特殊能力反应已达到现行调适标准。')],
-  staff:['工作人员档案','<p>工作人员编号：STIN20213303</p><p>原身份：Patient #000</p><p>原种族：吸血鬼</p><p>身份重建：已完成</p><p>记忆处理：已完成</p>']
+  old:['旧药剂分析仪',analysisReport('和谐指数',55,'身体反应','身体疼痛、特殊能力大幅减弱。未见自主控制改善。')],
+  experiment:['Project Zero · 实验报告',note('零号实验完成后，治疗程序暂封存。')+
+   row('研究目标','<p><del>帮助怪物安全控制自身能力。</del></p><p>永久消除怪物能力，实施后续人类化改造。</p>')+
+   row('实验结论','该核心方案可令原能力反应消失。身体疼痛及机能变化仍需跟踪。外貌转换与原始记忆清除须另行实施。')],
+  form:['000 号信息采集表',row('姓名','<span class="c4-redacted" aria-label="已涂黑">██████</span>')+
+   row('编号','000')+row('附件','身份转换记录、封存照片')],
+  identity:['身份转换记录',
+   row('评估结果','已符合现行人类社会适应标准。<br>原能力反应未检出。')+
+   row('实验记录','接受最终治疗后，<br>另行完成记忆消除及身份转换实验。')+
+   row('处理结果','原有记忆已消除。<br>原身份封存，重新建立工作人员个人档案。')+
+   row('工作人员编号',employee)],
+  staff:['工作人员档案',row('工作人员编号',employee)+row('原身份','Patient #000')+row('原种族','吸血鬼')+
+   row('身份重建','已完成')+row('记忆处理','已完成')]
  };
- function sheet(key){const [title,html]=docs[key],p=document.createElement('article');p.className='c4-document';p.dataset.file=key;const sample=key==='old'||key==='modern' ? '<p class="c4-report-sample">'+VisitRecords.sampleLabel(null,'000号')+'</p>' : '';
-  const seal=key==='identity'?'<svg aria-hidden="true" viewBox="0 0 50 52" fill="currentColor"><rect x="15" y="1" width="20" height="6" rx="1.6"/><path fill-rule="evenodd" d="M19 9h12v7a18.7 18.7 0 1 1-12 0ZM22 23v7h-7v6h7v7h6v-7h7v-6h-7v-7Z"/></svg>':'';
-  p.innerHTML='<h1>'+seal+title+'</h1>'+sample+html;return p}
- // A short attachment opens at the top edge of its cover report, including after a restore or resize.
- function dossier(root,page,turn=null){
-  const reader=OldAnalyzerUI.readPaper(root,page,[],turn);
-  reader.classList.add('c4-dossier');
-  const leaf=reader.firstElementChild;
-  if(turn)leaf.append(turn);
-  if(page.dataset.file==='experiment')return;
-  const reference=leaf.cloneNode(false);
-  reference.classList.add('c4-dossier-reference');
-  reference.inert=true;reference.setAttribute('aria-hidden','true');
-  reference.append(sheet('experiment'));reader.append(reference);
+ const seal='<svg aria-hidden="true" viewBox="0 0 50 52" fill="currentColor"><rect x="15" y="1" width="20" height="6" rx="1.6"/><path fill-rule="evenodd" d="M19 9h12v7a18.7 18.7 0 1 1-12 0ZM22 23v7h-7v6h7v7h6v-7h7v-6h-7v-7Z"/></svg>';
+ function recordPage(key){
+  const [title,rows]=docs[key],keys=Object.keys(docs);
+  const sample=key==='old'||key==='modern'?note(VisitRecords.sampleLabel(null,'000号')):'';
+  const number=String(keys.indexOf(key)+1).padStart(2,'0')+' / '+String(keys.length).padStart(2,'0');
+  const stamp=key==='form'||key==='identity'?'<i class="archive-stamp" aria-hidden="true">'+seal+'</i>':'';
+  return '<section class="archive-page"><div class="archive-heading"><h1>'+seal+title+'</h1>'+
+   '<span><span>病人</span> 000 · <b>'+number+'</b></span></div>'+
+   '<table aria-label="'+title+'"><colgroup><col class="archive-label"><col></colgroup><tbody>'+sample+rows+'</tbody></table>'+stamp+'</section>';
  }
+ // The complete stock is one image. Keep its text and controls out of the first
+ // paint until both the paper and the game typeface are ready, including cold restores.
+ function sheet(key,withLater=false){
+  const page=document.createElement('article'),stock=new Image();
+  page.className='c4-document archive-sheet';page.dataset.file=key;page.dataset.pending='';
+  page.innerHTML='<div class="archive-ink" tabindex="0">'+recordPage(key)+(withLater?recordPage('later'):'')+'</div>';
+  stock.alt='';stock.className='archive-stock';stock.fetchPriority='high';
+  const printed=new Promise(resolve=>{
+   stock.onload=()=>stock.decode().then(resolve,resolve);
+   stock.onerror=()=>{stock.remove();resolve()}; // Fall back to plain stock if the file is unavailable.
+   stock.src=paperArt;
+  });
+  page.prepend(stock);
+  const font=document.fonts.load('20px IPix',ClinicLanguage.en?'Patient #000':page.textContent);
+  page.paperReady=Promise.allSettled([printed,font]).then(()=>{delete page.dataset.pending});
+  return page;
+ }
+ function dossier(root,page,turn=null){
+  OldAnalyzerUI.readPaper(root,page,[],turn).classList.add('c4-dossier');
+ }
+
  function memoryShot(root){
   const shot=document.createElement('div');shot.className='c4-memory-shot';
   const frame=document.createElement('div');frame.className='c4-memory-frame';frame.setAttribute('aria-hidden','true');
@@ -6735,11 +8597,7 @@ window.Chapter4=(()=>{
    if(!docs[key])continue;
    const name=key==='modern'||key==='old'?docs[key][0]+'检测报告':key==='zero'?'Patient #000 病例':docs[key][0];
    GameState.addItem({id:'zero-'+key,name,icon:'seaside/report.png',inspect:()=>{
-    const page=sheet(key);page.tabIndex=0;
-    if(key==='zero'){
-     page.querySelector('h1').textContent=name;
-     if(state.evidence.includes('later'))page.insertAdjacentHTML('beforeend',docs.later[1]);
-    }
+    const page=sheet(key,key==='zero'&&state.evidence.includes('later'));
     InventoryUI.read(name,page,{type:'zero-document'});page.scrollTop=0;
    }});
   }
@@ -6842,7 +8700,7 @@ window.Chapter4=(()=>{
    terminalHit('consent');
   }
   let w,h,wall,signal,hero,count;
-  const consent='同意';
+  const consent=ClinicText('同意');
   const moving=[];
   const typeface='"Songti SC","STSong","SimSun",serif';
   const layer=()=>{const a=document.createElement('canvas');a.width=w;a.height=h;return a.getContext('2d')};
@@ -6851,7 +8709,7 @@ window.Chapter4=(()=>{
    w=canvas.width=Math.round(innerWidth*scale);h=canvas.height=Math.round(innerHeight*scale);
    signal=layer();hero=layer();
    if(refused&&!terminal){wall=layer();count=0;moving.length=0}
-   const rows=w<h?['欢迎','回家']:['欢迎回家'];
+   const rows=ClinicLanguage.en?(w<h?['WELCOME','HOME']:['WELCOME HOME']):w<h?['欢迎','回家']:['欢迎回家'];
    hero.font='900 200px '+typeface;
    const m=hero.measureText(rows[0]),height=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;
    const gap=height*1.03;
@@ -6861,7 +8719,8 @@ window.Chapter4=(()=>{
    hero.shadowColor='#ff0015';hero.shadowBlur=13;
    rows.forEach((text,i)=>{
     const y=m.actualBoundingBoxAscent-height/2+(i-(rows.length-1)/2)*gap;
-    hero.strokeText(text,-m.width/2,y);hero.fillText(text,-m.width/2,y);
+    const x=-hero.measureText(text).width/2;
+    hero.strokeText(text,x,y);hero.fillText(text,x,y);
    });
   }
   function stamp(ctx,word,jump,opacity=1){
@@ -6871,8 +8730,8 @@ window.Chapter4=(()=>{
    ctx.font='bold '+size+'px '+typeface;
    ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';
    for(let i=0;i<consent.length;i++){
-    const d=(i-.5)*size*.98;
-    const slip=size*(word.slips[i]+(word.split===i?jump*.78:0));
+    const d=(i-(consent.length-1)/2)*size*(ClinicLanguage.en&&!vertical ? .62 : .98);
+    const slip=size*((word.slips[i]||0)+(word.split===i?jump*.78:0));
     ctx.fillText(consent[i],vertical?slip:d,vertical?d:slip);
    }
    ctx.restore();
@@ -6987,11 +8846,12 @@ window.Chapter4=(()=>{
  const adultPhoto=()=>GameState.flags.pharmacistGender==='female'?'seaside/pharmacist-female.png':'seaside/pharmacist-male.png';
  function warmNext(s){
   switch(s){
-   case 'title':case 'enter':case 'case':PixelArt.warm('seaside/folio.png',bottleArt);break;
+   case 'title':case 'enter':case 'case':PixelArt.prepare(paperArt,'high');PixelArt.warm(bottleArt);break;
+   case 'tests':case 'testNew':case 'testOld':case 'experiment':case 'mailRecall':PixelArt.prepare(paperArt,'high');break;
    case 'earlyPage':case 'sample':case 'samplePickup':PixelArt.prepare(bottleArt,'high');break;
    case 'identityForm':case 'badge':PixelArt.warm('seaside/staff.png',adultPhoto());break;
    case 'welcome':case 'desktop':PixelArt.warm(childPhoto(),adultPhoto(),'seaside/old-manual.png');break;
-   case 'faces':PixelArt.warm('seaside/old-manual.png',frames[0][0]);break;
+   case 'faces':PixelArt.warm(paperArt,'seaside/old-manual.png',frames[0][0]);break;
    case 'evidenceFlash':PixelArt.warm(frames[0][0]);break;
    case 'realization':case 'tomorrow':case 'arrivalThought':case 'returnAppointment':Chapter3.warmVisit(7);break;
    case 'lastAppointment':Chapter3.warmVisit(8);break;
@@ -7121,8 +8981,7 @@ window.Chapter4=(()=>{
     dossier(root,sheet('experiment'),turn);break;
    }
    case 'identityForm':{
-    const form=paper('<h1>000 号信息采集表</h1><dl class="c4-fields"><dt>姓名</dt><dd><span class="c4-redacted" aria-label="已涂黑">██████</span></dd><dt>编号</dt><dd>000</dd><dt>附件</dt><dd>身份转换记录、封存照片</dd></dl>');
-    const turn=button('查看身份转换记录',()=>keep('identity','identity'));dossier(root,form,turn);
+    const turn=button('查看身份转换记录',()=>keep('identity','identity'));dossier(root,sheet('form'),turn);
     a.idle(10000,()=>hint('这里还有一份身份转换资料，也许可以解释 000 号的去向。'));break;
    }
    case 'identity':
@@ -7214,28 +9073,52 @@ window.Chapter4=(()=>{
     desktop.append(wrap);lens.append(desktop);Promise.all([...wrap.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))).then(()=>{if(state.step==='c4-faces')speak([['player','（！！！）'],['player','（怎么可能……这个人是我……吗？？）'],['player','（我的头好疼！）']],'evidenceFlash')});break}
    case 'evidenceFlash':{
     const shot=memoryShot(root),flash=document.createElement('div');flash.className='c4-flashback';shot.append(flash);
-    const cut=content=>{flash.classList.remove('sealed');flash.replaceChildren(content);memoryCut(shot)};
+    const cut=content=>{flash.replaceChildren(content);memoryCut(shot)};
     const photo=(src,alt)=>{const img=new Image();img.src=src;img.alt=alt;return img};
     const marks=paper('<h1>最终治疗</h1>'+treatment239);
-    const pair=document.createElement('div');pair.className='c4-comparison';pair.append(sheet('modern'),sheet('old'));
+    const pair=document.createElement('div'),chart=sheet('zero');pair.className='c4-comparison';pair.append(sheet('modern'),sheet('old'));
     const child=photo(childPhoto(),'零号童年档案照');
     const stamp=document.createElement('b');stamp.textContent='变成人类';
-    const guide=photo('seaside/old-manual.png','旧指南'),adult=photo(adultPhoto(),'当前工作人员照片');
+    // Both leaves use the same text as the guide in the bag. The artwork is only paper.
+    const guide=document.createElement('div');guide.className='c4-flash-guide';
+    for(const html of [OldGuide.purpose,OldGuide.recipe]){
+     const leaf=document.createElement('article');leaf.innerHTML=html;guide.append(leaf);
+    }
+    const adult=photo(adultPhoto(),'当前工作人员照片');
+    const portrait=document.createElement('div');portrait.className='c4-flash-portrait';
     adult.className='c4-flash-present';
-    for(const img of [guide,child,adult,...pair.querySelectorAll('img')])img.decode().catch(()=>{});
+    const portraitsReady=Promise.all([child,adult].map(img=>img.decode().catch(()=>{})));
+    for(const img of guide.querySelectorAll('img'))img.decode().catch(()=>{});
     PixelArt.prepare(frames[0][0],'low');
     terminalHit('memory');cut(marks);
     later(740,()=>cut(guide));
-    later(1480,()=>cut(pair));
-    later(2320,()=>cut(sheet('zero')));
-    later(3100,()=>cut(child));
-    later(3560,()=>{terminalHit('memory');flash.append(stamp)});
-    later(4050,()=>flash.classList.add('sealed'));
-    later(4470,()=>cut(adult));
-    later(5500,async()=>{
-     await PixelArt.prepare(frames[0][0]);
-     if(shot.isConnected&&state.step==='c4-evidenceFlash')to('memory');
-    });break;
+    // Slow restores keep the previous frame until the next set of pages is ready.
+    later(2160,async()=>{
+     await Promise.all([chart,...pair.children].map(page=>page.paperReady));
+     if(!shot.isConnected||state.step!=='c4-evidenceFlash')return;
+     cut(pair);
+     later(1560,()=>cut(chart));
+     later(2760,showPortraits);
+    });
+    // 等照片解码完成再计时。印章和成年照叠在同一张童年照上，转场不清空相框。
+    async function showPortraits(){
+     await portraitsReady;
+     if(!shot.isConnected||state.step!=='c4-evidenceFlash')return;
+     if(child.naturalWidth){
+      portrait.append(child);cut(portrait);
+      later(460,()=>{terminalHit('memory');portrait.append(stamp)});
+     }
+     later(1370,()=>{
+      if(!adult.naturalWidth)return;
+      if(!portrait.isConnected)cut(portrait);
+      portrait.append(adult);
+     });
+     later(2400,async()=>{
+      await PixelArt.prepare(frames[0][0]);
+      if(shot.isConnected&&state.step==='c4-evidenceFlash')to('memory');
+     });
+    }
+    break;
    }
    case 'memory':{
     const shot=memoryShot(root);
@@ -7408,7 +9291,7 @@ window.addEventListener('narrative:line',({detail})=>{
   if(lens.isConnected&&Chapter3.step==='c4-recognition'&&dialogue.dataset.entry===detail.id&&NarrativeDialogue.active)NarrativeDialogue.next();
  },(first?3940:1440)+2000);
 });
-window.TerminalVoice=(()=>{let voice=null,resume=false;function stop(){voice?.pause();voice=null;resume=false}function play(key){stop();voice=new Audio('chapter2-art/terminal-'+key+'.wav');voice.volume=ChapterAudio.level('sfx')*.7;voice.play().catch(()=>{});return voice}window.addEventListener('narrative:line',e=>{stop();if(e.detail.role==='终端')play(e.detail.text.includes('持续识别')?'recognize':'closer')});window.addEventListener('game:pause',e=>{if(e.detail.paused){resume=!!voice&&!voice.paused;voice?.pause()}else if(resume){resume=false;voice?.play().catch(()=>{})}});window.addEventListener('volume:sfx',()=>{if(voice)voice.volume=ChapterAudio.level('sfx')*.7});window.addEventListener('pagehide',stop);return {play,stop};})();
+window.TerminalVoice=(()=>{let voice=null,resume=false;function stop(){voice?.pause();voice=null;resume=false}const file=key=>'chapter2-art/terminal-'+key+(ClinicLanguage.en?'-en':'')+'.wav';function play(key){stop();voice=new Audio(file(key));voice.volume=ChapterAudio.level('sfx')*.7;voice.play().catch(()=>{});return voice}window.addEventListener('narrative:line',e=>{stop();if(e.detail.role==='终端')play(e.detail.text.includes('持续识别')?'recognize':'closer')});window.addEventListener('game:pause',e=>{if(e.detail.paused){resume=!!voice&&!voice.paused;voice?.pause()}else if(resume){resume=false;voice?.play().catch(()=>{})}});window.addEventListener('volume:sfx',()=>{if(voice)voice.volume=ChapterAudio.level('sfx')*.7});window.addEventListener('pagehide',stop);return {file,play,stop};})();
 ;
 /* chapter3.js */
 window.Chapter3=(()=>{
@@ -7613,7 +9496,7 @@ window.Chapter3=(()=>{
  function terminalPage(page,primary){
   deviceBack();
   const controls=[primary];
-  if(primary.textContent!=='返回主面板')controls.push(button('主面板',()=>go('oldHome')));
+  if(ClinicText(primary.textContent)!==ClinicText('返回主面板'))controls.push(button('主面板',()=>go('oldHome')));
   controls.push(button('关闭设备',()=>go(state.permission?'floor':state.round>=6?'archiveLab':'oldLab')));
   OldAnalyzerUI.readPaper(root,page,controls);
  }
@@ -8190,7 +10073,11 @@ window.PatientEmotion=(()=>{
   const [,word,after]=beat,line=document.querySelector('#conversation-line');
   if(detail.role==='Vitra')Encounter.warmPose(after);
   turn=new MutationObserver(async ()=>{
-   if(!line.textContent.includes(word))return;
+   // English clauses can change order. Keep the original cue's relative timing.
+   if(ClinicLanguage.en){
+    const fraction=(detail.text.indexOf(word)+word.length)/detail.text.length;
+    if(line.textContent.length<Math.floor(fraction*NarrativeDialogue.text.length))return;
+   }else if(!line.textContent.includes(word))return;
    turn.disconnect();
    if(!NarrativeDialogue.active||document.querySelector('#dialogue').dataset.entry!==detail.id)return;
    if(detail.role==='Vitra')await Encounter.pose(after);
@@ -8240,6 +10127,8 @@ window.TitleScreen = (() => {
  // 题字沿用游戏的 SVG，直接在书页上以红墨印出，离线同样可见。
  function journalCover(world){
   world.classList.add('journal-world');
+  const english=ClinicLanguage.en;
+  world.classList.toggle('journal-en',english);
   const fallback='seaside/cover-journal.png',source=window.bookCoverURL||fallback;
   world.innerHTML=`<svg class="journal-desk" aria-hidden="true">
    <defs>
@@ -8259,10 +10148,10 @@ window.TitleScreen = (() => {
    <img class="title-landscape" fetchpriority="high" src="${source}" alt="" draggable="false">
    <img class="journal-vitra" src="seaside/vitra-sticker.png" alt="" draggable="false">
    <div class="journal-identity">
-    <h1 aria-label="oddlynormal·见怪不怪"><img src="seaside/wordmark.svg" alt="" draggable="false"></h1>
-    <div class="journal-latin" aria-hidden="true"><i></i>oddlynormal<i></i></div>
+    ${english?'<h1>Oddly<br>Normal</h1>':`<h1 aria-label="oddlynormal·见怪不怪"><img src="seaside/wordmark.svg" alt="" draggable="false"></h1>
+    <div class="journal-latin" aria-hidden="true"><i></i>oddlynormal<i></i></div>`}
    </div>
-   <nav class="title-menu journal-menu" aria-label="主菜单"></nav>
+   <nav class="title-menu journal-menu" aria-label="${english?'Main menu':'主菜单'}"></nav>
    <svg class="journal-seal" viewBox="0 0 80 80" aria-hidden="true" fill="none">
     <defs><filter id="journal-ink"><feFlood flood-color="#863d35"/><feComposite in2="SourceAlpha" operator="in"/></filter></defs>
   <g stroke="currentColor"><circle cx="40" cy="40" r="37" stroke-width="2.1" stroke-dasharray="66 2 87 1 72 4"/><circle cx="40" cy="40" r="32" stroke-width="1.3"/><path d="M14 41h5m42 0h5M40 13v4m0 45v5" stroke-width="1.9"/></g>
@@ -8281,13 +10170,14 @@ window.TitleScreen = (() => {
   }
  }
  function journalEntry(menu,label,handler,disabled){
+  label=ClinicLanguage.menu(label);
   // Safari 默认不会把焦点移到鼠标点选的按钮。弹窗关闭后应回到目录的这一行。
   const b=PixelUI.button(label,e=>{b.focus({preventScroll:true});handler(e)},{disabled});
   b.className='journal-item';b.setAttribute('aria-label',label);
   const page=document.createElement('em');
   page.setAttribute('aria-hidden','true');page.textContent=String(menu.childElementCount+1).padStart(2,'0');
   b.append(document.createElement('i'),page);
-  if(disabled)b.title='暂无存档';
+  if(disabled)b.title=ClinicLanguage.en?'No save data':'暂无存档';
   const mark=()=>{
    if(b.disabled)return;
    menu.querySelector('.chosen')?.classList.remove('chosen');b.classList.add('chosen');
@@ -8323,6 +10213,7 @@ window.TitleScreen = (() => {
   const journal=document.documentElement.dataset.cover==='journal';
   if(journal)journalCover(world);
   else world.innerHTML='<div class="title-art"><img class="title-landscape" fetchpriority="high" src="seaside/cover-'+document.documentElement.dataset.cover+'.png" alt="" draggable="false"><div class="title-identity"><h1 class="title-wordmark" aria-label="oddlynormal·见怪不怪"><img src="seaside/wordmark.svg" alt="" draggable="false"></h1></div></div><nav class="title-menu" aria-label="主菜单"></nav><div class="title-bottom"><span>药剂 · 诊疗 · 小镇旧事</span></div>';
+  if(!journal&&ClinicLanguage.en)world.querySelector('.title-identity').innerHTML='<h1>Oddly Normal</h1>';
   const menu=world.querySelector('.title-menu');
   // Small enamel motifs for the same menu actions as the original title.
  const motifs={
@@ -8335,7 +10226,7 @@ window.TitleScreen = (() => {
    const b=PixelUI.button(label,handler,{symbol,disabled});b.classList.add('title-entry');
    const icon=b.querySelector('svg');icon.setAttribute('viewBox','0 0 64 64');icon.removeAttribute('shape-rendering');icon.innerHTML='<g stroke="#694536" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+motifs[symbol]+'</g>';
    b.setAttribute('aria-label',label);const details=document.createElement('small');details.textContent=description;b.append(details);menu.append(b);return b}
-  const startButton=entry('开始游戏','开启新的故事','door',()=>{if(s||s2||current){const q=shell('旅程档案','开启新的旅程？');q.insertAdjacentHTML('beforeend','<p class="title-confirm-copy">上次旅程将结束；手动存档仍会保留。</p>');action(q,'重新开始',begin);action(q,'返回',open)}else begin()});
+  const startButton=entry('开始游戏','开启新的故事','door',()=>{if(s||s2||current){const q=shell('能力调适诊所','开启新的旅程？');q.insertAdjacentHTML('beforeend','<p class="title-confirm-copy">上次旅程将结束；手动存档仍会保留。</p>');action(q,'重新开始',begin);action(q,'返回',open)}else begin()});
   PixelArt.onIntent(startButton,()=>world.classList.contains('art-ready')?[ClinicHistory.firstArt]:[]);
   entry('继续游戏',current||s||s2?'接续上次的旅程':'暂无存档','book',()=>{full();if(current){GameSaves.load(current);return}root.hidden=true;if(s2&&(!s||s.stage==='scene8_complete'))Chapter2.start({resume:true,origin:s||{name:s2.name||'药剂师',flags:{introComplete:true,guideCollected:true,registerCollected:true,basicRead:true,oldGuideCollected:true},journal:[],historyVersion:2}});else Chapter1.restore(s)},!current&&!s&&!s2);
   const load=()=>GameSaves.open(),endings=()=>Chapter4.openEndings();
@@ -8457,7 +10348,7 @@ window.GameSaves=(()=>{
   if(!chapter&&!canCapture())return null;
   let at=JournalReplay.capture(),row={id:'',text:'',kind:'checkpoint'};
   if(!at)return null;
-  if(!chapter&&NarrativeDialogue.active)row={id:at.line||'',text:NarrativeDialogue.text,kind:'line'};
+  if(!chapter&&NarrativeDialogue.active)row={id:at.line||'',text:NarrativeDialogue.sourceText,kind:'line'};
   if(chapter===1){at={stage:'intro',flags:{...GameState.flags},reader:'药剂师'};row.text='工作证'}
   if(chapter===2)at={stage:'chapter2',flags:{...GameState.flags},two:Chapter2.bookmark()};
   if(chapter>=3)at={stage:'chapter3',flags:{...GameState.flags},three:Chapter3.bookmark()};
@@ -8555,7 +10446,7 @@ window.GameSaves=(()=>{
   function slot(title,r,index){
    const section=document.createElement('section');section.className='save-slot';const copy=document.createElement('div'),h=document.createElement('h3');h.textContent=title;copy.append(h);
    const usable=valid(r),p=document.createElement('p');p.textContent=usable?description(r)+' · '+r.payload.name:r?'存档无法读取':'尚未存档';copy.append(p);
-   if(usable){const time=document.createElement('time');time.dateTime=new Date(r.createdAt).toISOString();time.textContent=new Date(r.createdAt).toLocaleString('zh-CN',{hour12:false});copy.append(time)}
+   if(usable){const time=document.createElement('time');time.dateTime=new Date(r.createdAt).toISOString();time.textContent=new Date(r.createdAt).toLocaleString(ClinicLanguage.en?'en-GB':'zh-CN',{hour12:false});copy.append(time)}
    const actions=document.createElement('div');actions.className='save-slot-actions';
    if(index!==null)actions.append(button('保存',()=>r?confirm('覆盖手动存档 '+(index+1)+'？',()=>saveSlot(index)):saveSlot(index),!frozen));
    actions.append(button('读取',()=>playing?confirm('读取此存档并离开当前场景？',()=>load(r)):load(r),!usable));section.append(copy,actions);body.append(section);
@@ -8568,7 +10459,7 @@ window.GameSaves=(()=>{
   else chapters.forEach(n=>slot((chapterNames[n]||'第 '+n+' 章')+' · 章节开头',b.chapters[n],null));
  }
  function exportSave(){
-  try{const data={format:'crock-portable-save',version:1,exportedAt:Date.now(),bank:bank(),current:frozen||latest(),endings:JSON.parse(StoryStorage.getItem('crock.endings.v1')||'{}')};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='oddlynormal·见怪不怪_存档_'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);message('存档已导出。请将这个 JSON 文件一起复制到另一台电脑。')}catch{message('导出失败，请保留当前浏览器数据。')}
+  try{const data={format:'crock-portable-save',version:1,exportedAt:Date.now(),bank:bank(),current:frozen||latest(),endings:JSON.parse(StoryStorage.getItem('crock.endings.v1')||'{}')};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=ClinicText('oddlynormal·见怪不怪_存档_')+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);message('存档已导出。请将这个 JSON 文件一起复制到另一台电脑。')}catch{message('导出失败，请保留当前浏览器数据。')}
  }
  async function importSave(file){
   if(!file)return;
@@ -8593,13 +10484,13 @@ window.GameSaves=(()=>{
   pausedHere=!GameClock.paused;if(pausedHere)GameClock.pause({keepMusic:true});
   if(!dialog){
    dialog=document.createElement('dialog');dialog.id='save-dialog';dialog.setAttribute('aria-labelledby','save-title');
-   dialog.innerHTML='<header><div><small>能力调适诊所 · 旅程档案</small><h1 id="save-title">存档与读取</h1></div></header><section class="chapter-starts" aria-labelledby="chapter-starts-title"><h2 id="chapter-starts-title">从章节开头开始</h2><p>直接检查各章内容，自动备齐前章所需资料；手动存档保留。</p><nav aria-label="选择章节开头"></nav></section><p class="save-help">手动存档随时保留；新章节自动保存至独立档案。</p><div class="save-list"></div><div class="save-confirm" hidden></div><p role="status" aria-live="polite"></p>';
+   dialog.innerHTML='<header><div><small>能力调适诊所</small><h1 id="save-title">存档与读取</h1></div></header><div class="save-scroll"><section class="chapter-starts" aria-labelledby="chapter-starts-title"><h2 id="chapter-starts-title">从章节开头开始</h2><p>直接检查各章内容，自动备齐前章所需资料；手动存档保留。</p><nav aria-label="选择章节开头"></nav></section><p class="save-help">手动存档随时保留；新章节自动保存至独立档案。</p><div class="save-list"></div></div><div class="save-confirm" hidden></div><p role="status" aria-live="polite"></p>';
    for(const [number,title] of Object.entries(chapterNames)){const b=button(title+' · 从开头开始',()=>startChapter(Number(number)));b.dataset.chapterStart=number;dialog.querySelector('.chapter-starts nav').append(b)}
    const transfer=document.createElement('section');transfer.className='save-transfer';const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.hidden=true;input.setAttribute('aria-label','选择导入的游戏存档');input.onchange=()=>{importSave(input.files[0]);input.value=''};transfer.append(button('导出存档',exportSave),button('导入存档',()=>input.click()),input);dialog.querySelector('.save-help').after(transfer);
    dialog.querySelector('header').append(button('返回',close));dialog.addEventListener('cancel',e=>{e.preventDefault();close()});document.body.append(dialog);
   }
   dialog.querySelector('.save-help').textContent='进度会自动保存。三个手动存档可分别保留想回来的位置。';
-  message(live?'选择一个手动存档，保存当前位置。':frozen?'可将最近的自动进度保存到手动存档。':'开始游戏后，这里即可保存和读取进度。');render();dialog.showModal();dialog.querySelector('header button').focus();
+  message(live?'选择一个手动存档，保存当前位置。':frozen?'可将最近的自动进度保存到手动存档。':'开始游戏后，这里即可保存和读取进度。');render();dialog.showModal();dialog.querySelector('.save-scroll').scrollTop=0;dialog.querySelector('header button').focus();
  }
  function resumePending(){
   if(inHistoryReplay)return false;
@@ -8680,7 +10571,7 @@ window.GameSaves=(()=>{
    if(!b.hasAttribute('aria-label'))b.setAttribute('aria-label',b.textContent.trim());
   }
   const b=target();
-  if(b){const label=b.dataset.sceneBackLabel||({'menu-restart':'返回主菜单','resume-game':'继续游戏'})[b.id]||'返回';b.dataset.cornerLabel='‹　'+label}
+  if(b){const label=b.dataset.sceneBackLabel||({'menu-restart':'返回主菜单','resume-game':'继续游戏'})[b.id]||'返回';b.dataset.cornerLabel='‹　'+ClinicText(label)}
   if(previous!==b&&previous?.matches(':popover-open'))previous.hidePopover();
   previous=b;
   if(b&&!b.hidden&&!b.matches(':popover-open'))b.showPopover();
@@ -8930,7 +10821,7 @@ window.GameSaves=(()=>{
    if(demo==='staffPuzzle')return visit('c4-badge',6);
   }
   if(demo==='personnel')return Chapter4Endings.preview();
-  if(['memory','evidenceFlash','recognition','tests','returnAppointment','experimentFile','testOld'].includes(demo))return visit('c4-'+demo,6);
+  if(['memory','evidenceFlash','recognition','tests','returnAppointment','earlyPage','experimentFile','testOld'].includes(demo))return visit('c4-'+demo,6);
   if(demo==='old-guide'){await visit('medical',4);return OldGuide.open(false)}
   if(['galleryArrival','ink','secret'].includes(demo))return Chapter2.start({checkpoint:{step:demo,lit:demo==='ink',seenLit:demo==='ink',line:0}});
   if(demo==='answers')return Chapter2.start({checkpoint:{step:'answers',lit:false,seenLit:true,seenDark:true}});
@@ -9034,7 +10925,7 @@ window.GameSaves=(()=>{
    // Only the open letter advances. Its surroundings belong to the back action.
    if(!target.closest('#computer-scene .mail-copy'))return null;
    const next=$('#computer-scene:not([inert],[data-loading-art]) .mail-accept');
-   return next?.textContent==='继续'?next:null;
+   return next?.textContent===ClinicText('继续')?next:null;
   }
   return $('#title-screen.film-screen:not([hidden]) .history-advance,#chapter-three[data-step="c4-revoked"]:not([hidden]) .c4-page-actions button');
  }

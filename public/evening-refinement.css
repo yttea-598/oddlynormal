@@ -32,7 +32,7 @@
 #craft-tutorial .tutorial-copy{overflow:auto;min-height:0}
 #craft-tutorial .tutorial-demo{flex-shrink:1;min-height:0}
 #craft-tutorial .tutorial-demo svg{max-height:16dvh}
-#craft-tutorial .tutorial-paper footer{flex:none}
+#craft-tutorial .tutorial-paper footer{flex:none;min-height:0;border-bottom:0}
 #craft-tutorial [data-skip-craft]{display:block;margin:8px auto 0;font:inherit;padding:5px 18px}
 @media(max-height:520px){
  #dispensary .bench-panel:has(.preparing)>header{flex-basis:30px;min-height:30px;margin-bottom:4px;padding-bottom:3px}

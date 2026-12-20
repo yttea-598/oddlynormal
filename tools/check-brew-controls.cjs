@@ -10,6 +10,7 @@ async function check(page){
  const go=async(phase,round)=>{
   await page.goto(new URL('?mode=explore&demo='+phase+'&round='+round,root).href);
   await page.locator('#dispensary[data-phase='+phase+']').waitFor();
+  assert.equal(await page.locator('[data-act=skip],[data-skip-craft]').count(),0,'No skip buttons outside explicit help');
   if(await page.locator('#craft-tutorial[open]').count())await page.keyboard.press('Escape');
   await page.evaluate(()=>document.fonts.ready);
  };
@@ -25,6 +26,45 @@ async function check(page){
   const top=await pointer();
   await page.waitForFunction(x=>Dispensary.bookmark().thermal.pointer<x-2,top);
   assert.equal(await thermometer.getAttribute('aria-pressed'),'false');
+ }
+ async function filter(round){
+  await go('filter',round);
+  const levels=()=>page.evaluate(()=>{
+   const rotation=cls=>document.querySelector(cls).transform.baseVal.getItem(1).angle;
+   return {angle:rotation('.drain-tilt'),surface:rotation('.drain-source'),
+    depth:Number(document.querySelector('.drain-pool').getAttribute('height'))};
+  });
+  const full=await levels();
+  assert.equal(full.depth,0);
+  // Start from the spout without moving. A missed pass must return to its starting levels.
+  if(round===5){
+   const target=await page.locator('.drain-target').boundingBox();
+   await page.mouse.move(target.x+target.width/2,target.y+target.height/2);
+   await page.mouse.down();
+   await page.waitForFunction(()=>Dispensary.bookmark().station.s>12);
+   await page.mouse.up();
+   const pouring=await levels();
+   assert(pouring.angle>full.angle&&pouring.depth>0);
+   await page.waitForFunction(()=>Dispensary.bookmark().station.s===0);
+   assert.deepEqual(await levels(),full);
+  }
+  // Restore one completed pass, then a snapshot halfway through the next.
+  const resume=s=>page.evaluate(s=>{
+   const saved=Dispensary.bookmark();
+   Object.assign(saved.station,{successes:1,s,good:s});
+   Dispensary.revisit(saved);
+  },s);
+  await resume(0);
+  const first=await levels();
+  await resume(Math.hypot(174,97)/2);
+  const half=await levels();
+  assert(full.angle<first.angle&&first.angle<half.angle);
+  assert(first.depth>0&&half.depth>first.depth);
+  assert.equal(half.angle,-half.surface,'The liquid surface must stay horizontal');
+  await page.click('[data-act=retry-flow]');
+  assert.deepEqual(await levels(),first);
+  await page.click('[data-act=reset-station]');
+  assert.deepEqual(await levels(),full);
  }
  async function tray(round){
   const info=await page.locator('.label-station').evaluate(station=>{
@@ -50,7 +90,27 @@ async function check(page){
   assert(info.fits,'Each label should be the same size as the reference and clickable');
   return info;
  }
+ for(const [phase,round] of [['heat',1],['filter',5],['cork',1],['cork',3],['cork',5],['cork',7],['labels',1]]){
+  await go(phase,round);
+  await page.click('#brewing-help');
+  const skip=page.locator('#craft-tutorial[open] [data-skip-craft]');
+  await skip.click();
+  assert.equal(await skip.getAttribute('data-confirm-skip'),'');
+  assert.equal(await page.evaluate(()=>Dispensary.phase),phase);
+  await skip.click();
+  if(phase==='labels')await page.locator('[data-act=take]').waitFor();
+  else await page.waitForFunction(p=>Dispensary.phase!==p,phase);
+ }
+ console.log('Only explicit help offers skip, with confirmation');
  for(let round=1;round<=8;round++){
+  await go('pipe',round);
+  const devices=await page.locator('.pipe-grid .device-icon:is([data-kind=M],[data-kind=H],[data-kind=F]) img').evaluateAll(async icons=>{
+   await Promise.all(icons.map(img=>img.decode()));
+   return icons.map(img=>[img.parentNode.dataset.kind,img.src.startsWith('data:image/svg+xml,')&&img.naturalWidth>0]);
+  });
+  for(const kind of ['M','H'])assert(devices.some(([k])=>k===kind),'Missing '+kind+' in round '+round);
+  assert(devices.every(([,ready])=>ready),'The board must not wait for separate device requests');
+  if(round>=5)await filter(round);
   await go('heat',round);
   await heat();
   await page.click('[data-act=reset-heat]');

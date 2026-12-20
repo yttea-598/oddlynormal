@@ -2,7 +2,7 @@
 window.NarrativeDialogue=(()=>{
  const box=document.querySelector('#dialogue');document.body.append(box);box.innerHTML='<button id="conversation-next" type="button"><span id="conversation-speaker"></span><span class="conversation-text"><span id="conversation-measure" aria-hidden="true"></span><span id="conversation-line" aria-hidden="true"></span></span><small id="conversation-continue">轻点任意处继续 ▸</small></button>';
  const button=box.querySelector('button'),speaker=box.querySelector('#conversation-speaker'),line=box.querySelector('#conversation-line'),more=box.querySelector('small');
- let text='',characters=[],cursor=0,timer=null,resolveLine=null,opening=false,typing=false,visibilityAnimation=null,visibilityVersion=0;
+ let text='',sourceText='',characters=[],cursor=0,timer=null,resolveLine=null,opening=false,typing=false,visibilityAnimation=null,visibilityVersion=0;
  let endOnReveal=false;
  function speakerName(entry,playerName=GameState.pharmacistName){
   if(entry.speaker==='player')return playerName;
@@ -20,7 +20,7 @@ window.NarrativeDialogue=(()=>{
   if(endOnReveal){more.hidden=true;finishPage();return}
   more.textContent='轻点任意处继续 ▸';more.hidden=false;
  }
- function tick(){if(cursor>=characters.length){reveal();return}cursor++;paintLine();if(endOnReveal&&cursor===characters.length){reveal();return}timer=GameClock.setTimeout(tick,26)}
+ function tick(){if(cursor>=characters.length){reveal();return}cursor++;paintLine();if(endOnReveal&&cursor===characters.length){reveal();return}timer=GameClock.setTimeout(tick,ClinicLanguage.en?12:26)}
  async function showPage(entry,{host=document.body,advanceOnReveal=false}={}){
   if(!entry?.text?.trim())return;
   if(resolveLine)throw Error('上一句对话尚未完成');
@@ -32,13 +32,13 @@ window.NarrativeDialogue=(()=>{
   box.dataset.entry=entry.id||'';
   box.dataset.kind=entry.speaker==='player'&&entry.text.startsWith('（')?'thought':'speech';
   endOnReveal=advanceOnReveal;
-  const wasHidden=box.hidden;opening=wasHidden;button.disabled=false;text=entry.text;characters=Array.from(text);cursor=1;typing=true;paintLine();box.querySelector('#conversation-measure').textContent=text;
+  const wasHidden=box.hidden;opening=wasHidden;button.disabled=false;sourceText=entry.text;text=ClinicText(sourceText);characters=Array.from(text);cursor=1;typing=true;paintLine();box.querySelector('#conversation-measure').textContent=text;
   box.dataset.voice=entry.speaker;speaker.textContent=speakerName(entry);
   speaker.style.fontSize=Array.from(speaker.textContent).length>8?'clamp(17px,1.7vw,23px)':'';
-  button.setAttribute('aria-label',speaker.textContent+'：'+text+(endOnReveal?'':'。点击继续'));more.textContent='';more.hidden=true;
+  button.setAttribute('aria-label',ClinicText(speaker.textContent)+(ClinicLanguage.en?': ':'：')+text+(endOnReveal?'':ClinicLanguage.en?' Click to continue.':'。点击继续'));more.textContent='';more.hidden=true;
   const completed=new Promise(resolve=>resolveLine=resolve);
   // 首个字与框体同时出现，打字与入场并行；连续台词不留下空白帧。
-  box.hidden=false;timer=GameClock.setTimeout(tick,26);
+  box.hidden=false;timer=GameClock.setTimeout(tick,ClinicLanguage.en?12:26);
   window.dispatchEvent(new CustomEvent('narrative:line',{detail:{...entry,role:entry.speaker,speaker:speaker.textContent}}));window.dispatchEvent(new Event('statechange'));
   if(wasHidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches){visibilityAnimation=GameClock.animate(box,[{opacity:0},{opacity:1}],{duration:200,easing:'ease-in-out'});try{await visibilityAnimation.finished}catch{}}
   if(version!==visibilityVersion)return completed;
@@ -85,15 +85,15 @@ window.NarrativeDialogue=(()=>{
   if(resolveLine||!entry?.text)return;
   ++visibilityVersion;visibilityAnimation?.cancel();visibilityAnimation=null;
   GameClock.clearTimeout(timer);timer=null;opening=false;typing=false;
-  text=format(entry);characters=Array.from(text);cursor=characters.length;
+  sourceText=format(entry);text=ClinicText(sourceText);characters=Array.from(text);cursor=characters.length;
   box.dataset.entry=entry.id||'';box.dataset.kind='thought';box.dataset.passive='true';
   box.dataset.voice=entry.speaker;speaker.textContent=speakerName(entry);
   paintLine();box.querySelector('#conversation-measure').textContent=text;
-  more.hidden=true;button.disabled=true;button.setAttribute('aria-label',speaker.textContent+'：'+text);
+  more.hidden=true;button.disabled=true;button.setAttribute('aria-label',ClinicText(speaker.textContent)+(ClinicLanguage.en?': ':'：')+text);
   if(box.parentNode!==document.body)document.body.append(box);box.hidden=false;
   if(repeatEvery||typeOnce){
    // Reuse the passive frame so the bag remains operable while the thought repeats.
-   const letterDelay=32;
+   const letterDelay=ClinicLanguage.en?15:32;
    // 从本次首字到下次首字计时，暂停时仍由 GameClock 保留剩余时间。
    const rest=Math.max(letterDelay,repeatEvery-(characters.length-1)*letterDelay);
    function typeThought(){
@@ -119,5 +119,5 @@ window.NarrativeDialogue=(()=>{
  }
  button.onclick=next;
  UI.dialogue=async rows=>{for(const row of rows)await say(row);await hide()};UI.next=next;
- return {say,next,hide,hold,format,speakerName,resuming:id=>resumePage?.split('~')[0]===id,resumeAt:id=>{resumePage=id},get active(){return !box.hidden&&!box.dataset.passive},get held(){return !box.hidden&&!!box.dataset.passive},get typing(){return typing},get busy(){return opening},get text(){return text},get speaker(){return speaker.textContent}};
+ return {say,next,hide,hold,format,speakerName,resuming:id=>resumePage?.split('~')[0]===id,resumeAt:id=>{resumePage=id},get active(){return !box.hidden&&!box.dataset.passive},get held(){return !box.hidden&&!!box.dataset.passive},get typing(){return typing},get busy(){return opening},get sourceText(){return sourceText},get text(){return text},get speaker(){return speaker.textContent}};
 })();
