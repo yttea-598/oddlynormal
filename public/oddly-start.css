@@ -4111,7 +4111,7 @@ html[data-art] body #dispensary .bench-panel .bench-body .mixing.has-apparatus .
  white-space:nowrap;font-size:var(--dose-label-size,5cqw)!important;line-height:1.2;
 }
 #dispensary .bench-panel .stock-body .mixing.has-apparatus button.dose-apparatus{bottom:1%;left:-19.5%}
-#dispensary .bench-panel:has(.dose-bottle) .bench-status,
+#dispensary .bench-panel:has(.process-body):not(:has(.process-actions)) .bench-status,
 #dispensary .bench-panel:has(.stock-body:not(.preparing,.measuring)) .bench-status{
  width:var(--board-w);left:calc(var(--bay-x) + (var(--bay-w) - var(--board-w))/2)!important
 }
@@ -5062,7 +5062,6 @@ html[data-art] body #dispensary .bench-panel .bench-body .label-station .label-b
  #chapter-three .c4-reading .c4-document.assay-result :is(p,h1,h2){margin-block:.12em;line-height:1.3}
  #chapter-three .c4-reading .c4-document.assay-result h1{font-size:1.25em}
 }
-#dispensary .bench-layout .bench-panel:has(.label-bottle) .bench-status{left:var(--bay-x)!important}
 @media(max-width:570px) and (orientation:portrait){
  #dispensary .bench-panel .cork-station .seal-bench output{top:auto;bottom:calc(100% + 6px);left:50%;right:auto;translate:-50% 0}
 }

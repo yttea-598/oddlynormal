@@ -113,12 +113,11 @@ window.BrewFinish=(()=>{
   };
   svg.onpointermove=e=>{if(e.pointerId===pointer)latestPointer=e};
   svg.onpointerup=svg.onpointercancel=svg.onlostpointercapture=e=>{if(e.pointerId===pointer)pointer=null};
-  function reset(){if(complete)return;successes=0;ready();score.textContent='—';say('按住绿色圆圈，沿玻璃棒跟随。整次达到 '+threshold*100+'% 即可。')}
   const clock=runClock(tick,()=>{pointer=latestPointer=null});ready();
   if(saved?.tracking||saved?.s>0){({s,good,t,restLeft,nextRest}=saved);circle()}
   liquidLevels();score.textContent=s?(100*good/s).toFixed(1)+'%':'—';say('按住绿色圆圈，沿玻璃棒跟随。整次达到 '+threshold*100+'% 即可。');
-  return {stop:clock.stop,reset,skip(){if(!complete){complete=true;done()}},retry(){
-   if(complete)return;ready();score.textContent='—';say('本次引流已复位。按住杯嘴旁的绿色圆圈重新开始。');
+  return {stop:clock.stop,skip(){if(!complete){complete=true;done()}},retry(){
+   if(complete)return;ready();score.textContent='—';say('按住杯嘴旁的绿色圆圈，重新引流。');
   },snapshot:()=>({successes,s,good,t,restLeft,nextRest,r,tracking})};
  }
  // Keep feedback local to the strike. Neither the hitbox nor the moving pointer shifts.
@@ -310,7 +309,7 @@ window.BrewFinish=(()=>{
     index=saved.index;time=Math.max(0,Math.min(saved.time,notes[index].at-.7));paint();syncMotion();
    }
   }
-  return {stop:clock.stop,reset,skip(){if(!finished)seatCork()},
+  return {stop:clock.stop,skip(){if(!finished)seatCork()},
    snapshot:()=>finished?{holdRemaining}:{pairs:notes.map(n=>n.pair),index,time}};
  }
  const fields=[['赭红','苔绿','灰蓝','藤紫','琥珀'],['☾','◇','○','✦','❄','△','□','♥︎'],['solid','double','dashed'],['↑','↓','←','→'],['01','02','03','04','05','06','07','08']];
@@ -396,8 +395,7 @@ window.BrewFinish=(()=>{
    if(!skipped)HorrorScore.cue('done');
    done();
   }
-  function reset(restore){
-   if(finished)return;
+  function fillTray(restore){
    // Reshuffle legacy trays whose size no longer matches the round.
    const size=restore?.order?.length;
    const keep=Array.isArray(restore?.order)&&size===count&&
@@ -419,8 +417,8 @@ window.BrewFinish=(()=>{
    }
    say('从候选标签中选出与目标完全相同的一张。');
   }
-  reset(saved);
-  return {stop(){finished=true},reset,skip:()=>affix(true),snapshot:()=>({order})};
+  fillTray(saved);
+  return {stop(){finished=true},skip:()=>affix(true),snapshot:()=>({order})};
  }
  return {filter,cork,labels,confirmStrike,packaged,doseIcon,compoundBottle};
 })();

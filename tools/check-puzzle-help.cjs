@@ -91,6 +91,9 @@ async function check(browser,lang){
  assert.equal(await page.locator('#dispensary .patient-order-note h2:first-child').innerText(),'Vitra');
  if(await page.locator('#craft-tutorial[open]').count())await page.keyboard.press('Escape');
  await click('#brewing-help');
+ const resetLabel=lang==='zh'?'重置本段管道':'Reset pipes';
+ assert.equal(await page.locator('[data-act=reset-board]').textContent(),resetLabel);
+ assert.ok((await page.locator('#craft-tutorial[open] .tutorial-copy').innerText()).includes(resetLabel));
  await click('[data-pipe-guide]');
  await page.locator('.route-board').waitFor();
  await page.keyboard.press('Escape');

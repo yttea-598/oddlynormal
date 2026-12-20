@@ -3,7 +3,7 @@ window.CraftTutorial = (() => {
  const lessons={
   stock:{title:'选择原料',demo:'stock',targets:['.reagent-rack'],text:['根据症状选择一种药底和所需的辅助原料。点选药瓶，按压滴管逐一取量。','按药方核对剂量，逐一确认取量后，点击“开始制备”。']},
   measure:{title:'原料取量',demo:'measure',targets:['.dose-apparatus','.vial-ticks','.dose-reading'],text:['点击胶头滴管，每次加入 1 mL 原料。量杯可取 1 至 5 mL。点「确认取量」后才核对剂量。']},
-  heat:{title:'药液加热',demo:'heat',targets:['.safe-band','.heat-needle','#dispensary .heat-meter'],text:['按住空格键升温，松开降温。也可以用鼠标按住加热区。','让白色指针尽量留在移动的绿色区域内。指针在绿色区域内时进度增加，偏离时进度下降。进度条填满即可完成加热。'],note:'点击「重置本关」可以重新尝试。'},
+  heat:{title:'药液加热',demo:'heat',targets:['.safe-band','.heat-needle','#dispensary .heat-meter'],text:['按住空格键升温，松开降温。也可以用鼠标按住加热区。','让白色指针尽量留在移动的绿色区域内。指针在绿色区域内时进度增加，偏离时进度下降。进度条填满即可完成加热。']},
   filterFlow:{round:5,title:'连续引流',demo:'drain',text:['按住杯嘴旁的绿色圆圈，随它沿玻璃棒向下移动。偏离或松手时，圆圈会继续前进。','每次引流成功，圆圈会缩小。到达滤纸时按整条路径计算准确率。未达标可重试本次引流，已收集的药液会保留。']},
   cork:{title:'塞瓶塞',demo:'keys',text:['按键会从右侧移入绿色判定区。对准刻线时按对应的键，也可以点击屏幕按键。完成整串指令即可压紧瓶塞。']},
   corkHold:{round:3,title:'塞瓶塞 · 长按',demo:'keys',text:['遇到有拖尾的指令，在刻线处按下并保持到拖尾变满。提前松开需重新塞瓶塞。']},
@@ -79,7 +79,8 @@ window.CraftTutorial = (() => {
   }
   return {title:'管道连接 · 第 '+(step+1)+' 段',demo:'pipe',strip,reveal,
    targets:['.pipe-cell.inlet','.pipe-cell.outlet'],
-   text:[direction,'每点一次，管道顺时针转 90°。金框是目标。']};
+   text:[direction,'每点一次，管道顺时针转 90°。金框是目标。'],
+   note:'点「重置本段管道」可还原本段的起始布局。'};
  }
  // A pending skip is local to one button. Other input or a timeout cancels it.
  let confirmation=null;

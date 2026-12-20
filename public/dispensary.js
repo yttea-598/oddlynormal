@@ -488,8 +488,8 @@ window.Dispensary = (() => {
   const second=round===2,config=round>=3?ThirdChapterConfig[round].heat:{need:second?8:7.2,width:second?20:22,speed:second?.78:.72,amp:second?16:14,skew:second?-.14:.10}, {need,width}=config;
   stopHeat();phase='heat';clearBody(round>=3?({3:'加热 · 中幅往返',4:'加热 · 缓升快降',5:'加热 · 连续变向',6:'加热 · 大幅快降',7:'加热 · 双向追踪',8:'加热 · 最终调配'})[round]:second?'加热 · 反向节奏':'加热 · 基础跟随');back.hidden=true;
   heat={pointer:32,center:50,progress:0,time:0,started:false,last:0,inside:false,...savedHeat,controller:new AbortController(),inputs:new Set()};
-  body.innerHTML='<div class="heat-zone"><div class="heat-apparatus"><div class="heater-illustration"><img src="display-art/heater-16bit.png" alt="玻璃药瓶与黄铜酒精灯"><span class="burner-flame" aria-hidden="true"></span></div></div><div class="heat-controls"><div class="thermometer" tabindex="0" role="button" aria-label="按住空格或温度计升温，松开回落"><span class="heat-slide"><i class="safe-band"></i></span><span class="heat-slide"><b class="heat-needle"></b></span><span class="thermo-rail" aria-hidden="true"></span></div><small>按住空格升温 · 松开回落</small></div></div><div class="heat-meter" role="progressbar" aria-label="加热进度" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="process-actions"></div>';
-  body.querySelector('.process-actions').append(button('reset-heat','重置本关'));queueBrewingHelp();
+  body.innerHTML='<div class="heat-zone"><div class="heat-apparatus"><div class="heater-illustration"><img src="display-art/heater-16bit.png" alt="玻璃药瓶与黄铜酒精灯"><span class="burner-flame" aria-hidden="true"></span></div></div><div class="heat-controls"><div class="thermometer" tabindex="0" role="button" aria-label="按住空格或温度计升温，松开回落"><span class="heat-slide"><i class="safe-band"></i></span><span class="heat-slide"><b class="heat-needle"></b></span><span class="thermo-rail" aria-hidden="true"></span></div><small>按住空格升温 · 松开回落</small></div></div><div class="heat-meter" role="progressbar" aria-label="加热进度" aria-valuemin="0" aria-valuemax="100"><i></i></div>';
+  queueBrewingHelp();
   const area=body.querySelector('.heat-zone'),control=area.querySelector('.thermometer'),band=area.querySelector('.safe-band'),needle=area.querySelector('.heat-needle'),gauge=body.querySelector('.heat-meter'),fill=gauge.firstElementChild,heater=area.querySelector('.heater-illustration');
   control.setAttribute('aria-keyshortcuts','Space Enter');
   band.style.height=width+'%';
@@ -560,15 +560,16 @@ window.Dispensary = (() => {
  }
  function workstation(kind,saved){
   phase=kind;clearBody({filter:'过滤 · 连续引流',cork:'封装 · 塞瓶塞',labels:'封装 · 贴标签'}[kind]);
-  const actions=document.createElement('div');actions.className='process-actions';
-  if(kind==='filter')actions.append(button('retry-flow','重试本次'));
-  actions.append(button('reset-station','重置本关'));body.append(actions);
+  if(kind==='filter'){
+   const actions=document.createElement('div');actions.className='process-actions';
+   actions.append(button('retry-flow','重试本次'));body.append(actions);
+  }
   station=BrewFinish[kind]({body,saved,...packaging(),say,done(){
    if(phase!==kind)return;
    if(kind==='filter'){DialogueJournal.action('完成了连续引流过滤。');transport(step+1)}
    else if(kind==='cork'){DialogueJournal.action('完成了瓶塞封装。');workstation('labels')}
    else{
-    DialogueJournal.action('贴上了匹配的药剂标签。');help.hidden=true;actions.inert=true;actions.remove();
+    DialogueJournal.action('贴上了匹配的药剂标签。');help.hidden=true;
     say('标签已贴好，封装完成。');timer=GameClock.setTimeout(output,420);
    }
   }});
@@ -631,9 +632,9 @@ window.Dispensary = (() => {
    }});v.align();break}
    case 'pick':pick(Number(b.dataset.id));break;case 'empty-tube':measure('empty');break;case 'drop':case 'measure':case 'empty':measure(b.dataset.act);break;case 'mix':mix();break;
    case 'rotate':if(!locked&&phase==='pipe'){const i=Number(b.dataset.cell);cells[i]=board.rotate(cells[i]);DialogueJournal.action('转动第 '+(Math.floor(i/board.size)+1)+' 行第 '+(i%board.size+1)+' 列的管道，端口为 '+cells[i]+'。');ClinicAudio.wheel();pipeView(true)}break;
-   case 'reset-board':DialogueJournal.action('重置了本段管道。');resetPipeStage();break;case 'reset-heat':DialogueJournal.action('重置了加热器。');heatView();break;
+   case 'reset-board':DialogueJournal.action('重置了本段管道。');resetPipeStage();break;
    case 'retry-flow':station?.retry?.();break;
-   case 'reset-station':station?.reset();break;case 'take':take();break;
+   case 'take':take();break;
   }
  });
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!shelf.hidden&&!InventoryUI.readerActive&&!GameClock.paused)close()});

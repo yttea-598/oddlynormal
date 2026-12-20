@@ -12,6 +12,8 @@ async function check(page){
   const active=phase==='measure'?'stock':phase;
   await page.locator('#dispensary[data-phase='+active+']').waitFor();
   assert.equal(await page.locator('[data-act=skip],[data-skip-craft]').count(),0,'No skip buttons outside explicit help');
+  assert.deepEqual(await page.locator('#dispensary [data-act^="reset-"]').evaluateAll(list=>list.map(b=>b.dataset.act)),phase==='pipe'?['reset-board']:[]);
+  if(phase!=='pipe')assert.doesNotMatch(await page.locator('#craft-tutorial').textContent(),/重置|reset/i);
   if(await page.locator('#craft-tutorial[open]').count())await page.keyboard.press('Escape');
   await page.evaluate(()=>document.fonts.ready);
  };
@@ -64,8 +66,7 @@ async function check(page){
   assert.equal(half.angle,-half.surface,'The liquid surface must stay horizontal');
   await page.click('[data-act=retry-flow]');
   assert.deepEqual(await levels(),first);
-  await page.click('[data-act=reset-station]');
-  assert.deepEqual(await levels(),full);
+  assert.equal(await page.evaluate(()=>Dispensary.bookmark().station.successes),1);
  }
  async function tray(round){
   const info=await page.locator('.label-station').evaluate(station=>{
@@ -94,6 +95,7 @@ async function check(page){
  for(const [phase,round] of [['heat',1],['filter',5],['cork',1],['cork',3],['cork',5],['cork',7],['labels',1]]){
   await go(phase,round);
   await page.click('#brewing-help');
+  assert.doesNotMatch(await page.locator('#craft-tutorial[open]').innerText(),/重置|reset/i);
   const skip=page.locator('#craft-tutorial[open] [data-skip-craft]');
   await skip.click();
   assert.equal(await skip.getAttribute('data-confirm-skip'),'');
@@ -123,6 +125,12 @@ async function check(page){
    assert(fits,'Dose buttons must fit one row in round '+round+' at '+width+'×'+height);
   }
   await go('pipe',round);
+  const pipes=()=>page.evaluate(()=>Dispensary.bookmark().cells);
+  const initial=await pipes();
+  await page.locator('[data-act=rotate]').first().click();
+  assert.notDeepEqual(await pipes(),initial);
+  await page.click('[data-act=reset-board]');
+  assert.deepEqual(await pipes(),initial);
   const devices=await page.locator('.pipe-grid .device-icon:is([data-kind=M],[data-kind=H],[data-kind=F]) img').evaluateAll(async icons=>{
    await Promise.all(icons.map(img=>img.decode()));
    return icons.map(img=>[img.parentNode.dataset.kind,img.src.startsWith('data:image/svg+xml,')&&img.naturalWidth>0]);
@@ -132,7 +140,6 @@ async function check(page){
   if(round>=5)await filter(round);
   await go('heat',round);
   await heat();
-  await page.click('[data-act=reset-heat]');
   await page.click('#brewing-help');
   await page.keyboard.press('Space');
   await heat();
@@ -146,8 +153,6 @@ async function check(page){
    [order[answer],order[near]]=[order[near],order[answer]];
    Dispensary.revisit(saved);
   });
-  await tray(round);
-  await page.click('[data-act=reset-station]');
   const expected=await tray(round);
   // Older saves also recorded the first label on the current page.
   await page.evaluate(()=>{

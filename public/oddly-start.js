@@ -89,7 +89,6 @@ window.EnglishText = {
   "药液加热": "Heat the potion",
   "按住空格键升温，松开降温。也可以用鼠标按住加热区。": "Hold Space to heat and release to cool. You can also hold the heating area with the mouse.",
   "让白色指针尽量留在移动的绿色区域内。指针在绿色区域内时进度增加，偏离时进度下降。进度条填满即可完成加热。": "Keep the white marker in the moving green zone. Progress rises inside the zone and falls outside. Fill the bar to finish heating.",
-  "点击「重置本关」可以重新尝试。": "Select “Reset” to try again.",
   "连续引流": "Guided pour",
   "按住杯嘴旁的绿色圆圈，随它沿玻璃棒向下移动。偏离或松手时，圆圈会继续前进。": "Hold the green circle by the spout and follow it down the glass rod. It keeps moving if you slip or let go.",
   "每次引流成功，圆圈会缩小。到达滤纸时按整条路径计算准确率。未达标可重试本次引流，已收集的药液会保留。": "The circle shrinks after each successful pour. Accuracy is scored over the whole path. Retry a missed pour without losing the liquid already collected.",
@@ -466,7 +465,7 @@ window.EnglishText = {
   "未达标，请重试": "Missed target. Retry",
   "按住绿色圆圈，沿玻璃棒跟随。整次达到": "Follow the circle down the rod. Aim for",
   "% 即可。": "%.",
-  "本次引流已复位。按住杯嘴旁的绿色圆圈重新开始。": "Pour reset. Hold the green circle by the spout to begin.",
+  "按住杯嘴旁的绿色圆圈，重新引流。": "Hold the green circle by the spout to retry this pour.",
   "空格": "Space",
   "封装成功": "Sealed",
   "瓶塞": "Cork",
@@ -653,6 +652,7 @@ window.EnglishText = {
   "出口": "outlet",
   "列管道，端口": "pipe ports",
   "重置本段管道": "Reset pipes",
+  "点「重置本段管道」可还原本段的起始布局。": "“Reset pipes” restores this section’s starting layout.",
   "原料向下流出。用三通合成一路，从": "Join the bottle outlets with T-junctions. Enter from the",
   "方流出，接入": "outlet to",
   "方入口。": "inlet.",
@@ -667,7 +667,6 @@ window.EnglishText = {
   "加热 · 反向节奏": "Heat · Reverse rhythm",
   "加热 · 基础跟随": "Heat · Basic tracking",
   "按住空格升温 · 松开回落": "Hold Space to heat · Release to cool",
-  "重置本关": "Reset",
   "按住空格或加热区升温，松开回落。在绿色区域累计": "Hold Space to heat. Release to cool. Stay in green for",
   "秒。": "s.",
   "温度适宜 · 加热进度增加": "In range · Progress rising",
@@ -3217,7 +3216,7 @@ window.CraftTutorial = (() => {
  const lessons={
   stock:{title:'选择原料',demo:'stock',targets:['.reagent-rack'],text:['根据症状选择一种药底和所需的辅助原料。点选药瓶，按压滴管逐一取量。','按药方核对剂量，逐一确认取量后，点击“开始制备”。']},
   measure:{title:'原料取量',demo:'measure',targets:['.dose-apparatus','.vial-ticks','.dose-reading'],text:['点击胶头滴管，每次加入 1 mL 原料。量杯可取 1 至 5 mL。点「确认取量」后才核对剂量。']},
-  heat:{title:'药液加热',demo:'heat',targets:['.safe-band','.heat-needle','#dispensary .heat-meter'],text:['按住空格键升温，松开降温。也可以用鼠标按住加热区。','让白色指针尽量留在移动的绿色区域内。指针在绿色区域内时进度增加，偏离时进度下降。进度条填满即可完成加热。'],note:'点击「重置本关」可以重新尝试。'},
+  heat:{title:'药液加热',demo:'heat',targets:['.safe-band','.heat-needle','#dispensary .heat-meter'],text:['按住空格键升温，松开降温。也可以用鼠标按住加热区。','让白色指针尽量留在移动的绿色区域内。指针在绿色区域内时进度增加，偏离时进度下降。进度条填满即可完成加热。']},
   filterFlow:{round:5,title:'连续引流',demo:'drain',text:['按住杯嘴旁的绿色圆圈，随它沿玻璃棒向下移动。偏离或松手时，圆圈会继续前进。','每次引流成功，圆圈会缩小。到达滤纸时按整条路径计算准确率。未达标可重试本次引流，已收集的药液会保留。']},
   cork:{title:'塞瓶塞',demo:'keys',text:['按键会从右侧移入绿色判定区。对准刻线时按对应的键，也可以点击屏幕按键。完成整串指令即可压紧瓶塞。']},
   corkHold:{round:3,title:'塞瓶塞 · 长按',demo:'keys',text:['遇到有拖尾的指令，在刻线处按下并保持到拖尾变满。提前松开需重新塞瓶塞。']},
@@ -3293,7 +3292,8 @@ window.CraftTutorial = (() => {
   }
   return {title:'管道连接 · 第 '+(step+1)+' 段',demo:'pipe',strip,reveal,
    targets:['.pipe-cell.inlet','.pipe-cell.outlet'],
-   text:[direction,'每点一次，管道顺时针转 90°。金框是目标。']};
+   text:[direction,'每点一次，管道顺时针转 90°。金框是目标。'],
+   note:'点「重置本段管道」可还原本段的起始布局。'};
  }
  // A pending skip is local to one button. Other input or a timeout cancels it.
  let confirmation=null;
@@ -5564,12 +5564,11 @@ window.BrewFinish=(()=>{
   };
   svg.onpointermove=e=>{if(e.pointerId===pointer)latestPointer=e};
   svg.onpointerup=svg.onpointercancel=svg.onlostpointercapture=e=>{if(e.pointerId===pointer)pointer=null};
-  function reset(){if(complete)return;successes=0;ready();score.textContent='—';say('按住绿色圆圈，沿玻璃棒跟随。整次达到 '+threshold*100+'% 即可。')}
   const clock=runClock(tick,()=>{pointer=latestPointer=null});ready();
   if(saved?.tracking||saved?.s>0){({s,good,t,restLeft,nextRest}=saved);circle()}
   liquidLevels();score.textContent=s?(100*good/s).toFixed(1)+'%':'—';say('按住绿色圆圈，沿玻璃棒跟随。整次达到 '+threshold*100+'% 即可。');
-  return {stop:clock.stop,reset,skip(){if(!complete){complete=true;done()}},retry(){
-   if(complete)return;ready();score.textContent='—';say('本次引流已复位。按住杯嘴旁的绿色圆圈重新开始。');
+  return {stop:clock.stop,skip(){if(!complete){complete=true;done()}},retry(){
+   if(complete)return;ready();score.textContent='—';say('按住杯嘴旁的绿色圆圈，重新引流。');
   },snapshot:()=>({successes,s,good,t,restLeft,nextRest,r,tracking})};
  }
  // Keep feedback local to the strike. Neither the hitbox nor the moving pointer shifts.
@@ -5761,7 +5760,7 @@ window.BrewFinish=(()=>{
     index=saved.index;time=Math.max(0,Math.min(saved.time,notes[index].at-.7));paint();syncMotion();
    }
   }
-  return {stop:clock.stop,reset,skip(){if(!finished)seatCork()},
+  return {stop:clock.stop,skip(){if(!finished)seatCork()},
    snapshot:()=>finished?{holdRemaining}:{pairs:notes.map(n=>n.pair),index,time}};
  }
  const fields=[['赭红','苔绿','灰蓝','藤紫','琥珀'],['☾','◇','○','✦','❄','△','□','♥︎'],['solid','double','dashed'],['↑','↓','←','→'],['01','02','03','04','05','06','07','08']];
@@ -5847,8 +5846,7 @@ window.BrewFinish=(()=>{
    if(!skipped)HorrorScore.cue('done');
    done();
   }
-  function reset(restore){
-   if(finished)return;
+  function fillTray(restore){
    // Reshuffle legacy trays whose size no longer matches the round.
    const size=restore?.order?.length;
    const keep=Array.isArray(restore?.order)&&size===count&&
@@ -5870,8 +5868,8 @@ window.BrewFinish=(()=>{
    }
    say('从候选标签中选出与目标完全相同的一张。');
   }
-  reset(saved);
-  return {stop(){finished=true},reset,skip:()=>affix(true),snapshot:()=>({order})};
+  fillTray(saved);
+  return {stop(){finished=true},skip:()=>affix(true),snapshot:()=>({order})};
  }
  return {filter,cork,labels,confirmStrike,packaged,doseIcon,compoundBottle};
 })();
@@ -6367,8 +6365,8 @@ window.Dispensary = (() => {
   const second=round===2,config=round>=3?ThirdChapterConfig[round].heat:{need:second?8:7.2,width:second?20:22,speed:second?.78:.72,amp:second?16:14,skew:second?-.14:.10}, {need,width}=config;
   stopHeat();phase='heat';clearBody(round>=3?({3:'加热 · 中幅往返',4:'加热 · 缓升快降',5:'加热 · 连续变向',6:'加热 · 大幅快降',7:'加热 · 双向追踪',8:'加热 · 最终调配'})[round]:second?'加热 · 反向节奏':'加热 · 基础跟随');back.hidden=true;
   heat={pointer:32,center:50,progress:0,time:0,started:false,last:0,inside:false,...savedHeat,controller:new AbortController(),inputs:new Set()};
-  body.innerHTML='<div class="heat-zone"><div class="heat-apparatus"><div class="heater-illustration"><img src="seaside/oat-heater.svg" alt="玻璃药瓶与黄铜酒精灯"><span class="burner-flame" aria-hidden="true"></span></div></div><div class="heat-controls"><div class="thermometer" tabindex="0" role="button" aria-label="按住空格或温度计升温，松开回落"><span class="heat-slide"><i class="safe-band"></i></span><span class="heat-slide"><b class="heat-needle"></b></span><span class="thermo-rail" aria-hidden="true"></span></div><small>按住空格升温 · 松开回落</small></div></div><div class="heat-meter" role="progressbar" aria-label="加热进度" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="process-actions"></div>';
-  body.querySelector('.process-actions').append(button('reset-heat','重置本关'));queueBrewingHelp();
+  body.innerHTML='<div class="heat-zone"><div class="heat-apparatus"><div class="heater-illustration"><img src="seaside/oat-heater.svg" alt="玻璃药瓶与黄铜酒精灯"><span class="burner-flame" aria-hidden="true"></span></div></div><div class="heat-controls"><div class="thermometer" tabindex="0" role="button" aria-label="按住空格或温度计升温，松开回落"><span class="heat-slide"><i class="safe-band"></i></span><span class="heat-slide"><b class="heat-needle"></b></span><span class="thermo-rail" aria-hidden="true"></span></div><small>按住空格升温 · 松开回落</small></div></div><div class="heat-meter" role="progressbar" aria-label="加热进度" aria-valuemin="0" aria-valuemax="100"><i></i></div>';
+  queueBrewingHelp();
   const area=body.querySelector('.heat-zone'),control=area.querySelector('.thermometer'),band=area.querySelector('.safe-band'),needle=area.querySelector('.heat-needle'),gauge=body.querySelector('.heat-meter'),fill=gauge.firstElementChild,heater=area.querySelector('.heater-illustration');
   control.setAttribute('aria-keyshortcuts','Space Enter');
   band.style.height=width+'%';
@@ -6439,15 +6437,16 @@ window.Dispensary = (() => {
  }
  function workstation(kind,saved){
   phase=kind;clearBody({filter:'过滤 · 连续引流',cork:'封装 · 塞瓶塞',labels:'封装 · 贴标签'}[kind]);
-  const actions=document.createElement('div');actions.className='process-actions';
-  if(kind==='filter')actions.append(button('retry-flow','重试本次'));
-  actions.append(button('reset-station','重置本关'));body.append(actions);
+  if(kind==='filter'){
+   const actions=document.createElement('div');actions.className='process-actions';
+   actions.append(button('retry-flow','重试本次'));body.append(actions);
+  }
   station=BrewFinish[kind]({body,saved,...packaging(),say,done(){
    if(phase!==kind)return;
    if(kind==='filter'){DialogueJournal.action('完成了连续引流过滤。');transport(step+1)}
    else if(kind==='cork'){DialogueJournal.action('完成了瓶塞封装。');workstation('labels')}
    else{
-    DialogueJournal.action('贴上了匹配的药剂标签。');help.hidden=true;actions.inert=true;actions.remove();
+    DialogueJournal.action('贴上了匹配的药剂标签。');help.hidden=true;
     say('标签已贴好，封装完成。');timer=GameClock.setTimeout(output,420);
    }
   }});
@@ -6510,9 +6509,9 @@ window.Dispensary = (() => {
    }});v.align();break}
    case 'pick':pick(Number(b.dataset.id));break;case 'empty-tube':measure('empty');break;case 'drop':case 'measure':case 'empty':measure(b.dataset.act);break;case 'mix':mix();break;
    case 'rotate':if(!locked&&phase==='pipe'){const i=Number(b.dataset.cell);cells[i]=board.rotate(cells[i]);DialogueJournal.action('转动第 '+(Math.floor(i/board.size)+1)+' 行第 '+(i%board.size+1)+' 列的管道，端口为 '+cells[i]+'。');ClinicAudio.wheel();pipeView(true)}break;
-   case 'reset-board':DialogueJournal.action('重置了本段管道。');resetPipeStage();break;case 'reset-heat':DialogueJournal.action('重置了加热器。');heatView();break;
+   case 'reset-board':DialogueJournal.action('重置了本段管道。');resetPipeStage();break;
    case 'retry-flow':station?.retry?.();break;
-   case 'reset-station':station?.reset();break;case 'take':take();break;
+   case 'take':take();break;
   }
  });
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!shelf.hidden&&!InventoryUI.readerActive&&!GameClock.paused)close()});

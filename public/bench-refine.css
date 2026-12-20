@@ -208,7 +208,7 @@ html[data-art] body #dispensary .bench-panel .bench-body .mixing.has-apparatus .
  white-space:nowrap;font-size:var(--dose-label-size,5cqw)!important;line-height:1.2;
 }
 #dispensary .bench-panel .stock-body .mixing.has-apparatus button.dose-apparatus{bottom:1%;left:-19.5%}
-#dispensary .bench-panel:has(.dose-bottle) .bench-status,
+#dispensary .bench-panel:has(.process-body):not(:has(.process-actions)) .bench-status,
 #dispensary .bench-panel:has(.stock-body:not(.preparing,.measuring)) .bench-status{
  width:var(--board-w);left:calc(var(--bay-x) + (var(--bay-w) - var(--board-w))/2)!important
 }
