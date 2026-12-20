@@ -50,9 +50,10 @@
 /* One tray. The reference and every choice share dimensions, even after a resize. */
 #dispensary .bench-panel .bench-body .label-station{container:label-bay / size}
 #dispensary .label-station :is(.label-reference,.label-tray){
- --gx:.72cqw;--gy:min(1.55cqh,1cqw);
- --tag-w:min(23cqw,calc(36.5cqw / var(--side-cols) - var(--gx)));
- --tag-h:min(calc((100cqh + var(--gy)) / var(--rows) - var(--gy)),calc(var(--tag-w) * var(--shape,.55)));
+ --gx:.66cqw;--gy:min(1.35cqh,.9cqw);
+ --row-height:calc((100cqh + var(--gy)) / var(--rows) - var(--gy));
+ --tag-w:min(23cqw,calc(36.5cqw / var(--side-cols) - var(--gx)),calc(var(--row-height) / .55));
+ --tag-h:calc(var(--tag-w) * .55);
  --tag-text:min(18px,calc(var(--tag-w) * .118),calc(var(--tag-h) * .32));
  --tag-symbol:min(32px,calc(var(--tag-w) * .185),calc(var(--tag-h) * .55));
 }
@@ -73,20 +74,11 @@
 }
 html[data-art] body #dispensary .bench-panel .bench-body .label-station :is(.label-reference,.label-tray) .specimen-tag{
  width:var(--tag-w);height:var(--tag-h);min-height:0;min-width:0;flex:none;
- gap:0;padding:0!important;border-width:clamp(3px,calc(var(--tag-h) * .07),5px)!important
+ gap:0;padding:0!important;border-width:clamp(1.5px,calc(var(--tag-h) * .06),4px)!important
 }
 #dispensary .bench-panel .bench-body .label-station :is(.label-reference,.label-tray) .specimen-tag span{font-size:var(--tag-text)}
 #dispensary .bench-panel .bench-body .label-station :is(.label-reference,.label-tray) .specimen-tag :is(strong,b){font-size:var(--tag-symbol)}
-/* At eight columns, stack the symbol and arrow above the patient and number. */
-#dispensary .label-station.dense-tags{--shape:.8}
-html[data-art] body #dispensary .bench-panel .bench-body .label-station.dense-tags :is(.label-reference,.label-tray) .specimen-tag{
- display:grid;grid-template-columns:1fr 1fr;grid-template-rows:56% 44%;place-items:center;
- --tag-text:min(17px,calc(var(--tag-w) * .16),calc(var(--tag-h) * .275));
- --tag-symbol:min(30px,calc(var(--tag-w) * .31),calc(var(--tag-h) * .4))
-}
-#dispensary .bench-panel .label-station.dense-tags :is(.label-reference,.label-tray) .specimen-tag span{
- grid-column:1/-1;grid-row:2;white-space:nowrap;display:flex;gap:.32em;align-items:baseline
-}
+/* All eight rounds use one horizontal ticket, including the reference. */
 #dispensary .bench-panel .bench-body.process-body .compound-label{
  position:absolute;left:67.3%;top:29%;translate:-50% -50%;margin:0;white-space:nowrap
 }
@@ -104,15 +96,13 @@ html[data-art] body #dispensary .bench-panel .bench-body .label-station.dense-ta
  #dispensary .bench-panel .bench-body .label-station :is(.label-reference,.label-tray) .specimen-tag small{
   font-size:min(12px,calc(var(--tag-w) * .19),calc(var(--tag-h) * .39))
  }
- #dispensary .bench-panel .bench-body .label-station.dense-tags :is(.label-reference,.label-tray) .specimen-tag small{
-  font-size:min(12px,calc(var(--tag-h) * .28))
- }
+
 }
 @container label-bay (aspect-ratio < 1) and (width < 520px){
  #dispensary .label-station :is(.label-tray,.label-reference){
-  --gx:1cqw;--gy:.65cqh;--tag-w:24cqw;
+  --gx:1cqw;--gy:.65cqh;--tag-w:min(24cqw,calc((78cqh / var(--rows) - var(--gy)) / .55));
   --rows:calc(var(--count) / 4);
-  --tag-h:min(11cqw,calc(78cqh / var(--rows) - var(--gy)))
+  --tag-h:calc(var(--tag-w) * .55)
  }
  #dispensary .bench-panel .bench-body .label-station .label-reference{
   width:60%;left:0;top:10%;gap:1.5cqh
@@ -123,12 +113,7 @@ html[data-art] body #dispensary .bench-panel .bench-body .label-station.dense-ta
   inset:22% 0 0;height:78%;grid-template-columns:repeat(4,var(--tag-w));grid-template-rows:none;grid-auto-rows:var(--tag-h)
  }
  #dispensary .bench-panel .label-station .label-tray::before{display:none}
- html[data-art] body #dispensary .bench-panel .bench-body .label-station.dense-tags :is(.label-reference,.label-tray) .specimen-tag{
-  display:flex;--tag-symbol:min(4.6cqw,calc(var(--tag-h) * .58))
- }
- #dispensary .bench-panel .bench-body .label-station.dense-tags :is(.label-reference,.label-tray) .specimen-tag small{
-  font-size:min(4.2cqw,calc(var(--tag-h) * .5))
- }
+
 }
 #dispensary .bench-panel .label-station .label-bottle img,
 :is(#inventory,#dose-decision,#chapter-three) .label-bottle.dose-icon img.dose-bottle{

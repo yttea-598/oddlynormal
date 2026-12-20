@@ -1,12 +1,12 @@
 /* The directions belong to the icons and do not block the first click. */
 #hud-tour:popover-open{position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;border:0;background:none;pointer-events:none;overflow:hidden}
-#hud-tour>div:not([hidden]){
+#hud-tour>div:not([hidden]),.control-intro.cabinet-intro:popover-open{
  position:absolute;display:flex;align-items:center;gap:.62em;box-sizing:border-box;
  font:clamp(11px,1.22vw,20px)/1.25 IPix,monospace;color:#483932;background:#fff0d5;
  padding:.57em .86em;border-radius:1.3em;filter:drop-shadow(0 2px 1px #492d2066);
  box-shadow:inset 0 0 0 1.5px #c68d63;white-space:nowrap;
 }
-#hud-tour strong{font-weight:normal;color:#983938}
+#hud-tour strong,.cabinet-intro strong{font-weight:normal;color:#983938}
 #hud-tour>div:before{content:"";position:absolute;top:calc(50% - 5px);background:#fff0d5;width:9px;height:9px;border-left:1px solid #ba835d;border-bottom:1px solid #ba835d}
 #hud-tour .tour-east:before{left:-4px;transform:rotate(45deg)}
 #hud-tour .tour-west:before{right:-4px;transform:rotate(-135deg)}
@@ -289,6 +289,11 @@ body #clinic-map .map-current i{color:#a34b39}
  background:#fff0d5;border:1.5px solid #ae7048;border-radius:12px;padding:.55em .9em;
  box-shadow:0 3px 6px #48231342;
 }
+.control-intro.cabinet-intro:popover-open{
+ position:fixed;border:0;max-width:min(80vw,32em);line-height:1.4;border-radius:1.25em;
+}
+.control-intro.cabinet-intro strong{flex:none}
+.control-intro.cabinet-intro span{white-space:normal;min-width:0}
 .control-intro[data-intro=help]:popover-open{white-space:pre-line;text-wrap:pretty}
 .control-intro:popover-open::before{
  content:"";position:absolute;left:var(--point);top:-6px;width:10px;height:10px;
@@ -319,21 +324,32 @@ body #clinic-map .map-current i{color:#a34b39}
  .clinic-plaque{width:min(85vw,75%);top:1%}
 }
 
-/* 待归档的人事卡。证件照取自玩家登记的身份。 */
-#chapter-three[data-step=c4-revoked]::before{
- content:'';position:absolute;inset:-100vmax;background:#231a2280;pointer-events:none
+/* The personnel screen belongs to the ending. Its primary action stays in view. */
+#chapter-three .personnel-monitor{z-index:4}
+#chapter-three .personnel-screen{
+ display:flex;flex-direction:column;align-items:stretch;box-sizing:border-box;
+ border:1.25cqw solid #314358;isolation:isolate;
 }
+#chapter-three .personnel-screen>article{
+ flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+ scrollbar-color:#98654a #fae8c7;overflow-wrap:anywhere;
+ color:#4d362b;background:#fff0d6;box-sizing:border-box;
+}
+#chapter-three .personnel-screen>button{
+ flex:none;align-self:flex-end;margin:1.7cqw 4.5cqw 1.2cqw;
+ padding:.4em 1.45em;font:normal max(12px,3.25cqw)/1.2 IPix,monospace;
+ border-radius:.38em;border:1px solid #752e26;box-shadow:0 .14em #6c3027;
+ color:#fff4cf;background:#a74032;cursor:pointer
+}
+#chapter-three .personnel-screen>button:hover{background:#ba4a36}
 #chapter-three .staff-verdict{
- position:absolute;left:50%;top:50%;transform:translate(-50%,-56%);box-sizing:border-box;
- width:31em;font-size:min(2.85vw,3.55dvh,25px);color:#4d362b;line-height:1.3;
- background:#fae8c7 url('seaside/folio.png') center/cover;border-radius:.38em;
- box-shadow:0 .17em #c69a68,0 .38em #945e42,0 .85em 1.65em #25171066;
+ font-size:max(12px,3.02cqw);line-height:1.3;
 }
 .staff-verdict header,.staff-verdict footer,.staff-verdict section,.staff-verdict dl>div{
  display:flex;align-items:center;justify-content:space-between
 }
 .staff-verdict header{
- border-radius:.35em .35em 0 0;color:#ffedc8;background:#344f60;border-bottom:.18em solid #bc8553;
+ color:#ffedc8;background:#29535c;border-bottom:.18em solid #bc8553;
  padding:.94em 1.55em;box-shadow:inset 0 -.11em #243943;
 }
 .staff-verdict header h1{display:flex;align-items:center;gap:.52em;font-size:1.4em;font-weight:normal;margin:0;letter-spacing:.09em}
@@ -366,10 +382,10 @@ body #clinic-map .map-current i{color:#a34b39}
  outline:1px solid;outline-offset:-.24em;transform:rotate(-3deg);
  font-size:1.28em;letter-spacing:.1em;font-weight:normal;line-height:1.25;padding:.32em .72em;
 }
-#chapter-three .staff-verdict>button{
- position:absolute;top:calc(100% + 1.43em);left:50%;translate:-50% 0;
- font-size:1.04em;padding:.38em 1.5em;white-space:nowrap;
-}
+#chapter-three .personnel-screen .staff-verdict dl>div{gap:1em}
+#chapter-three .personnel-screen .staff-verdict dd{text-align:right}
+#chapter-three .personnel-screen .staff-verdict footer{gap:.5em}
+html:lang(en) .personnel-screen .staff-verdict strong{letter-spacing:0;font-size:1em}
 #computer-scene .investigation-visits{
  padding:.28em .72em;border-left:.15em solid #ac4c36;background:#b7824714;
 }

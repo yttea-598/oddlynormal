@@ -70,7 +70,7 @@
 
 /* 诊所手记。整本书、题字、目录使用同一张画稿的坐标。 */
 .journal-world{container-type:size;overflow:hidden;background:#97583c}
-.journal-desk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:blur(.6px)}
+.journal-desk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .journal-spread{
  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
  width:100cqw;aspect-ratio:1672/941;container-type:size;
@@ -78,7 +78,8 @@
 }
 /* The instant menu and restored menu both use this spread. Keep real artwork
    at the outer pixels; the extra wood is only needed above/below on tall screens. */
-.journal-spread .title-landscape{mask-image:none;image-rendering:auto}
+.journal-spread .title-landscape{mask-image:none}
+.journal-world .journal-spread :is(.title-landscape,.journal-vitra){image-rendering:pixelated}
 .journal-vitra{
  position:absolute;left:26.9%;top:72.1%;width:9.85%;height:17.5%;
  transform:rotate(8deg);
@@ -127,7 +128,8 @@
 .journal-item:enabled:active{transform:translateY(.14cqw)}
 /* 鼠标和键盘共用目录已有的红色箭头与圈码。 */
 #title-screen .journal-item:focus{outline:none!important}
-#title-screen .journal-en .journal-identity h1{font:normal min(4.85cqw,8.6cqh)/1.13 OddlyType,monospace!important;text-align:center;letter-spacing:.025em}
+.journal-en .journal-identity{top:12.2%;width:min(23.5cqw,42cqh);left:71%;transform:translateX(-50%)}
+.journal-en .journal-identity img{aspect-ratio:70/34;filter:none}
 #title-screen .journal-en .journal-item{font:normal min(1.72cqw,3.4cqh)/1.1 OddlyType,monospace!important;letter-spacing:.01em}
 #title-screen .journal-en .journal-item span{font:inherit!important;letter-spacing:inherit;text-indent:0}
 #title-screen .journal-en .journal-item em{font:normal min(1.5cqw,3cqh)/1.1 OddlyType,monospace!important}

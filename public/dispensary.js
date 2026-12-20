@@ -409,7 +409,9 @@ window.Dispensary = (() => {
  function queueBrewingHelp(){queueMicrotask(()=>showBrewingHelp(true))}
 
  function enterPipeStage(next){
-  step=next;stageStart=cells.slice();pipeView();
+  step=next;stageStart=cells.slice();
+  // The mixer advances on this same board. Keep all devices mounted.
+  pipeView(phase==='pipe',false);
  }
  function resetPipeStage(){
   GameClock.clearTimeout(timer);locked=false;
@@ -421,6 +423,8 @@ window.Dispensary = (() => {
   if(!refresh){clearBody('管道制药台');back.hidden=true}
   const net=board.inspect(cells,step),ingredients=Object.keys(tubes).map(Number).sort((a,b)=>a-b);
   const grid=refresh?body.querySelector('.pipe-grid'):document.createElement('div');
+  const stageChanged=grid.dataset.step!==String(step);
+  grid.dataset.step=step;
   if(!refresh){grid.className='pipe-grid';grid.setAttribute('aria-label',board.size+'行'+board.size+'列管道盘面');grid.style.gridTemplateColumns='repeat('+board.size+',minmax(0,1fr))';grid.style.gridTemplateRows='repeat('+board.size+',minmax(0,1fr))'}
   cells.forEach((v,i)=>{
    const src=board.layout[i],fixed=board.devices[src],cell=refresh?grid.children[i]:fixed||v==='-'?document.createElement('div'):button('rotate','');
@@ -440,29 +444,40 @@ window.Dispensary = (() => {
      cell.classList.toggle('flowing',n>=0);
     }
    }
-   if(fixed){if(refresh)return;cell.classList.add('device');cell.classList.toggle('tip-right',i%board.size>=Math.floor(board.size/2));const tag=document.createElement('span');const id=src.startsWith('R')?ingredients[Number(src.slice(1))-1]:null;
-    tag.className='device-icon';tag.dataset.kind=id?'reagent':src;
-    if(src==='P'){const bottle=new Image();bottle.src=compoundBottle();bottle.alt='';tag.append(bottle)}
-    else if(id){const bottle=new Image();bottle.className='source-bottle';bottle.src=bottles[id-1];bottle.alt='';tag.append(bottle)}
-    else tag.innerHTML=AlchemyArt.device(src);
-    cell.append(tag);
+   if(fixed){
+    if(!stageChanged)return;
+    const id=src.startsWith('R')?ingredients[Number(src.slice(1))-1]:null;
+    if(!refresh){
+     cell.classList.add('device');cell.classList.toggle('tip-right',i%board.size>=Math.floor(board.size/2));
+     const tag=document.createElement('span');tag.className='device-icon';tag.dataset.kind=id?'reagent':src;
+     if(src==='P'||id){
+      const bottle=new Image();bottle.alt='';
+      if(id)bottle.className='source-bottle';
+      bottle.src=id?bottles[id-1]:compoundBottle();tag.append(bottle);
+     }else tag.innerHTML=AlchemyArt.device(src);
+     cell.append(tag);
+     const tip=document.createElement('span');tip.className='device-tip';tip.setAttribute('role','tooltip');cell.append(tip);
+     cell.tabIndex=0;cell.setAttribute('role','img');
+    }
+    cell.querySelector('.port-arrow')?.remove();
+    cell.classList.remove('inlet','outlet','goal');
     if(dirs){
      const port=document.createElement('i');port.className='port-arrow port-'+dirs;
      port.setAttribute('aria-hidden','true');cell.append(port);
      cell.classList.add(src===net.target?'inlet':'outlet');
     }
-    if(src===net.target)cell.classList.add('goal');cell.setAttribute('role','img');cell.setAttribute('aria-label',id?stock[id-1].symbol+' '+stock[id-1].name:devices[src]);
+    cell.classList.toggle('goal',src===net.target);
     const name=(id?stock[id-1].name+'药剂 · '+tubes[id].ml+' mL':devices[src])+(dirs?' · '+side[dirs]+'方'+(src===net.target?'入口':'出口'):'');
-    cell.tabIndex=0;cell.setAttribute('aria-label',name);const tip=document.createElement('span');tip.className='device-tip';tip.setAttribute('role','tooltip');tip.textContent=name;cell.append(tip);
+    cell.setAttribute('aria-label',name);cell.querySelector('.device-tip').textContent=name;
    }else{const label='第'+(Math.floor(i/board.size)+1)+'行第'+(i%board.size+1)+'列管道，端口 '+v;if(cell.getAttribute('aria-label')!==label)cell.setAttribute('aria-label',label);if(cell.disabled!==locked)cell.disabled=locked}
   });
   if(!refresh){const actions=document.createElement('div');actions.className='process-actions';actions.append(button('reset-board','重置本段管道'));body.append(grid,actions);queueBrewingHelp()}
-  if(!refresh){
+  if(stageChanged){
    if(net.target==='H')PixelArt.warm('display-art/heater-16bit.png','seaside/oat-flame.svg');
    if(net.target==='P')PixelArt.warm('seaside/oat-cork-press.svg','seaside/oat-cork-glass.svg','seaside/oat-cork-ram.svg',compoundBottle());
   }
   const inlet=side[board.devices[net.target].in];
-  if(!refresh||reset)say(step===0?'原料向下流出。用三通合成一路，从'+inlet+'方接入烧杯。':devices[net.sources[0]]+'从'+side[board.devices[net.sources[0]].out]+'方流出，接入'+devices[net.target]+'的'+inlet+'方入口。');
+  if(stageChanged||reset)say(step===0?'原料向下流出。用三通合成一路，从'+inlet+'方接入烧杯。':devices[net.sources[0]]+'从'+side[board.devices[net.sources[0]].out]+'方流出，接入'+devices[net.target]+'的'+inlet+'方入口。');
   if(net.success&&!locked){
    DialogueJournal.action('接通了'+devices[net.target]+'。');locked=true;say('管道连通，正在输送药液……');ClinicAudio.flow();
    timer=GameClock.setTimeout(()=>finishPipe(net.target),550);

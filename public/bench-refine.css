@@ -118,7 +118,7 @@ html[data-art] body #dispensary .bench-panel .bench-body button.start-work.accen
  position:absolute;inset:0!important;display:flex;justify-content:center;align-items:center;
  padding:0!important;background:transparent!important;border-radius:0;
 }
-/* 可见图形统一占格高的 78%。补偿各素材透明边距，箭头仅平移图标。 */
+/* 可见图形统一占格高的 78%。补偿各素材透明边距，切换接口方向时图标仍然居中。 */
 #dispensary .bench-panel .bench-body .pipe-grid .pipe-cell.device .device-icon img{
  width:100%;height:var(--art-height,79.4%);max-height:none;max-width:none;object-fit:contain;
  position:static;opacity:1;filter:drop-shadow(0 .13vw .12vw #30161266);
@@ -127,10 +127,6 @@ html[data-art] body #dispensary .bench-panel .bench-body button.start-work.accen
 .device-icon[data-kind=F]{--art-height:82.1%}
 .device-icon[data-kind=H]{--art-height:83.7%}
 .device-icon[data-kind=P]{--art-height:79.6%}
-#dispensary .bench-panel .bench-body .pipe-grid .device:has(.port-N) .device-icon{translate:0 7.5%}
-#dispensary .bench-panel .bench-body .pipe-grid .device:has(.port-S) .device-icon{translate:0 -7.5%}
-#dispensary .bench-panel .bench-body .pipe-grid .device:has(.port-E) .device-icon{translate:-6% 0}
-#dispensary .bench-panel .bench-body .pipe-grid .device:has(.port-W) .device-icon{translate:6% 0}
 #dispensary .bench-panel .bench-body .pipe-grid .pipe-cell.goal.inlet{
  background:#e6a8572b!important;outline:0;box-shadow:inset 0 0 0 .2vw #ffd281,inset 0 0 0 .29vw #905531!important;
  border-radius:.53vw;

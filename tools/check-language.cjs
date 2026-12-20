@@ -20,7 +20,10 @@ const check=async page=>{
  };
  const checkCover=async rootSelector=>{
   await wait(rootSelector+' .art-ready .journal-item');
-  await checkType(rootSelector+' .journal-en :is(h1,.journal-item span,.journal-item em)',11);
+  await checkType(rootSelector+' .journal-en .journal-item :is(span,em)',10);
+  const mark=page.locator(rootSelector+' .journal-en h1[aria-label="Oddly Normal"] img');
+  await mark.evaluate(img=>img.decode());
+  assert((await mark.boundingBox()).height>0);
   assert.equal(await page.locator('#language-toggle').count(),0);
  };
  const english=async label=>{

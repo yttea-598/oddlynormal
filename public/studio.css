@@ -40,9 +40,9 @@ html[data-art] body :is(.journal-page,.pause-message,#inventory-reader .recipe-b
 #inventory-panel header,#inventory-panel header h2{color:#5d3327}
 /* 监视器与桌面共享同一块显示范围。以屏幕宽度为容器缩放原邮文。 */
 #computer-scene{overflow:hidden}
-#computer-scene .computer-frame{position:absolute!important;inset:50% auto auto 50%!important;width:min(205vw,224dvh)!important;height:auto!important;aspect-ratio:1672/941!important;margin:0!important;transform:translate(-50%,-40.3%)!important;container-type:inline-size}
-#computer-scene .computer-base,.c4-mail-memory .computer-base{display:block;width:100%!important;height:100%!important;object-fit:fill}
-#computer-scene :is(#computer-home,#computer-report,#computer-mail-text),.c4-mail-memory .memory-mail{
+:is(#computer-scene .computer-frame,#chapter-three .personnel-monitor){position:absolute!important;inset:50% auto auto 50%!important;width:min(205vw,224dvh)!important;height:auto!important;aspect-ratio:1672/941!important;margin:0!important;transform:translate(-50%,-40.3%)!important;container-type:inline-size}
+#computer-scene .computer-base,.c4-mail-memory .computer-base,.personnel-monitor .computer-base{display:block;width:100%!important;height:100%!important;object-fit:fill}
+#computer-scene :is(#computer-home,#computer-report,#computer-mail-text),.c4-mail-memory .memory-mail,#chapter-three .personnel-screen{
  position:absolute!important;inset:11.6% auto auto 30.4%!important;width:38.7%!important;height:53.1%!important;border-radius:7.6%/9.4%!important;
  --screen-inset:2.25cqw 2.4cqw;
  background:#314358!important;overflow:hidden;container-type:inline-size;color:#ffedcf

@@ -11,8 +11,7 @@ window.HorrorScore=(()=>{
  const late={
   enter:2,case:2,caseLater:2,mailRecall:2,experimentPage:3,earlyPage:2,sample:2,samplePickup:2,sampleDetail:2,tests:2,testOld:2,testNew:2,
   discrepancy:3,experiment:3,experimentFile:3,identityForm:3,identity:3,badge:3,recognition:4,
-  recoil:4,permission:4,scan:4,welcome:5,desktop:2,faces:4,evidenceFlash:5,memory:3,realization:2,
-  investigation:2,revoked:3
+  recoil:4,permission:4,scan:4,welcome:5,desktop:2,faces:4,evidenceFlash:5,memory:3,realization:2
  };
  function room(){
   const visit=window.ClinicMap?.visiting;

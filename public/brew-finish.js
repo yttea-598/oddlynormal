@@ -361,7 +361,6 @@ window.BrewFinish=(()=>{
   station.style.setProperty('--count',count);
   station.style.setProperty('--side-cols',columns/2);
   station.style.setProperty('--rows',count/columns);
-  station.classList.toggle('dense-tags',columns===8);
   // Keep one order when the screen rotates. Avoid the inner upper columns
   // beside the reference and the cells directly below it in the four-column layout.
   const slots=Array.from({length:count},(_,i)=>i);

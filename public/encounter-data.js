@@ -15,7 +15,7 @@ window.EncounterScript = [
  {id:'petrified',speaker:'player',text:'他被石化了？'},
  {id:'recovered',shot:'happy',speaker:'Vitra',text:'是的，不过他已经恢复了！'},
  {id:'assessment',shot:'sad',speaker:'Vitra',text:'公司要求我重新接受能力安全评估，在拿到新的证明之前，我不能继续负责现场项目。'},
- {id:'anxiety',shot:'worried',speaker:'Vitra',text:'我一想到会石化别人就好紧张'},
+ {id:'anxiety',shot:'worried',speaker:'Vitra',text:'我一想到会石化别人就好紧张，'},
  {id:'control',speaker:'player',text:'所以您希望用药物控制能力？'},
  {id:'cost',shot:'pointing',speaker:'Vitra',text:'我不想再伤害别人，而且我没那么多钱去买那么多副眼镜！我头上的每一条蛇都需要佩戴眼镜！'},
  {id:'treatment',shot:'neutral',speaker:'player',text:'我明白了。我们看看有哪些治疗方案。'},

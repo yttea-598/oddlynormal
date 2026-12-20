@@ -24,6 +24,14 @@ ${WorkGuide.html}</article></div>
   const body=copy.querySelector('.mail-letter');body.classList.toggle('department-letter',letter?.sender==='医疗管理部门');body.innerHTML=letter?.html||firstMail.html;body.scrollTop=0;
  }
 
+ // Story files use the same monitor, without opening a second interactive desktop.
+ function personnelFile(content,action){
+  const frame=document.createElement('div'),screen=document.createElement('section');
+  frame.className='computer-frame personnel-monitor';screen.className='personnel-screen';
+  const base=$('.computer-base').cloneNode(false);base.alt='';base.loading='eager';
+  content.tabIndex=0;screen.append(content,action);frame.append(base,screen);
+  return frame;
+ }
  function mailMemory(letter){
   const memory=document.createElement('section');memory.className='c4-mail-memory';
   memory.setAttribute('aria-label','回忆中的诊所邮箱');
@@ -218,5 +226,5 @@ ${WorkGuide.html}</article></div>
  window.addEventListener('work-guide-read',()=>{updateMailGuidance();if(active)ReadingHint.arm('computer',layer)});
  window.addEventListener('game:pause',checkRead);guide.addEventListener('scroll',checkRead,{passive:true});new ResizeObserver(checkRead).observe(guide);
  document.addEventListener('keydown',e=>{if(!active||StoryPrompt.active||GameClock.paused)return;if(e.key==='Escape'){e.preventDefault();back()}});
- return {open,browse:(view='home')=>open(view,true),get readingArchive(){return readingArchive},openLetter,close,setView,mailMemory,get active(){return active},get view(){return view}};
+ return {open,browse:(view='home')=>open(view,true),get readingArchive(){return readingArchive},openLetter,close,setView,mailMemory,personnelFile,get active(){return active},get view(){return view}};
 })();

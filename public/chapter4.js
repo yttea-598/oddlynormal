@@ -386,7 +386,6 @@ window.Chapter4=(()=>{
    case 'realization':case 'tomorrow':case 'arrivalThought':case 'returnAppointment':Chapter3.warmVisit(7);break;
    case 'lastAppointment':Chapter3.warmVisit(8);break;
    case 'careerMail':case 'investigation':Clinic.warmFor('mail');break;
-   case 'doseReport':Clinic.warmFor('report');break;
    case 'endVitra':case 'vitraCard':PixelArt.warm('assets/chapter2/nox.png');break;
    case 'resign':case 'personnel':PixelArt.warm(newClinic,plaque);break;
   }
@@ -421,6 +420,11 @@ window.Chapter4=(()=>{
    else go(vitra?'c4-endNox':investigate?'c4-investigation':'c4-career');
   });
   return true;
+ }
+ function clinicSign(){
+  const sign=document.createElement('section');sign.className='clinic-plaque';
+  sign.innerHTML='<img alt=""><div><h1>好好诊所</h1><p>帮助每一位患者了解并控制自己的能力</p></div>';
+  sign.firstChild.src=plaque;return sign;
  }
  function render(state,a){
   const trialClinic=ClinicLanguage.en?'seaside/clinic-bay-en.png':'seaside/clinic-bay.png';
@@ -697,7 +701,6 @@ window.Chapter4=(()=>{
     break;
    }
    case 'lastAppointment':VisitAppointment.deliver(8,()=>nextVisit(8));break;
-   case 'doseReport':ComputerScene.open('report');break;
    case 'endVitra':case 'endNox':{
     const end=state.endings||results();
     if(!end){hint('尚有诊疗记录未完成，请返回存档继续接诊。');break}
@@ -714,7 +717,8 @@ window.Chapter4=(()=>{
     speak([['player','以前他们决定了我的一切，一直在操控我……'],['player','但现在，我可以自己决定要不要继续留在这里。']],'personnel');break;
    }
    case 'personnel':{
-    const manage=paper(`<header><span>能力调适诊所　／　人事管理</span><span>离职申请</span></header>
+    const manage=document.createElement('article');manage.className='resignation';
+    manage.innerHTML=`<header><span>能力调适诊所　／　人事管理</span><span>离职申请</span></header>
      <h1>辞职申请书</h1>
      <div class="resign-staff"><img alt="工作人员证件照"><dl>
       <div><dt>申请人</dt><dd class="staff-name"></dd></div>
@@ -724,21 +728,19 @@ window.Chapter4=(()=>{
      <p>医疗管理部门：</p>
      <p>经慎重考虑，我决定辞去能力调适诊所药剂师一职。今后，我希望由自己决定如何行医，也希望患者能自己选择接受怎样的治疗。</p>
      <p>离岗前，我会逐一核对在诊患者的病历、处方和复诊安排，清点药剂与留样，按规定办理工作交接。恳请批准。</p>
-     <footer>申请人　<span class="staff-name"></span></footer>`,'resignation');
+     <footer>申请人　<span class="staff-name"></span></footer>`;
     manage.querySelector('img').src=adultPhoto();
     manage.querySelectorAll('.staff-name').forEach(el=>el.textContent=GameState.pharmacistName||'药剂师');
-    showPage(manage,button('提交辞职申请',async()=>{
+    root.append(ComputerScene.personnelFile(manage,button('提交辞职申请',async()=>{
      if(manage.dataset.submitted)return;manage.dataset.submitted='true';
      if(!inHistoryReplay){state.resigned=true;save()}
      const ready=Promise.all([PixelArt.prepare(newClinic),PixelArt.prepare(plaque)]);
      await SceneCurtain.title('半年后',async()=>{await ready;to('newClinic')});
-    }));break;
+    })));break;
    }
    case 'newClinic':{
     bg(newClinic);
-    const sign=document.createElement('section');sign.className='clinic-plaque';
-    sign.innerHTML='<img alt=""><div><h1>好好诊所</h1><p>帮助每一位患者了解并控制自己的能力</p></div>';
-    sign.firstChild.src=plaque;root.append(sign);
+    root.append(clinicSign());
     const rows=[['？？？','请问，这里可以看诊吗？'],['player','当然，请进。']];
     const special=!state.legacyCareer&&Chapter4Endings.goodCount(state.endings)===0;
     if(special)PixelArt.warm(trialClinic);
@@ -765,7 +767,7 @@ window.Chapter4=(()=>{
      </section><footer>工作状态<strong>执业资格已撤销</strong></footer>`;
     file.querySelector('img').src=adultPhoto();
     file.querySelector('figcaption').textContent=GameState.pharmacistName||'药剂师';
-    file.append(button('继续',()=>to('final')));root.append(file);break;
+    root.append(ComputerScene.personnelFile(file,button('继续',()=>to('final'))));break;
    }
    case 'final':{
     root.classList.add('c4-black-end');ClinicMap.hide();
@@ -774,8 +776,15 @@ window.Chapter4=(()=>{
     const title=end.career==='revoked'?'零号的继承者':trial?'试营业':'新的开始';
     const card=document.createElement('div');card.className='c4-credits';
     card.dataset.career=end.career;
-    const backdrop=new Image();backdrop.className='ending-scene';backdrop.alt='';
-    backdrop.src=end.career==='revoked'?art:trial?trialClinic:newClinic;
+    const room=new Image();room.alt='';
+    room.src=end.career==='revoked'?art:trial?trialClinic:newClinic;
+    let backdrop=room;
+    if(!trial&&end.career==='new'){
+     backdrop=document.createElement('div');
+     backdrop.className='ending-interior';
+     backdrop.append(room,clinicSign());
+    }
+    backdrop.classList.add('ending-scene');
     root.append(backdrop);
     card.innerHTML='<p>'+(trial?'特殊结局':'结局')+'</p><h1>'+title+'</h1>';
     const outcomes=document.createElement('div');outcomes.className='ending-outcomes';

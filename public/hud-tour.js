@@ -63,7 +63,12 @@ window.HudTour=(()=>{
      getComputedStyle(button).visibility==='hidden')return;
   const tip=document.createElement('div');
   tip.className='control-intro';tip.dataset.intro=key;tip.dataset.noSnapshot='';
-  tip.setAttribute('role','status');tip.textContent=copy;
+  tip.setAttribute('role','status');
+  if(cabinet){
+   const title=document.createElement('strong'),body=document.createElement('span');
+   title.textContent='查看攻略';body.textContent=copy;
+   tip.classList.add('cabinet-intro');tip.append(title,body);
+  }else tip.textContent=copy;
   if(button.closest('.tutorial-paper')){
    // Keep the instruction next to its action, inside the paused tutorial.
    button.after(tip);
@@ -102,7 +107,7 @@ window.HudTour=(()=>{
   const shelf=document.querySelector('#dispensary');
   const entering=shelf.getAnimations().find(a=>a.playState==='running'&&a.effect.getKeyframes().some(k=>'opacity' in k));
   if(entering){entering.finished.then(brewingControls,()=>{});return}
-  const copy=cabinet?'点「？」查看配方答案和操作教程。\n部分小游戏还可在这里选择「跳过小游戏」。':'点问号，查看操作说明或通关攻略。';
+  const copy=cabinet?'查看制药攻略和操作教程，部分小游戏还可在这里选择跳过':'点问号，查看操作说明或通关攻略。';
   introduce('help',document.getElementById('brewing-help'),copy,{cabinet});
  }
  // Automatic tutorials may cover the controls on arrival. Wait until they are usable.

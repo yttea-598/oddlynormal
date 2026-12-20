@@ -55,7 +55,8 @@ async function check(page){
  await click('.hit[data-id=dispensary]');
  const tip=page.locator('[data-intro=help]');
  await tip.waitFor();
- assert.match(await tip.innerText(),/配方答案.*教程[\s\S]*跳过小游戏/);
+ assert.equal(await tip.locator('strong').innerText(),'查看攻略');
+ assert.match(await tip.locator('span').innerText(),/查看制药攻略和操作教程.*选择跳过/);
  await click('#brewing-help');
  await page.locator('#craft-tutorial[open] .ingredient-guide').first().waitFor();
  await click('[data-guide-close]');

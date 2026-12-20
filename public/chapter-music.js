@@ -37,7 +37,7 @@ window.CrockScore = (() => {
   [[0,74,.45],[1.5,71,.6]], [[.5,74,.5],[2,76,.65]],
   [[0,73,.55],[1.5,76,.55],[3,73,.45]], [[0,74,1.7]]
  ];
- const moods=['clinic','consultation','puzzle','discovery','exploration','basement','terminal','memory','epilogue'];
+ const moods=['clinic','consultation','puzzle','discovery','exploration','basement','terminal','memory','verdict','epilogue'];
  function events(mood,bar){
   const i=((bar%16)+16)%16, cycle=Math.floor(bar/16), chord=[...harmony[i]], out=[];
   const puzzle=mood==='puzzle', quiet=mood==='consultation', discovery=mood==='discovery';
@@ -45,6 +45,19 @@ window.CrockScore = (() => {
   if(puzzle&&[0,4,15].includes(i))chord.splice(0,5,35,47,54,57,62);
   const note=(at,pitch,length,instrument,volume,pan=0)=>out.push({at:at*beat,pitch,length:length*beat,instrument,volume,pan});
   // 地下病历室《墙后的回声》。两遍共 80 秒，持续低音下藏着下行的半音和远近两次敲击。
+  if(mood==='verdict'){
+   // Low strings and a descending B minor phrase for the personnel decision.
+   const [bass,inner,lead,answer]=[
+    [35,54,66,64],[33,52,62,61],[31,50,59,57],[30,49,58,54],
+    [28,47,64,62],[26,45,61,59],[30,49,58,61],[35,47,59,null]
+   ][i%8];
+   note(0,bass,4.4,'bow',.06,-.17);
+   note(.2,inner,3.85,'bow',.038,.17);
+   note(0,bass+12,3.2,'felt',.078,-.1);
+   note(.7,lead,2.9,'felt',.102,.1);
+   if(answer)note(2.65,answer,2.2,'felt',.074,.16);
+   return out;
+  }
   if(mood==='epilogue'){
    // A spare, half-time piano phrase over sustained strings.
    const [bass,third,fifth,lead,reply]=[
@@ -194,10 +207,12 @@ window.ChapterMusic = (() => {
    const step=Chapter3.step;
    if(step.startsWith('c4-')){
     const part=step.slice(3);
-    if(['recognition','permission','scan','welcome','desktop','faces','inherit','investigation','revoked'].includes(part))wanted='terminal';
-    else if(['memory','mailRecall','evidenceFlash','realization','careerMail','resign'].includes(part))wanted='memory';
+    if(['career','careerMail','resign','personnel','inherit','investigation','revoked'].includes(part)||
+       (part==='final'&&Chapter3.endingCareer==='revoked'))wanted='verdict';
+    else if(['recognition','permission','scan','welcome','desktop','faces'].includes(part))wanted='terminal';
+    else if(['memory','mailRecall','evidenceFlash','realization'].includes(part))wanted='memory';
     else if(['newClinic','trialSign','final'].includes(part))wanted='epilogue';
-    else if(['arrivalThought','personnel','returnAppointment','doseReport','visitsComplete','tomorrow','lastAppointment','endVitra','vitraCard','endNox','noxCard','career'].includes(part))wanted='consultation';
+    else if(['arrivalThought','returnAppointment','visitsComplete','tomorrow','lastAppointment','endVitra','vitraCard','endNox','noxCard'].includes(part))wanted='consultation';
     else wanted='basement';
    }else wanted=['title','arrival','observe','medical','brew','dose','treated','question','leave','reviewNew','missingBody','toLab','appointment','vitraAppointment','days','mail','mailThought','archiveMap'].includes(step)?'consultation':'exploration';
    return;

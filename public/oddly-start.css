@@ -1904,7 +1904,12 @@ button:focus-visible{outline:2px solid #ebc991;outline-offset:3px}
 .chapter-starts nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 #save-dialog .chapter-starts button{min-width:0;white-space:normal;line-height:1.5;padding:12px 8px}
 .save-list{padding-block:12px 2px}
-.save-slot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px max(16px,4.6%);margin:0 0 12px;border:8px solid transparent;border-image:var(--clinic-label) 12 fill / 8px / 0 stretch}
+.save-slot{
+ display:flex;align-items:center;justify-content:space-between;gap:14px;
+ box-sizing:border-box;padding:16px clamp(18px,calc(3.2 * var(--unitW)),32px);margin:0 0 12px;
+ background:#f8d59f;border:2px solid #995739;border-radius:10px;
+ box-shadow:inset 0 0 0 4px #fbe4be,inset 0 0 0 5px #ba784b
+}
 .save-slot>div:first-child{min-width:0;overflow-wrap:anywhere}
 .save-slot h3,.save-slot p{font-size:17px;font-weight:400;margin:0 0 4px}
 .save-slot h3{color:#75464d}
@@ -1912,6 +1917,11 @@ button:focus-visible{outline:2px solid #ebc991;outline-offset:3px}
 #save-dialog button{font:16px IPix,monospace;white-space:nowrap;min-width:72px}
 .save-list h2{font-size:20px;font-weight:400;margin:22px 0 12px;border-top:1px solid #ad8a61;padding-top:14px}
 .save-confirm{padding:12px 0;border-top:1px solid #ad8a61}
+.chapter-starts .save-confirm{grid-column:1/-1;grid-row:2;padding:10px 4px;border:0;overflow-wrap:anywhere}
+#save-dialog .chapter-starts .save-confirm button{padding:7px 18px}
+@media(max-width:880px){
+ .chapter-starts .save-confirm:is([data-chapter="3"],[data-chapter="4"]){grid-row:3}
+}
 .save-confirm p{margin:0 0 10px}.save-confirm button{margin-right:12px}
 #save-dialog [role=status]{border-top:1px solid #ae8b63;padding:10px 0 0;margin:0;min-height:1.5em}
 #game-menu :is(#menu-restart,#menu-saves){width:auto;min-width:108px;font:16px IPix,monospace;padding-inline:12px;white-space:nowrap}
@@ -1927,7 +1937,8 @@ button:focus-visible{outline:2px solid #ebc991;outline-offset:3px}
  #save-dialog header small{display:none}
  #save-dialog h1{font-size:22px}
 }
-@media(max-width:600px){#save-dialog{padding-inline:14px}.save-slot{align-items:stretch;flex-direction:column;gap:8px}.save-slot-actions{justify-content:flex-end}.save-transfer{flex-wrap:wrap;gap:8px}.chapter-starts nav{gap:6px}#save-dialog .chapter-starts button{font-size:14px;padding:10px 4px}}
+@media(max-width:600px){#save-dialog{padding-inline:14px}.save-slot{align-items:stretch;flex-direction:column;gap:8px}.save-slot-actions{justify-content:flex-end;min-width:0}
+#save-dialog .save-slot-actions button{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}.save-transfer{flex-wrap:wrap;gap:8px}.chapter-starts nav{gap:6px}#save-dialog .chapter-starts button{font-size:14px;padding:10px 4px}}
 
 .save-transfer{display:flex;gap:16px;padding:8px 0 18px;border-bottom:1px solid #aa8965}.save-transfer button{font:inherit;padding:10px 24px;background:#644551;color:#ead4b1;border:3px double #ae8d65}
 /* evening-refinement.css */
@@ -3126,9 +3137,9 @@ html[data-art] body :is(.journal-page,.pause-message,#inventory-reader .recipe-b
 #inventory-panel header,#inventory-panel header h2{color:#5d3327}
 /* 监视器与桌面共享同一块显示范围。以屏幕宽度为容器缩放原邮文。 */
 #computer-scene{overflow:hidden}
-#computer-scene .computer-frame{position:absolute!important;inset:50% auto auto 50%!important;width:min(calc(205 * var(--unitW)),calc(224 * var(--unitH)))!important;height:auto!important;aspect-ratio:1672/941!important;margin:0!important;transform:translate(-50%,-40.3%)!important;container-type:inline-size}
-#computer-scene .computer-base,.c4-mail-memory .computer-base{display:block;width:100%!important;height:100%!important;object-fit:fill}
-#computer-scene :is(#computer-home,#computer-report,#computer-mail-text),.c4-mail-memory .memory-mail{
+:is(#computer-scene .computer-frame,#chapter-three .personnel-monitor){position:absolute!important;inset:50% auto auto 50%!important;width:min(calc(205 * var(--unitW)),calc(224 * var(--unitH)))!important;height:auto!important;aspect-ratio:1672/941!important;margin:0!important;transform:translate(-50%,-40.3%)!important;container-type:inline-size}
+#computer-scene .computer-base,.c4-mail-memory .computer-base,.personnel-monitor .computer-base{display:block;width:100%!important;height:100%!important;object-fit:fill}
+#computer-scene :is(#computer-home,#computer-report,#computer-mail-text),.c4-mail-memory .memory-mail,#chapter-three .personnel-screen{
  position:absolute!important;inset:11.6% auto auto 30.4%!important;width:38.7%!important;height:53.1%!important;border-radius:7.6%/9.4%!important;
  --screen-inset:2.25cqw 2.4cqw;
  background:#314358!important;overflow:hidden;container-type:inline-size;color:#ffedcf
@@ -4003,7 +4014,7 @@ html[data-art] body #dispensary .bench-panel .bench-body button.start-work.accen
  position:absolute;inset:0!important;display:flex;justify-content:center;align-items:center;
  padding:0!important;background:transparent!important;border-radius:0;
 }
-/* 可见图形统一占格高的 78%。补偿各素材透明边距，箭头仅平移图标。 */
+/* 可见图形统一占格高的 78%。补偿各素材透明边距，切换接口方向时图标仍然居中。 */
 #dispensary .bench-panel .bench-body .pipe-grid .pipe-cell.device .device-icon img{
  width:100%;height:var(--art-height,79.4%);max-height:none;max-width:none;object-fit:contain;
  position:static;opacity:1;filter:drop-shadow(0 calc(.13 * var(--unitW)) calc(.12 * var(--unitW)) #30161266);
@@ -4012,10 +4023,6 @@ html[data-art] body #dispensary .bench-panel .bench-body button.start-work.accen
 .device-icon[data-kind=F]{--art-height:82.1%}
 .device-icon[data-kind=H]{--art-height:83.7%}
 .device-icon[data-kind=P]{--art-height:79.6%}
-#dispensary .bench-panel .bench-body .pipe-grid .device:has(.port-N) .device-icon{translate:0 7.5%}
-#dispensary .bench-panel .bench-body .pipe-grid .device:has(.port-S) .device-icon{translate:0 -7.5%}
-#dispensary .bench-panel .bench-body .pipe-grid .device:has(.port-E) .device-icon{translate:-6% 0}
-#dispensary .bench-panel .bench-body .pipe-grid .device:has(.port-W) .device-icon{translate:6% 0}
 #dispensary .bench-panel .bench-body .pipe-grid .pipe-cell.goal.inlet{
  background:#e6a8572b!important;outline:0;box-shadow:inset 0 0 0 calc(.2 * var(--unitW)) #ffd281,inset 0 0 0 calc(.29 * var(--unitW)) #905531!important;
  border-radius:calc(.53 * var(--unitW));
@@ -4369,7 +4376,7 @@ html[data-art] body #dispensary .treatment-actions button.accent:disabled{
 
 /* 诊所手记。整本书、题字、目录使用同一张画稿的坐标。 */
 .journal-world{container-type:size;overflow:hidden;background:#97583c}
-.journal-desk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:blur(.6px)}
+.journal-desk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .journal-spread{
  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
  width:100cqw;aspect-ratio:1672/941;container-type:size;
@@ -4377,7 +4384,8 @@ html[data-art] body #dispensary .treatment-actions button.accent:disabled{
 }
 /* The instant menu and restored menu both use this spread. Keep real artwork
    at the outer pixels; the extra wood is only needed above/below on tall screens. */
-.journal-spread .title-landscape{mask-image:none;image-rendering:auto}
+.journal-spread .title-landscape{mask-image:none}
+.journal-world .journal-spread :is(.title-landscape,.journal-vitra){image-rendering:pixelated}
 .journal-vitra{
  position:absolute;left:26.9%;top:72.1%;width:9.85%;height:17.5%;
  transform:rotate(8deg);
@@ -4426,7 +4434,8 @@ html[data-art] body #dispensary .treatment-actions button.accent:disabled{
 .journal-item:enabled:active{transform:translateY(.14cqw)}
 /* 鼠标和键盘共用目录已有的红色箭头与圈码。 */
 #title-screen .journal-item:focus{outline:none!important}
-#title-screen .journal-en .journal-identity h1{font:normal min(4.85cqw,8.6cqh)/1.13 OddlyType,monospace!important;text-align:center;letter-spacing:.025em}
+.journal-en .journal-identity{top:12.2%;width:min(23.5cqw,42cqh);left:71%;transform:translateX(-50%)}
+.journal-en .journal-identity img{aspect-ratio:70/34;filter:none}
 #title-screen .journal-en .journal-item{font:normal min(1.72cqw,3.4cqh)/1.1 OddlyType,monospace!important;letter-spacing:.01em}
 #title-screen .journal-en .journal-item span{font:inherit!important;letter-spacing:inherit;text-indent:0}
 #title-screen .journal-en .journal-item em{font:normal min(1.5cqw,3cqh)/1.1 OddlyType,monospace!important}
@@ -4837,9 +4846,10 @@ body .pixel-lock>.lock-symbols,body #lock-wheels.pixel-lock>.lock-symbols{
 /* One tray. The reference and every choice share dimensions, even after a resize. */
 #dispensary .bench-panel .bench-body .label-station{container:label-bay / size}
 #dispensary .label-station :is(.label-reference,.label-tray){
- --gx:.72cqw;--gy:min(1.55cqh,1cqw);
- --tag-w:min(23cqw,calc(36.5cqw / var(--side-cols) - var(--gx)));
- --tag-h:min(calc((100cqh + var(--gy)) / var(--rows) - var(--gy)),calc(var(--tag-w) * var(--shape,.55)));
+ --gx:.66cqw;--gy:min(1.35cqh,.9cqw);
+ --row-height:calc((100cqh + var(--gy)) / var(--rows) - var(--gy));
+ --tag-w:min(23cqw,calc(36.5cqw / var(--side-cols) - var(--gx)),calc(var(--row-height) / .55));
+ --tag-h:calc(var(--tag-w) * .55);
  --tag-text:min(18px,calc(var(--tag-w) * .118),calc(var(--tag-h) * .32));
  --tag-symbol:min(32px,calc(var(--tag-w) * .185),calc(var(--tag-h) * .55));
 }
@@ -4860,20 +4870,11 @@ body .pixel-lock>.lock-symbols,body #lock-wheels.pixel-lock>.lock-symbols{
 }
 html[data-art] body #dispensary .bench-panel .bench-body .label-station :is(.label-reference,.label-tray) .specimen-tag{
  width:var(--tag-w);height:var(--tag-h);min-height:0;min-width:0;flex:none;
- gap:0;padding:0!important;border-width:clamp(3px,calc(var(--tag-h) * .07),5px)!important
+ gap:0;padding:0!important;border-width:clamp(1.5px,calc(var(--tag-h) * .06),4px)!important
 }
 #dispensary .bench-panel .bench-body .label-station :is(.label-reference,.label-tray) .specimen-tag span{font-size:var(--tag-text)}
 #dispensary .bench-panel .bench-body .label-station :is(.label-reference,.label-tray) .specimen-tag :is(strong,b){font-size:var(--tag-symbol)}
-/* At eight columns, stack the symbol and arrow above the patient and number. */
-#dispensary .label-station.dense-tags{--shape:.8}
-html[data-art] body #dispensary .bench-panel .bench-body .label-station.dense-tags :is(.label-reference,.label-tray) .specimen-tag{
- display:grid;grid-template-columns:1fr 1fr;grid-template-rows:56% 44%;place-items:center;
- --tag-text:min(17px,calc(var(--tag-w) * .16),calc(var(--tag-h) * .275));
- --tag-symbol:min(30px,calc(var(--tag-w) * .31),calc(var(--tag-h) * .4))
-}
-#dispensary .bench-panel .label-station.dense-tags :is(.label-reference,.label-tray) .specimen-tag span{
- grid-column:1/-1;grid-row:2;white-space:nowrap;display:flex;gap:.32em;align-items:baseline
-}
+/* All eight rounds use one horizontal ticket, including the reference. */
 #dispensary .bench-panel .bench-body.process-body .compound-label{
  position:absolute;left:67.3%;top:29%;translate:-50% -50%;margin:0;white-space:nowrap
 }
@@ -4891,15 +4892,13 @@ html[data-art] body #dispensary .bench-panel .bench-body .label-station.dense-ta
  #dispensary .bench-panel .bench-body .label-station :is(.label-reference,.label-tray) .specimen-tag small{
   font-size:min(12px,calc(var(--tag-w) * .19),calc(var(--tag-h) * .39))
  }
- #dispensary .bench-panel .bench-body .label-station.dense-tags :is(.label-reference,.label-tray) .specimen-tag small{
-  font-size:min(12px,calc(var(--tag-h) * .28))
- }
+
 }
 @container label-bay (aspect-ratio < 1) and (width < 520px){
  #dispensary .label-station :is(.label-tray,.label-reference){
-  --gx:1cqw;--gy:.65cqh;--tag-w:24cqw;
+  --gx:1cqw;--gy:.65cqh;--tag-w:min(24cqw,calc((78cqh / var(--rows) - var(--gy)) / .55));
   --rows:calc(var(--count) / 4);
-  --tag-h:min(11cqw,calc(78cqh / var(--rows) - var(--gy)))
+  --tag-h:calc(var(--tag-w) * .55)
  }
  #dispensary .bench-panel .bench-body .label-station .label-reference{
   width:60%;left:0;top:10%;gap:1.5cqh
@@ -4910,12 +4909,7 @@ html[data-art] body #dispensary .bench-panel .bench-body .label-station.dense-ta
   inset:22% 0 0;height:78%;grid-template-columns:repeat(4,var(--tag-w));grid-template-rows:none;grid-auto-rows:var(--tag-h)
  }
  #dispensary .bench-panel .label-station .label-tray::before{display:none}
- html[data-art] body #dispensary .bench-panel .bench-body .label-station.dense-tags :is(.label-reference,.label-tray) .specimen-tag{
-  display:flex;--tag-symbol:min(4.6cqw,calc(var(--tag-h) * .58))
- }
- #dispensary .bench-panel .bench-body .label-station.dense-tags :is(.label-reference,.label-tray) .specimen-tag small{
-  font-size:min(4.2cqw,calc(var(--tag-h) * .5))
- }
+
 }
 #dispensary .bench-panel .label-station .label-bottle img,
 :is(#inventory,#dose-decision,#chapter-three) .label-bottle.dose-icon img.dose-bottle{
@@ -5398,13 +5392,13 @@ html[data-art=gouache] #name-dialog #name-form .name-fields button:hover{backgro
 /* casebook.css */
 /* The directions belong to the icons and do not block the first click. */
 #hud-tour:popover-open{position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;border:0;background:none;pointer-events:none;overflow:hidden}
-#hud-tour>div:not([hidden]){
+#hud-tour>div:not([hidden]),.control-intro.cabinet-intro:popover-open{
  position:absolute;display:flex;align-items:center;gap:.62em;box-sizing:border-box;
  font:clamp(11px,calc(1.22 * var(--unitW)),20px)/1.25 IPix,monospace;color:#483932;background:#fff0d5;
  padding:.57em .86em;border-radius:1.3em;filter:drop-shadow(0 2px 1px #492d2066);
  box-shadow:inset 0 0 0 1.5px #c68d63;white-space:nowrap;
 }
-#hud-tour strong{font-weight:normal;color:#983938}
+#hud-tour strong,.cabinet-intro strong{font-weight:normal;color:#983938}
 #hud-tour>div:before{content:"";position:absolute;top:calc(50% - 5px);background:#fff0d5;width:9px;height:9px;border-left:1px solid #ba835d;border-bottom:1px solid #ba835d}
 #hud-tour .tour-east:before{left:-4px;transform:rotate(45deg)}
 #hud-tour .tour-west:before{right:-4px;transform:rotate(-135deg)}
@@ -5687,6 +5681,11 @@ body #clinic-map .map-current i{color:#a34b39}
  background:#fff0d5;border:1.5px solid #ae7048;border-radius:12px;padding:.55em .9em;
  box-shadow:0 3px 6px #48231342;
 }
+.control-intro.cabinet-intro:popover-open{
+ position:fixed;border:0;max-width:min(calc(80 * var(--unitW)),32em);line-height:1.4;border-radius:1.25em;
+}
+.control-intro.cabinet-intro strong{flex:none}
+.control-intro.cabinet-intro span{white-space:normal;min-width:0}
 .control-intro[data-intro=help]:popover-open{white-space:pre-line;text-wrap:pretty}
 .control-intro:popover-open::before{
  content:"";position:absolute;left:var(--point);top:-6px;width:10px;height:10px;
@@ -5717,21 +5716,32 @@ body #clinic-map .map-current i{color:#a34b39}
  .clinic-plaque{width:min(calc(85 * var(--unitW)),75%);top:1%}
 }
 
-/* 待归档的人事卡。证件照取自玩家登记的身份。 */
-#chapter-three[data-step=c4-revoked]::before{
- content:'';position:absolute;inset:calc(-100 * var(--unitMax));background:#231a2280;pointer-events:none
+/* The personnel screen belongs to the ending. Its primary action stays in view. */
+#chapter-three .personnel-monitor{z-index:4}
+#chapter-three .personnel-screen{
+ display:flex;flex-direction:column;align-items:stretch;box-sizing:border-box;
+ border:1.25cqw solid #314358;isolation:isolate;
 }
+#chapter-three .personnel-screen>article{
+ flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+ scrollbar-color:#98654a #fae8c7;overflow-wrap:anywhere;
+ color:#4d362b;background:#fff0d6;box-sizing:border-box;
+}
+#chapter-three .personnel-screen>button{
+ flex:none;align-self:flex-end;margin:1.7cqw 4.5cqw 1.2cqw;
+ padding:.4em 1.45em;font:normal max(12px,3.25cqw)/1.2 IPix,monospace;
+ border-radius:.38em;border:1px solid #752e26;box-shadow:0 .14em #6c3027;
+ color:#fff4cf;background:#a74032;cursor:pointer
+}
+#chapter-three .personnel-screen>button:hover{background:#ba4a36}
 #chapter-three .staff-verdict{
- position:absolute;left:50%;top:50%;transform:translate(-50%,-56%);box-sizing:border-box;
- width:31em;font-size:min(calc(2.85 * var(--unitW)),calc(3.55 * var(--unitH)),25px);color:#4d362b;line-height:1.3;
- background:#fae8c7 url('seaside/folio.png') center/cover;border-radius:.38em;
- box-shadow:0 .17em #c69a68,0 .38em #945e42,0 .85em 1.65em #25171066;
+ font-size:max(12px,3.02cqw);line-height:1.3;
 }
 .staff-verdict header,.staff-verdict footer,.staff-verdict section,.staff-verdict dl>div{
  display:flex;align-items:center;justify-content:space-between
 }
 .staff-verdict header{
- border-radius:.35em .35em 0 0;color:#ffedc8;background:#344f60;border-bottom:.18em solid #bc8553;
+ color:#ffedc8;background:#29535c;border-bottom:.18em solid #bc8553;
  padding:.94em 1.55em;box-shadow:inset 0 -.11em #243943;
 }
 .staff-verdict header h1{display:flex;align-items:center;gap:.52em;font-size:1.4em;font-weight:normal;margin:0;letter-spacing:.09em}
@@ -5764,10 +5774,10 @@ body #clinic-map .map-current i{color:#a34b39}
  outline:1px solid;outline-offset:-.24em;transform:rotate(-3deg);
  font-size:1.28em;letter-spacing:.1em;font-weight:normal;line-height:1.25;padding:.32em .72em;
 }
-#chapter-three .staff-verdict>button{
- position:absolute;top:calc(100% + 1.43em);left:50%;translate:-50% 0;
- font-size:1.04em;padding:.38em 1.5em;white-space:nowrap;
-}
+#chapter-three .personnel-screen .staff-verdict dl>div{gap:1em}
+#chapter-three .personnel-screen .staff-verdict dd{text-align:right}
+#chapter-three .personnel-screen .staff-verdict footer{gap:.5em}
+html:lang(en) .personnel-screen .staff-verdict strong{letter-spacing:0;font-size:1em}
 #computer-scene .investigation-visits{
  padding:.28em .72em;border-left:.15em solid #ac4c36;background:#b7824714;
 }
@@ -5937,6 +5947,9 @@ body #recipe-cue svg{width:44px;height:35px;shape-rendering:geometricPrecision;a
 #dispensary .pipe-grid .pipe-cell{box-sizing:border-box;min-width:0;min-height:0;width:100%;height:100%;padding:0;aspect-ratio:1}
 #chapter-three .old-analyzer-heading nav button{white-space:nowrap}
 #chapter-three .ending-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.42}
+#chapter-three .ending-interior{margin:auto;width:min(100%,calc(177.68 * var(--unitH)));height:auto;aspect-ratio:1672/941}
+#chapter-three .ending-scene>img{width:100%;height:100%;display:block}
+#chapter-three .ending-scene .clinic-plaque{top:5.4%;width:35%}
 #chapter-three .c4-credits{isolation:isolate;text-shadow:0 3px 8px #100a08}
 #chapter-three .c4-credits::before{content:"";position:absolute;inset:-100% -60%;z-index:-1;background:radial-gradient(ellipse,#1f120bef,transparent 68%)}
 #chapter-three .c4-credits h1{letter-spacing:.16em;margin:.35em 0}
@@ -5998,8 +6011,9 @@ body:has(#chapter-three[data-step=c4-trialSign]:not([hidden])) :is(#inventory-hu
 }
 #dispensary .bench-layout:has(.pipe-grid) .bench-art::after{
  content:"";position:absolute;inset:0;pointer-events:none;
- background:url("seaside/dial-matte.svg") 41.1% 44%/8.3% 32% no-repeat,
-            url("seaside/thermo-matte.svg") 92.3% 44%/5.1% 32% no-repeat;
+ background:url("seaside/dial-matte.svg") 42.9% 43.8%/8.3% auto no-repeat,
+            url("seaside/thermo-matte.svg") 93.2% 43.8%/5% auto no-repeat;
+ filter:drop-shadow(0 calc(.18 * var(--unitW)) calc(.17 * var(--unitW)) #33150670) saturate(.88) brightness(1.06);
 }
 #hud-tour .tour-skip{bottom:4%;left:50%;transform:translateX(-50%)}
 #hud-tour .tour-skip:before{display:none}
@@ -6009,7 +6023,7 @@ body:has(#chapter-three[data-step=c4-trialSign]:not([hidden])) :is(#inventory-hu
 }
 @media(max-aspect-ratio:6/5){
  #dispensary .bench-layout:has(.pipe-grid) .bench-art::after{
-  background-size:8.3% auto,5.1% auto;background-position:41.1% 45%,92.3% 45%;
+  background-size:8.3% auto,5.1% auto;background-position:42.9% 45%,93.2% 45%;
  }
 }
 
@@ -6037,7 +6051,15 @@ body:has(#chapter-three[data-step=c4-trialSign]:not([hidden])) :is(#inventory-hu
 }
 #chapter-two:is([data-step=entrance],[data-step=labArrival],[data-step=lamp]){background-color:#30231f}
 
-#chapter-three .c4-document.resignation{font-size:clamp(14px,min(calc(2.25 * var(--unitH)),calc(1.65 * var(--unitW))),22px);line-height:1.62;color:#503828}
+#chapter-three .personnel-screen .resignation{padding:0 5cqw 2.2cqw;font-size:max(12px,2.7cqw);line-height:1.3}
+#chapter-three .personnel-screen .resignation header{background:#29535c;color:#fff2cc;padding:1.35em 2.2em;margin:0 -5cqw}
+#chapter-three .personnel-screen .resignation h1{color:#84382c;font-weight:normal;margin:.35em 0;font-size:1.5em}
+#chapter-three .personnel-screen .resign-staff img{width:3.85em;height:4.4em}
+#chapter-three .personnel-screen .resignation p{line-height:1.48;margin:.4em 0}
+#chapter-three .personnel-screen .resignation footer{margin:.6em 0}
+html:lang(en) #chapter-three .personnel-screen .resignation{font-size:max(12px,2.48cqw)}
+html:lang(en) #chapter-three .resign-staff dl div{grid-template-columns:9em 1fr}
+html:lang(en) #chapter-three .resignation h1{letter-spacing:.02em}
 #chapter-three .resignation header,#chapter-three .resign-staff{display:flex;align-items:center;gap:1.2em;border-bottom:1px solid #87654585;padding-bottom:.55em}
 #chapter-three .resignation header{justify-content:space-between;font-size:.85em}
 #chapter-three .resignation h1{text-align:center;letter-spacing:.16em;font-size:1.65em;margin:.4em 0}
@@ -6084,13 +6106,13 @@ body:has(#chapter-three[data-step=c4-trialSign]:not([hidden])) :is(#inventory-hu
 #conversation-line[data-tail]::after{content:attr(data-tail);visibility:hidden;pointer-events:none}
 
 
-#chapter-two.research-desk[data-step=formula] .desk-actions{left:85%;bottom:12%}
+#chapter-two.research-desk:is([data-step=formula],[data-step=research]) .desk-actions{left:auto;right:10%;bottom:12%;transform:none}
 #inventory-reader[data-type=research-desk] .item-reader-content{display:grid;place-items:center;padding:0!important;overflow:auto}
 .review-desk{position:relative;isolation:isolate;width:min(calc(100 * var(--unitW)),calc(177.68 * var(--unitH)));aspect-ratio:1672/941;container-type:size;color:#563925}
 .review-desk .ch2-scenery{image-rendering:auto}
 @media(max-aspect-ratio:9/10){
  .review-desk{width:calc(100 * var(--unitW))}
- #chapter-two.research-desk[data-step=formula] .desk-actions{left:50%;bottom:auto}
+ #chapter-two.research-desk:is([data-step=formula],[data-step=research]) .desk-actions{left:auto;right:8%;bottom:auto}
 }
 /* clinic-computer.css */
 /* Same monitor inset as the patient chart. All lengths follow the screen, not the window. */
@@ -6274,11 +6296,6 @@ body:has(#chapter-three[data-step=c4-trialSign]:not([hidden])) :is(#inventory-hu
  display:flex;align-items:center;gap:3cqw;color:#ffedc6;letter-spacing:.13em;
  font:5.2cqw/1.28 IPix!important;text-shadow:0 .45cqw #203644
 }
-#computer-scene #computer-home h1::before,#computer-scene #computer-home h1::after{
- content:'';width:13cqw;height:1.65cqw;background:#f6c471;
- clip-path:polygon(0 50%,85% 41%,91% 0,100% 50%,91% 100%,85% 59%)
-}
-#computer-scene #computer-home h1::after{transform:scaleX(-1)}
 #computer-scene #computer-home .desktop-apps{margin-top:6.8cqw;gap:5cqw;justify-content:center}
 #computer-scene #computer-home .desktop-apps button{
  position:relative;justify-content:center;width:26cqw;height:26cqw;padding:0;

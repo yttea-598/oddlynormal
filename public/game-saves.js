@@ -128,7 +128,7 @@ window.GameSaves=(()=>{
  function startChapter(chapter){
   const record=chapterOpening(chapter);if(!record)return;
   const begin=()=>load(record);
-  if(playing)confirm('从'+chapterNames[chapter]+'开头重新开始？手动存档会保留。',begin);else begin();
+  if(playing)confirm('从'+chapterNames[chapter]+'开头重新开始？手动存档会保留。',begin,chapter);else begin();
  }
  function message(text){dialog.querySelector('[role=status]').textContent=text}
  function button(text,fn,disabled=false){const b=PixelUI.button(text,fn,{disabled});b.type='button';return b}
@@ -137,9 +137,19 @@ window.GameSaves=(()=>{
   if(pausedHere){pausedHere=false;GameClock.resume()}
   if(focusBefore?.isConnected)focusBefore.focus({preventScroll:true});
  }
- function confirm(text,fn){
-  const region=dialog.querySelector('.save-confirm');region.replaceChildren();region.hidden=false;confirmAction=fn;
+ function confirm(text,fn,chapter=null){
+  const region=dialog.querySelector('.save-confirm');
+  // Only chapter restarts belong next to the chapter choices.
+  if(chapter){
+   region.dataset.chapter=chapter;
+   dialog.querySelector('.chapter-starts nav').append(region);
+  }else{
+   delete region.dataset.chapter;
+   dialog.querySelector('.save-scroll').after(region);
+  }
+  region.replaceChildren();region.hidden=false;confirmAction=fn;
   const p=document.createElement('p');p.textContent=text;region.append(p,button('确认',()=>{const action=confirmAction;confirmAction=null;region.hidden=true;action?.()}),button('取消',()=>{confirmAction=null;region.hidden=true}));region.querySelector('button').focus();
+  if(chapter)region.scrollIntoView({block:'nearest'});
  }
  function saveSlot(index){
   if(!frozen||!valid(frozen))return message('请回到游戏，待当前场景显示完成后再存档。');

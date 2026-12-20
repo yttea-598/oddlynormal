@@ -5,7 +5,7 @@ const hash=b=>crypto.createHash('sha256').update(b).digest('hex')
 async function encode(){
  const assets={}
  for(const [name,file,transform] of [
-  ['cover-journal.png','menu-cover.avif',img=>img.avif({quality:46,effort:8,chromaSubsampling:'4:2:0'})],
+  ['cover-journal.png','menu-cover.avif',img=>img.avif({quality:53,effort:8,chromaSubsampling:'4:4:4'})],
   ['clipboard.png','menu-icon.png',img=>img.resize({height:40}).png({palette:true,quality:80})]
  ]){
   const input=fs.readFileSync(path.join(__dirname,'../public/seaside',name))

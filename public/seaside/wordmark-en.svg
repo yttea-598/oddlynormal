@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 70 34" shape-rendering="crispEdges" role="img" aria-label="Oddly Normal">
+ <title>Oddly Normal</title>
+ <defs>
+  <path id="d" fill-rule="evenodd" d="M6 0h4v14H7v-1H6v1H2v-1H1v-1H0V6h1V5h1V4h4v1h1V2H6zM4 6v1H3v4h1v1h2v-1h1V7H6V6z"/>
+  <path id="l" d="M0 0h4v12h1v2H1V2H0z"/>
+  <path id="star" d="M3 0h1v2h1v1h2v1H5v1H4v2H3V5H2V4H0V3h2V2h1z"/>
+  <g id="title" fill-rule="evenodd">
+   <g transform="translate(10 1)">
+    <path d="M3 0h6v1h2v2h1v8h-1v2H9v1H3v-1H1v-2H0V3h1V1h2zM4 2v1H3v8h1v1h4v-1h1V3H8V2z"/>
+    <use href="#d" x="13"/><use href="#d" x="24"/><use href="#l" x="35"/>
+    <path transform="translate(41 4)" d="M0 0h3v7h1v1h2V7h1V0h3v12H9v1H8v1H1v-2h5v-1h1V9H6v1H2V9H1V8H0z"/>
+   </g>
+   <g transform="translate(2 19)">
+    <path d="M0 0h4v2h1v2h1v1h1v2h1v2h1V0h3v14H8v-2H7v-2H6V9H5V7H4V5H3v9H0z"/>
+    <path transform="translate(13 4)" d="M2 0h6v1h1v1h1v6H9v1H8v1H2V9H1V8H0V2h1V1h1zM4 2v1H3v4h1v1h2V7h1V3H6V2z"/>
+    <path transform="translate(24 4)" d="M0 0h3v2h1V1h1V0h3v3H5v1H4v1H3v5H0z"/>
+    <path transform="translate(33 4)" d="M0 0h3v1h1V0h3v1h1v1h1V1h1V0h3v1h1v1h1v8h-3V3h-1V2h-1v1H9v7H6V3H5V2H4v1H3v7H0z"/>
+    <path transform="translate(49 4)" d="M1 0h7v1h1v1h1v8H7V9H6v1H2V9H1V8H0V5h1V4h1V3h5V2H1zM4 5v1H3v1h1v1h2V7h1V5z"/>
+    <use href="#l" x="60"/>
+   </g>
+  </g>
+ </defs>
+ <g fill="#b7653e"><use href="#star" x=".5" y="6"/><use href="#star" x="63" y="6"/></g>
+ <use href="#title" y=".65" fill="#bf784f"/><use href="#title" fill="#853c33"/>
+</svg>

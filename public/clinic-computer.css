@@ -179,11 +179,6 @@
  display:flex;align-items:center;gap:3cqw;color:#ffedc6;letter-spacing:.13em;
  font:5.2cqw/1.28 IPix!important;text-shadow:0 .45cqw #203644
 }
-#computer-scene #computer-home h1::before,#computer-scene #computer-home h1::after{
- content:'';width:13cqw;height:1.65cqw;background:#f6c471;
- clip-path:polygon(0 50%,85% 41%,91% 0,100% 50%,91% 100%,85% 59%)
-}
-#computer-scene #computer-home h1::after{transform:scaleX(-1)}
 #computer-scene #computer-home .desktop-apps{margin-top:6.8cqw;gap:5cqw;justify-content:center}
 #computer-scene #computer-home .desktop-apps button{
  position:relative;justify-content:center;width:26cqw;height:26cqw;padding:0;

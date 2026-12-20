@@ -28,7 +28,7 @@ window.TitleScreen = (() => {
    <img class="title-landscape" fetchpriority="high" src="${source}" alt="" draggable="false">
    <img class="journal-vitra" src="seaside/vitra-sticker.png" alt="" draggable="false">
    <div class="journal-identity">
-    ${english?'<h1>Oddly<br>Normal</h1>':`<h1 aria-label="oddlynormal·见怪不怪"><img src="art-revision/title-wordmark.svg" alt="" draggable="false"></h1>
+    ${english?'<h1 aria-label="Oddly Normal"><img src="seaside/wordmark-en.svg" alt="" draggable="false"></h1>':`<h1 aria-label="oddlynormal·见怪不怪"><img src="art-revision/title-wordmark.svg" alt="" draggable="false"></h1>
     <div class="journal-latin" aria-hidden="true"><i></i>oddlynormal<i></i></div>`}
    </div>
    <nav class="title-menu journal-menu" aria-label="${english?'Main menu':'主菜单'}"></nav>

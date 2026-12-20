@@ -24,6 +24,9 @@ body #recipe-cue svg{width:44px;height:35px;shape-rendering:geometricPrecision;a
 #dispensary .pipe-grid .pipe-cell{box-sizing:border-box;min-width:0;min-height:0;width:100%;height:100%;padding:0;aspect-ratio:1}
 #chapter-three .old-analyzer-heading nav button{white-space:nowrap}
 #chapter-three .ending-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.42}
+#chapter-three .ending-interior{margin:auto;width:min(100%,177.68dvh);height:auto;aspect-ratio:1672/941}
+#chapter-three .ending-scene>img{width:100%;height:100%;display:block}
+#chapter-three .ending-scene .clinic-plaque{top:5.4%;width:35%}
 #chapter-three .c4-credits{isolation:isolate;text-shadow:0 3px 8px #100a08}
 #chapter-three .c4-credits::before{content:"";position:absolute;inset:-100% -60%;z-index:-1;background:radial-gradient(ellipse,#1f120bef,transparent 68%)}
 #chapter-three .c4-credits h1{letter-spacing:.16em;margin:.35em 0}
@@ -85,8 +88,9 @@ body:has(#chapter-three[data-step=c4-trialSign]:not([hidden])) :is(#inventory-hu
 }
 #dispensary .bench-layout:has(.pipe-grid) .bench-art::after{
  content:"";position:absolute;inset:0;pointer-events:none;
- background:url("seaside/dial-matte.svg") 41.1% 44%/8.3% 32% no-repeat,
-            url("seaside/thermo-matte.svg") 92.3% 44%/5.1% 32% no-repeat;
+ background:url("seaside/dial-matte.svg") 42.9% 43.8%/8.3% auto no-repeat,
+            url("seaside/thermo-matte.svg") 93.2% 43.8%/5% auto no-repeat;
+ filter:drop-shadow(0 .18vw .17vw #33150670) saturate(.88) brightness(1.06);
 }
 #hud-tour .tour-skip{bottom:4%;left:50%;transform:translateX(-50%)}
 #hud-tour .tour-skip:before{display:none}
@@ -96,7 +100,7 @@ body:has(#chapter-three[data-step=c4-trialSign]:not([hidden])) :is(#inventory-hu
 }
 @media(max-aspect-ratio:6/5){
  #dispensary .bench-layout:has(.pipe-grid) .bench-art::after{
-  background-size:8.3% auto,5.1% auto;background-position:41.1% 45%,92.3% 45%;
+  background-size:8.3% auto,5.1% auto;background-position:42.9% 45%,93.2% 45%;
  }
 }
 
@@ -124,7 +128,15 @@ body:has(#chapter-three[data-step=c4-trialSign]:not([hidden])) :is(#inventory-hu
 }
 #chapter-two:is([data-step=entrance],[data-step=labArrival],[data-step=lamp]){background-color:#30231f}
 
-#chapter-three .c4-document.resignation{font-size:clamp(14px,min(2.25vh,1.65vw),22px);line-height:1.62;color:#503828}
+#chapter-three .personnel-screen .resignation{padding:0 5cqw 2.2cqw;font-size:max(12px,2.7cqw);line-height:1.3}
+#chapter-three .personnel-screen .resignation header{background:#29535c;color:#fff2cc;padding:1.35em 2.2em;margin:0 -5cqw}
+#chapter-three .personnel-screen .resignation h1{color:#84382c;font-weight:normal;margin:.35em 0;font-size:1.5em}
+#chapter-three .personnel-screen .resign-staff img{width:3.85em;height:4.4em}
+#chapter-three .personnel-screen .resignation p{line-height:1.48;margin:.4em 0}
+#chapter-three .personnel-screen .resignation footer{margin:.6em 0}
+html:lang(en) #chapter-three .personnel-screen .resignation{font-size:max(12px,2.48cqw)}
+html:lang(en) #chapter-three .resign-staff dl div{grid-template-columns:9em 1fr}
+html:lang(en) #chapter-three .resignation h1{letter-spacing:.02em}
 #chapter-three .resignation header,#chapter-three .resign-staff{display:flex;align-items:center;gap:1.2em;border-bottom:1px solid #87654585;padding-bottom:.55em}
 #chapter-three .resignation header{justify-content:space-between;font-size:.85em}
 #chapter-three .resignation h1{text-align:center;letter-spacing:.16em;font-size:1.65em;margin:.4em 0}
@@ -171,11 +183,11 @@ body:has(#chapter-three[data-step=c4-trialSign]:not([hidden])) :is(#inventory-hu
 #conversation-line[data-tail]::after{content:attr(data-tail);visibility:hidden;pointer-events:none}
 
 
-#chapter-two.research-desk[data-step=formula] .desk-actions{left:85%;bottom:12%}
+#chapter-two.research-desk:is([data-step=formula],[data-step=research]) .desk-actions{left:auto;right:10%;bottom:12%;transform:none}
 #inventory-reader[data-type=research-desk] .item-reader-content{display:grid;place-items:center;padding:0!important;overflow:auto}
 .review-desk{position:relative;isolation:isolate;width:min(100vw,177.68dvh);aspect-ratio:1672/941;container-type:size;color:#563925}
 .review-desk .ch2-scenery{image-rendering:auto}
 @media(max-aspect-ratio:9/10){
  .review-desk{width:100vw}
- #chapter-two.research-desk[data-step=formula] .desk-actions{left:50%;bottom:auto}
+ #chapter-two.research-desk:is([data-step=formula],[data-step=research]) .desk-actions{left:auto;right:8%;bottom:auto}
 }
