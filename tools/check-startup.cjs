@@ -40,6 +40,16 @@ async function test(browser){
  await click('开始游戏')
  await visible('.history-stage[data-line="1"]')
  await page.waitForFunction(()=>!!GameSaves.latest())
+ await page.locator('#menu-toggle').click()
+ const home=page.locator('#menu-actions #menu-restart')
+ await visible('#menu-restart + #menu-saves')
+ assert.equal(await home.innerText(),'返回主菜单')
+ assert(await home.evaluate(button=>{
+  const a=button.getBoundingClientRect(),b=button.nextElementSibling.getBoundingClientRect()
+  return !button.hasAttribute('popover')&&a.right<=b.left&&Math.abs(a.top-b.top)<1
+ }),'Main Menu must sit immediately to the left of Save / Load')
+ await Promise.all([page.waitForNavigation(),home.click()])
+ await visible('#book-start .art-ready .journal-item')
  await menu(true)
  await click('继续游戏')
  await visible('.history-stage[data-line="1"]')

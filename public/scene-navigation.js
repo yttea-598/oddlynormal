@@ -7,14 +7,12 @@
   'history-player':'header button','dialogue-journal':'header button','pause-screen':'#resume-game',
   'inventory-reader':'.item-reader-close','modal':'#close-modal'
  };
- const sources='#clinic-map .map-close,#save-dialog header button,.map-room-visit [data-return],#menu-restart,#register-back,#cabinet-scene .scene-back,#dispensary [data-act=close],[data-act=cancel-skip],.inventory-close,.item-reader-close,#close-modal,#dialogue-journal header button,#history-player header button,#resume-game,[data-scene-back]';
+ const sources='#clinic-map .map-close,#save-dialog header button,.map-room-visit [data-return],#register-back,#cabinet-scene .scene-back,#dispensary [data-act=close],[data-act=cancel-skip],.inventory-close,.item-reader-close,#close-modal,#dialogue-journal header button,#history-player header button,#resume-game,[data-scene-back]';
  let previous=null,pending=false;
  function target(){
   const settings=$('#pixel-settings[open]');
   if(settings)return settings.querySelector('.pixel-close');
   const top=['save-dialog','clinic-map','history-player','dialogue-journal','pause-screen','inventory-reader','modal','name-dialog','story-prompt'].map(id=>$('#'+id)).find(el=>el?.open);
-  const menu=$('#menu-actions:not([hidden])');
-  if(menu&&(!top||top.contains(menu)))return $('#menu-restart');
   const bag=$('#inventory-panel:popover-open');
   if(bag&&(!top||top.contains(bag)))return bag.querySelector('.inventory-close');
   if(top){
@@ -44,7 +42,7 @@
    if(!b.hasAttribute('aria-label'))b.setAttribute('aria-label',b.textContent.trim());
   }
   const b=target();
-  if(b){const label=b.dataset.sceneBackLabel||({'menu-restart':'返回主菜单','resume-game':'继续游戏'})[b.id]||'返回';b.dataset.cornerLabel='‹　'+ClinicText(label)}
+  if(b){const label=b.dataset.sceneBackLabel||(b.id==='resume-game'?'继续游戏':'返回');b.dataset.cornerLabel='‹　'+ClinicText(label)}
   if(previous!==b&&previous?.matches(':popover-open'))previous.hidePopover();
   previous=b;
   if(b&&!b.hidden&&!b.matches(':popover-open'))b.showPopover();
@@ -67,7 +65,7 @@
    StoryPrompt.active||NarrativeDialogue.active||window.CraftTutorial?.active||
    document.querySelector('#inventory-reader[open][data-type=history],#menu-actions:not([hidden])'))return;
   const back=target();
-  if(!back||back.hidden||back.disabled||!back.matches(':popover-open')||back.id==='menu-restart')return;
+  if(!back||back.hidden||back.disabled||!back.matches(':popover-open'))return;
   if(GameClock.paused&&!back.closest('dialog[open]'))return;
   if(back.closest('#dispensary')||e.target.closest('.wheel-hit,.floor-clutter,.seal-keys'))return;
   e.preventDefault();e.stopImmediatePropagation();back.click();

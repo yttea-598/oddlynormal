@@ -3339,9 +3339,9 @@ window.CraftTutorial = (() => {
 /* game-menu.js */
 // 菜单挂在当前顶层对话框内，开场、烟雾、背包与特写中均可访问。
 window.GameMenu = (() => {
- const svg=name=>PixelUI.icon(name==='restart'?'door':name);
+ const svg=PixelUI.icon;
  const toolbar=document.createElement('div');toolbar.id='game-menu';toolbar.popover='manual';toolbar.dataset.noSnapshot='';
- toolbar.innerHTML=`<div class="menu-heading"><button id="journal-open" aria-label="历史回顾" title="历史回顾" type="button" aria-haspopup="dialog">历史回顾</button><button id="menu-toggle" aria-label="菜单" aria-expanded="false" aria-controls="menu-actions">${svg('menu')}</button></div><div id="menu-actions" hidden><button id="menu-saves" type="button" aria-haspopup="dialog">存档 / 读档</button><button id="menu-pause" aria-label="暂停" title="暂停">${svg('pause')}</button><button id="menu-music" aria-label="背景音乐" aria-pressed="true" title="关闭背景音乐">${svg('music')}</button><button id="menu-settings" aria-label="设置" title="设置">${svg('settings')}</button><button id="menu-restart" aria-label="返回主菜单" title="返回主菜单">${svg('restart')}</button></div>`;
+ toolbar.innerHTML=`<div class="menu-heading"><button id="journal-open" aria-label="历史回顾" title="历史回顾" type="button" aria-haspopup="dialog">历史回顾</button><button id="menu-toggle" aria-label="菜单" aria-expanded="false" aria-controls="menu-actions">${svg('menu')}</button></div><div id="menu-actions" hidden><button id="menu-restart" type="button">返回主菜单</button><button id="menu-saves" type="button" aria-haspopup="dialog">存档 / 读档</button><button id="menu-pause" aria-label="暂停" title="暂停">${svg('pause')}</button><button id="menu-music" aria-label="背景音乐" aria-pressed="true" title="关闭背景音乐">${svg('music')}</button><button id="menu-settings" aria-label="设置" title="设置">${svg('settings')}</button></div>`;
  const overlay=document.createElement('dialog');overlay.id='pause-screen';overlay.innerHTML=`<div class="pause-message"><small>见怪不怪</small><p>歇一会儿</p><button id="resume-game" aria-label="继续游戏" title="继续游戏">${svg('play')}<span>继续游戏</span></button></div>`;
  document.body.append(toolbar,overlay);
  const toggle=toolbar.querySelector('#menu-toggle'),actions=toolbar.querySelector('#menu-actions'),pauseButton=toolbar.querySelector('#menu-pause');let previousFocus=null,focusBeforeMenu=null;
@@ -10574,14 +10574,12 @@ window.GameSaves=(()=>{
   'history-player':'header button','dialogue-journal':'header button','pause-screen':'#resume-game',
   'inventory-reader':'.item-reader-close','modal':'#close-modal'
  };
- const sources='#clinic-map .map-close,#save-dialog header button,.map-room-visit [data-return],#menu-restart,#register-back,#cabinet-scene .scene-back,#dispensary [data-act=close],[data-act=cancel-skip],.inventory-close,.item-reader-close,#close-modal,#dialogue-journal header button,#history-player header button,#resume-game,[data-scene-back]';
+ const sources='#clinic-map .map-close,#save-dialog header button,.map-room-visit [data-return],#register-back,#cabinet-scene .scene-back,#dispensary [data-act=close],[data-act=cancel-skip],.inventory-close,.item-reader-close,#close-modal,#dialogue-journal header button,#history-player header button,#resume-game,[data-scene-back]';
  let previous=null,pending=false;
  function target(){
   const settings=$('#pixel-settings[open]');
   if(settings)return settings.querySelector('.pixel-close');
   const top=['save-dialog','clinic-map','history-player','dialogue-journal','pause-screen','inventory-reader','modal','name-dialog','story-prompt'].map(id=>$('#'+id)).find(el=>el?.open);
-  const menu=$('#menu-actions:not([hidden])');
-  if(menu&&(!top||top.contains(menu)))return $('#menu-restart');
   const bag=$('#inventory-panel:popover-open');
   if(bag&&(!top||top.contains(bag)))return bag.querySelector('.inventory-close');
   if(top){
@@ -10611,7 +10609,7 @@ window.GameSaves=(()=>{
    if(!b.hasAttribute('aria-label'))b.setAttribute('aria-label',b.textContent.trim());
   }
   const b=target();
-  if(b){const label=b.dataset.sceneBackLabel||({'menu-restart':'返回主菜单','resume-game':'继续游戏'})[b.id]||'返回';b.dataset.cornerLabel='‹　'+ClinicText(label)}
+  if(b){const label=b.dataset.sceneBackLabel||(b.id==='resume-game'?'继续游戏':'返回');b.dataset.cornerLabel='‹　'+ClinicText(label)}
   if(previous!==b&&previous?.matches(':popover-open'))previous.hidePopover();
   previous=b;
   if(b&&!b.hidden&&!b.matches(':popover-open'))b.showPopover();
@@ -10634,7 +10632,7 @@ window.GameSaves=(()=>{
    StoryPrompt.active||NarrativeDialogue.active||window.CraftTutorial?.active||
    document.querySelector('#inventory-reader[open][data-type=history],#menu-actions:not([hidden])'))return;
   const back=target();
-  if(!back||back.hidden||back.disabled||!back.matches(':popover-open')||back.id==='menu-restart')return;
+  if(!back||back.hidden||back.disabled||!back.matches(':popover-open'))return;
   if(GameClock.paused&&!back.closest('dialog[open]'))return;
   if(back.closest('#dispensary')||e.target.closest('.wheel-hit,.floor-clutter,.seal-keys'))return;
   e.preventDefault();e.stopImmediatePropagation();back.click();
