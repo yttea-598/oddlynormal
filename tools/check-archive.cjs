@@ -23,10 +23,18 @@ async function check(browser,lang){
  assert.equal(await page.locator('.paper-turn').isVisible(),false);
  assert.equal(paper.length,1);assert.match(paper[0],/archive-binder/);
  release();
+ async function checkStock(sheet){
+  const stock=sheet.locator('.archive-stock');
+  assert.equal(await stock.evaluate(img=>img.currentSrc),paper[0]);
+  assert(await stock.evaluate(img=>{
+   const a=img.getBoundingClientRect(),b=img.closest('.archive-sheet').getBoundingClientRect();
+   return img.complete&&img.naturalWidth>0&&['top','bottom','left','right'].every(side=>Math.abs(a[side]-b[side])<=1);
+  }),'The paper must cover the full archive page');
+ }
  async function visible(key){
   const sheet=page.locator('.c4-reading .archive-sheet[data-file='+key+']');
   await sheet.waitFor();
-  assert(await sheet.locator('.archive-stock').evaluate(img=>img.complete&&img.naturalWidth>0));
+  await checkStock(sheet);
   assert(await sheet.locator('.archive-ink').evaluate(ink=>ink.scrollHeight<=ink.clientHeight+1&&ink.scrollWidth<=ink.clientWidth+1));
   if(lang==='en')assert.doesNotMatch(await sheet.innerText(),/\p{Script=Han}/u);
   return sheet;
@@ -46,12 +54,25 @@ async function check(browser,lang){
  await page.locator('.paper-turn').click();
  await visible('zero');
  await page.evaluate(()=>GameState.inventory.find(item=>item.id==='zero-zero').inspect());
- const ink=page.locator('#inventory-reader[open] .archive-sheet .archive-ink');
+ const bag=page.locator('#inventory-reader[open] .archive-sheet');
+ const ink=bag.locator('.archive-ink');
  await ink.waitFor();
+ await checkStock(bag);
  assert.equal(await ink.locator('table').count(),2);
  await ink.evaluate(el=>el.scrollTop=el.scrollHeight);
  assert(await ink.evaluate(el=>el.scrollTop>0&&el.querySelectorAll('table')[1].getBoundingClientRect().bottom<=el.getBoundingClientRect().bottom+1));
+ await checkStock(bag);
+ // Restoring the evidence must expose the same stock on all eight records.
+ const keys=['zero','later','modern','old','experiment','form','identity','staff'];
  await page.locator('#inventory-reader .item-reader-close').click();
+ await page.evaluate(evidence=>Chapter4.restoreItems({evidence}),keys);
+ for(const key of keys.slice(2)){
+  await page.evaluate(id=>GameState.inventory.find(item=>item.id==='zero-'+id).inspect(),key);
+  await bag.waitFor();
+  assert.equal(await bag.getAttribute('data-file'),key);
+  await checkStock(bag);
+  await page.locator('#inventory-reader .item-reader-close').click();
+ }
  assert.deepEqual(errors,[]);
  await page.close();
  console.log(lang,'archive cold load, record turns and inventory OK');

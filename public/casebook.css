@@ -413,20 +413,24 @@ body #clinic-map .map-current i{color:#a34b39}
 :is(#chapter-three,#inventory-reader) .c4-document.archive-sheet[data-file]{
  container-type:inline-size;position:relative;display:block;box-sizing:border-box;
  height:100%;width:100%;min-height:0;max-width:none;margin:0;padding:0!important;
- overflow:hidden;background:#f0cf89;outline:none;text-align:left;
+ overflow:hidden;background:#bfa085;outline:none;text-align:left;
 }
-.archive-sheet .archive-stock{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;image-rendering:auto;pointer-events:none}
+/* The stock fills the page even inside the inventory dialog, which caps regular item images. */
+.archive-sheet .archive-stock{
+ position:absolute;inset:0;width:100%;height:100%;max-height:none;margin:0;
+ object-fit:fill;image-rendering:auto;pointer-events:none;
+}
 .archive-sheet .archive-ink{
  position:absolute;inset:9.3% 7.25% 9.3% 11%;overflow:auto;overscroll-behavior:contain;
  scrollbar-width:thin;scrollbar-color:#98724a99 transparent;outline-offset:2px;
- color:#472d1c;font:clamp(13px,2.53cqw,25px)/1.41 IPix,monospace;letter-spacing:normal;
+ color:#32211b;font:clamp(13px,2.53cqw,25px)/1.41 IPix,monospace;letter-spacing:normal;
 }
 .archive-sheet .archive-page{
  position:relative;display:grid;grid-template-rows:auto 1fr;gap:2.35cqw;box-sizing:border-box;height:100%;min-height:min-content;
 }
 .archive-sheet .archive-page+.archive-page{margin-top:5cqw}
 .archive-heading{
- display:flex;gap:.6em;align-items:center;justify-content:space-between;color:#733b20;
+ display:flex;gap:.6em;align-items:center;justify-content:space-between;color:#572d22;
  border-bottom:2px solid currentColor;padding-bottom:1.8cqw;
 }
 :is(#chapter-three,#inventory-reader) .archive-sheet .archive-heading h1{
@@ -435,29 +439,29 @@ body #clinic-map .map-current i{color:#a34b39}
 }
 .archive-heading svg{height:.98em;width:.98em;flex:none}
 .archive-heading>span{font-size:.86em;letter-spacing:.05em;text-align:right;white-space:nowrap}
-.archive-heading b,.archive-sheet .zero-number{color:#8e3424;font-weight:normal;letter-spacing:.08em;white-space:nowrap}
+.archive-heading b,.archive-sheet .zero-number{color:#762715;font-weight:normal;letter-spacing:.08em;white-space:nowrap}
 .archive-sheet .zero-number{font-size:1.32em;line-height:1.15}
 .archive-sheet table{
  width:100%;height:100%;border-collapse:collapse;table-layout:fixed;color:inherit;
  font:inherit;letter-spacing:inherit;text-align:left;
 }
 .archive-sheet :is(th,td){
- padding:.32em .65em;vertical-align:middle;border:1px solid #80482094;
+ padding:.32em .65em;vertical-align:middle;border:1px solid #633a2e99;
  font:inherit;text-wrap:pretty;overflow-wrap:break-word;
 }
 .archive-sheet .archive-label{width:23.8%}
-.archive-sheet th{text-align:center;color:#693715;background:#8b4a1315;padding-inline:.33em}
+.archive-sheet th{text-align:center;color:#4a2415;background:#81461712;padding-inline:.33em}
 :is(#chapter-three,#inventory-reader) .archive-sheet .archive-page td p{margin:0;font:inherit;color:inherit}
 :is(#chapter-three,#inventory-reader) .archive-sheet .archive-page td p+p{margin-top:.11em}
-.archive-sheet .medicine-symbol{width:.9em;height:.9em;vertical-align:-.09em;fill:#904333}
+.archive-sheet .medicine-symbol{width:.9em;height:.9em;vertical-align:-.09em;fill:#742e1e}
 .archive-sheet .c4-redacted{width:7em;background:#392e2b;overflow:hidden;vertical-align:middle;transform:rotate(-.55deg)}
-.archive-sheet .c4-score{margin:0;display:flex;align-items:center;gap:.85em;color:#8e3424;--ink:#844824}
+.archive-sheet .c4-score{margin:0;display:flex;align-items:center;gap:.85em;color:#762715;--ink:#844824}
 .archive-sheet .c4-score strong{font-size:1.64em}
 .archive-sheet .c4-score small{font-size:.6em;color:#493828}
 .archive-sheet .c4-score meter{flex:1;min-width:0;height:.58em;margin:0;opacity:.85}
 .archive-stamp{
  position:absolute;bottom:1.6cqw;right:2.2cqw;display:grid;place-items:center;border:2px solid;
- color:#96362294;border-radius:50%;width:7.4cqw;height:7.4cqw;transform:rotate(-13deg);pointer-events:none;
+ color:#822616a6;border-radius:50%;width:7.4cqw;height:7.4cqw;transform:rotate(-13deg);pointer-events:none;
 }
 .archive-stamp:before,.archive-stamp:after{content:"";position:absolute;inset:4%;border-radius:50%;border:1px solid}
 .archive-stamp:after{inset:14%;border-style:dotted}
@@ -468,7 +472,10 @@ body #clinic-map .map-current i{color:#a34b39}
 :lang(en) .archive-heading>span{font-size:.79em;letter-spacing:0}
 html:lang(en) :is(#chapter-three,#inventory-reader) .archive-sheet .archive-heading h1{font-size:1.45em;letter-spacing:0}
 html:lang(en) :is(#chapter-three,#inventory-reader) .archive-sheet[data-file=experiment] .archive-heading h1{font-size:1.22em}
-#chapter-three .c4-folio:has(.archive-sheet) .paper-turn{right:.6%;height:12%;width:5.8%}
+#chapter-three .c4-folio:has(.archive-sheet) .paper-turn{
+ right:.6%;height:12%;width:5.8%;background-color:#c3a488;color:#4b2b20;
+ border-color:#6d4630aa;box-shadow:1px 2px #381c1544;
+}
 #chapter-three .c4-folio:has(.archive-sheet) .paper-turn[data-direction=previous]{left:.7%;right:auto}
 #chapter-three .c4-compare-leaf{box-shadow:0 6px 14px #23171661}
 #chapter-three .c4-compare-leaf .archive-ink{font-size:max(13px,3.05cqw)}
