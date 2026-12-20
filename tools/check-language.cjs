@@ -149,11 +149,11 @@ const check=async page=>{
  await page.locator('#brewing-help').click();
  assert.deepEqual(await page.locator('.ingredient-guide li b').evaluateAll(labels=>
   labels.filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>el.textContent)),[]);
- await click('Next · Dropper');
  await wait('.measure-guide [data-demo=measure]');
  await english('dropper instructions');
  assert.match(await page.locator('.measure-guide').innerText(),/1 mL at a time/);
- await click('Back · Recipe');
+ assert.equal(await page.locator('.measure-guide h2').innerText(),'Using the dropper');
+ assert.equal(await page.locator('.mixing-help [data-guide-page]').count(),0);
  await click('Back to mixing');
  for(const name of ['mail','guide','manual','report','brew&round=8','heat','labels&round=8','memory','staffPuzzle','experimentFile','endings']){
   await demo(name);await page.waitForTimeout(550);

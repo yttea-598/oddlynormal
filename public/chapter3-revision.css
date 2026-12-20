@@ -17,9 +17,9 @@
 #chapter-two .desk-document .lab-notes p{margin:.2em 0 .6em}
 #chapter-two .desk-document.ink-dark :is(header,footer,h2,.lab-notes){visibility:visible;color:#8e7963;text-shadow:none}
 #chapter-two.research-desk .desk-document.ink-dark{background-color:#55504b;color:#92806b}
-#chapter-two .desk-document.formula-sheet{justify-content:flex-start}
-#chapter-two .desk-document.formula-sheet header{margin:0 0 4dvh;text-align:center}
-#chapter-two .desk-document.formula-sheet footer{margin-top:auto}
+:is(#chapter-two,.review-desk) .desk-document.formula-sheet{justify-content:flex-start}
+:is(#chapter-two,.review-desk) .desk-document.formula-sheet header{margin:0 0 4dvh;text-align:center}
+:is(#chapter-two,.review-desk) .desk-document.formula-sheet footer{margin-top:auto}
 #chapter-two .lab-inspector{background:transparent;padding:0;position:absolute;inset:0;display:block}
 #chapter-two .answer-sheet{position:absolute;left:50%;transform:translate(-50%,-50%);box-sizing:border-box;justify-content:center;background:transparent url('assets/polish16/aged-paper.png') center/100% 100%;display:flex;flex-direction:column;gap:2dvh;box-shadow:none}
 #chapter-two .answer-sheet input{background:#ead1a650;border:0;border-bottom:2px solid #8c674c;color:#61452f;border-radius:0;font:inherit;padding:.5em;width:100%;min-width:0;box-shadow:none}

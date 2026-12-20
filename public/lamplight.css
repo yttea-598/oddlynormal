@@ -29,7 +29,7 @@
 /* 短暂提示和手动开关共用纸面、暗幕和两层墨迹。 */
 #stage:has(#chapter-two.research-desk:not([hidden])){--lamp-fade:.5s}
 #stage:has(#chapter-two.research-desk.unlit-desk:not([hidden])){--lamp-fade:.65s;--edge-light:.47}
-#stage:has(#chapter-two.research-desk.ink-peek:not([hidden])){--lamp-fade:.18s}
+#stage:has(#chapter-two.research-desk.ink-peek:not([hidden])){--lamp-fade:.075s}
 #stage:has(#chapter-three.research-lamp-on.revisit-dark:not([hidden])){--edge-light:.68}
 #stage:has(#chapter-two:not([hidden]) .ch2-scenery[data-room=lab],#chapter-three.research-lamp-on:not([hidden]),#chapter-two.research-desk:not([hidden]))::before,
 .map-room-visit:has(.map-lab)::before{transition:filter var(--lamp-fade,.5s) ease-in-out}
@@ -47,7 +47,7 @@
  pointer-events:none;overflow:hidden!important;opacity:0;transition:opacity var(--ink-fade) ease-in-out
 }
 #chapter-two.research-desk .desk-document:not(.ink-overlay)>*{transition:opacity var(--ink-fade) ease-in-out var(--ink-fade)}
-#chapter-two.research-desk.unlit-desk .desk-document:not(.ink-overlay)>*{opacity:0;transition-delay:0s}
+#chapter-two.research-desk.unlit-desk .desk-document:not(.ink-overlay)>:not(.view-formula){opacity:0;transition-delay:0s}
 #chapter-two.research-desk.unlit-desk .desk-document.ink-overlay{opacity:1;transition-delay:var(--ink-fade)}
 .map-room-visit>.map-visit-scenery[data-room=lab]{object-fit:contain}
 
@@ -63,12 +63,28 @@
 :is(#chapter-two,.review-desk).research-desk .desk-document.formula-sheet dt img{object-fit:contain}
 :is(#chapter-two,.review-desk).research-desk .desk-document.formula-sheet dd{font-size:1.1em}
 :is(#chapter-two,.review-desk).research-desk .desk-document.formula-sheet footer{line-height:1.4;text-wrap:balance}
-/* 抄录时让输入控件在纸的毛边内，避免窄窗里表单被场景高度裁断。 */
+/* 查看按钮跟随第二行原料排版，关闭台灯后仍能操作。 */
+#chapter-two.research-desk .formula-sheet .view-formula{
+ align-self:center;flex:none;max-width:100%;pointer-events:auto;
+ font-size:clamp(12px,1.25cqw,22px);line-height:1.3;padding:.45em .75em;
+ white-space:normal;text-wrap:balance
+}
+/* 沿用桌上记录纸的纸纹，不加卷角和立体投影。 */
 #chapter-two[data-step=answers] .answer-sheet{
  border:0;outline:none;padding:3dvh clamp(27px,3.3vw,94px)!important;
- font-size:clamp(14px,1.22vw,24px)!important;margin:0
+ font-size:clamp(14px,1.22vw,24px)!important;margin:0;
+ background:linear-gradient(#fff2d4a8,#fff2d4a8),#f6d7a6 url('seaside/desk-docs.png') 26.6% 76%/360% 153% no-repeat;
+ border-radius:3px;box-shadow:none;filter:none
 }
-#chapter-two[data-step=answers] .answer-sheet input{min-width:0}
+#chapter-two[data-step=answers] .answer-sheet::before{content:none}
+#chapter-two[data-step=answers] .answer-sheet header{border-bottom:1px solid #a77a4c}
+#chapter-two[data-step=answers] .answer-sheet h1{border:0;padding:0}
+#chapter-two[data-step=answers] .answer-sheet input{min-width:0;background:transparent;border-bottom:1px solid #906545}
+#chapter-two[data-step=answers] .answer-sheet input:focus{
+ outline:0;background:#fff7e45c;box-shadow:inset 0 -1px #8f452e;border-color:#8f452e
+}
+#chapter-two[data-step=answers] .lab-actions .ch2-button:not([data-scene-back]),
+#chapter-two[data-step=record] .desk-actions .ch2-button{box-shadow:none!important}
 @media(max-width:850px),(max-height:520px){
  #chapter-two[data-step=answers] .answer-sheet{
   width:min(84vw,420px)!important;max-width:88vw!important;padding:6% 5%!important;
@@ -106,6 +122,16 @@
  :is(#chapter-two,.review-desk).research-desk .desk-document section{padding:.16em 0}
  :is(#chapter-two,.review-desk).research-desk .desk-document h2{margin:0 0 .34em}
  :is(#chapter-two,.review-desk).research-desk .desk-document:not(.formula-sheet) footer{margin-top:0;padding-top:.35em}
+}
+/* 横屏手机的对话框较高，缩紧配方行间距，保留按钮下方的空隙。 */
+@media(max-height:580px) and (orientation:landscape){
+ #chapter-two.research-desk[data-step=research] .formula-sheet header{margin-bottom:.25em}
+ #chapter-two.research-desk[data-step=research] .formula-sheet dl{margin:.35em 0 .55em}
+ #chapter-two.research-desk[data-step=research] .formula-sheet dl>div{padding:.22em 0}
+ #chapter-two.research-desk[data-step=research] .formula-sheet dt img{height:2.6em}
+ body #dialogue[data-entry="ch2-hint-research-2"] #conversation-next:is(:enabled,:disabled){
+  min-height:clamp(78px,25dvh,111px);padding-block:2.5% 1.5%
+ }
 }
 /* 竖屏将两张纸铺开一点，保留上部台灯和开关，避免每切一次灯就要再滚动找线索。 */
 @media(max-width:650px) and (max-aspect-ratio:9/10){

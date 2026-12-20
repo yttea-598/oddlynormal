@@ -64,20 +64,31 @@ async function check(browser,lang){
    await click('.treatment-sheet label:has(input[value="stabilizer"])');
    await click('[data-act=start-treatment]');
   }
+  const patient=page.locator('#dispensary .patient-order-note');
+  assert.equal(await patient.locator('h2:first-child').innerText(),round===7?'Vitra':'Nox');
+  assert.ok(await patient.locator('li').count()>0);
   const expected=lang==='zh'?(round>=7?'永久调适治疗':'抑制治疗'):(round>=7?'Permanent Adjustment Therapy':'Suppression');
   await click('#brewing-help');
   assert.equal(await sheet.locator('[data-guide-recipe="1"]').innerText(),expected);
+  const left=await page.locator('.measure-guide').boundingBox(),right=await page.locator('.ingredient-guide').boundingBox();
+  assert.ok(left.x+left.width<right.x&&left.y===right.y);
+  assert.ok(Math.abs(left.width-right.width)<1&&left.height===right.height);
+  assert.equal(await sheet.locator('[data-guide-page]').count(),0);
+  await click('[data-guide-recipe="1"]');
+  assert.ok(await page.locator('.measure-guide [data-demo=measure]').isVisible());
+  assert.equal(await sheet.locator('[data-guide-recipe="1"]').getAttribute('aria-pressed'),'true');
   await click('[data-guide-close]');
   await click('[data-act=pick][data-id="2"]');
   if(await page.locator('.tutorial-paper [data-demo=measure]').isVisible())await page.keyboard.press('Escape');
   await click('.dose-apparatus');
   await click('#brewing-help');
-  assert.ok((await sheet.locator('h2').innerText()).startsWith(expected));
+  assert.ok((await page.locator('.ingredient-guide h2').innerText()).startsWith(expected));
   assert.equal(await sheet.locator('[data-guide-recipe]').count(),0);
   await click('[data-guide-close]');
  }
  await demo('pipe&round=3');
  await page.locator('.pipe-grid[data-step="0"]').waitFor();
+ assert.equal(await page.locator('#dispensary .patient-order-note h2:first-child').innerText(),'Vitra');
  if(await page.locator('#craft-tutorial[open]').count())await page.keyboard.press('Escape');
  await click('#brewing-help');
  await click('[data-pipe-guide]');

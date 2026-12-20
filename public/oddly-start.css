@@ -965,10 +965,10 @@ body:has(#dialogue:not([hidden])) .ch2-ghost{
 .lab-paper .lab-notes p{margin:.36em 0}
 .lab-paper:is(.ink-full,.ink-lit,.ink-dark) footer{min-height:0;justify-content:flex-end;margin:.7em 0 0;padding-top:.65em;border:0;border-top:1px solid #9b7958;font-size:.76em}
 #chapter-two .lab-actions{flex:none;min-height:1em;margin:0;justify-content:center;flex-wrap:wrap}
-#chapter-two .formula-sheet,#chapter-two .answer-sheet{display:flex;flex-direction:column;justify-content:center}
-#chapter-two .formula-sheet dl{margin:1em 0}
-#chapter-two .formula-sheet dt{display:flex;align-items:baseline;gap:1em}
-#chapter-two .formula-sheet footer{min-height:0;padding:1em 0;border-bottom:0}
+:is(#chapter-two,.review-desk) .formula-sheet,#chapter-two .answer-sheet{display:flex;flex-direction:column;justify-content:center}
+:is(#chapter-two,.review-desk) .formula-sheet dl{margin:1em 0}
+:is(#chapter-two,.review-desk) .formula-sheet dt{display:flex;align-items:baseline;gap:1em}
+:is(#chapter-two,.review-desk) .formula-sheet footer{min-height:0;padding:1em 0;border-bottom:0}
 #chapter-two.document-view .chapter-puzzle-skip{right:14px;bottom:12px}
 @media(max-width:620px){.lab-paper:is(.ink-full,.ink-lit,.ink-dark) section{display:block}.lab-paper:is(.ink-full,.ink-lit,.ink-dark) section h2{margin-bottom:.25em}#chapter-two.document-view .lab-inspector{padding-inline:9px}}
 @media(max-height:520px){#chapter-two.document-view .lab-inspector{padding:26px calc(7 * var(--unitW)) 34px}#chapter-two.document-view .lab-paper{padding:18px calc(5 * var(--unitW))}#chapter-two.document-view .lab-actions{min-height:0}#chapter-two.document-view .chapter-puzzle-skip{font-size:11px}}
@@ -1232,11 +1232,11 @@ body:has(#title-screen.chapter-transition:not([hidden])) #game-menu,body:has(#ti
 #chapter-two .desk-actions{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);display:flex;justify-content:center;gap:.6em;z-index:4;font-size:1.25cqw}
 :is(#chapter-two,.review-desk) .desk-document.formula-sheet{justify-content:center}
 :is(#chapter-two,.review-desk) .desk-document.formula-sheet header{margin-bottom:calc(6 * var(--unitH))}
-#chapter-two .formula-sheet dt{gap:.5em;align-items:center;font-size:1.2em}
-#chapter-two .formula-sheet dt img{width:3em;height:4em;object-fit:contain;image-rendering:pixelated}
-#chapter-two .formula-sheet dt small{display:block;margin-top:.5em;font-size:.7em}
-#chapter-two .formula-sheet dl>div{padding:calc(2 * var(--unitH)) 0}
-#chapter-two .formula-sheet dd{font-size:1.3em;white-space:nowrap}
+:is(#chapter-two,.review-desk) .formula-sheet dt{gap:.5em;align-items:center;font-size:1.2em}
+:is(#chapter-two,.review-desk) .formula-sheet dt img{width:3em;height:4em;margin:0;object-fit:contain;image-rendering:pixelated}
+:is(#chapter-two,.review-desk) .formula-sheet dt small{display:block;margin-top:.5em;font-size:.7em}
+:is(#chapter-two,.review-desk) .formula-sheet dl>div{padding:calc(2 * var(--unitH)) 0}
+:is(#chapter-two,.review-desk) .formula-sheet dd{font-size:1.3em;white-space:nowrap}
 :is(#chapter-two,.review-desk) .desk-document.formula-sheet footer{font-size:1.1em;margin:calc(5 * var(--unitH)) 0 0;border:0;padding:0}
 /* The matching A4 archive and transcription sheets also sit at the screen center. */
 #chapter-two.document-view .lab-inspector{padding:calc(4 * var(--unitH)) calc(4 * var(--unitW));background:#211820a8;gap:calc(1.5 * var(--unitH))}
@@ -2092,9 +2092,9 @@ button:focus-visible{outline:2px solid #ebc991;outline-offset:3px}
 #chapter-two .desk-document .lab-notes p{margin:.2em 0 .6em}
 #chapter-two .desk-document.ink-dark :is(header,footer,h2,.lab-notes){visibility:visible;color:#8e7963;text-shadow:none}
 #chapter-two.research-desk .desk-document.ink-dark{background-color:#55504b;color:#92806b}
-#chapter-two .desk-document.formula-sheet{justify-content:flex-start}
-#chapter-two .desk-document.formula-sheet header{margin:0 0 calc(4 * var(--unitH));text-align:center}
-#chapter-two .desk-document.formula-sheet footer{margin-top:auto}
+:is(#chapter-two,.review-desk) .desk-document.formula-sheet{justify-content:flex-start}
+:is(#chapter-two,.review-desk) .desk-document.formula-sheet header{margin:0 0 calc(4 * var(--unitH));text-align:center}
+:is(#chapter-two,.review-desk) .desk-document.formula-sheet footer{margin-top:auto}
 #chapter-two .lab-inspector{background:transparent;padding:0;position:absolute;inset:0;display:block}
 #chapter-two .answer-sheet{position:absolute;left:50%;transform:translate(-50%,-50%);box-sizing:border-box;justify-content:center;background:transparent url('seaside/paper.png') center/100% 100%;display:flex;flex-direction:column;gap:calc(2 * var(--unitH));box-shadow:none}
 #chapter-two .answer-sheet input{background:#ead1a650;border:0;border-bottom:2px solid #8c674c;color:#61452f;border-radius:0;font:inherit;padding:.5em;width:100%;min-width:0;box-shadow:none}
@@ -2817,8 +2817,8 @@ dialog.map-room-visit[open]{border-radius:0}
 .map-room-visit .map-visit-scenery{margin:0;max-height:none;max-width:none}
 .map-room-visit .map-visit-paintings img{margin:0;max-height:none}
 
-#chapter-two .formula-sheet.unread-formula{opacity:.62}
-#chapter-two .formula-sheet.unread-formula :is(dl,footer){opacity:.72}
+#chapter-two .formula-sheet.unread-formula header{opacity:.62}
+#chapter-two .formula-sheet.unread-formula :is(dl,footer){opacity:.45}
 @media(prefers-reduced-motion:no-preference){
  #chapter-two .formula-sheet:not(.unread-formula){animation:clarify-formula .55s ease-out}
  @keyframes clarify-formula{from{opacity:.62}to{opacity:1}}
@@ -4600,7 +4600,7 @@ html[data-art] body #dispensary .treatment-actions button.accent:disabled{
 /* 短暂提示和手动开关共用纸面、暗幕和两层墨迹。 */
 #stage:has(#chapter-two.research-desk:not([hidden])){--lamp-fade:.5s}
 #stage:has(#chapter-two.research-desk.unlit-desk:not([hidden])){--lamp-fade:.65s;--edge-light:.47}
-#stage:has(#chapter-two.research-desk.ink-peek:not([hidden])){--lamp-fade:.18s}
+#stage:has(#chapter-two.research-desk.ink-peek:not([hidden])){--lamp-fade:.075s}
 #stage:has(#chapter-three.research-lamp-on.revisit-dark:not([hidden])){--edge-light:.68}
 #stage:has(#chapter-two:not([hidden]) .ch2-scenery[data-room=lab],#chapter-three.research-lamp-on:not([hidden]),#chapter-two.research-desk:not([hidden]))::before,
 .map-room-visit:has(.map-lab)::before{transition:filter var(--lamp-fade,.5s) ease-in-out}
@@ -4618,7 +4618,7 @@ html[data-art] body #dispensary .treatment-actions button.accent:disabled{
  pointer-events:none;overflow:hidden!important;opacity:0;transition:opacity var(--ink-fade) ease-in-out
 }
 #chapter-two.research-desk .desk-document:not(.ink-overlay)>*{transition:opacity var(--ink-fade) ease-in-out var(--ink-fade)}
-#chapter-two.research-desk.unlit-desk .desk-document:not(.ink-overlay)>*{opacity:0;transition-delay:0s}
+#chapter-two.research-desk.unlit-desk .desk-document:not(.ink-overlay)>:not(.view-formula){opacity:0;transition-delay:0s}
 #chapter-two.research-desk.unlit-desk .desk-document.ink-overlay{opacity:1;transition-delay:var(--ink-fade)}
 .map-room-visit>.map-visit-scenery[data-room=lab]{object-fit:contain}
 
@@ -4634,12 +4634,28 @@ html[data-art] body #dispensary .treatment-actions button.accent:disabled{
 :is(#chapter-two,.review-desk).research-desk .desk-document.formula-sheet dt img{object-fit:contain}
 :is(#chapter-two,.review-desk).research-desk .desk-document.formula-sheet dd{font-size:1.1em}
 :is(#chapter-two,.review-desk).research-desk .desk-document.formula-sheet footer{line-height:1.4;text-wrap:balance}
-/* 抄录时让输入控件在纸的毛边内，避免窄窗里表单被场景高度裁断。 */
+/* 查看按钮跟随第二行原料排版，关闭台灯后仍能操作。 */
+#chapter-two.research-desk .formula-sheet .view-formula{
+ align-self:center;flex:none;max-width:100%;pointer-events:auto;
+ font-size:clamp(12px,1.25cqw,22px);line-height:1.3;padding:.45em .75em;
+ white-space:normal;text-wrap:balance
+}
+/* 沿用桌上记录纸的纸纹，不加卷角和立体投影。 */
 #chapter-two[data-step=answers] .answer-sheet{
  border:0;outline:none;padding:calc(3 * var(--unitH)) clamp(27px,calc(3.3 * var(--unitW)),94px)!important;
- font-size:clamp(14px,calc(1.22 * var(--unitW)),24px)!important;margin:0
+ font-size:clamp(14px,calc(1.22 * var(--unitW)),24px)!important;margin:0;
+ background:linear-gradient(#fff2d4a8,#fff2d4a8),#f6d7a6 url('seaside/desk-docs.png') 26.6% 76%/360% 153% no-repeat;
+ border-radius:3px;box-shadow:none;filter:none
 }
-#chapter-two[data-step=answers] .answer-sheet input{min-width:0}
+#chapter-two[data-step=answers] .answer-sheet::before{content:none}
+#chapter-two[data-step=answers] .answer-sheet header{border-bottom:1px solid #a77a4c}
+#chapter-two[data-step=answers] .answer-sheet h1{border:0;padding:0}
+#chapter-two[data-step=answers] .answer-sheet input{min-width:0;background:transparent;border-bottom:1px solid #906545}
+#chapter-two[data-step=answers] .answer-sheet input:focus{
+ outline:0;background:#fff7e45c;box-shadow:inset 0 -1px #8f452e;border-color:#8f452e
+}
+#chapter-two[data-step=answers] .lab-actions .ch2-button:not([data-scene-back]),
+#chapter-two[data-step=record] .desk-actions .ch2-button{box-shadow:none!important}
 @media(max-width:850px),(max-height:520px){
  #chapter-two[data-step=answers] .answer-sheet{
   width:min(calc(84 * var(--unitW)),420px)!important;max-width:calc(88 * var(--unitW))!important;padding:6% 5%!important;
@@ -4677,6 +4693,16 @@ html[data-art] body #dispensary .treatment-actions button.accent:disabled{
  :is(#chapter-two,.review-desk).research-desk .desk-document section{padding:.16em 0}
  :is(#chapter-two,.review-desk).research-desk .desk-document h2{margin:0 0 .34em}
  :is(#chapter-two,.review-desk).research-desk .desk-document:not(.formula-sheet) footer{margin-top:0;padding-top:.35em}
+}
+/* 横屏手机的对话框较高，缩紧配方行间距，保留按钮下方的空隙。 */
+@media(max-height:580px) and (orientation:landscape){
+ #chapter-two.research-desk[data-step=research] .formula-sheet header{margin-bottom:.25em}
+ #chapter-two.research-desk[data-step=research] .formula-sheet dl{margin:.35em 0 .55em}
+ #chapter-two.research-desk[data-step=research] .formula-sheet dl>div{padding:.22em 0}
+ #chapter-two.research-desk[data-step=research] .formula-sheet dt img{height:2.6em}
+ body #dialogue[data-entry="ch2-hint-research-2"] #conversation-next:is(:enabled,:disabled){
+  min-height:clamp(78px,calc(25 * var(--unitH)),111px);padding-block:2.5% 1.5%
+ }
 }
 /* 竖屏将两张纸铺开一点，保留上部台灯和开关，避免每切一次灯就要再滚动找线索。 */
 @media(max-width:650px) and (max-aspect-ratio:9/10){
@@ -6669,13 +6695,15 @@ html[data-art] body #game-menu :is(#puzzle-help,#brewing-help) {
 .puzzle-sheet p{font:inherit;margin:0;text-align:left;line-height:1.65;text-wrap:pretty}
 .puzzle-sheet strong{color:#a7432e}
 .puzzle-sheet nav{display:flex;justify-content:center;gap:.75em;flex-wrap:wrap}
-html[data-art] body #craft-tutorial .puzzle-sheet button{
+html[data-art] body #craft-tutorial .puzzle-sheet button,
+html[data-art] body #craft-tutorial .mixing-help>[data-guide-close]{
  padding:.48em 1em!important;min-width:0;min-height:0;cursor:pointer;font:inherit!important;
  border:1px solid #8d513c!important;color:#663924!important;background:#ffe4b1!important;
  border-radius:.42em!important;box-shadow:0 2px #95523b!important
 }
-html[data-art] body #craft-tutorial .puzzle-sheet button:last-child{background:#944a34!important;color:#fff3d8!important}
-#craft-tutorial .puzzle-sheet button:hover{filter:brightness(1.08)}
+html[data-art] body #craft-tutorial .puzzle-sheet button:last-child,
+html[data-art] body #craft-tutorial .mixing-help>[data-guide-close]{background:#944a34!important;color:#fff3d8!important}
+#craft-tutorial :is(.puzzle-sheet,.mixing-help) button:hover{filter:brightness(1.08)}
 .puzzle-diagram{width:100%}
 #craft-tutorial .puzzle-diagram img{margin:0}
 #craft-tutorial .lock-guide{width:min(92vw,27em)}
@@ -6796,7 +6824,16 @@ html[data-art] body #craft-tutorial .guide-back{
 body:not(:has(#dispensary:not([hidden]))) #game-menu #brewing-help,
 body:has(#inventory-reader[open],#story-prompt[open],#modal[open],#menu-actions:not([hidden])) #game-menu #brewing-help,
 #game-menu #brewing-help[hidden]{display:none!important}
-#craft-tutorial .ingredient-guide{gap:.65em;width:min(94vw,36em)}
+#craft-tutorial .mixing-help{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr) auto;
+ gap:.85em;width:min(94vw,70em);max-height:calc(100dvh - 100px);
+ font:normal clamp(14px,min(2.6dvh,1.42vw),24px)/1.5 var(--round,IPix),sans-serif
+}
+#craft-tutorial .mixing-help>.puzzle-sheet{
+ width:auto;min-width:0;min-height:0;max-height:none;gap:.65em;
+ font:inherit;padding:1.25em 1.45em;scrollbar-width:thin
+}
+#craft-tutorial .mixing-help>[data-guide-close]{grid-column:1/-1;justify-self:center}
 #craft-tutorial .ingredient-guide ul{margin:0;padding:0;list-style:none;width:100%}
 #craft-tutorial .ingredient-guide li{
  display:grid;grid-template-columns:1.8em var(--guide-name-width,4.3em) 3.3em 1fr;align-items:center;gap:.6em;
@@ -6805,10 +6842,9 @@ body:has(#inventory-reader[open],#story-prompt[open],#modal[open],#menu-actions:
 html:lang(en) #craft-tutorial .ingredient-guide{--guide-name-width:6.8em}
 #craft-tutorial .ingredient-guide img{margin:0;width:1.8em;height:2.3em;object-fit:contain}
 #craft-tutorial .ingredient-guide b{font-weight:normal}
-#craft-tutorial .ingredient-guide li span,#craft-tutorial .ingredient-guide p{font-size:.9em}
+#craft-tutorial .ingredient-guide li span,#craft-tutorial .mixing-help p{font-size:.93em}
 #craft-tutorial .ingredient-guide li strong{white-space:nowrap}
 #craft-tutorial .ingredient-guide nav{gap:.65em;align-items:center}
-#craft-tutorial .ingredient-guide nav span{font-size:.85em;color:#835236;white-space:nowrap}
 #craft-tutorial .measure-guide .tutorial-demo{box-sizing:border-box;width:100%;margin:0}
 #craft-tutorial .measure-guide p{width:100%}
 html[data-art] body #craft-tutorial .ingredient-guide button{padding:.38em .65em!important}
@@ -6816,18 +6852,32 @@ html[data-art] body #craft-tutorial .ingredient-guide button[aria-pressed=false]
 html[data-art] body #craft-tutorial .ingredient-guide button[aria-pressed=true]{background:#944a34!important;color:#fff3d8!important}
 #dialogue-journal .journal-scroll li[data-kind=notice]{display:flex;align-items:baseline;gap:.85em;padding:.8em .55em;color:#5d5141}
 #dialogue-journal .journal-scroll li[data-kind=notice] b{flex:none;font-weight:normal;color:#386263}
-@media(max-width:520px){
+@media(max-width:960px){
  #craft-tutorial .ingredient-guide li{grid-template-columns:2em 1fr auto;gap:.15em .55em}
  #craft-tutorial .ingredient-guide li span{grid-column:2/-1}
  #craft-tutorial .ingredient-guide img{grid-row:1/3}
  #craft-tutorial .ingredient-guide nav{font-size:.9em}
+ #craft-tutorial .ingredient-guide:has(li:nth-child(4)) li{line-height:1.18;row-gap:0;padding:.12em 0}
+}
+@media(max-width:600px) and (orientation:portrait){
+ #craft-tutorial:has(.mixing-help){padding-top:48px;box-sizing:border-box}
+ #craft-tutorial .mixing-help{grid-template-columns:1fr;grid-template-rows:repeat(2,minmax(0,1fr)) auto;gap:.6em;max-height:calc(100dvh - 64px)}
+ #craft-tutorial .mixing-help>.puzzle-sheet{padding:.9em 1.1em;gap:.3em}
+ #craft-tutorial .mixing-help small{display:none}
+ #craft-tutorial .mixing-help h2{font-size:1.25em;margin:0}
+ #craft-tutorial .mixing-help p{line-height:1.45}
+ #craft-tutorial .measure-guide .tutorial-demo svg{height:9dvh}
 }
 @media(max-height:600px) and (orientation:landscape){
- #craft-tutorial .ingredient-guide{padding:.8em 1em;gap:.32em;width:min(94vw,43em);font-size:14px}
- #craft-tutorial .ingredient-guide small{display:none}
- #craft-tutorial .ingredient-guide h2{margin:0;font-size:1.25em}
+ #craft-tutorial:has(.mixing-help){padding-top:40px}
+ #craft-tutorial .mixing-help{gap:.5em;max-height:calc(100dvh - 54px)}
+ #craft-tutorial .mixing-help>.puzzle-sheet{padding:.8em 1em;gap:.32em}
+ #craft-tutorial .mixing-help small{display:none}
+ #craft-tutorial .mixing-help h2{margin:0;font-size:1.25em}
  #craft-tutorial .ingredient-guide li{padding:.08em 0}
  #craft-tutorial .ingredient-guide img{height:1.75em}
- #craft-tutorial .ingredient-guide p{line-height:1.4}
+ #craft-tutorial .mixing-help p{line-height:1.4}
+ #craft-tutorial .ingredient-guide:has(li:nth-child(4)){gap:.22em}
+ #craft-tutorial .ingredient-guide:has(li:nth-child(4)) li{padding:.06em 0;line-height:1.12}
  html[data-art] body #craft-tutorial .ingredient-guide button{padding:.27em .65em!important}
 }

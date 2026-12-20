@@ -151,10 +151,10 @@ body:has(#dialogue:not([hidden])) .ch2-ghost{
 .lab-paper .lab-notes p{margin:.36em 0}
 .lab-paper:is(.ink-full,.ink-lit,.ink-dark) footer{min-height:0;justify-content:flex-end;margin:.7em 0 0;padding-top:.65em;border:0;border-top:1px solid #9b7958;font-size:.76em}
 #chapter-two .lab-actions{flex:none;min-height:1em;margin:0;justify-content:center;flex-wrap:wrap}
-#chapter-two .formula-sheet,#chapter-two .answer-sheet{display:flex;flex-direction:column;justify-content:center}
-#chapter-two .formula-sheet dl{margin:1em 0}
-#chapter-two .formula-sheet dt{display:flex;align-items:baseline;gap:1em}
-#chapter-two .formula-sheet footer{min-height:0;padding:1em 0;border-bottom:0}
+:is(#chapter-two,.review-desk) .formula-sheet,#chapter-two .answer-sheet{display:flex;flex-direction:column;justify-content:center}
+:is(#chapter-two,.review-desk) .formula-sheet dl{margin:1em 0}
+:is(#chapter-two,.review-desk) .formula-sheet dt{display:flex;align-items:baseline;gap:1em}
+:is(#chapter-two,.review-desk) .formula-sheet footer{min-height:0;padding:1em 0;border-bottom:0}
 #chapter-two.document-view .chapter-puzzle-skip{right:14px;bottom:12px}
 @media(max-width:620px){.lab-paper:is(.ink-full,.ink-lit,.ink-dark) section{display:block}.lab-paper:is(.ink-full,.ink-lit,.ink-dark) section h2{margin-bottom:.25em}#chapter-two.document-view .lab-inspector{padding-inline:9px}}
 @media(max-height:520px){#chapter-two.document-view .lab-inspector{padding:26px 7vw 34px}#chapter-two.document-view .lab-paper{padding:18px 5vw}#chapter-two.document-view .lab-actions{min-height:0}#chapter-two.document-view .chapter-puzzle-skip{font-size:11px}}

@@ -5,8 +5,8 @@ dialog.map-room-visit[open]{border-radius:0}
 .map-room-visit .map-visit-scenery{margin:0;max-height:none;max-width:none}
 .map-room-visit .map-visit-paintings img{margin:0;max-height:none}
 
-#chapter-two .formula-sheet.unread-formula{opacity:.62}
-#chapter-two .formula-sheet.unread-formula :is(dl,footer){opacity:.72}
+#chapter-two .formula-sheet.unread-formula header{opacity:.62}
+#chapter-two .formula-sheet.unread-formula :is(dl,footer){opacity:.45}
 @media(prefers-reduced-motion:no-preference){
  #chapter-two .formula-sheet:not(.unread-formula){animation:clarify-formula .55s ease-out}
  @keyframes clarify-formula{from{opacity:.62}to{opacity:1}}

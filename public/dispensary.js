@@ -64,13 +64,12 @@ window.Dispensary = (() => {
   const key=JSON.stringify([info.name,info.kind,info.symptoms]);
   if(caseNoteKey===key&&caseNote.childElementCount)return;
   caseNoteKey=key;caseNote.replaceChildren();
-  const label=document.createElement('small');label.textContent='本次接诊';
   const name=document.createElement('h2');name.textContent=info.name;
   const kind=document.createElement('p');kind.className='patient-order-kind';kind.textContent=info.kind;
   const heading=document.createElement('h3');heading.textContent='症状记录';
   const list=document.createElement('ul');for(const text of info.symptoms){const li=document.createElement('li');li.textContent=text;list.append(li)}
   const footer=document.createElement('p');footer.className='patient-order-reminder';footer.textContent='按症状选药，剂量请查药方。';
-  caseNote.append(label,name,kind,heading,list,footer);
+  caseNote.append(name,kind,heading,list,footer);
  }
  function stopStation(){station?.stop();station=null}
  function clearBody(text){
@@ -379,9 +378,7 @@ window.Dispensary = (() => {
    const title=tabs?'配药攻略':guideName(scheme)+' · 配药攻略';
    sheet.innerHTML='<small>'+patient.name+' · '+patient.kind+'</small><h2 id="craft-tutorial-title">'+title+'</h2>'+
     (tabs?'<nav aria-label="查看不同配方">'+tabs+'</nav>':'')+'<ul>'+rows+'</ul>'+
-    '<p>'+(permanent?'永久调适会消除特殊能力，影响结局。':'稳定和抑制只能选一种药底。')+
-    '按药方取量，每按一次滴管加 1 mL。每种原料都点「确认取量」，最后点「开始制备」。</p>'+
-    '<nav><button type="button" data-guide-close>返回配药</button><span>1 / 2</span><button type="button" data-guide-page="1">下一页 · 滴管取量</button></nav>';
+    '<p>'+(permanent?'永久调适会消除特殊能力，影响结局。':'稳定和抑制只能选一种药底。')+'</p>';
    return sheet;
   });
   CraftTutorial.showIngredientGuide(recipes);

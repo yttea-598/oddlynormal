@@ -290,20 +290,24 @@ window.Chapter2=(()=>{
   await NarrativeDialogue.say({id:'ch2-hint-'+id,speaker:'player',text});
   await NarrativeDialogue.hide();
  }
- // Repeat the arrival thought without recording another line or taking input from the lamp.
+ // Reuse the original thought without recording a second line or blocking the switch.
  function dismissLampHint(){
-  if(NarrativeDialogue.held&&document.querySelector('#dialogue[data-entry="ch2-labArrival-1"]'))NarrativeDialogue.hide();
+  if(NarrativeDialogue.held&&document.querySelector('#dialogue:is([data-entry="ch2-labArrival-1"],[data-entry="ch2-ink-1"])'))NarrativeDialogue.hide();
  }
  function waitForLamp(){
-  if(inHistoryReplay||state.lit)return;
+  const arrival=state.step==='lamp';
+  const pending=()=>active&&!inHistoryReplay&&(arrival?!state.lit:
+   state.lit&&state.seenLit&&!state.seenDark&&!state.inkLampOff&&!state.recordDone);
+  if(!pending())return;
+  const scene=arrival?'labArrival':'ink';
+  const [speaker,text]=sequences[scene][1];
   const interval=8000,visibleFor=3500;
   function remind(){
-   if(!active||state.step!=='lamp'||state.lit)return;
-   const [speaker,text]=sequences.labArrival[1];
-   NarrativeDialogue.hold({id:'ch2-labArrival-1',speaker,text},{typeOnce:true});
+   if(!pending())return;
+   NarrativeDialogue.hold({id:'ch2-'+scene+'-1',speaker,text},{typeOnce:true});
    idle(visibleFor,()=>{
     dismissLampHint();
-    idle(interval-visibleFor,remind,false);
+    if(pending())idle(interval-visibleFor,remind,false);
    },false);
   }
   idle(interval,remind,false);
@@ -313,12 +317,12 @@ window.Chapter2=(()=>{
   if(!active||state.step!=='ink'||!state.lit||state.inkHintShown)return;
   state.inkHintShown=true;save();
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)ClinicFoley.play('switch',.45);
-  // One half-second pulse, including both fades. A scene change clears these classes.
+  // A single 220 ms pulse, separate from the longer manual switch fades.
   root.classList.add('ink-peek','unlit-desk');
-  await GameClock.wait(280);
+  await GameClock.wait(120);
   if(!root.classList.contains('ink-peek'))return;
   root.classList.remove('unlit-desk');
-  await GameClock.wait(220);
+  await GameClock.wait(100);
   root.classList.remove('ink-peek');
  }
  function recordPaper(mode){
@@ -346,6 +350,11 @@ window.Chapter2=(()=>{
  }
  function light(){
   state.lit=!state.lit;ClinicFoley.play('switch',.75);
+  // Switching off in the room also ends the reminder, but doesn't reveal the dark ink.
+  if(!state.lit&&state.seenLit&&!state.seenDark){
+   state.inkLampOff=true;
+   GameClock.clearTimeout(hintTimer);dismissLampHint();
+  }
   action(state.lit?'打开了研究室的台灯。':'关闭了研究室的台灯。');save();
  }
  function observeInk(){
@@ -380,7 +389,9 @@ window.Chapter2=(()=>{
    }
    const recipe=formulary();recipe.classList.add('desk-document');root.append(recipe);
   }
-  root.querySelector('.formula-sheet').classList.toggle('unread-formula',!formula);
+  const sheet=root.querySelector('.formula-sheet');
+  sheet.classList.toggle('unread-formula',!formula);
+  sheet.querySelector('.view-formula')?.remove();
   const interactive=['papers','record','research','formula'].includes(state.step);
   if(!interactive)return;
   if(!state.recordDone)observeInk();
@@ -394,7 +405,11 @@ window.Chapter2=(()=>{
   point('旧药剂分析仪','overheadAnalyzer',inspectOldAnalyzer,false);
   const nav=document.createElement('nav');nav.className='desk-actions';root.append(nav);
   if(!state.recordDone&&state.seenLit&&state.seenDark)nav.append(tool('整理记录',()=>{action('开始整理实验记录。');transition('answers')}));
-  if(state.recordDone&&!formula)nav.append(tool('查看辅助原料配方',()=>{if(!state.lit)light();action('翻看了桌上的辅助原料药方。');transition('formula')}));
+  if(state.recordDone&&!formula){
+   const view=tool('查看辅助原料配方',()=>{if(!state.lit)light();action('翻看了桌上的辅助原料药方。');transition('formula')});
+   view.classList.add('view-formula');
+   sheet.querySelector('dl').after(view);
+  }
   if(formula&&state.lit)nav.append(tool('收录药方',()=>{
    if(!state.recordDone||!state.lit)return;
    GameState.flags.labRecipes=state.recipes=true;recipeItem();action('获得了「活力」和「感官增强」药方。','ch2-formula');
@@ -515,7 +530,7 @@ window.Chapter2=(()=>{
    case 'galleryArrival':case 'frames':
    case 'secret':case 'entrance':PixelArt.warm(...ResearchRoom.assets());break;
    case 'labArrival':case 'lamp':Dispensary.prepareBottles(5,4);PixelArt.warm(overhead);break;
-   case 'paperDiscovery':case 'papers':PixelArt.warm(overhead,'assets/polish16/aged-paper.png');break;
+   case 'paperDiscovery':case 'papers':PixelArt.warm(overhead);break;
    case 'learned':case 'appointment':case 'notice':Chapter3.warmVisit(3);break;
    default:Clinic.warmFor(step);
   }
@@ -592,6 +607,7 @@ window.Chapter2=(()=>{
     waitForLamp();
     break;
    case 'papers':
+    waitForLamp();
     point('开关台灯','lamp',()=>{light();backdrop(litRoom)},false);
     point('查看桌上的两张纸','papers',async()=>{
      const v=renderVersion;
@@ -603,7 +619,7 @@ window.Chapter2=(()=>{
    case 'research':
     idle(2000,()=>thought('research-2','记录旁边还压着一份辅助原料配方。'));
     break;
-   case 'record':break;
+   case 'record':waitForLamp();break;
    case 'answers':answers();break;
    case 'formula':break;
    case 'appointment':case 'notice':
@@ -653,8 +669,8 @@ window.Chapter2=(()=>{
  window.addEventListener('journal:record',e=>{if(e.detail?.changed!==false)save()});window.addEventListener('pagehide',save);
  window.addEventListener('computer-closed',()=>{if(active&&state.step==='medical'&&state.recorded)transition('diagnosis')});
  function bookmark(){
-  const {step,line,order,lit,seenIntro,seenLit,seenDark,inkHintShown,recorded,recordDone,recipes,draftAnswers,dose}=state;
-  return {step,line,order:[...order],lit,seenIntro,seenLit,seenDark,inkHintShown,recorded,recordDone,recipes,draftAnswers:[...draftAnswers],dose,mapSeen:{...state.mapSeen}};
+  const {step,line,order,lit,seenIntro,seenLit,seenDark,inkHintShown,inkLampOff,recorded,recordDone,recipes,draftAnswers,dose}=state;
+  return {step,line,order:[...order],lit,seenIntro,seenLit,seenDark,inkHintShown,inkLampOff,recorded,recordDone,recipes,draftAnswers:[...draftAnswers],dose,mapSeen:{...state.mapSeen}};
  }
  async function revisitThought(row){
   if(NarrativeDialogue.active)return;

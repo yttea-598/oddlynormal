@@ -154,25 +154,29 @@ window.CraftTutorial = (() => {
   dialog.replaceChildren(pages[0],back);dialog.showModal();dialog.focus({preventScroll:true});
   return true;
  }
- // Recipes are tabs on page one. Reviewing the dropper must preserve the selected tab and live doses.
+ // Keep the measuring demo mounted while switching recipes. Neither panel touches the live cups.
  function showIngredientGuide(recipes){
   if(!recipes.length)return;
+  const pair=document.createElement('div');
+  pair.className='mixing-help';
   const lesson=lessons.measure,sheet=document.createElement('article');
-  sheet.className='puzzle-sheet ingredient-guide measure-guide';
-  sheet.innerHTML='<small>操作说明</small><h2 id="craft-tutorial-title">'+lesson.title+'</h2>'+
+  sheet.className='puzzle-sheet measure-guide';
+  sheet.innerHTML='<small>操作说明</small><h2>滴管取量</h2>'+
    '<div class="tutorial-demo" data-demo="'+lesson.demo+'">'+demonstration(lesson.demo)+'</div>'+
    '<p>点选药瓶，再按药方取量。</p>'+lesson.text.map(line=>'<p>'+line+'</p>').join('')+
    '<p>量少了就继续滴加。量多了，点「清空量杯」重新取量。</p>'+
-   '<p>每种原料都确认后，点「开始制备」。</p>'+
-   '<nav><button type="button" data-guide-page="0">上一页 · 配药攻略</button><span>2 / 2</span><button type="button" data-guide-close>返回配药</button></nav>';
-  if(showPuzzle([recipes[0],sheet]))active.recipes=recipes;
+   '<p>每种原料都确认后，点「开始制备」。</p>';
+  const close=document.createElement('button');
+  close.type='button';close.dataset.guideClose='';close.textContent='返回配药';
+  pair.append(sheet,recipes[0],close);
+  if(showPuzzle([pair]))active.recipes=recipes;
  }
  function turnPage(page){
   active.page=page;
   const sheet=active.pages[page];
   dialog.replaceChildren(sheet,back);
   sheet.scrollTop=0;
-  sheet.querySelector('[data-guide-recipe][aria-pressed=true], [data-guide-page]').focus({preventScroll:true});
+  sheet.querySelector('[data-guide-page]').focus({preventScroll:true});
  }
  function activate(target){
   armed=false;
@@ -180,8 +184,10 @@ window.CraftTutorial = (() => {
   if(active.pages){
    const recipe=target.closest('[data-guide-recipe]'),turn=target.closest('[data-guide-page]');
    if(recipe){
-    active.pages[0]=active.recipes[Number(recipe.dataset.guideRecipe)];
-    turnPage(0);
+    const next=active.recipes[Number(recipe.dataset.guideRecipe)];
+    recipe.closest('.ingredient-guide').replaceWith(next);
+    next.scrollTop=0;
+    next.querySelector('[aria-pressed=true]').focus({preventScroll:true});
    }else if(turn)turnPage(Number(turn.dataset.guidePage));
    else if(target.closest('[data-guide-close]'))finish(false);
    return;
@@ -227,6 +233,7 @@ window.CraftTutorial = (() => {
  window.addEventListener('keydown',e=>{
   if(!active)return;e.stopImmediatePropagation();
   if(e.key==='Tab')return;
+  if(active.recipes&&['ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(e.key))return;
   e.preventDefault();
   if(!e.repeat&&(e.key==='Escape'||e.code==='Space'))previous();
   else if(!e.repeat&&e.key==='Enter')activate(e.target);

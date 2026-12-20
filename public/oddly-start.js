@@ -81,8 +81,7 @@ window.EnglishText = {
   "根据症状选择一种药底和所需的辅助原料。点选药瓶，按压滴管逐一取量。": "Choose one base and the additives that match the symptoms. Select each bottle and use the dropper to measure it.",
   "按药方核对剂量，逐一确认取量后，点击“开始制备”。": "Check each dose against the recipe. Confirm every amount, then select “Start mixing”.",
   "原料取量": "Measure ingredients",
-  "下一页 · 滴管取量": "Next · Dropper",
-  "上一页 · 配药攻略": "Back · Recipe",
+  "滴管取量": "Using the dropper",
   "点选药瓶，再按药方取量。": "Select a bottle and check the recipe for the dose.",
   "量少了就继续滴加。量多了，点「清空量杯」重新取量。": "Too little? Add more drops. Too much? Select “Empty cup” and measure again.",
   "每种原料都确认后，点「开始制备」。": "Once you’ve confirmed every dose, select “Start mixing”.",
@@ -479,7 +478,6 @@ window.EnglishText = {
   "幽灵": "Ghost",
   "非自主穿墙": "Involuntary phasing",
   "机器振动时身体不稳": "Unsteady near vibrating machines",
-  "本次接诊": "Patient",
   "按症状选药，剂量请查药方。": "Match symptoms. Check doses in Recipes.",
   "重看当前操作说明": "Review instructions",
   "查看本轮配药攻略": "Mixing guide",
@@ -3298,25 +3296,29 @@ window.CraftTutorial = (() => {
   dialog.replaceChildren(pages[0],back);dialog.showModal();dialog.focus({preventScroll:true});
   return true;
  }
- // Recipes are tabs on page one. Reviewing the dropper must preserve the selected tab and live doses.
+ // Keep the measuring demo mounted while switching recipes. Neither panel touches the live cups.
  function showIngredientGuide(recipes){
   if(!recipes.length)return;
+  const pair=document.createElement('div');
+  pair.className='mixing-help';
   const lesson=lessons.measure,sheet=document.createElement('article');
-  sheet.className='puzzle-sheet ingredient-guide measure-guide';
-  sheet.innerHTML='<small>操作说明</small><h2 id="craft-tutorial-title">'+lesson.title+'</h2>'+
+  sheet.className='puzzle-sheet measure-guide';
+  sheet.innerHTML='<small>操作说明</small><h2>滴管取量</h2>'+
    '<div class="tutorial-demo" data-demo="'+lesson.demo+'">'+demonstration(lesson.demo)+'</div>'+
    '<p>点选药瓶，再按药方取量。</p>'+lesson.text.map(line=>'<p>'+line+'</p>').join('')+
    '<p>量少了就继续滴加。量多了，点「清空量杯」重新取量。</p>'+
-   '<p>每种原料都确认后，点「开始制备」。</p>'+
-   '<nav><button type="button" data-guide-page="0">上一页 · 配药攻略</button><span>2 / 2</span><button type="button" data-guide-close>返回配药</button></nav>';
-  if(showPuzzle([recipes[0],sheet]))active.recipes=recipes;
+   '<p>每种原料都确认后，点「开始制备」。</p>';
+  const close=document.createElement('button');
+  close.type='button';close.dataset.guideClose='';close.textContent='返回配药';
+  pair.append(sheet,recipes[0],close);
+  if(showPuzzle([pair]))active.recipes=recipes;
  }
  function turnPage(page){
   active.page=page;
   const sheet=active.pages[page];
   dialog.replaceChildren(sheet,back);
   sheet.scrollTop=0;
-  sheet.querySelector('[data-guide-recipe][aria-pressed=true], [data-guide-page]').focus({preventScroll:true});
+  sheet.querySelector('[data-guide-page]').focus({preventScroll:true});
  }
  function activate(target){
   armed=false;
@@ -3324,8 +3326,10 @@ window.CraftTutorial = (() => {
   if(active.pages){
    const recipe=target.closest('[data-guide-recipe]'),turn=target.closest('[data-guide-page]');
    if(recipe){
-    active.pages[0]=active.recipes[Number(recipe.dataset.guideRecipe)];
-    turnPage(0);
+    const next=active.recipes[Number(recipe.dataset.guideRecipe)];
+    recipe.closest('.ingredient-guide').replaceWith(next);
+    next.scrollTop=0;
+    next.querySelector('[aria-pressed=true]').focus({preventScroll:true});
    }else if(turn)turnPage(Number(turn.dataset.guidePage));
    else if(target.closest('[data-guide-close]'))finish(false);
    return;
@@ -3371,6 +3375,7 @@ window.CraftTutorial = (() => {
  window.addEventListener('keydown',e=>{
   if(!active)return;e.stopImmediatePropagation();
   if(e.key==='Tab')return;
+  if(active.recipes&&['ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(e.key))return;
   e.preventDefault();
   if(!e.repeat&&(e.key==='Escape'||e.code==='Space'))previous();
   else if(!e.repeat&&e.key==='Enter')activate(e.target);
@@ -5779,13 +5784,12 @@ window.Dispensary = (() => {
   const key=JSON.stringify([info.name,info.kind,info.symptoms]);
   if(caseNoteKey===key&&caseNote.childElementCount)return;
   caseNoteKey=key;caseNote.replaceChildren();
-  const label=document.createElement('small');label.textContent='本次接诊';
   const name=document.createElement('h2');name.textContent=info.name;
   const kind=document.createElement('p');kind.className='patient-order-kind';kind.textContent=info.kind;
   const heading=document.createElement('h3');heading.textContent='症状记录';
   const list=document.createElement('ul');for(const text of info.symptoms){const li=document.createElement('li');li.textContent=text;list.append(li)}
   const footer=document.createElement('p');footer.className='patient-order-reminder';footer.textContent='按症状选药，剂量请查药方。';
-  caseNote.append(label,name,kind,heading,list,footer);
+  caseNote.append(name,kind,heading,list,footer);
  }
  function stopStation(){station?.stop();station=null}
  function clearBody(text){
@@ -6094,9 +6098,7 @@ window.Dispensary = (() => {
    const title=tabs?'配药攻略':guideName(scheme)+' · 配药攻略';
    sheet.innerHTML='<small>'+patient.name+' · '+patient.kind+'</small><h2 id="craft-tutorial-title">'+title+'</h2>'+
     (tabs?'<nav aria-label="查看不同配方">'+tabs+'</nav>':'')+'<ul>'+rows+'</ul>'+
-    '<p>'+(permanent?'永久调适会消除特殊能力，影响结局。':'稳定和抑制只能选一种药底。')+
-    '按药方取量，每按一次滴管加 1 mL。每种原料都点「确认取量」，最后点「开始制备」。</p>'+
-    '<nav><button type="button" data-guide-close>返回配药</button><span>1 / 2</span><button type="button" data-guide-page="1">下一页 · 滴管取量</button></nav>';
+    '<p>'+(permanent?'永久调适会消除特殊能力，影响结局。':'稳定和抑制只能选一种药底。')+'</p>';
    return sheet;
   });
   CraftTutorial.showIngredientGuide(recipes);
@@ -7340,20 +7342,24 @@ window.Chapter2=(()=>{
   await NarrativeDialogue.say({id:'ch2-hint-'+id,speaker:'player',text});
   await NarrativeDialogue.hide();
  }
- // Repeat the arrival thought without recording another line or taking input from the lamp.
+ // Reuse the original thought without recording a second line or blocking the switch.
  function dismissLampHint(){
-  if(NarrativeDialogue.held&&document.querySelector('#dialogue[data-entry="ch2-labArrival-1"]'))NarrativeDialogue.hide();
+  if(NarrativeDialogue.held&&document.querySelector('#dialogue:is([data-entry="ch2-labArrival-1"],[data-entry="ch2-ink-1"])'))NarrativeDialogue.hide();
  }
  function waitForLamp(){
-  if(inHistoryReplay||state.lit)return;
+  const arrival=state.step==='lamp';
+  const pending=()=>active&&!inHistoryReplay&&(arrival?!state.lit:
+   state.lit&&state.seenLit&&!state.seenDark&&!state.inkLampOff&&!state.recordDone);
+  if(!pending())return;
+  const scene=arrival?'labArrival':'ink';
+  const [speaker,text]=sequences[scene][1];
   const interval=8000,visibleFor=3500;
   function remind(){
-   if(!active||state.step!=='lamp'||state.lit)return;
-   const [speaker,text]=sequences.labArrival[1];
-   NarrativeDialogue.hold({id:'ch2-labArrival-1',speaker,text},{typeOnce:true});
+   if(!pending())return;
+   NarrativeDialogue.hold({id:'ch2-'+scene+'-1',speaker,text},{typeOnce:true});
    idle(visibleFor,()=>{
     dismissLampHint();
-    idle(interval-visibleFor,remind,false);
+    if(pending())idle(interval-visibleFor,remind,false);
    },false);
   }
   idle(interval,remind,false);
@@ -7363,12 +7369,12 @@ window.Chapter2=(()=>{
   if(!active||state.step!=='ink'||!state.lit||state.inkHintShown)return;
   state.inkHintShown=true;save();
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)ClinicFoley.play('switch',.45);
-  // One half-second pulse, including both fades. A scene change clears these classes.
+  // A single 220 ms pulse, separate from the longer manual switch fades.
   root.classList.add('ink-peek','unlit-desk');
-  await GameClock.wait(280);
+  await GameClock.wait(120);
   if(!root.classList.contains('ink-peek'))return;
   root.classList.remove('unlit-desk');
-  await GameClock.wait(220);
+  await GameClock.wait(100);
   root.classList.remove('ink-peek');
  }
  function recordPaper(mode){
@@ -7396,6 +7402,11 @@ window.Chapter2=(()=>{
  }
  function light(){
   state.lit=!state.lit;ClinicFoley.play('switch',.75);
+  // Switching off in the room also ends the reminder, but doesn't reveal the dark ink.
+  if(!state.lit&&state.seenLit&&!state.seenDark){
+   state.inkLampOff=true;
+   GameClock.clearTimeout(hintTimer);dismissLampHint();
+  }
   action(state.lit?'打开了研究室的台灯。':'关闭了研究室的台灯。');save();
  }
  function observeInk(){
@@ -7430,7 +7441,9 @@ window.Chapter2=(()=>{
    }
    const recipe=formulary();recipe.classList.add('desk-document');root.append(recipe);
   }
-  root.querySelector('.formula-sheet').classList.toggle('unread-formula',!formula);
+  const sheet=root.querySelector('.formula-sheet');
+  sheet.classList.toggle('unread-formula',!formula);
+  sheet.querySelector('.view-formula')?.remove();
   const interactive=['papers','record','research','formula'].includes(state.step);
   if(!interactive)return;
   if(!state.recordDone)observeInk();
@@ -7444,7 +7457,11 @@ window.Chapter2=(()=>{
   point('旧药剂分析仪','overheadAnalyzer',inspectOldAnalyzer,false);
   const nav=document.createElement('nav');nav.className='desk-actions';root.append(nav);
   if(!state.recordDone&&state.seenLit&&state.seenDark)nav.append(tool('整理记录',()=>{action('开始整理实验记录。');transition('answers')}));
-  if(state.recordDone&&!formula)nav.append(tool('查看辅助原料配方',()=>{if(!state.lit)light();action('翻看了桌上的辅助原料药方。');transition('formula')}));
+  if(state.recordDone&&!formula){
+   const view=tool('查看辅助原料配方',()=>{if(!state.lit)light();action('翻看了桌上的辅助原料药方。');transition('formula')});
+   view.classList.add('view-formula');
+   sheet.querySelector('dl').after(view);
+  }
   if(formula&&state.lit)nav.append(tool('收录药方',()=>{
    if(!state.recordDone||!state.lit)return;
    GameState.flags.labRecipes=state.recipes=true;recipeItem();action('获得了「活力」和「感官增强」药方。','ch2-formula');
@@ -7565,7 +7582,7 @@ window.Chapter2=(()=>{
    case 'galleryArrival':case 'frames':
    case 'secret':case 'entrance':PixelArt.warm(...ResearchRoom.assets());break;
    case 'labArrival':case 'lamp':Dispensary.prepareBottles(5,4);PixelArt.warm(overhead);break;
-   case 'paperDiscovery':case 'papers':PixelArt.warm(overhead,'seaside/paper.png');break;
+   case 'paperDiscovery':case 'papers':PixelArt.warm(overhead);break;
    case 'learned':case 'appointment':case 'notice':Chapter3.warmVisit(3);break;
    default:Clinic.warmFor(step);
   }
@@ -7642,6 +7659,7 @@ window.Chapter2=(()=>{
     waitForLamp();
     break;
    case 'papers':
+    waitForLamp();
     point('开关台灯','lamp',()=>{light();backdrop(litRoom)},false);
     point('查看桌上的两张纸','papers',async()=>{
      const v=renderVersion;
@@ -7653,7 +7671,7 @@ window.Chapter2=(()=>{
    case 'research':
     idle(2000,()=>thought('research-2','记录旁边还压着一份辅助原料配方。'));
     break;
-   case 'record':break;
+   case 'record':waitForLamp();break;
    case 'answers':answers();break;
    case 'formula':break;
    case 'appointment':case 'notice':
@@ -7703,8 +7721,8 @@ window.Chapter2=(()=>{
  window.addEventListener('journal:record',e=>{if(e.detail?.changed!==false)save()});window.addEventListener('pagehide',save);
  window.addEventListener('computer-closed',()=>{if(active&&state.step==='medical'&&state.recorded)transition('diagnosis')});
  function bookmark(){
-  const {step,line,order,lit,seenIntro,seenLit,seenDark,inkHintShown,recorded,recordDone,recipes,draftAnswers,dose}=state;
-  return {step,line,order:[...order],lit,seenIntro,seenLit,seenDark,inkHintShown,recorded,recordDone,recipes,draftAnswers:[...draftAnswers],dose,mapSeen:{...state.mapSeen}};
+  const {step,line,order,lit,seenIntro,seenLit,seenDark,inkHintShown,inkLampOff,recorded,recordDone,recipes,draftAnswers,dose}=state;
+  return {step,line,order:[...order],lit,seenIntro,seenLit,seenDark,inkHintShown,inkLampOff,recorded,recordDone,recipes,draftAnswers:[...draftAnswers],dose,mapSeen:{...state.mapSeen}};
  }
  async function revisitThought(row){
   if(NarrativeDialogue.active)return;

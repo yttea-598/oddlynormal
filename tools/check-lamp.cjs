@@ -9,6 +9,14 @@ async function check(browser,lang){
  page.setDefaultTimeout(7000);
  const errors=[];
  page.on('pageerror',error=>errors.push(error.message));
+ // Start the clock when the scene appears, before the guide is opened and closed.
+ await page.addInitScript(()=>{
+  window.stepStart={};
+  new MutationObserver(()=>{
+   const step=document.querySelector('#chapter-two')?.dataset.step;
+   if(step)window.stepStart[step]??=performance.now();
+  }).observe(document,{subtree:true,attributes:true,attributeFilter:['data-step']});
+ });
  const open=async demo=>page.goto(new URL('?mode=explore&lang='+lang+'&demo='+demo,base).href);
  const button=(zh,english)=>page.getByRole('button',{name:en?english:zh,exact:true});
  const next=async id=>{
@@ -27,7 +35,7 @@ async function check(browser,lang){
  await blank();
  const reminder=page.locator('#dialogue[data-entry="ch2-labArrival-1"][data-passive]');
  const journalSize=()=>page.evaluate(()=>DialogueJournal.entries.length);
- const before=await journalSize(),start=await page.evaluate(()=>performance.now());
+ const before=await journalSize(),start=await page.evaluate(()=>stepStart.lamp);
  for(let cycle=1;cycle<=2;cycle++){
   await reminder.waitFor({timeout:11000});
   const t=await page.evaluate(()=>performance.now())-start;
@@ -71,7 +79,7 @@ async function check(browser,lang){
  await next('ch2-ink-0');
  await page.waitForFunction(()=>window.pulse.duration>0);
  const {duration,samples,overlap}=await page.evaluate(()=>pulse);
- assert.ok(duration>=400&&duration<700,'Pulse took '+duration+'ms');
+ assert.ok(duration>=160&&duration<310,'Pulse took '+duration+'ms');
  assert.equal(overlap,false,'Both halves of the answer appeared together');
  assert.ok(Math.max(...samples)>.9&&samples.some(x=>x>0&&x<1));
  await next('ch2-ink-1');
@@ -82,6 +90,17 @@ async function check(browser,lang){
  await guide.locator('.guide-ink').waitFor();
  assert.equal(await guide.locator('.guide-record,[data-guide-page]').count(),0);
  await guide.locator('[data-guide-close]').click();
+ const inkReminder=page.locator('#dialogue[data-entry="ch2-ink-1"][data-passive]');
+ const inkBefore=await journalSize(),inkStart=await page.evaluate(()=>stepStart.record);
+ for(let cycle=1;cycle<=2;cycle++){
+  await inkReminder.waitFor({timeout:11000});
+  const elapsed=await page.evaluate(()=>performance.now())-inkStart;
+  assert.ok(elapsed>=cycle*7800&&elapsed<=cycle*9000,'Ink reminder appeared at '+elapsed+'ms');
+  assert.match(await inkReminder.locator('#conversation-measure').textContent(),en?/that page just glow/:/刚才纸上是不是有什么东西亮了一下/);
+  assert.equal(await journalSize(),inkBefore);
+  assert.equal(await page.evaluate(()=>Chapter2.bookmark().seenDark),false);
+  if(cycle===1)await inkReminder.waitFor({state:'hidden'});
+ }
  await button('关闭台灯','Switch off').click();
  await page.waitForFunction(()=>{
   const desk=document.querySelector('#chapter-two');
@@ -96,12 +115,35 @@ async function check(browser,lang){
  await button('打开台灯','Switch on').click();
  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.ink-overlay')).opacity==='0');
  assert.equal(await page.evaluate(()=>Chapter2.bookmark().seenDark),true);
+ await page.waitForTimeout(8300);
+ assert.equal(await inkReminder.count(),0);
  await button('整理记录','Reconstruct').click();
  await help.click();
  await guide.locator('[data-guide-page="1"]').click();
  assert.deepEqual(await guide.locator('dd').allTextContents(),await page.evaluate(()=>Chapter2.recordAnswers));
  await guide.locator('[data-guide-close]').click();
  assert.deepEqual(await page.locator('.answer-sheet input').evaluateAll(fields=>fields.map(f=>f.value)),['','']);
+ const answers=await page.evaluate(()=>Chapter2.recordAnswers);
+ for(const [i,value] of answers.entries())await page.locator('.answer-sheet input').nth(i).fill(value);
+ await button('整理记录','Reconstruct').click();
+ for(const suffix of ['','~2','~3'])await next('ch2-solved-0'+suffix);
+ const view=button('查看辅助原料配方','View additive recipes');
+ await view.waitFor();
+ const thought=page.locator('#dialogue[data-entry="ch2-hint-research-2"]');
+ await thought.waitFor();
+ for(const [width,height] of [[1470,832],[844,390],[568,320],[390,844]]){
+  await page.setViewportSize({width,height});
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const row=await page.locator('.formula-sheet dl>div:last-child').boundingBox();
+  const btn=await view.boundingBox(),dialogue=await thought.boundingBox();
+  assert.ok(btn.y>row.y+row.height&&btn.y+btn.height<dialogue.y,'Recipe button overlaps at '+width+'x'+height);
+  assert.ok(btn.x>=row.x-1&&btn.x+btn.width<=row.x+row.width+1);
+ }
+ await next('ch2-hint-research-2');
+ await thought.waitFor({state:'hidden'});
+ await view.click();
+ await page.locator('#chapter-two[data-step=formula]').waitFor();
+ assert.equal(await view.count(),0);
  await page.setViewportSize({width:390,height:844});
  await page.emulateMedia({reducedMotion:'reduce'});
  await open('ink-off');
@@ -110,7 +152,7 @@ async function check(browser,lang){
  await button('打开台灯','Switch on').click();
  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.ink-lit header')).opacity==='1');
  assert.deepEqual(errors,[]);
- console.log(lang,Math.round(duration)+' ms, repeated reminders, gated guide, desk fades, discovery and narrow restore OK');
+ console.log(lang,Math.round(duration)+' ms, both lamp reminders, gated guide, desk fades, discovery and narrow restore OK');
  await page.close();
 }
 (async()=>{

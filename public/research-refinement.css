@@ -49,11 +49,11 @@
 #chapter-two .desk-actions{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);display:flex;justify-content:center;gap:.6em;z-index:4;font-size:1.25cqw}
 :is(#chapter-two,.review-desk) .desk-document.formula-sheet{justify-content:center}
 :is(#chapter-two,.review-desk) .desk-document.formula-sheet header{margin-bottom:6dvh}
-#chapter-two .formula-sheet dt{gap:.5em;align-items:center;font-size:1.2em}
-#chapter-two .formula-sheet dt img{width:3em;height:4em;object-fit:contain;image-rendering:pixelated}
-#chapter-two .formula-sheet dt small{display:block;margin-top:.5em;font-size:.7em}
-#chapter-two .formula-sheet dl>div{padding:2dvh 0}
-#chapter-two .formula-sheet dd{font-size:1.3em;white-space:nowrap}
+:is(#chapter-two,.review-desk) .formula-sheet dt{gap:.5em;align-items:center;font-size:1.2em}
+:is(#chapter-two,.review-desk) .formula-sheet dt img{width:3em;height:4em;margin:0;object-fit:contain;image-rendering:pixelated}
+:is(#chapter-two,.review-desk) .formula-sheet dt small{display:block;margin-top:.5em;font-size:.7em}
+:is(#chapter-two,.review-desk) .formula-sheet dl>div{padding:2dvh 0}
+:is(#chapter-two,.review-desk) .formula-sheet dd{font-size:1.3em;white-space:nowrap}
 :is(#chapter-two,.review-desk) .desk-document.formula-sheet footer{font-size:1.1em;margin:5dvh 0 0;border:0;padding:0}
 /* The matching A4 archive and transcription sheets also sit at the screen center. */
 #chapter-two.document-view .lab-inspector{padding:4dvh 4vw;background:#211820a8;gap:1.5dvh}
