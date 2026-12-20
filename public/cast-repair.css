@@ -26,7 +26,7 @@ body #chapter-two .ch2-ghost.seated,#chapter-three .ch3-nox{bottom:34.8%}
 }
 #chapter-three .nox-wound-pose [data-contour=wound]{animation:none}
 body:has(.wound-loupe[open]) #chapter-three .nox-wound-pose{animation-play-state:paused}
-body:has(.wound-loupe[open]) :is(#chapter-three [data-contour=wound],#scene-task,#inventory-hud #item-notice){visibility:hidden}
+body:has(.wound-loupe[open]) :is(#chapter-three [data-contour=wound],#scene-task,#inventory-hud .hud-notice){visibility:hidden}
 @media(max-aspect-ratio:6/5){.wound-closeup.wound-loupe button{bottom:19%}}
 .wound-closeup.wound-loupe:modal,.wound-closeup.wound-loupe::backdrop{background:transparent}
 .wound-closeup.wound-loupe:modal{inset:0;width:100%;height:100%;border:none;box-shadow:none;cursor:zoom-out}

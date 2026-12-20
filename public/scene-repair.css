@@ -1,5 +1,5 @@
 /* 原版底片 1279 × 720 中的有效放映区约 900 × 588。胶片居中，黑边也可点击。 */
-body.history-showing #inventory-hud #item-notice{visibility:hidden}
+body.history-showing #inventory-hud .hud-notice{visibility:hidden}
 #inventory-reader[data-type=history] .item-reader-content{width:100%;height:100%;padding:0;overflow:hidden;grid-template:100% / 100%}
 #inventory-reader[data-type=history] .item-reader-close{z-index:7}
 #title-screen.film-screen{grid-template:100% / 100%;padding:0;overflow:hidden}

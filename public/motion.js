@@ -2,7 +2,7 @@
 window.SceneMotion=(()=>{
  const duration=600,animations=new WeakMap(),pending=new WeakMap();
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
- const uiDuration=element=>element.matches('#modal,#inventory-reader,#inventory-panel,#scene-task,#item-notice,.bench-body,#dispensary,#computer-scene,#register-scene,#cabinet-scene')?170:duration;
+ const uiDuration=element=>element.matches('#modal,#inventory-reader,#inventory-panel,#scene-task,.hud-notice,.bench-body,#dispensary,#computer-scene,#register-scene,#cabinet-scene')?170:duration;
  function cancel(element){
   const current=animations.get(element);
   if(current){animations.delete(element);current.animation.cancel()}

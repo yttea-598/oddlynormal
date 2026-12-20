@@ -47,7 +47,6 @@ body #dialogue #conversation-next:is(:enabled,:disabled){background:transparent 
 #dialogue #conversation-line,#dialogue #conversation-measure{font-size:clamp(16px,1.76vw,26px);color:var(--ink)!important;line-height:1.58;letter-spacing:.012em}
 #dialogue #conversation-continue{font-size:0;color:var(--seal);right:3.1%;bottom:15%}
 #dialogue #conversation-continue:after{content:"▼";font-size:clamp(12px,1.17vw,18px)}
-body #inventory-hud #item-notice[data-mail=true]{bottom:calc(100% + .65rem);left:calc(100% + 8px);height:auto;pointer-events:auto;cursor:pointer;color:var(--ink);border:0;background:transparent url('seaside/mail.svg') center/100% 100% no-repeat;box-shadow:none;padding:.79em 1.38em .79em 1.92em;font-size:clamp(15px,1.36vw,20px)}
 body #scene-task,body #scene-task[data-placement],body #reading-hint[data-scene],body #reading-hint[data-placement],body #story-prompt .smoke-card{background:transparent url('seaside/hint.svg') center/100% 100% no-repeat!important;box-shadow:none!important;border:0!important;color:#fff1cd!important;--smoke-color:#fff1cd;max-width:min(830px,88vw);padding:1em 2.5em;text-shadow:none;font-size:clamp(15px,1.5vw,22px);line-height:1.5}
 body #scene-task,body #reading-hint,body #story-prompt .smoke-card{top:15dvh!important;bottom:auto!important;left:0!important;right:0!important;margin-inline:auto!important;transform:none!important;translate:none!important;width:fit-content}
 body #scene-task:before,body #reading-hint:before,body #story-prompt .smoke-card:before{display:none!important}
@@ -94,7 +93,6 @@ body #inventory-hud #clinic-mail{background:url('seaside/letter.png') center/con
 #dialogue .conversation-text{height:auto;max-height:40dvh}
 #dialogue #conversation-line{white-space:pre-wrap;word-break:normal}
 #chapter-three .floor-clutter img,#chapter-three .floor-hatch img{object-fit:contain}
-#inventory-hud #item-notice[data-mail=true]:before{content:none}
 
 /* 固定的玻璃棒、火焰、滴管按原画锚定 */
 #dispensary .bench-bubbles{display:none}
@@ -124,8 +122,8 @@ body #inventory-hud #clinic-mail{background:url('seaside/letter.png') center/con
  #dispensary .bench-layout .bench-art button.tabletop-dropper[aria-label]{left:37%;top:82%;width:12.5%;height:8.1%}
 }
 #dispensary .bench-panel,#dispensary .patient-order-note{box-shadow:none;filter:drop-shadow(2px 4px 2px #331f252f);border-image-slice:36 fill;border-image-width:24px}
-body #item-notice:not([data-mail=true]){border:1px solid #ac7750;box-shadow:none;border-radius:7px;background:#5c3c2f;color:#ffeac0}
-body:has(#dialogue:not([hidden])) #item-notice{visibility:hidden}
+body #item-notice{border:1px solid #ac7750;box-shadow:none;border-radius:7px;background:#5c3c2f;color:#ffeac0}
+body:has(#dialogue:not([hidden])) .hud-notice{visibility:hidden}
 
 
 .c4-mail-memory .computer-frame{left:-27.5%;top:-10.5%;width:155%;height:155%}

@@ -366,7 +366,6 @@ html.story-loading body::after{content:'';position:fixed;inset:0;background:#000
 #inventory-reader .register-backdrop{margin:0;max-width:none;max-height:none;width:100%;height:100%}
 #scene-curtain{position:fixed;inset:0;background:#211d29;z-index:38;pointer-events:none}
 #scene-task{position:fixed;left:50%;top:2%;transform:translateX(-50%);max-width:min(850px,calc(80 * var(--unitW)));padding:30px 65px;background:url('seaside/smoke.png') center/100% 180% no-repeat;font:clamp(18px,calc(1.6 * var(--unitW)),25px)/1.6 IPix;color:#493140;text-shadow:0 1px #fff1d8;text-align:center;z-index:42;pointer-events:none}
-#item-notice{position:fixed;left:calc(calc(2 * var(--unitW)) + clamp(42px,calc(5.8 * var(--unitW)),90px));bottom:4%;padding:12px 20px;background:#38283feb;color:#efd8a8;font:20px IPix;z-index:180;border-radius:5px;pointer-events:none}
 #computer-report{position:absolute;left:19.1%;top:18.6%;width:62%;height:59.5%;background:#f1dac0;border-radius:1%;overflow:hidden;color:#50323d}
 .computer-report-content{height:100%;overflow-y:auto;padding:2cqw 2.8cqw;scrollbar-width:thin;scrollbar-color:#a37c68 #e9ccae}
 #report-close{position:absolute;right:1%;top:1%;padding:.15cqw .7cqw;background:#8f6764;color:#ffe9c7;border:0;font:2cqw IPix;line-height:1;z-index:2}
@@ -402,7 +401,6 @@ html.story-loading body::after{content:'';position:fixed;inset:0;background:#000
 html.story-loading #inventory-bag,html.story-loading #inventory-hud{visibility:hidden}
 
 #conversation-next:disabled{opacity:1;color:#513744;cursor:default}
-#item-notice{position:absolute;left:calc(100% + 14px);bottom:4px;width:max-content;max-width:min(410px,calc(70 * var(--unitW)));font-size:clamp(16px,calc(1.45 * var(--unitW)),21px);line-height:1.45;text-align:left}
 /* refinements.css */
 /* 阅读、纸面与档案操作的统一润色；字体仍使用本地 IPix。 */
 .mail-copy{position:absolute;left:33.85%;top:22.5%;width:46.65%;height:55%;padding:1.15% 1.8% 1%;display:flex;flex-direction:column;border-radius:.65cqw;background:linear-gradient(115deg,#fae5cf,#f3d9bd);box-shadow:inset 0 0 0 1px #e5bfa7;color:#4b3246}
@@ -1829,7 +1827,18 @@ button:focus-visible{outline:2px solid #ebc991;outline-offset:3px}
 #inventory-hud[popover]{inset:auto auto calc(1.8 * var(--unitH)) calc(1.2 * var(--unitW));width:max-content;height:auto}
 #game-menu[popover]:not(:popover-open),#inventory-hud[popover]:not(:popover-open),#inventory-hud[hidden]{display:none}
 #game-menu::backdrop,#inventory-hud::backdrop{background:transparent;pointer-events:none}
-#item-notice{position:absolute;inset:auto auto 10px calc(100% + 12px);transform:none;width:max-content;max-width:min(380px,calc(70 * var(--unitW)));padding:8px 14px;border:1px solid #a38a68;border-radius:3px;border-image:none;background:#3e3034ed;color:#ead9bb;box-shadow:0 2px #241c28;font:16px/1.6 IPix;pointer-events:none}
+/* 两行分别与信封、背包对齐，窄屏换行时整组向上扩展。 */
+#inventory-hud .hud-notices{
+ position:absolute;bottom:0;left:calc(100% + 12px);pointer-events:none;
+ display:grid;grid-template-rows:repeat(2,minmax(var(--hud-size),auto));row-gap:6px;
+ justify-items:start;align-items:center;
+}
+#inventory-hud .hud-notice{
+ width:max-content;max-width:min(380px,calc(calc(96 * var(--unitW)) - var(--hud-size) - 16px));
+ font:16px/1.6 IPix;text-align:left;overflow-wrap:anywhere;
+}
+#mail-notice{grid-row:1;pointer-events:auto;cursor:pointer}
+#item-notice{grid-row:2;pointer-events:none}
 
 /* The original speech layout and separate name tab, with a subdued brown surface. */
 #conversation-next{padding:28px 32px 32px;min-height:142px;border:3px solid #654b3e;border-image:none;border-radius:14px;background:#725648fa!important;box-shadow:inset 0 0 0 3px #b09872,0 4px #241b2980;color:#f7e8cd;text-align:left;clip-path:none}
@@ -3011,7 +3020,6 @@ body #dialogue #conversation-next:is(:enabled,:disabled){background:transparent 
 #dialogue #conversation-line,#dialogue #conversation-measure{font-size:clamp(16px,calc(1.76 * var(--unitW)),26px);color:var(--ink)!important;line-height:1.58;letter-spacing:.012em}
 #dialogue #conversation-continue{font-size:0;color:var(--seal);right:3.1%;bottom:15%}
 #dialogue #conversation-continue:after{content:"▼";font-size:clamp(12px,calc(1.17 * var(--unitW)),18px)}
-body #inventory-hud #item-notice[data-mail=true]{bottom:calc(100% + .65rem);left:calc(100% + 8px);height:auto;pointer-events:auto;cursor:pointer;color:var(--ink);border:0;background:transparent url('seaside/mail.svg') center/100% 100% no-repeat;box-shadow:none;padding:.79em 1.38em .79em 1.92em;font-size:clamp(15px,calc(1.36 * var(--unitW)),20px)}
 body #scene-task,body #scene-task[data-placement],body #reading-hint[data-scene],body #reading-hint[data-placement],body #story-prompt .smoke-card{background:transparent url('seaside/hint.svg') center/100% 100% no-repeat!important;box-shadow:none!important;border:0!important;color:#fff1cd!important;--smoke-color:#fff1cd;max-width:min(830px,calc(88 * var(--unitW)));padding:1em 2.5em;text-shadow:none;font-size:clamp(15px,calc(1.5 * var(--unitW)),22px);line-height:1.5}
 body #scene-task,body #reading-hint,body #story-prompt .smoke-card{top:calc(15 * var(--unitH))!important;bottom:auto!important;left:0!important;right:0!important;margin-inline:auto!important;transform:none!important;translate:none!important;width:fit-content}
 body #scene-task:before,body #reading-hint:before,body #story-prompt .smoke-card:before{display:none!important}
@@ -3058,7 +3066,6 @@ body #inventory-hud #clinic-mail{background:url('seaside/letter.png') center/con
 #dialogue .conversation-text{height:auto;max-height:calc(40 * var(--unitH))}
 #dialogue #conversation-line{white-space:pre-wrap;word-break:normal}
 #chapter-three .floor-clutter img,#chapter-three .floor-hatch img{object-fit:contain}
-#inventory-hud #item-notice[data-mail=true]:before{content:none}
 
 /* 固定的玻璃棒、火焰、滴管按原画锚定 */
 #dispensary .bench-bubbles{display:none}
@@ -3088,8 +3095,8 @@ body #inventory-hud #clinic-mail{background:url('seaside/letter.png') center/con
  #dispensary .bench-layout .bench-art button.tabletop-dropper[aria-label]{left:37%;top:82%;width:12.5%;height:8.1%}
 }
 #dispensary .bench-panel,#dispensary .patient-order-note{box-shadow:none;filter:drop-shadow(2px 4px 2px #331f252f);border-image-slice:36 fill;border-image-width:24px}
-body #item-notice:not([data-mail=true]){border:1px solid #ac7750;box-shadow:none;border-radius:7px;background:#5c3c2f;color:#ffeac0}
-body:has(#dialogue:not([hidden])) #item-notice{visibility:hidden}
+body #item-notice{border:1px solid #ac7750;box-shadow:none;border-radius:7px;background:#5c3c2f;color:#ffeac0}
+body:has(#dialogue:not([hidden])) .hud-notice{visibility:hidden}
 
 
 .c4-mail-memory .computer-frame{left:-27.5%;top:-10.5%;width:155%;height:155%}
@@ -4281,7 +4288,7 @@ html[data-art] body #dispensary .treatment-actions button.accent:disabled{
 @layer chalk {
  :root{--board:#303e4b url("seaside/hint.svg") center / 100% 100% no-repeat;--chalk:#fff3d9;--accent-chalk:#ffd18e}
  #story-prompt[open]{top:calc(var(--frameY,0px) + calc(14 * var(--unitH)))!important;background:none!important;padding:0!important;max-height:calc(75 * var(--unitH))!important;overflow:visible!important}
- :is(#story-prompt .smoke-card,#scene-task,#reading-hint,#printer-working,.guide-collected,.floor-move-hint,.scene-load-status,#tooltip,:where(#inventory-hud) #item-notice){
+ :is(#story-prompt .smoke-card,#scene-task,#reading-hint,#printer-working,.guide-collected,.floor-move-hint,.scene-load-status,#tooltip,#inventory-hud .hud-notice){
   background:var(--board)!important;box-shadow:0 3px 0 #37273446!important;color:var(--chalk)!important;border:0!important;border-image:none!important;
   text-shadow:none!important;border-radius:6px!important;filter:none!important;letter-spacing:.025em!important;
   transition:none!important;line-height:1.55!important;padding:.72em 1.55em!important;box-sizing:border-box!important
@@ -4298,13 +4305,15 @@ html[data-art] body #dispensary .treatment-actions button.accent:disabled{
 
  :is(#story-prompt .smoke-card,#scene-task,#reading-hint) .smoke-copy{color:var(--chalk)!important;white-space:normal!important;text-wrap:balance;text-shadow:none!important}
  :is(#story-prompt .smoke-card,#scene-task,#reading-hint) .hint-emphasis{color:var(--accent-chalk)!important;text-shadow:none!important}
- :is(#story-prompt .smoke-card,#scene-task,#reading-hint,#inventory-hud #item-notice)::before,
- :is(#story-prompt .smoke-card,#scene-task,#reading-hint,#inventory-hud #item-notice)::after{display:none!important}
+ :is(#story-prompt .smoke-card,#scene-task,#reading-hint,#inventory-hud .hud-notice)::before,
+ :is(#story-prompt .smoke-card,#scene-task,#reading-hint,#inventory-hud .hud-notice)::after{display:none!important}
  #reading-hint{top:calc(10 * var(--unitH))!important}
  .guide-collected{bottom:auto!important;top:calc(12 * var(--unitH))!important}
- #inventory-hud #item-notice{font-size:clamp(14px,calc(1.17 * var(--unitW)),20px)!important}
- #inventory-hud #item-notice[data-mail=true]{cursor:pointer!important}
- body:has(#dispensary:not([hidden])) #item-notice:not([data-mail=true]){max-width:calc(27 * var(--unitW))!important;padding:.65em 1.2em!important}
+ #inventory-hud .hud-notice{font-size:clamp(14px,calc(1.17 * var(--unitW)),20px)!important;padding:.6em 1.4em!important}
+ @media(max-height:640px),(max-width:365px){
+  #inventory-hud .hud-notice{padding:.5em 1em!important}
+ }
+ body:has(#dispensary:not([hidden])) #item-notice{max-width:calc(27 * var(--unitW))!important;padding:.65em 1.2em!important}
  .floor-move-hint{font-size:clamp(13px,calc(1.18 * var(--unitW)),19px)!important}
 }
 @layer chalk {
@@ -5008,7 +5017,7 @@ html[data-art] body #dispensary .bench-panel .bench-body .label-station .label-b
 /* Keep the temporary inventory receipt to the left of the active pipette. */
 @layer chalk {
  @media(min-width:520px) and (max-width:1100px){
-  body:has(#dispensary:not([hidden]) .has-apparatus) #inventory-hud #item-notice:not([data-mail=true]){
+  body:has(#dispensary:not([hidden]) .has-apparatus) #inventory-hud #item-notice{
    max-width:calc(17 * var(--unitW))!important;font-size:12px!important;padding:.45em .6em!important;
   }
  }
@@ -5100,7 +5109,7 @@ body #chapter-two .ch2-ghost.seated,#chapter-three .ch3-nox{bottom:34.8%}
 }
 #chapter-three .nox-wound-pose [data-contour=wound]{animation:none}
 body:has(.wound-loupe[open]) #chapter-three .nox-wound-pose{animation-play-state:paused}
-body:has(.wound-loupe[open]) :is(#chapter-three [data-contour=wound],#scene-task,#inventory-hud #item-notice){visibility:hidden}
+body:has(.wound-loupe[open]) :is(#chapter-three [data-contour=wound],#scene-task,#inventory-hud .hud-notice){visibility:hidden}
 @media(max-aspect-ratio:6/5){.wound-closeup.wound-loupe button{bottom:19%}}
 .wound-closeup.wound-loupe:modal,.wound-closeup.wound-loupe::backdrop{background:transparent}
 .wound-closeup.wound-loupe:modal{inset:0;width:100%;height:100%;border:none;box-shadow:none;cursor:zoom-out}
@@ -5181,7 +5190,7 @@ body:has(.wound-loupe[open]) :is(#chapter-three [data-contour=wound],#scene-task
 }
 /* scene-repair.css */
 /* 原版底片 1279 × 720 中的有效放映区约 900 × 588。胶片居中，黑边也可点击。 */
-body.history-showing #inventory-hud #item-notice{visibility:hidden}
+body.history-showing #inventory-hud .hud-notice{visibility:hidden}
 #inventory-reader[data-type=history] .item-reader-content{width:100%;height:100%;padding:0;overflow:hidden;grid-template:100% / 100%}
 #inventory-reader[data-type=history] .item-reader-close{z-index:7}
 #title-screen.film-screen{grid-template:100% / 100%;padding:0;overflow:hidden}
@@ -5961,6 +5970,79 @@ html:lang(en) #chapter-three .c4-flashback>.archive-sheet .archive-ink{font-size
  .archive-sheet .archive-heading>span{font-size: .78em}
  .archive-sheet .zero-number{font-size:1.14em}
 }
+/* analyzer-home.css */
+/* 实际检测和回访共用这一张仪表盘。所有落点以手绘底图 1629 × 965 为准。 */
+.analyzer-home{
+ position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;
+ width:min(calc(92 * var(--unitW)),calc(112 * var(--unitH)),1080px);aspect-ratio:1629/965;container-type:inline-size;
+ font-family:var(--round);color:#542e1e;line-height:1.2;text-align:left;
+ filter:drop-shadow(0 13px 14px #1b0a1070);
+}
+.analyzer-home.preparing{visibility:hidden}
+/* 回访在原场景之上的阅读器中打开，不能继承通用插图的限高和外边距。 */
+.analyzer-home img{margin:0;max-height:none}
+#inventory-reader .assay-result .new-recipe{padding:.25em 0}
+#inventory-reader .assay-result .new-recipe img{margin:0;height:3.7em}
+#inventory-reader .assay-result .new-recipe h2{margin:0}
+.analyzer-home .instrument-face{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.analyzer-home h1{
+ position:absolute;top:14.3%;left:13.65%;transform:translateY(-50%);
+ margin:0;padding:0;border:0;color:#542e1e;font:400 3.6cqw/1.2 var(--round);letter-spacing:.24cqw;
+}
+.analyzer-home button{
+ display:flex;align-items:center;border:0;box-shadow:none;background:none;
+ font:inherit;cursor:pointer;color:inherit;padding:0;min-width:0;min-height:0;
+}
+.analyzer-home .instrument-off{
+ position:absolute;left:77.2%;width:16.1%;top:9.7%;height:9.4%;color:#fff2d6;
+ font-size:2.04cqw;border-radius:1.7cqw;gap:.84cqw;justify-content:center;
+}
+.instrument-off svg{width:2.52cqw}
+.analyzer-home .instrument-off:hover{background:#fff3d013}
+.instrument-ready{
+ position:absolute;left:9.7%;width:26.1%;height:8.4%;top:62.9%;display:flex;
+ align-items:center;justify-content:center;gap:1.2cqw;color:#d9e4b5;font-size:2.28cqw;letter-spacing:.36cqw;
+}
+.instrument-ready:before{content:"";width:1.32cqw;aspect-ratio:1;background:#c6da99;border-radius:50%;box-shadow:0 0 .7cqw #bdd28866}
+.instrument-scale span{position:absolute;transform:translate(-50%,-50%);color:#694936;font-size:1.44cqw;line-height:1}
+.instrument-scale span:nth-child(1){left:15.1%;top:48.9%}
+.instrument-scale span:nth-child(2){left:17.4%;top:42.6%}
+.instrument-scale span:nth-child(3){left:22.8%;top:39.7%}
+.instrument-scale span:nth-child(4){left:28%;top:42.6%}
+.instrument-scale span:nth-child(5){left:29.63%;top:48.9%}
+.instrument-options{
+ position:absolute;left:41.7%;top:24.1%;width:51.9%;height:61.5%;
+ display:grid;grid-template-rows:repeat(3,minmax(0,1fr));row-gap:4.1%;
+}
+.instrument-options button{border-radius:2.16cqw;gap:1.32cqw;padding:0 2.16cqw 0 1.32cqw;text-align:left;color:#553322}
+.instrument-options strong,.instrument-options small{display:block;font-weight:400}
+.instrument-options strong{font-size:2.76cqw;letter-spacing:.096cqw}
+.instrument-options small{font-size:1.92cqw;margin-top:.72cqw;color:#694535;line-height:1.36}
+.instrument-options svg{width:2.76cqw;flex:none;margin-left:auto;color:#954929}
+.instrument-options button:disabled{opacity:1;color:#644936;background:#593c282c;cursor:default}
+.instrument-options button:disabled :is(small,svg){color:#725744}
+.instrument-options button:disabled svg{width:3cqw}
+.instrument-options button:hover:enabled{background:#ffe29e45}
+.analyzer-home button:focus-visible{outline:2px solid #964821;outline-offset:1px}
+.instrument-art{height:8.64cqw;position:relative;width:10.2cqw;flex:none}
+.instrument-art img{position:absolute;transform-origin:50% 80%;filter:drop-shadow(1px 2px 1px #75351a30);width:auto;bottom:.48cqw;left:2.04cqw;height:7.32cqw;transform:rotate(-8deg)}
+[data-module=sample] .instrument-art img:first-child{height:5.76cqw;left:4.92cqw;transform:rotate(9deg)}
+[data-module=sample] .instrument-art img:last-child{height:7.2cqw;left:1.8cqw;transform:rotate(-9deg)}
+[data-module=archives] .instrument-art img{width:8.04cqw;height:auto;left:.84cqw;bottom:.96cqw;transform:rotate(3deg)}
+:disabled .instrument-art{filter:grayscale(.55) sepia(.16);opacity:.78}
+@media(prefers-reduced-motion:no-preference){
+ .instrument-art img{transition:translate .18s ease}
+ .instrument-options button:hover:enabled img{translate:0 -.45cqw}
+}
+html:lang(en) .analyzer-home h1{font-size:3.3cqw;letter-spacing:.1cqw}
+html:lang(en) .instrument-options small{font-size:1.85cqw;margin-top:.32cqw;line-height:1.18}
+html:lang(en) .instrument-options strong{letter-spacing:0}
+.analyzer-home.plain{background:#d6b693;border-radius:2cqw}
+.analyzer-home.plain :is(.instrument-ready,.instrument-off){background:#744132}
+.analyzer-home.plain .instrument-scale{display:none}
+.analyzer-home.plain .instrument-options button{background:#ffebc8}
+#inventory-reader[data-type=old-analyzer],#inventory-reader[data-type=old-analyzer]::backdrop{background:transparent}
+#inventory-reader[data-type=old-analyzer] .item-reader-content{position:relative;padding:0;overflow:hidden}
 /* room-explore.css */
 button.revisit-point {
  position:absolute;display:block;z-index:6;border:0;padding:0;margin:0;

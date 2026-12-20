@@ -175,7 +175,7 @@ html[data-art] body #dispensary .bench-panel .bench-body .label-station .label-b
 /* Keep the temporary inventory receipt to the left of the active pipette. */
 @layer chalk {
  @media(min-width:520px) and (max-width:1100px){
-  body:has(#dispensary:not([hidden]) .has-apparatus) #inventory-hud #item-notice:not([data-mail=true]){
+  body:has(#dispensary:not([hidden]) .has-apparatus) #inventory-hud #item-notice{
    max-width:17vw!important;font-size:12px!important;padding:.45em .6em!important;
   }
  }

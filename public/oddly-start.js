@@ -821,6 +821,7 @@ window.EnglishText = {
   "关闭台灯": "Switch off",
   "打开台灯": "Switch on",
   "旧药剂分析仪": "Old Analyzer",
+  "设备就绪": "Ready",
   "整理记录": "Reconstruct",
   "开始整理实验记录。": "Started restoring the lab notes.",
   "查看辅助原料配方": "View additive recipes",
@@ -1322,6 +1323,7 @@ window.EnglishText = {
   "两份指南的治疗目标不同：现行标准强调减少能力对外界的影响，旧标准还关注患者自己的控制和身体状况。难怪同一份留样会得到相反的评价……": "The current guide focuses on how powers affect others. The old one also considers control and health. No wonder the same sample got opposite ratings…",
   "旧分析仪的主面板里还有“配方资料”。回去看看，或许有改善这些身体症状的办法。": "I saw a Formulas section on the old analyzer. Maybe there’s something there that could help with these symptoms.",
   "将治愈、冷却配方收录至药方。": "Add Heal and Cool to Recipes.",
+  "治愈与冷却已收录至药方。": "Heal and Cool recipes saved.",
   "治愈与冷却已收录至药方。收到一封新邮件。": "Heal and Cool added to Recipes. New mail received.",
   "几天后": "A Few Days Later",
   "打开电脑查看新邮件": "Check the new email on the computer",
@@ -2247,7 +2249,7 @@ document.querySelector('#inventory-bag').onclick=()=>{if(!StoryPrompt.active&&!w
 window.SceneMotion=(()=>{
  const duration=600,animations=new WeakMap(),pending=new WeakMap();
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
- const uiDuration=element=>element.matches('#modal,#inventory-reader,#inventory-panel,#scene-task,#item-notice,.bench-body,#dispensary,#computer-scene,#register-scene,#cabinet-scene')?170:duration;
+ const uiDuration=element=>element.matches('#modal,#inventory-reader,#inventory-panel,#scene-task,.hud-notice,.bench-body,#dispensary,#computer-scene,#register-scene,#cabinet-scene')?170:duration;
  function cancel(element){
   const current=animations.get(element);
   if(current){animations.delete(element);current.animation.cancel()}
@@ -4793,16 +4795,35 @@ window.SceneTask=(()=>{
  return {show,hide};
 })();
 window.ItemNotice=(()=>{
- const el=document.createElement('div');el.id='item-notice';el.hidden=true;el.setAttribute('role','status');document.querySelector('#inventory-hud').append(el);let timer;
- function show(text){window.DialogueJournal?.notice(text);GameClock.clearTimeout(timer);el.dataset.mail=String(text.includes('新邮件'));el.onclick=el.dataset.mail==='true'?()=>document.getElementById('clinic-mail').click():null;el.textContent=text;el.hidden=false;SceneMotion.enter(el);timer=GameClock.setTimeout(()=>SceneMotion.change(el,()=>el.hidden=true),3300)}
+ const stack=document.createElement('div');stack.className='hud-notices';
+ document.querySelector('#inventory-hud').append(stack);
+ // 邮件与背包可以同时更新，各自计时，读信不会收起背包回执。
+ function channel(id){
+  const el=document.createElement('div');el.id=id;el.className='hud-notice';
+  el.hidden=true;el.setAttribute('role','status');stack.append(el);
+  let timer,current;
+  function show(text){
+   window.DialogueJournal?.notice(text);
+   GameClock.clearTimeout(timer);current=text;
+   el.textContent=text;el.hidden=false;SceneMotion.enter(el);
+   timer=GameClock.setTimeout(()=>SceneMotion.change(el,()=>el.hidden=true),3300);
+  }
+  function dismiss(text){
+   if(text!==undefined&&text!==current)return;
+   GameClock.clearTimeout(timer);SceneMotion.cancel(el);el.hidden=true;
+  }
+  return {el,show,dismiss};
+ }
+ const mail=channel('mail-notice'),bag=channel('item-notice');
+ const {show,dismiss}=bag;
+ mail.el.onclick=()=>document.getElementById('clinic-mail').click();
  window.addEventListener('inventory:added',({detail:item})=>{
   // The old analyzer report is announced once, on returning to the clinic before Nox.
   if(GameState.restoring||item.id==='third-old-report'||window.Chapter3?.previewEnding)return;
   const label={badge:'工作证',vitra_report:'病历',old_guide:'旧指南'}[item.id]||item.name;
   show(item.id==='pending_dose'?'成品已放入背包':label+'已放入背包');
  });
- function dismiss(text){if(el.textContent.endsWith(text)){GameClock.clearTimeout(timer);el.hidden=true}}
- return {show,dismiss,dismissMail:()=>dismiss('收到一封新邮件。')};
+ return {show,dismiss,showMail:mail.show,dismissMail:()=>mail.dismiss()};
 })();
 window.FollowupChapter=(()=>{
  let started=false,printing=false,collecting=false,printRequested=false;
@@ -6826,6 +6847,7 @@ window.JournalReplay=(()=>{
   if(at.two?.step==='frames'&&title?.startsWith('画框 · '))Chapter2.reopenPainting(title.slice(5));
   else if(title==='留样')AnalyzerScene.open(true);
   else if(title==='留样检测')AnalyzerScene.open();
+  else if(title==='旧药剂分析仪'||title==='配方资料')Chapter3.reviewAnalyzer(title==='配方资料'?'recipes':'home');
   else if(title==='旧指南'){await OldGuide.open(!GameState.flags.oldGuideCollected);if(at.guidePage===1)document.querySelector('.archive-book [data-turn="1"]')?.click()}
   else if(['药方','药剂手册','旧药方','治愈与冷却配方'].includes(title)||(title==='辅助原料配方'&&at.three?.extended))Dispensary.recipe();
   else if(title==='实验记录与药方')Chapter2.reviewDesk();
@@ -7963,8 +7985,47 @@ window.ClinicMap=(()=>{
 /* old-analyzer-ui.js */
 // The same instrument shell is reused for samples, recipes and research archives.
 window.OldAnalyzerUI=(()=>{
- const icons={sample:'<path d="M12 3h8v4h-2v8l7 11v3H7v-3l7-11V7h-2z"/><path d="M11 22h10"/>',recipes:'<path d="M4 9h10l3-4h11v23H4z"/><path d="M10 15h12M10 20h12"/>',archives:'<path d="M5 4h22v25H5zM5 16h22M12 10h8M12 22h8"/>',maintenance:'<path d="M5 5h22v22H5zM10 11h12M10 16h12M10 21h7"/>'};
- function icon(type){return '<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges">'+icons[type]+'</svg>'}
+ const housing='seaside/analyzer-home.png';
+ const illustrations={
+  sample:'<img alt="" src="seaside/compound.png"><img alt="" src="seaside/compound-teal.png">',
+  recipes:'<img alt="" src="seaside/guide.png">',
+  archives:'<img alt="" src="seaside/clutter-box.png">'
+ };
+ const arrow='<path fill="currentColor" d="M11 5h5v4h4v4h4v6h-4v4h-4v4h-5v-5h4v-4h4v-4h-4v-4h-4Z"/>';
+ const lock='<rect x="6" y="14" width="20" height="15" rx="3" fill="currentColor"/><path d="M10 15v-4a6 6 0 0 1 12 0v4" stroke="currentColor" stroke-width="3"/><path d="M16 20v4" stroke="#dcc19b" stroke-width="3" stroke-linecap="round"/>';
+ // 同一张面板由主线和回访共用。没开放的入口不挂回调。
+ function home({sample,recipes,archives,close}){
+  const panel=document.createElement('article');
+  panel.className='analyzer-home';panel.dataset.view='oldHome';
+  panel.setAttribute('aria-label','旧药剂分析仪');
+  panel.innerHTML=`<img class="instrument-face" src="${housing}" alt="" fetchpriority="high">
+   <h1>旧药剂分析仪</h1>
+   <button type="button" class="instrument-off"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M16 4v11m-6.8-7a10.4 10.4 0 1 0 13.6 0"/></svg>关闭设备</button>
+   <div class="instrument-scale" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+   <div class="instrument-ready">设备就绪</div><div class="instrument-options"></div>`;
+  const guarded=fn=>()=>{if(!GameClock.paused&&!NarrativeDialogue.active)fn()};
+  panel.querySelector('.instrument-off').onclick=guarded(close);
+  for(const [type,title,description,open] of [
+   ['sample','留样检测','读取药剂成分与身体机能反应',sample],
+   ['recipes','配方资料',recipes?'辅助原料与制药工艺':'核对治疗指南后开放',recipes],
+   ['archives','历史研究档案',archives?'研究记录与封存资料':'尚无调阅任务',archives]
+  ]){
+   const b=document.createElement('button');
+   b.type='button';b.dataset.module=type;b.disabled=!open;
+   b.innerHTML=`<span class="instrument-art">${illustrations[type]}</span>
+    <span><strong>${title}</strong><small>${description}</small></span>
+    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">${open?arrow:lock}</svg>`;
+   if(open)b.onclick=guarded(open);
+   panel.querySelector('.instrument-options').append(b);
+  }
+  // 等表盘和图标解码后同时显示，直接读档也不会先闪字。
+  panel.classList.add('preparing');
+  Promise.allSettled([...panel.querySelectorAll('img')].map(img=>img.decode())).then(()=>{
+   if(!panel.querySelector('.instrument-face').naturalWidth)panel.classList.add('plain');
+   panel.classList.remove('preparing');
+  });
+  return panel;
+ }
  function create({title,view,home,close,deviceName='旧药剂分析仪'}){
   const shell=document.createElement('article');shell.className='old-analyzer';shell.dataset.view=view;shell.setAttribute('aria-label',deviceName);
   shell.innerHTML='<header class="old-analyzer-heading"><h1></h1><nav></nav></header><div class="terminal-body"></div>';
@@ -7974,7 +8035,6 @@ window.OldAnalyzerUI=(()=>{
   if(home&&view!=='oldHome')add(['transferred','transferRecord'].includes(view)?'返回历史研究档案':'返回主面板',home);if(close)add('关闭设备',close);
   return shell;
  }
- function module({type,title,description,locked=false,onClick}){const b=document.createElement('button');b.type='button';b.className='instrument-module';b.dataset.module=type;b.disabled=locked;b.innerHTML=icon(type)+'<strong></strong><small></small>';b.querySelector('strong').textContent=title;b.querySelector('small').textContent=description;b.onclick=onClick;return b}
  function analysisPanel(key,title,...sample){
   const panel=document.createElement('section');panel.className='c4-analysis';panel.dataset.instrument=key;
   panel.setAttribute('role','status');
@@ -8008,7 +8068,7 @@ window.OldAnalyzerUI=(()=>{
   root.append(view);
   return view;
  }
- return {create,module,readPaper,analysisPanel,scanDuration:2500};
+ return {create,home,housing,readPaper,analysisPanel,scanDuration:2500};
 })();
 window.MachineActivity=(()=>{
  async function react(img,kind){
@@ -9548,6 +9608,8 @@ window.Chapter3=(()=>{
   delete state.journal;delete state.draft;
   // 旧存档可能停在仅有一项的配方目录。
   if(state.step==='document')state.step='recipes';
+  if(['oldSelect','oldTesting'].includes(state.step)&&sampleTested()&&record(3))state.step='oldResult';
+  if(state.step==='oldResult')state.oldTested=true;
   if(state.step==='complete'){state.step='c4-title';state.chapter4=true;state.dialogueMoved=true}
   state.records=state.records.map(r=>Object.freeze({...r,formula:Object.freeze((r.formula||[]).map(x=>Object.freeze({...x})))}));
   if(!inHistoryReplay&&checkpoint){
@@ -9659,6 +9721,8 @@ window.Chapter3=(()=>{
   if(!base||dose.formula.length!==required.length||new Set(dose.formula.map(x=>x.id)).size!==required.length||!required.every(id=>dose.formula.some(t=>t.id===id&&t.ml===doses[id]))||dose.harmony!==cfg.harmony[base-1]||!(dose.sealed??dose.cooled)||!['完成','跳'].includes(dose.heat)||(state.round>=5&&!dose.filtered))return false;
   state.records.push(Object.freeze({...dose,formula:Object.freeze(dose.formula.map(t=>Object.freeze({...t})))}));GameState.treatmentRecords[current().name]=state.records.filter(x=>x.patient===current().name);restoreItems();go('treated');return true;
  }
+ // 检测、保存报告和收录配方各自独立。旧档可能只有后两项的标记。
+ function sampleTested(){return state.oldTested||state.oldRead||state.extended}
  function oldReport(){const stable=record(3)?.medicine==='stabilizer';const p=paper('<header><h1>药剂检测报告</h1><p>旧分析仪 · '+VisitRecords.sampleLabel(3)+'</p></header><section><h2>和谐指数 '+(stable?88:48)+'</h2><p>'+(stable?'能力控制改善，未见新增机能损伤风险。':'能力减弱，但自主控制未改善；存在进一步视力衰退风险。')+'</p></section><section><h2>配方成分</h2><p>'+record(3).formula.map(t=>MedicineRegisterData.rows[t.id-1].name+' '+t.ml+' mL').join(' ＋ ')+'</p></section>');p.className='c4-document assay-result';return p}
  function recipePage(){return paper('<header><h1>辅助原料配方</h1></header><section class="new-recipe">'+bottleImg(7)+'<h2>♡ 治愈</h2><strong>2 mL</strong></section><section class="new-recipe">'+bottleImg(9)+'<h2>❄ 冷却</h2><strong>1 mL</strong></section><section><h2>四原料制药</h2><p>融合 → 过滤 → 加热 → 装瓶 → 封装</p><p>四种及以上原料，融合后须经过滤网，再进行加热、装瓶和封装。</p></section>')}
  function compare(){const wrap=document.createElement('div');wrap.className='guide-comparison';const newGuide=paper('<h1>现行调适指南</h1>'+WorkGuide.html);newGuide.innerHTML=newGuide.innerHTML.replace('减少特殊能力对社会环境的影响','<mark>减少特殊能力对社会环境的影响</mark>');const old=paper('<h1>治疗指南</h1><h2>治疗目的</h2><p class=guide-purpose><strong><mark>帮助患者安全控制能力，改善身体状况</mark>，减少能力失控。</strong></p><h2>配方附页</h2><section class="new-recipe">'+bottleImg(8)+'<h3>适应</h3><strong>2 mL</strong></section><p><span class="rx-code">'+RegisterScene.symbolMarkup(MedicineRegisterData.rows[7])+'8 号</span> · 辅助原料</p><p>配制方法　加热 → 装瓶 → 封装</p>');newGuide.querySelector('.guide-intro').classList.add('guide-purpose');for(const [page,kind] of [[newGuide,'current'],[old,'original']]){
@@ -9671,7 +9735,7 @@ window.Chapter3=(()=>{
   const parent={
    oldHome:state.permission?'floor':state.round>=6?'archiveLab':'oldLab',
    transferred:'archives',transferRecord:'archives',permission:'floor',passageStatus:'floor',
-   oldResult:'oldSelect'
+   oldResult:'oldHome'
   }[state.step]||'oldHome';
   const back=button('返回',()=>go(parent));
   back.dataset.sceneBack='';root.append(back);
@@ -9685,12 +9749,32 @@ window.Chapter3=(()=>{
   OldAnalyzerUI.readPaper(root,page,controls);
  }
  function analyzerHome(){
-  const b=computerWindow('主面板'),grid=document.createElement('div');grid.className='instrument-modules';
-  for(const module of [
-   {type:'sample',title:'留样检测',description:'读取药剂成分与身体机能反应',locked:!record(3),onClick:()=>go('oldSelect')},
-   {type:'recipes',title:'配方资料',description:state.comparison?'辅助原料与制药工艺':'核对治疗指南后开放',locked:!state.comparison,onClick:()=>go('recipes')},
-   {type:'archives',title:'历史研究档案',description:state.round>=6?'研究记录与封存资料':'尚无调阅任务',locked:state.round<6,onClick:()=>go('archives')},
-  ])grid.append(OldAnalyzerUI.module(module));b.append(grid);
+  deviceBack();
+  root.append(OldAnalyzerUI.home({
+   sample:record(3)&&(()=>go(sampleTested()?'oldResult':'oldSelect')),
+   recipes:(state.comparison||state.extended)&&(()=>go('recipes')),
+   archives:state.round>=6&&(()=>go('archives')),
+   close:()=>go(state.permission?'floor':state.round>=6?'archiveLab':'oldLab')
+  }));
+ }
+ // 在预约和地图回访时，只读查看已取得的资料。不要调用 go()，它会清掉待接诊邮件并写入新剧情节点。
+ function reviewAnalyzer(view='home'){
+  if(!active||!(state.oldRead||state.extended))return false;
+  const sample=!!record(3),recipes=!!state.extended;
+  const back=()=>reviewAnalyzer();
+  if(view==='sample'&&sample){
+   InventoryUI.read('旧分析仪扩展报告',oldReport(),{type:'zero-document',afterClose:back});
+  }else if(view==='recipes'&&recipes){
+   const page=recipePage();page.className='c4-document assay-result';
+   InventoryUI.read('配方资料',page,{type:'zero-document',afterClose:back});
+  }else{
+   InventoryUI.read('旧药剂分析仪',OldAnalyzerUI.home({
+    sample:sample&&(()=>reviewAnalyzer('sample')),
+    recipes:recipes&&(()=>reviewAnalyzer('recipes')),
+    close:()=>InventoryUI.closeReader()
+   }),{type:'old-analyzer'});
+  }
+  return true;
  }
  function mapOptions(current){
   const basement=!!GameState.flags.undergroundOpen;
@@ -9724,11 +9808,12 @@ window.Chapter3=(()=>{
  }
  const {floorArt,pieces,hatchArt,clutterArt}=ResearchRoom;
  function warmNext(step){
+  if(['oldLab','archiveLab','returnClinic'].includes(step))PixelArt.prepare(OldAnalyzerUI.housing,'high');
   if(['oldLab','oldHome','difference','compare','comparisonThought','recipes'].includes(step))Dispensary.prepareBottles(7,8,9);
   if(['days','mail','archiveMap'].includes(step))Dispensary.prepareBottles(2,3,9);
   switch(step){
    case 'title':warmVisit(state.round);break;
-   case 'missingBody':case 'toLab':case 'mailThought':case 'archiveMap':PixelArt.warm(...ResearchRoom.assets());break;
+   case 'missingBody':case 'toLab':case 'mailThought':case 'archiveMap':PixelArt.warm(...ResearchRoom.assets(),OldAnalyzerUI.housing);break;
    case 'difference':case 'compare':warmVisit(4);PixelArt.warm('seaside/old-manual.png','seaside/paper.png');break;
    case 'recipes':case 'returnClinic':warmVisit(4);break;
    case 'days':if(state.round===4)warmVisit(5);else Clinic.warmFor('mail');break;
@@ -9798,15 +9883,25 @@ window.Chapter3=(()=>{
     ['player','现行的和谐指数，会不会更看重能力对外界的影响，而不是患者本人的健康？只看分数，恐怕还不能决定下一次该怎么用药。'],
     ['player','旧研究记录提过身体机能检测。我把这次复诊的同一份留样交给旧分析仪，然后再对比看看两边的报告。']],'toLab');break;
    case 'toLab':map('oldLab');idle(2000,()=>hint('点击左上角地图，前往隐藏研究室检测同一份样本。'));break;
-   case 'oldLab':ClinicMap.show({...mapOptions('lab'),travel:()=>go('oldLab'),back:()=>go('toLab')});labPoint('检测'+VisitRecords.sampleLabel(3),()=>go('oldHome'));idle(1600,()=>hint('点击旧分析仪，检测「'+VisitRecords.sampleLabel(3)+'」。'));break;
+   case 'oldLab':{
+    ClinicMap.show({...mapOptions('lab'),travel:()=>go('oldLab'),back:()=>go('toLab')});
+    const tested=sampleTested();
+    labPoint(tested?'查看旧药剂分析仪':'检测'+VisitRecords.sampleLabel(3),()=>go('oldHome'));
+    if(!tested)idle(1600,()=>hint('点击旧分析仪，检测「'+VisitRecords.sampleLabel(3)+'」。'));
+    break;
+   }
    case 'oldHome':case 'folder':analyzerHome();break;
    case 'oldSelect':{const b=computerWindow('旧药剂分析仪');b.innerHTML='<div class=sample-chamber></div><div><h2>'+VisitRecords.sampleLabel(3)+'</h2><p>配方成分已载入</p></div>';b.firstChild.append(BrewFinish.doseIcon(record(3),'Vitra留样'));b.append(button('开始检测',()=>{go('oldTesting')}));break}
    case 'oldTesting':{
     const bottle=BrewFinish.doseIcon(record(3),'正在检测留样');
     OldAnalyzerUI.readPaper(root,OldAnalyzerUI.analysisPanel('old',VisitRecords.sampleLabel(3),bottle));
-    ClinicAudio.analyzer();later(OldAnalyzerUI.scanDuration,()=>go('oldResult'));break;
+    ClinicAudio.analyzer();later(OldAnalyzerUI.scanDuration,()=>{state.oldTested=true;go('oldResult')});break;
    }
-   case 'oldResult':{terminalPage(oldReport(),button('保存检测报告',()=>{const read=state.oldRead;state.oldRead=true;restoreItems();go(read?'oldHome':'difference')}));break}
+   case 'oldResult':{
+    const primary=state.oldRead||state.extended?button('返回主面板',()=>go('oldHome')):
+     button('保存检测报告',()=>{state.oldRead=true;restoreItems();go('difference')});
+    terminalPage(oldReport(),primary);break;
+   }
    case 'difference':lines([['player','两台设备对药剂的评价正好相反……这个的评判标准到底是什么……']],'compare');break;
    case 'compare':{hint('打开左下角背包中的两份调适指南，核对其治疗目标。');break}
    case 'comparisonThought':lines([['player','两份指南的治疗目标不同：现行标准强调减少能力对外界的影响，旧标准还关注患者自己的控制和身体状况。难怪同一份留样会得到相反的评价……'],['player','旧分析仪的主面板里还有“配方资料”。回去看看，或许有改善这些身体症状的办法。']],'oldHome');break;
@@ -9816,11 +9911,11 @@ window.Chapter3=(()=>{
      if(!state.oldRead||!state.newRead||!state.comparison){go('oldHome');return}
      state.extended=true;GameState.flags.extendedRecipes=true;restoreItems();Chapter1.collectManual();
      DialogueJournal.action('将治愈、冷却配方收录至药方。','ch3-collect-recipes');
-     ClinicAudio.unlock();go('returnClinic');ItemNotice.show('治愈与冷却已收录至药方。收到一封新邮件。');
+     ClinicAudio.unlock();go('returnClinic');ItemNotice.show('治愈与冷却已收录至药方。');
     }));
     break;
    }
-   case 'returnClinic':VisitAppointment.deliver(4,()=>nextVisit(4));break;
+   case 'returnClinic':VisitAppointment.deliver(4,()=>nextVisit(4),{brief:true});break;
    case 'days':SceneCurtain.title('几天后',()=>state.round===4?go('vitraAppointment'):go('mail'));break;
    case 'vitraAppointment':VisitAppointment.deliver(5,()=>nextVisit(5));break;
    case 'appointment':VisitAppointment.deliver(6,()=>nextVisit(6));break;
@@ -10017,7 +10112,7 @@ window.Chapter3=(()=>{
  window.addEventListener('computer-closed',()=>{if(!active)return;if(['observe','medical'].includes(state.step)&&state.intakes.includes(state.round))go('brew');else if(state.step==='reviewNew'&&state.newRead)go('missingBody');else if(state.step==='mail'&&state.mailRead)go('mailThought')});
  window.addEventListener('inventory:read',({detail})=>{if(active&&state.step==='c4-badge'&&detail.type==='staff-badge'){state.badgeChecked=true;save();later(0,()=>go('c4-recognition'))}});
  window.addEventListener('pagehide',save);window.addEventListener('narrative:line',({detail})=>{if(active&&detail.id?.startsWith('ch3-'))save()});
- return {start,save,saved,legacySave,bookmark,report,warmVisit,record,allSamples,
+ return {start,save,saved,legacySave,bookmark,report,warmVisit,record,allSamples,reviewAnalyzer,
   get intakeRead(){return !!state?.intakes.includes(state.round)},
   get endingCareer(){return state?.endings?.career},
   give,compareGuides,mail:openMail,permanentMail,awaitDose:()=>go('dose'),remix:()=>go('brew'),clear:()=>StoryStorage.removeItem(key),get previewEnding(){return GameState.mode==='explore'&&!!state?.previewEnding},get mailRead(){return !!state?.mailRead||state?.round>=7},get hasZeroSample(){return !!state?.sampleCollected},get step(){return state?.step},get inFourthChapter(){return active&&(!!state?.chapter4||state?.round>=7||!!state?.step?.startsWith('c4-'))},get round(){return state?.round},get active(){return active}};
@@ -10089,7 +10184,7 @@ window.VisitAppointment=(()=>{
     if(Chapter2.active||Chapter3.active)ComputerScene.browse('mail');
     else ComputerScene.open('mail');
    }
-   else ItemNotice.show('暂时没有新邮件。');
+   else ItemNotice.showMail('暂时没有新邮件。');
    return;
   }
   ComputerScene.openLetter(takeLetter());
@@ -10106,9 +10201,9 @@ window.VisitAppointment=(()=>{
    clear();message.accept();
   }};
  }
- function notify(id,letter,accept,action='继续'){
+ function notify(id,letter,accept,action='继续',{brief=false}={}){
   pending={id,...letter,accept,action};sync();PixelArt.prepare('seaside/monitor.png','low');
-  if(icon.classList.contains('unread')){ClinicAudio.mail();ItemNotice.show((id.startsWith('visit-')?letter.subject.split(' · ')[0]+' 复诊预约　':'')+'收到一封新邮件。')}
+  if(icon.classList.contains('unread')){ClinicAudio.mail();ItemNotice.showMail((!brief&&id.startsWith('visit-')?letter.subject.split(' · ')[0]+' 复诊预约　':'')+'收到一封新邮件。')}
  }
  function appointment(round){
   const {name:patient,kind:species,portrait}=ThirdChapterVisits[round];
@@ -10141,8 +10236,8 @@ window.VisitAppointment=(()=>{
   }
   return {...message,action:'返回收件箱'};
  }
- function deliver(round,accept){
-  notify('visit-'+round,appointment(round),accept,'准备接诊');
+ function deliver(round,accept,options){
+  notify('visit-'+round,appointment(round),accept,'准备接诊',options);
  }
  icon.onclick=open;
  window.addEventListener('chapter:stage',sync);window.addEventListener('computer-mail-opened',sync);sync();
@@ -11125,7 +11220,7 @@ window.GameSaves=(()=>{
   }
   if(demo==='task')return SceneTask.show('点击桌上的纸张，看看上面写了什么。',['纸张']);
   if(demo==='prompt')return StoryPrompt.show(['点击桌上的纸张，看看上面写了什么。']);
-  if(demo==='notice') {GameState.setStage('email');ItemNotice.show('收到一封新邮件。')}
+  if(demo==='notice') {GameState.setStage('email');ItemNotice.showMail('收到一封新邮件。')}
  };
  if(document.readyState==='complete')setTimeout(showDemo,0);else window.addEventListener('load',showDemo,{once:true});
 })();
@@ -11244,7 +11339,6 @@ window.DialogueSkip=(()=>{
 window.RoomExplore=(()=>{
  const names={filing_cabinet:'打开档案柜',medicine_register:'查看药剂登记表',dispensary:'查阅配药柜',computer:'查阅电脑',printer:'查看打印的病历',medicine_analyzer:'检测治疗留样'};
  const layers={computer:'computer-scene',medicine_register:'register-scene',dispensary:'dispensary',filing_cabinet:'cabinet-scene'};
- const acquired=id=>GameState.inventory.find(item=>item.id===id);
  function known(id){
   const f=GameState.flags;
   switch(id){
@@ -11334,9 +11428,9 @@ window.RoomExplore=(()=>{
   illuminate(lit);
   point(root,'lamp','开关台灯',()=>{lit=!lit;illuminate(lit);ClinicFoley.play('switch',.75)});
   if(GameState.flags.labRecipes)point(root,'papers','查看桌上的两张纸',Chapter2.reviewDesk);
-  point(root,'lab','查看旧药剂分析仪',()=>files('旧药剂分析仪',[
-   acquired('third-old-report'),GameState.flags.extendedRecipes&&{name:'配方资料',inspect:()=>Dispensary.recipe()}
-  ]));
+  point(root,'lab','查看旧药剂分析仪',()=>{
+   if(!Chapter3.reviewAnalyzer())files('旧药剂分析仪',[]);
+  });
  }
  function basement(root){
   const docs=GameState.inventory.filter(x=>x.id.startsWith('zero-')&&x.inspect);

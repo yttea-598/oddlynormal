@@ -221,7 +221,18 @@ button:focus-visible{outline:2px solid #ebc991;outline-offset:3px}
 #inventory-hud[popover]{inset:auto auto 1.8dvh 1.2vw;width:max-content;height:auto}
 #game-menu[popover]:not(:popover-open),#inventory-hud[popover]:not(:popover-open),#inventory-hud[hidden]{display:none}
 #game-menu::backdrop,#inventory-hud::backdrop{background:transparent;pointer-events:none}
-#item-notice{position:absolute;inset:auto auto 10px calc(100% + 12px);transform:none;width:max-content;max-width:min(380px,70vw);padding:8px 14px;border:1px solid #a38a68;border-radius:3px;border-image:none;background:#3e3034ed;color:#ead9bb;box-shadow:0 2px #241c28;font:16px/1.6 IPix;pointer-events:none}
+/* 两行分别与信封、背包对齐，窄屏换行时整组向上扩展。 */
+#inventory-hud .hud-notices{
+ position:absolute;bottom:0;left:calc(100% + 12px);pointer-events:none;
+ display:grid;grid-template-rows:repeat(2,minmax(var(--hud-size),auto));row-gap:6px;
+ justify-items:start;align-items:center;
+}
+#inventory-hud .hud-notice{
+ width:max-content;max-width:min(380px,calc(96vw - var(--hud-size) - 16px));
+ font:16px/1.6 IPix;text-align:left;overflow-wrap:anywhere;
+}
+#mail-notice{grid-row:1;pointer-events:auto;cursor:pointer}
+#item-notice{grid-row:2;pointer-events:none}
 
 /* The original speech layout and separate name tab, with a subdued brown surface. */
 #conversation-next{padding:28px 32px 32px;min-height:142px;border:3px solid #654b3e;border-image:none;border-radius:14px;background:#725648fa!important;box-shadow:inset 0 0 0 3px #b09872,0 4px #241b2980;color:#f7e8cd;text-align:left;clip-path:none}

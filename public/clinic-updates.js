@@ -63,7 +63,7 @@ window.VisitAppointment=(()=>{
     if(Chapter2.active||Chapter3.active)ComputerScene.browse('mail');
     else ComputerScene.open('mail');
    }
-   else ItemNotice.show('暂时没有新邮件。');
+   else ItemNotice.showMail('暂时没有新邮件。');
    return;
   }
   ComputerScene.openLetter(takeLetter());
@@ -80,9 +80,9 @@ window.VisitAppointment=(()=>{
    clear();message.accept();
   }};
  }
- function notify(id,letter,accept,action='继续'){
+ function notify(id,letter,accept,action='继续',{brief=false}={}){
   pending={id,...letter,accept,action};sync();PixelArt.prepare('assets/computer-lock-000.png','low');
-  if(icon.classList.contains('unread')){ClinicAudio.mail();ItemNotice.show((id.startsWith('visit-')?letter.subject.split(' · ')[0]+' 复诊预约　':'')+'收到一封新邮件。')}
+  if(icon.classList.contains('unread')){ClinicAudio.mail();ItemNotice.showMail((!brief&&id.startsWith('visit-')?letter.subject.split(' · ')[0]+' 复诊预约　':'')+'收到一封新邮件。')}
  }
  function appointment(round){
   const {name:patient,kind:species,portrait}=ThirdChapterVisits[round];
@@ -115,8 +115,8 @@ window.VisitAppointment=(()=>{
   }
   return {...message,action:'返回收件箱'};
  }
- function deliver(round,accept){
-  notify('visit-'+round,appointment(round),accept,'准备接诊');
+ function deliver(round,accept,options){
+  notify('visit-'+round,appointment(round),accept,'准备接诊',options);
  }
  icon.onclick=open;
  window.addEventListener('chapter:stage',sync);window.addEventListener('computer-mail-opened',sync);sync();

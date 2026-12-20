@@ -1,7 +1,46 @@
 // The same instrument shell is reused for samples, recipes and research archives.
 window.OldAnalyzerUI=(()=>{
- const icons={sample:'<path d="M12 3h8v4h-2v8l7 11v3H7v-3l7-11V7h-2z"/><path d="M11 22h10"/>',recipes:'<path d="M4 9h10l3-4h11v23H4z"/><path d="M10 15h12M10 20h12"/>',archives:'<path d="M5 4h22v25H5zM5 16h22M12 10h8M12 22h8"/>',maintenance:'<path d="M5 5h22v22H5zM10 11h12M10 16h12M10 21h7"/>'};
- function icon(type){return '<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges">'+icons[type]+'</svg>'}
+ const housing='seaside/analyzer-home.png';
+ const illustrations={
+  sample:'<img alt="" src="seaside/compound.png"><img alt="" src="seaside/compound-teal.png">',
+  recipes:'<img alt="" src="seaside/guide.png">',
+  archives:'<img alt="" src="seaside/clutter-box.png">'
+ };
+ const arrow='<path fill="currentColor" d="M11 5h5v4h4v4h4v6h-4v4h-4v4h-5v-5h4v-4h4v-4h-4v-4h-4Z"/>';
+ const lock='<rect x="6" y="14" width="20" height="15" rx="3" fill="currentColor"/><path d="M10 15v-4a6 6 0 0 1 12 0v4" stroke="currentColor" stroke-width="3"/><path d="M16 20v4" stroke="#dcc19b" stroke-width="3" stroke-linecap="round"/>';
+ // 同一张面板由主线和回访共用。没开放的入口不挂回调。
+ function home({sample,recipes,archives,close}){
+  const panel=document.createElement('article');
+  panel.className='analyzer-home';panel.dataset.view='oldHome';
+  panel.setAttribute('aria-label','旧药剂分析仪');
+  panel.innerHTML=`<img class="instrument-face" src="${housing}" alt="" fetchpriority="high">
+   <h1>旧药剂分析仪</h1>
+   <button type="button" class="instrument-off"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M16 4v11m-6.8-7a10.4 10.4 0 1 0 13.6 0"/></svg>关闭设备</button>
+   <div class="instrument-scale" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+   <div class="instrument-ready">设备就绪</div><div class="instrument-options"></div>`;
+  const guarded=fn=>()=>{if(!GameClock.paused&&!NarrativeDialogue.active)fn()};
+  panel.querySelector('.instrument-off').onclick=guarded(close);
+  for(const [type,title,description,open] of [
+   ['sample','留样检测','读取药剂成分与身体机能反应',sample],
+   ['recipes','配方资料',recipes?'辅助原料与制药工艺':'核对治疗指南后开放',recipes],
+   ['archives','历史研究档案',archives?'研究记录与封存资料':'尚无调阅任务',archives]
+  ]){
+   const b=document.createElement('button');
+   b.type='button';b.dataset.module=type;b.disabled=!open;
+   b.innerHTML=`<span class="instrument-art">${illustrations[type]}</span>
+    <span><strong>${title}</strong><small>${description}</small></span>
+    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">${open?arrow:lock}</svg>`;
+   if(open)b.onclick=guarded(open);
+   panel.querySelector('.instrument-options').append(b);
+  }
+  // 等表盘和图标解码后同时显示，直接读档也不会先闪字。
+  panel.classList.add('preparing');
+  Promise.allSettled([...panel.querySelectorAll('img')].map(img=>img.decode())).then(()=>{
+   if(!panel.querySelector('.instrument-face').naturalWidth)panel.classList.add('plain');
+   panel.classList.remove('preparing');
+  });
+  return panel;
+ }
  function create({title,view,home,close,deviceName='旧药剂分析仪'}){
   const shell=document.createElement('article');shell.className='old-analyzer';shell.dataset.view=view;shell.setAttribute('aria-label',deviceName);
   shell.innerHTML='<header class="old-analyzer-heading"><h1></h1><nav></nav></header><div class="terminal-body"></div>';
@@ -11,7 +50,6 @@ window.OldAnalyzerUI=(()=>{
   if(home&&view!=='oldHome')add(['transferred','transferRecord'].includes(view)?'返回历史研究档案':'返回主面板',home);if(close)add('关闭设备',close);
   return shell;
  }
- function module({type,title,description,locked=false,onClick}){const b=document.createElement('button');b.type='button';b.className='instrument-module';b.dataset.module=type;b.disabled=locked;b.innerHTML=icon(type)+'<strong></strong><small></small>';b.querySelector('strong').textContent=title;b.querySelector('small').textContent=description;b.onclick=onClick;return b}
  function analysisPanel(key,title,...sample){
   const panel=document.createElement('section');panel.className='c4-analysis';panel.dataset.instrument=key;
   panel.setAttribute('role','status');
@@ -45,7 +83,7 @@ window.OldAnalyzerUI=(()=>{
   root.append(view);
   return view;
  }
- return {create,module,readPaper,analysisPanel,scanDuration:2500};
+ return {create,home,housing,readPaper,analysisPanel,scanDuration:2500};
 })();
 window.MachineActivity=(()=>{
  async function react(img,kind){

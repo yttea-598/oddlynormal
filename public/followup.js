@@ -65,16 +65,35 @@ window.SceneTask=(()=>{
  return {show,hide};
 })();
 window.ItemNotice=(()=>{
- const el=document.createElement('div');el.id='item-notice';el.hidden=true;el.setAttribute('role','status');document.querySelector('#inventory-hud').append(el);let timer;
- function show(text){window.DialogueJournal?.notice(text);GameClock.clearTimeout(timer);el.dataset.mail=String(text.includes('新邮件'));el.onclick=el.dataset.mail==='true'?()=>document.getElementById('clinic-mail').click():null;el.textContent=text;el.hidden=false;SceneMotion.enter(el);timer=GameClock.setTimeout(()=>SceneMotion.change(el,()=>el.hidden=true),3300)}
+ const stack=document.createElement('div');stack.className='hud-notices';
+ document.querySelector('#inventory-hud').append(stack);
+ // 邮件与背包可以同时更新，各自计时，读信不会收起背包回执。
+ function channel(id){
+  const el=document.createElement('div');el.id=id;el.className='hud-notice';
+  el.hidden=true;el.setAttribute('role','status');stack.append(el);
+  let timer,current;
+  function show(text){
+   window.DialogueJournal?.notice(text);
+   GameClock.clearTimeout(timer);current=text;
+   el.textContent=text;el.hidden=false;SceneMotion.enter(el);
+   timer=GameClock.setTimeout(()=>SceneMotion.change(el,()=>el.hidden=true),3300);
+  }
+  function dismiss(text){
+   if(text!==undefined&&text!==current)return;
+   GameClock.clearTimeout(timer);SceneMotion.cancel(el);el.hidden=true;
+  }
+  return {el,show,dismiss};
+ }
+ const mail=channel('mail-notice'),bag=channel('item-notice');
+ const {show,dismiss}=bag;
+ mail.el.onclick=()=>document.getElementById('clinic-mail').click();
  window.addEventListener('inventory:added',({detail:item})=>{
   // The old analyzer report is announced once, on returning to the clinic before Nox.
   if(GameState.restoring||item.id==='third-old-report'||window.Chapter3?.previewEnding)return;
   const label={badge:'工作证',vitra_report:'病历',old_guide:'旧指南'}[item.id]||item.name;
   show(item.id==='pending_dose'?'成品已放入背包':label+'已放入背包');
  });
- function dismiss(text){if(el.textContent.endsWith(text)){GameClock.clearTimeout(timer);el.hidden=true}}
- return {show,dismiss,dismissMail:()=>dismiss('收到一封新邮件。')};
+ return {show,dismiss,showMail:mail.show,dismissMail:()=>mail.dismiss()};
 })();
 window.FollowupChapter=(()=>{
  let started=false,printing=false,collecting=false,printRequested=false;

@@ -1,0 +1,72 @@
+/* 实际检测和回访共用这一张仪表盘。所有落点以手绘底图 1629 × 965 为准。 */
+.analyzer-home{
+ position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;
+ width:min(92vw,112dvh,1080px);aspect-ratio:1629/965;container-type:inline-size;
+ font-family:var(--round);color:#542e1e;line-height:1.2;text-align:left;
+ filter:drop-shadow(0 13px 14px #1b0a1070);
+}
+.analyzer-home.preparing{visibility:hidden}
+/* 回访在原场景之上的阅读器中打开，不能继承通用插图的限高和外边距。 */
+.analyzer-home img{margin:0;max-height:none}
+#inventory-reader .assay-result .new-recipe{padding:.25em 0}
+#inventory-reader .assay-result .new-recipe img{margin:0;height:3.7em}
+#inventory-reader .assay-result .new-recipe h2{margin:0}
+.analyzer-home .instrument-face{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.analyzer-home h1{
+ position:absolute;top:14.3%;left:13.65%;transform:translateY(-50%);
+ margin:0;padding:0;border:0;color:#542e1e;font:400 3.6cqw/1.2 var(--round);letter-spacing:.24cqw;
+}
+.analyzer-home button{
+ display:flex;align-items:center;border:0;box-shadow:none;background:none;
+ font:inherit;cursor:pointer;color:inherit;padding:0;min-width:0;min-height:0;
+}
+.analyzer-home .instrument-off{
+ position:absolute;left:77.2%;width:16.1%;top:9.7%;height:9.4%;color:#fff2d6;
+ font-size:2.04cqw;border-radius:1.7cqw;gap:.84cqw;justify-content:center;
+}
+.instrument-off svg{width:2.52cqw}
+.analyzer-home .instrument-off:hover{background:#fff3d013}
+.instrument-ready{
+ position:absolute;left:9.7%;width:26.1%;height:8.4%;top:62.9%;display:flex;
+ align-items:center;justify-content:center;gap:1.2cqw;color:#d9e4b5;font-size:2.28cqw;letter-spacing:.36cqw;
+}
+.instrument-ready:before{content:"";width:1.32cqw;aspect-ratio:1;background:#c6da99;border-radius:50%;box-shadow:0 0 .7cqw #bdd28866}
+.instrument-scale span{position:absolute;transform:translate(-50%,-50%);color:#694936;font-size:1.44cqw;line-height:1}
+.instrument-scale span:nth-child(1){left:15.1%;top:48.9%}
+.instrument-scale span:nth-child(2){left:17.4%;top:42.6%}
+.instrument-scale span:nth-child(3){left:22.8%;top:39.7%}
+.instrument-scale span:nth-child(4){left:28%;top:42.6%}
+.instrument-scale span:nth-child(5){left:29.63%;top:48.9%}
+.instrument-options{
+ position:absolute;left:41.7%;top:24.1%;width:51.9%;height:61.5%;
+ display:grid;grid-template-rows:repeat(3,minmax(0,1fr));row-gap:4.1%;
+}
+.instrument-options button{border-radius:2.16cqw;gap:1.32cqw;padding:0 2.16cqw 0 1.32cqw;text-align:left;color:#553322}
+.instrument-options strong,.instrument-options small{display:block;font-weight:400}
+.instrument-options strong{font-size:2.76cqw;letter-spacing:.096cqw}
+.instrument-options small{font-size:1.92cqw;margin-top:.72cqw;color:#694535;line-height:1.36}
+.instrument-options svg{width:2.76cqw;flex:none;margin-left:auto;color:#954929}
+.instrument-options button:disabled{opacity:1;color:#644936;background:#593c282c;cursor:default}
+.instrument-options button:disabled :is(small,svg){color:#725744}
+.instrument-options button:disabled svg{width:3cqw}
+.instrument-options button:hover:enabled{background:#ffe29e45}
+.analyzer-home button:focus-visible{outline:2px solid #964821;outline-offset:1px}
+.instrument-art{height:8.64cqw;position:relative;width:10.2cqw;flex:none}
+.instrument-art img{position:absolute;transform-origin:50% 80%;filter:drop-shadow(1px 2px 1px #75351a30);width:auto;bottom:.48cqw;left:2.04cqw;height:7.32cqw;transform:rotate(-8deg)}
+[data-module=sample] .instrument-art img:first-child{height:5.76cqw;left:4.92cqw;transform:rotate(9deg)}
+[data-module=sample] .instrument-art img:last-child{height:7.2cqw;left:1.8cqw;transform:rotate(-9deg)}
+[data-module=archives] .instrument-art img{width:8.04cqw;height:auto;left:.84cqw;bottom:.96cqw;transform:rotate(3deg)}
+:disabled .instrument-art{filter:grayscale(.55) sepia(.16);opacity:.78}
+@media(prefers-reduced-motion:no-preference){
+ .instrument-art img{transition:translate .18s ease}
+ .instrument-options button:hover:enabled img{translate:0 -.45cqw}
+}
+html:lang(en) .analyzer-home h1{font-size:3.3cqw;letter-spacing:.1cqw}
+html:lang(en) .instrument-options small{font-size:1.85cqw;margin-top:.32cqw;line-height:1.18}
+html:lang(en) .instrument-options strong{letter-spacing:0}
+.analyzer-home.plain{background:#d6b693;border-radius:2cqw}
+.analyzer-home.plain :is(.instrument-ready,.instrument-off){background:#744132}
+.analyzer-home.plain .instrument-scale{display:none}
+.analyzer-home.plain .instrument-options button{background:#ffebc8}
+#inventory-reader[data-type=old-analyzer],#inventory-reader[data-type=old-analyzer]::backdrop{background:transparent}
+#inventory-reader[data-type=old-analyzer] .item-reader-content{position:relative;padding:0;overflow:hidden}

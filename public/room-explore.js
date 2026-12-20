@@ -2,7 +2,6 @@
 window.RoomExplore=(()=>{
  const names={filing_cabinet:'打开档案柜',medicine_register:'查看药剂登记表',dispensary:'查阅配药柜',computer:'查阅电脑',printer:'查看打印的病历',medicine_analyzer:'检测治疗留样'};
  const layers={computer:'computer-scene',medicine_register:'register-scene',dispensary:'dispensary',filing_cabinet:'cabinet-scene'};
- const acquired=id=>GameState.inventory.find(item=>item.id===id);
  function known(id){
   const f=GameState.flags;
   switch(id){
@@ -92,9 +91,9 @@ window.RoomExplore=(()=>{
   illuminate(lit);
   point(root,'lamp','开关台灯',()=>{lit=!lit;illuminate(lit);ClinicFoley.play('switch',.75)});
   if(GameState.flags.labRecipes)point(root,'papers','查看桌上的两张纸',Chapter2.reviewDesk);
-  point(root,'lab','查看旧药剂分析仪',()=>files('旧药剂分析仪',[
-   acquired('third-old-report'),GameState.flags.extendedRecipes&&{name:'配方资料',inspect:()=>Dispensary.recipe()}
-  ]));
+  point(root,'lab','查看旧药剂分析仪',()=>{
+   if(!Chapter3.reviewAnalyzer())files('旧药剂分析仪',[]);
+  });
  }
  function basement(root){
   const docs=GameState.inventory.filter(x=>x.id.startsWith('zero-')&&x.inspect);

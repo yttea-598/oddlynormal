@@ -82,7 +82,7 @@
   }
   if(demo==='task')return SceneTask.show('点击桌上的纸张，看看上面写了什么。',['纸张']);
   if(demo==='prompt')return StoryPrompt.show(['点击桌上的纸张，看看上面写了什么。']);
-  if(demo==='notice') {GameState.setStage('email');ItemNotice.show('收到一封新邮件。')}
+  if(demo==='notice') {GameState.setStage('email');ItemNotice.showMail('收到一封新邮件。')}
  };
  if(document.readyState==='complete')setTimeout(showDemo,0);else window.addEventListener('load',showDemo,{once:true});
 })();

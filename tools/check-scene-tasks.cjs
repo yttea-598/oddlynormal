@@ -95,6 +95,21 @@ async function check(page){
   await rows.first().waitFor();await click('.c4-page-actions button');await el(recipes).waitFor();
   console.log(lang,'recipe navigation and old saves OK');
  }
+ for(const lang of ['zh','en']){
+  await open('frames',lang);
+  await page.evaluate(()=>Chapter3.start({checkpoint:{step:'recipes',round:3,oldRead:true,newRead:true,comparison:true}}));
+  await click('#chapter-three .c4-page-actions button');
+  const bag=el('#item-notice'),mail=el('#mail-notice');
+  await mail.waitFor();await bag.waitFor();
+  assert.equal(await mail.innerText(),lang==='zh'?'收到一封新邮件。':'New mail received.');
+  assert.equal(await bag.innerText(),lang==='zh'?'治愈与冷却已收录至药方。':'Heal and Cool recipes saved.');
+  const [top,bottom]=await Promise.all([mail.boundingBox(),bag.boundingBox()]);
+  assert.ok(top.y+top.height<bottom.y&&Math.abs(top.x-bottom.x)<1);
+  await mail.click();await mail.waitFor({state:'hidden'});
+  assert.ok(await bag.isVisible());
+  assert.ok(await page.evaluate(()=>ComputerScene.active));
+  console.log(lang,'separate mail and recipe notices OK');
+ }
  await start('reviewNew',3);
  await pending(/14/);
  await click('#chapter-three [data-trace=computer]');await click('#desktop-records');

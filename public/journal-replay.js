@@ -148,6 +148,7 @@ window.JournalReplay=(()=>{
   if(at.two?.step==='frames'&&title?.startsWith('画框 · '))Chapter2.reopenPainting(title.slice(5));
   else if(title==='留样')AnalyzerScene.open(true);
   else if(title==='留样检测')AnalyzerScene.open();
+  else if(title==='旧药剂分析仪'||title==='配方资料')Chapter3.reviewAnalyzer(title==='配方资料'?'recipes':'home');
   else if(title==='旧指南'){await OldGuide.open(!GameState.flags.oldGuideCollected);if(at.guidePage===1)document.querySelector('.archive-book [data-turn="1"]')?.click()}
   else if(['药方','药剂手册','旧药方','治愈与冷却配方'].includes(title)||(title==='辅助原料配方'&&at.three?.extended))Dispensary.recipe();
   else if(title==='实验记录与药方')Chapter2.reviewDesk();
