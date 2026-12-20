@@ -742,7 +742,6 @@ window.EnglishText = {
   "接通了冷却器。": "Connected cooler.",
   "重置了冷却盘。": "Reset cooler.",
   "将药液送入成品瓶。": "Transferred potion to the bottle.",
-  "该记录缺少场景进度，请选择相邻的对话。": "This entry has no checkpoint. Try a nearby line.",
   "画框 ·": "Painting ·",
   "药剂手册": "Potion Manual",
   "旧药方": "Old Recipe",
@@ -768,10 +767,7 @@ window.EnglishText = {
   "给 Vitra 使用了": "Gave Vitra",
   "诊所提示": "Clinic notice",
   "Vitra（美杜莎）": "Vitra (Medusa)",
-  "继续 ▸": "Continue ▸",
-  "从这条记录继续游戏，替换当前自动进度": "Resume here and replace current autosave",
   "还没有剧情记录。": "No history yet.",
-  "选择对话后将从该处继续，当前自动进度会更新。手动存档保留。": "Resume from a line to update your autosave. Manual saves are kept.",
   "把密码锁拨至": "Set the lock to",
   "后排木箱": "Back crate",
   "大木箱": "Large crate",
@@ -6935,9 +6931,7 @@ window.JournalReplay=(()=>{
   const chapter=at.three?(at.three.chapter4||at.three.step.startsWith('c4-')||at.three.round>=7?4:3):at.two?2:1;
   payload.name=payload.name||GameState.pharmacistName||'药剂师';
   if(!GameSaves.load({version:1,chapter,createdAt:Date.now(),payload})){
-   const notice=document.querySelector('.journal-resume-notice');
-   if(notice)notice.textContent='该记录缺少场景进度，请选择相邻的对话。';
-   else ItemNotice.show('该记录缺少场景进度，请选择相邻的对话。');
+   ItemNotice.show('这个场景未能载入，可返回主菜单选择其他存档。');
   }
  }
  function close(){}
@@ -7159,11 +7153,10 @@ window.DialogueJournal = (() => {
   ownsPause=!GameClock.paused&&!document.body.classList.contains('history-showing');
   if(ownsPause)GameClock.pause();
   list.replaceChildren();
-  // Keep original row indices for restoring earlier saves and inferring replay checkpoints.
   const shown=new Set();
-  for(const [index,row] of rows.entries()){
+  for(const row of rows){
    const tip=row.kind==='notice'||row.speaker==='诊所提示'||row.id.startsWith('ch2-hint-');
-   // 旧存档只隐藏这条收录提示，保留回放索引。
+   // 旧存档只隐藏这条收录提示。
    if(tip&&row.text==='工作人员档案已放入背包')continue;
    if(!tip&&((row.kind&&row.kind!=='line')||/^(?:event-\d+$|obtained-)/.test(row.id)))continue;
    const key=row.speaker+'|'+row.text.replace(/\s+/g,'');
@@ -7177,21 +7170,10 @@ window.DialogueJournal = (() => {
    li.dataset.kind=row.kind||'line';
    label.textContent=row.speaker==='Vitra'?'Vitra（美杜莎）':NarrativeDialogue.speakerName(row,name);
    message.textContent=NarrativeDialogue.format(row);
-   const jump=document.createElement('button');jump.type='button';jump.className='journal-jump';
-   const arrow=document.createElement('small');arrow.textContent='继续 ▸';arrow.setAttribute('aria-hidden','true');
-   const words=document.createElement('span');words.append(label,document.createTextNode('：'),message);
-   jump.append(words,arrow);jump.title='从这条记录继续游戏，替换当前自动进度';
-   jump.onclick=()=>JournalReplay.open(rows,index,name,save);
-   li.append(jump);list.append(li);
+   li.append(label,'：',message);list.append(li);
   }
   if(!shown.size){const li=document.createElement('li');li.textContent='还没有剧情记录。';list.append(li)}
-  let note=dialog.querySelector('.journal-resume-notice');
-  if(!note){
-   note=document.createElement('p');note.className='journal-resume-notice';
-   note.textContent='选择对话后将从该处继续，当前自动进度会更新。手动存档保留。';
-   list.before(note);
-  }
-  dialog.showModal();dialog.querySelector('button').focus({preventScroll:true});
+  dialog.showModal();scroll.focus({preventScroll:true});
   scroll.scrollTop=scroll.scrollHeight;
  }
  function close(){
@@ -11351,7 +11333,8 @@ window.GameSaves=(()=>{
  const controls='button,a,input,select,textarea,label,summary,[role="button"]:not([aria-disabled="true"]),[contenteditable="true"],#game-menu,#inventory-hud,#inventory-panel,.inventory-card';
  function actionFor(target){
   const dialog=target.closest('dialog[open]');
-  if(dialog?.id==='dialogue-journal')return dialog.querySelector('header button');
+  // 回顾正文只读，仅点击弹窗外的空白可代为关闭。
+  if(dialog?.id==='dialogue-journal')return target===dialog?dialog.querySelector('header button'):null;
   if(GameClock.paused||DialogueJournal.active||CraftTutorial.active||JournalReplay.active)return null;
   if(dialog){
    if(dialog.id==='story-prompt')return dialog.querySelector('.smoke-card');

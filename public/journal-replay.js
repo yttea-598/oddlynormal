@@ -120,9 +120,7 @@ window.JournalReplay=(()=>{
   const chapter=at.three?(at.three.chapter4||at.three.step.startsWith('c4-')||at.three.round>=7?4:3):at.two?2:1;
   payload.name=payload.name||GameState.pharmacistName||'药剂师';
   if(!GameSaves.load({version:1,chapter,createdAt:Date.now(),payload})){
-   const notice=document.querySelector('.journal-resume-notice');
-   if(notice)notice.textContent='该记录缺少场景进度，请选择相邻的对话。';
-   else ItemNotice.show('该记录缺少场景进度，请选择相邻的对话。');
+   ItemNotice.show('这个场景未能载入，可返回主菜单选择其他存档。');
   }
  }
  function close(){}

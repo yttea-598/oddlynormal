@@ -5,7 +5,8 @@
  const controls='button,a,input,select,textarea,label,summary,[role="button"]:not([aria-disabled="true"]),[contenteditable="true"],#game-menu,#inventory-hud,#inventory-panel,.inventory-card';
  function actionFor(target){
   const dialog=target.closest('dialog[open]');
-  if(dialog?.id==='dialogue-journal')return dialog.querySelector('header button');
+  // 回顾正文只读，仅点击弹窗外的空白可代为关闭。
+  if(dialog?.id==='dialogue-journal')return target===dialog?dialog.querySelector('header button'):null;
   if(GameClock.paused||DialogueJournal.active||CraftTutorial.active||JournalReplay.active)return null;
   if(dialog){
    if(dialog.id==='story-prompt')return dialog.querySelector('.smoke-card');

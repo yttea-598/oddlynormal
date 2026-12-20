@@ -291,10 +291,7 @@ body .history-frame{position:relative;width:min(100%,177.64dvh);height:auto;aspe
 #dispensary .bench-layout .tabletop-dropper:hover,#dispensary .bench-layout .tabletop-dropper:focus-visible{outline:2px dashed #fac87e;outline-offset:3px}
 #dispensary .stock-body .mixing button.dose-apparatus{background:radial-gradient(ellipse at 45% 54%,#594250,#342333 76%);padding:0;box-shadow:inset 0 0 0 2px #49303d}
 @media(max-aspect-ratio:1/1){#dispensary .tabletop-dropper{display:none}}
-#dialogue-journal .journal-scroll li{padding:0}
-#dialogue-journal .journal-jump{display:flex;align-items:baseline;justify-content:space-between;gap:1em;width:100%;text-align:left;border:0;background:transparent;color:inherit;box-shadow:none;line-height:inherit;padding:.8em .4em;cursor:pointer}
-#dialogue-journal .journal-jump:hover,#dialogue-journal .journal-jump:focus-visible{background:#e2c396;outline:2px solid #a9774d;outline-offset:-2px}
-.journal-jump small{white-space:nowrap;color:#755336;font-size:.8em}
+#dialogue-journal .journal-scroll li{padding:.8em .4em}
 #history-player{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#221b26;color:#ffdfac;font-family:IPix,monospace}
 #history-player[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
 #history-player header{display:flex;justify-content:space-between;gap:1em;padding:.32em 1em;background:#402b39;border-bottom:1px solid #9e754f;font:clamp(13px,1.1vw,19px) IPix;line-height:1.4}

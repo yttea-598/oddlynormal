@@ -106,11 +106,10 @@ window.DialogueJournal = (() => {
   ownsPause=!GameClock.paused&&!document.body.classList.contains('history-showing');
   if(ownsPause)GameClock.pause();
   list.replaceChildren();
-  // Keep original row indices for restoring earlier saves and inferring replay checkpoints.
   const shown=new Set();
-  for(const [index,row] of rows.entries()){
+  for(const row of rows){
    const tip=row.kind==='notice'||row.speaker==='诊所提示'||row.id.startsWith('ch2-hint-');
-   // 旧存档只隐藏这条收录提示，保留回放索引。
+   // 旧存档只隐藏这条收录提示。
    if(tip&&row.text==='工作人员档案已放入背包')continue;
    if(!tip&&((row.kind&&row.kind!=='line')||/^(?:event-\d+$|obtained-)/.test(row.id)))continue;
    const key=row.speaker+'|'+row.text.replace(/\s+/g,'');
@@ -124,21 +123,10 @@ window.DialogueJournal = (() => {
    li.dataset.kind=row.kind||'line';
    label.textContent=row.speaker==='Vitra'?'Vitra（美杜莎）':NarrativeDialogue.speakerName(row,name);
    message.textContent=NarrativeDialogue.format(row);
-   const jump=document.createElement('button');jump.type='button';jump.className='journal-jump';
-   const arrow=document.createElement('small');arrow.textContent='继续 ▸';arrow.setAttribute('aria-hidden','true');
-   const words=document.createElement('span');words.append(label,document.createTextNode('：'),message);
-   jump.append(words,arrow);jump.title='从这条记录继续游戏，替换当前自动进度';
-   jump.onclick=()=>JournalReplay.open(rows,index,name,save);
-   li.append(jump);list.append(li);
+   li.append(label,'：',message);list.append(li);
   }
   if(!shown.size){const li=document.createElement('li');li.textContent='还没有剧情记录。';list.append(li)}
-  let note=dialog.querySelector('.journal-resume-notice');
-  if(!note){
-   note=document.createElement('p');note.className='journal-resume-notice';
-   note.textContent='选择对话后将从该处继续，当前自动进度会更新。手动存档保留。';
-   list.before(note);
-  }
-  dialog.showModal();dialog.querySelector('button').focus({preventScroll:true});
+  dialog.showModal();scroll.focus({preventScroll:true});
   scroll.scrollTop=scroll.scrollHeight;
  }
  function close(){
