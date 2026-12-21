@@ -4,7 +4,7 @@ window.WorkGuide = {
   <section><h2>接诊准备</h2>
    <p>先观察患者，再查阅<strong>药剂登记表</strong>和<strong>药方</strong>，核对症状、原料作用与剂量。</p></section>
   <section><h2>配药原则</h2>
-   <p class="guide-keypoint"><span class="guide-star" aria-hidden="true">★</span><strong>每份药剂只能选一种药底。</strong><br>稳定或抑制，两者必选其一。</p>
+   <p class="guide-keypoint"><span class="guide-star" aria-hidden="true">★</span><strong>每份药剂只能选一种药底。</strong><br>稳定或抑制，两者必选其一。<br>选择不同的药剂可能得到不同的和谐指数。</p>
    <p>按症状选择已掌握的辅助原料，在配药柜中按规定剂量制备。</p></section>
   <section><h2>自动留样</h2><p>每次配药都会自动留样，留样储存在<strong>药剂分析仪</strong>中，便于检查配方及治疗记录。</p></section>
   <section><h2>给药</h2>

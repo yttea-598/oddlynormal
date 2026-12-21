@@ -63,14 +63,16 @@
 #inventory-reader[data-type=old-guide] .archive-book.single-sheets .folio-action{
  position:absolute;top:100%;inset-inline:0;margin-top:min(10px,1dvh);height:auto;min-height:0
 }
-#inventory-reader[data-type=old-guide] #dialogue{
- bottom:1.3dvh;width:min(92vw,115dvh,960px)
+/* 首次收录时为主对话框留空。回看时仍居中。 */
+#inventory-reader[data-type=old-guide] .archive-book.single-sheets.collecting-guide{
+ --guide-limit:calc(94dvh - clamp(111px,11.3vw,158px));
+ max-width:calc((var(--guide-limit) - 2dvh) * .72);
+ translate:0 min(-5dvh,calc(var(--guide-limit) - 50dvh - 50%))
 }
-#inventory-reader[data-type=old-guide] #dialogue #conversation-next:is(:enabled,:disabled){
- min-height:min(14.7dvh,148px);padding-block:2dvh 1.5dvh
-}
-#inventory-reader[data-type=old-guide] #dialogue :is(#conversation-line,#conversation-measure){
- font-size:clamp(13px,2.8dvh,24px)
+@media(max-width:700px) and (max-aspect-ratio:6/5){
+ #inventory-reader[data-type=old-guide] .archive-book.single-sheets.collecting-guide{
+  --guide-limit:calc(94dvh - 111px - var(--hud-size) - 9px)
+ }
 }
 .map-room-visit .map-visit-frame,
 #encounter-scene .encounter-background{

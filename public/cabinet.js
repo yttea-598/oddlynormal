@@ -62,8 +62,12 @@ window.CabinetScene=(()=>{
  const detailLock=makeLock(true);detailLock.id='lock-wheels';detailLock.hidden=true;plane.append(detailLock); // 特写沿用柜门坐标与镜头，不再把锁单独放大覆盖。
  hotspot.onpointerenter=()=>cabinetLock.classList.add('glowing');hotspot.onpointerleave=()=>cabinetLock.classList.remove('glowing');hotspot.onfocus=()=>cabinetLock.classList.add('glowing');hotspot.onblur=()=>cabinetLock.classList.remove('glowing');
  const doorHits=['left','right'].map(side=>{const b=document.createElement('button');b.type='button';b.className='cabinet-door-hit';b.dataset.side=side;b.hidden=true;b.setAttribute('aria-label','点击'+(side==='left'?'左':'右')+'柜门，合上档案柜');b.onclick=closeDoors;plane.append(b);return b});
+ function needsGuide(){
+  return interior&&!window.Chapter2?.active&&!window.Chapter3?.active&&
+   (GameState.flags.reportCollected||GameState.flags.reportFiled)&&!GameState.flags.oldGuideViewed&&!GameState.flags.oldGuideCollected;
+ }
  async function closeDoors(){
-  if(!active||!interior||closingDoors||GameClock.paused||StoryPrompt.active||NarrativeDialogue.active||InventoryUI.readerActive||window.CabinetPuzzle?.busy)return;
+  if(!active||!interior||needsGuide()||closingDoors||GameClock.paused||StoryPrompt.active||NarrativeDialogue.active||InventoryUI.readerActive||window.CabinetPuzzle?.busy)return;
   closingDoors=true;back.disabled=true;doorHits.forEach(b=>b.disabled=true);SceneTask.hide();
   DialogueJournal.action('点击柜门，合上了档案柜。');ClinicAudio.wheel();
   interior=false;closeup=false;angle=0;render();
@@ -92,5 +96,5 @@ window.CabinetScene=(()=>{
  refresh();
  function setDigit(i,value){if(!canTurn()||busy.some(Boolean)||!Number.isInteger(i)||i<0||i>2||!Number.isInteger(value)||value<0||value>9)return;if(digits[i]===value)return;ClinicAudio.wheel();digits[i]=value;refresh(i);window.dispatchEvent(new CustomEvent('cabinet:codechange',{detail:{digits:[...digits]}}))}
  async function showInterior(){if(!active||leaving||closingDoors||awaitingReturn)return;await PixelArt.prepare(openedArt);if(!active||leaving||closingDoors||awaitingReturn)return;interior=true;closeup=false;angle=0;render()}
- return {open,close,closeDoors,near,move,step,setDigit,showInterior,get closing(){return closingDoors},get spinning(){return busy.some(Boolean)},get active(){return active},get view(){return layer.dataset.view},get digits(){return [...digits]}};
+ return {open,close,closeDoors,get needsGuide(){return needsGuide()},near,move,step,setDigit,showInterior,get closing(){return closingDoors},get spinning(){return busy.some(Boolean)},get active(){return active},get view(){return layer.dataset.view},get digits(){return [...digits]}};
 })();

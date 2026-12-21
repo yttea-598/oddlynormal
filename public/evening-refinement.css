@@ -81,10 +81,8 @@
 #inventory-reader[data-type=old-guide]{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;inset:0;border:0;background:transparent;overflow:hidden}
 #inventory-reader[data-type=old-guide] .item-reader-content,#inventory-reader[data-type=old-guide]:has(#dialogue:not([hidden])) .item-reader-content{box-sizing:border-box;display:flex;justify-content:center;align-items:flex-start;width:100%;height:100dvh;padding:4dvh 0 0;overflow:visible}
 #inventory-reader[data-type=old-guide] .archive-book.single-sheets,#inventory-reader[data-type=old-guide]:has(#dialogue:not([hidden])) .archive-book.single-sheets{position:relative;left:-12vw;width:min(560px,42vw,60dvh);margin:0;container-type:inline-size;color:#593432}
-#inventory-reader[data-type=old-guide] #dialogue{left:65vw;bottom:8dvh;width:31vw;transform:none}
 @media(max-width:850px){
  #inventory-reader[data-type=old-guide] .archive-book.single-sheets,#inventory-reader[data-type=old-guide]:has(#dialogue:not([hidden])) .archive-book.single-sheets{left:0;width:min(520px,84vw,calc((100dvh - 290px)*.72))}
- #inventory-reader[data-type=old-guide] #dialogue{left:3vw;bottom:16px;width:94vw;height:172px;transform:none}
 }
 .archive-book.single-sheets .folio-stack{box-sizing:border-box;display:grid;width:100%;aspect-ratio:0.72;padding:13% 11% 12% 15%;background:transparent url('art-revision/guide-page.png') center/100% 100% no-repeat;image-rendering:pixelated;filter:drop-shadow(4px 5px 0 #271b2840)}
 .archive-book.single-sheets .folio-stack::before{display:none}

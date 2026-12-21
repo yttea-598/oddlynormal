@@ -398,6 +398,7 @@ window.Chapter2=(()=>{
    const recipe=formulary();recipe.classList.add('desk-document');root.append(recipe);
   }
   const sheet=root.querySelector('.formula-sheet');
+  sheet.querySelector('.desk-actions')?.remove();
   sheet.classList.toggle('unread-formula',!formula);
   const interactive=['papers','record','research','formula'].includes(state.step);
   if(!interactive)return;
@@ -409,7 +410,9 @@ window.Chapter2=(()=>{
    if(state.recordDone){light();render();return}
    lampInPaper();
   },false);lamp.classList.add('desk-lamp');lamp.title=state.lit?'关闭台灯':'打开台灯';
-  const nav=document.createElement('nav');nav.className='desk-actions';root.append(nav);
+  const nav=document.createElement('nav');nav.className='desk-actions';
+  if(state.recordDone)sheet.querySelector('dl').after(nav);
+  else root.append(nav);
   if(!state.recordDone&&state.seenLit&&state.seenDark)nav.append(tool('整理记录',()=>{action('开始整理实验记录。');transition('answers')}));
   if(state.recordDone&&!formula){
    const view=tool('查看辅助原料配方',()=>{if(!state.lit)light();action('翻看了桌上的辅助原料药方。');transition('formula')});

@@ -161,6 +161,7 @@ window.OldGuide={
   await OldGuide.paperReady;
   const book=document.createElement('div');book.className='archive-book';
   book.classList.add('single-sheets');
+  book.classList.toggle('collecting-guide',collect);
   book.innerHTML=`<div class="folio-stack">
    <section class="folio-spread" data-spread="0" aria-label="治疗指南第一页">
     <article class="archive-leaf">${this.purpose}<button type="button" class="folio-turn forward" data-turn="1" aria-label="翻到第二页，查看配方">下一页 ▶</button></article>

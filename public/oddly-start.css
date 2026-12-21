@@ -2031,10 +2031,8 @@ button:focus-visible{outline:2px solid #ebc991;outline-offset:3px}
 #inventory-reader[data-type=old-guide]{width:calc(100 * var(--unitW));height:calc(100 * var(--unitH));max-width:none;max-height:none;margin:0;padding:0;inset:0;border:0;background:transparent;overflow:hidden}
 #inventory-reader[data-type=old-guide] .item-reader-content,#inventory-reader[data-type=old-guide]:has(#dialogue:not([hidden])) .item-reader-content{box-sizing:border-box;display:flex;justify-content:center;align-items:flex-start;width:100%;height:calc(100 * var(--unitH));padding:calc(4 * var(--unitH)) 0 0;overflow:visible}
 #inventory-reader[data-type=old-guide] .archive-book.single-sheets,#inventory-reader[data-type=old-guide]:has(#dialogue:not([hidden])) .archive-book.single-sheets{position:relative;left:calc(-12 * var(--unitW));width:min(560px,calc(42 * var(--unitW)),calc(60 * var(--unitH)));margin:0;container-type:inline-size;color:#593432}
-#inventory-reader[data-type=old-guide] #dialogue{left:calc(65 * var(--unitW));bottom:calc(8 * var(--unitH));width:calc(31 * var(--unitW));transform:none}
 @media(max-width:850px){
  #inventory-reader[data-type=old-guide] .archive-book.single-sheets,#inventory-reader[data-type=old-guide]:has(#dialogue:not([hidden])) .archive-book.single-sheets{left:0;width:min(520px,calc(84 * var(--unitW)),calc((calc(100 * var(--unitH)) - 290px)*.72))}
- #inventory-reader[data-type=old-guide] #dialogue{left:calc(3 * var(--unitW));bottom:16px;width:calc(94 * var(--unitW));height:172px;transform:none}
 }
 .archive-book.single-sheets .folio-stack{box-sizing:border-box;display:grid;width:100%;aspect-ratio:0.72;padding:13% 11% 12% 15%;background:transparent url('seaside/old-manual.png') center/100% 100% no-repeat;image-rendering:pixelated;filter:drop-shadow(4px 5px 0 #271b2840)}
 .archive-book.single-sheets .folio-stack::before{display:none}
@@ -2112,7 +2110,6 @@ button:focus-visible{outline:2px solid #ebc991;outline-offset:3px}
 #chapter-two .appointment-card h1{font:clamp(18px,calc(2 * var(--unitH)),30px)/1.5 IPix;margin:0}
 #chapter-two .appointment-card p{font:clamp(34px,calc(4.3 * var(--unitH)),66px)/1.2 IPix;margin:.4em 0}
 #inventory-reader[data-type=old-guide] .archive-book.single-sheets,#inventory-reader[data-type=old-guide]:has(#dialogue:not([hidden])) .archive-book.single-sheets{left:0;width:min(430px,calc(84 * var(--unitW)),calc(49 * var(--unitH)))}
-#inventory-reader[data-type=old-guide] #dialogue{left:50%;bottom:calc(2 * var(--unitH));width:min(840px,calc(92 * var(--unitW)));transform:translateX(-50%)}
 /* Ink on physical paper. These selectors deliberately exclude computer chrome. */
 :is(.item-paper,.archive-leaf,.register-paper,.old-guide-paper,.lab-paper,.ch3-paper,.patient-order-note,.tutorial-paper){font-family:IPix,serif;color:#654a33}
 :is(.item-paper,.archive-leaf,.lab-paper,.ch3-paper) :is(header,footer,section,dl>div,blockquote){border-color:#94735288;border-radius:0}
@@ -4627,7 +4624,7 @@ html:has(#title-screen.title-home:not([hidden]))::-webkit-scrollbar,#title-scree
  pointer-events:none;overflow:hidden!important;opacity:0;transition:opacity var(--ink-fade) ease-in-out
 }
 #chapter-two.research-desk .desk-document:not(.ink-overlay)>*{transition:opacity var(--ink-fade) ease-in-out var(--ink-fade)}
-#chapter-two.research-desk.unlit-desk .desk-document:not(.ink-overlay)>:not(.view-formula){opacity:0;transition-delay:0s}
+#chapter-two.research-desk.unlit-desk .desk-document:not(.ink-overlay)>:not(.view-formula,.desk-actions){opacity:0;transition-delay:0s}
 #chapter-two.research-desk.unlit-desk .desk-document.ink-overlay{opacity:1;transition-delay:var(--ink-fade)}
 .map-room-visit>.map-visit-scenery[data-room=lab]{object-fit:contain}
 
@@ -6299,19 +6296,20 @@ html:lang(en) #chapter-three .resignation h1{letter-spacing:.02em}
 #conversation-line[data-tail]::after,.story-transition h1[data-tail]::after{content:attr(data-tail);visibility:hidden;pointer-events:none}
 
 
-#chapter-two.research-desk:is([data-step=formula],[data-step=research]) .desk-actions{left:auto;right:10%;bottom:12%;transform:none}
+#chapter-two.research-desk .formula-sheet .desk-actions{
+ position:static;transform:none;flex:none;align-self:center;max-width:100%;margin:.4em 0;
+ font-size:inherit;opacity:1
+}
 #chapter-two.research-desk:is([data-step=formula],[data-step=research]) .desk-actions .ch2-button{
- box-sizing:border-box;width:6em;min-height:3.35em;padding:.25em .4em;line-height:1.22;
+ box-sizing:border-box;width:auto;max-width:100%;min-height:2.1em;padding:.35em .9em;line-height:1.22;
  white-space:normal;text-wrap:balance
 }
-html:lang(en) #chapter-two.research-desk:is([data-step=formula],[data-step=research]) .desk-actions .ch2-button{width:8.4em}
 body:has(#dialogue[data-entry="ch2-hint-research-2"]:not([hidden])) #chapter-two .view-formula{visibility:hidden}
 #inventory-reader[data-type=research-desk] .item-reader-content{display:grid;place-items:center;padding:0!important;overflow:auto}
 .review-desk{position:relative;isolation:isolate;width:min(calc(100 * var(--unitW)),calc(177.68 * var(--unitH)));aspect-ratio:1672/941;container-type:size;color:#563925}
 .review-desk .ch2-scenery{image-rendering:auto}
 @media(max-aspect-ratio:9/10){
  .review-desk{width:calc(100 * var(--unitW))}
- #chapter-two.research-desk:is([data-step=formula],[data-step=research]) .desk-actions{left:auto;right:8%;bottom:auto}
 }
 /* clinic-computer.css */
 /* Same monitor inset as the patient chart. All lengths follow the screen, not the window. */
@@ -6651,14 +6649,16 @@ html:lang(en) #dialogue #conversation-next :is(#conversation-line,#conversation-
 #inventory-reader[data-type=old-guide] .archive-book.single-sheets .folio-action{
  position:absolute;top:100%;inset-inline:0;margin-top:min(10px,1dvh);height:auto;min-height:0
 }
-#inventory-reader[data-type=old-guide] #dialogue{
- bottom:1.3dvh;width:min(92vw,115dvh,960px)
+/* 首次收录时为主对话框留空。回看时仍居中。 */
+#inventory-reader[data-type=old-guide] .archive-book.single-sheets.collecting-guide{
+ --guide-limit:calc(94dvh - clamp(111px,11.3vw,158px));
+ max-width:calc((var(--guide-limit) - 2dvh) * .72);
+ translate:0 min(-5dvh,calc(var(--guide-limit) - 50dvh - 50%))
 }
-#inventory-reader[data-type=old-guide] #dialogue #conversation-next:is(:enabled,:disabled){
- min-height:min(14.7dvh,148px);padding-block:2dvh 1.5dvh
-}
-#inventory-reader[data-type=old-guide] #dialogue :is(#conversation-line,#conversation-measure){
- font-size:clamp(13px,2.8dvh,24px)
+@media(max-width:700px) and (max-aspect-ratio:6/5){
+ #inventory-reader[data-type=old-guide] .archive-book.single-sheets.collecting-guide{
+  --guide-limit:calc(94dvh - 111px - var(--hud-size) - 9px)
+ }
 }
 .map-room-visit .map-visit-frame,
 #encounter-scene .encounter-background{

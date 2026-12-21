@@ -54,9 +54,8 @@ window.HudTour=(()=>{
   seen.add(key);
   try{StoryStorage.setItem(storageKey(key),'1')}catch{}
  }
- function introduce(key,button,copy,{cabinet=false}={}){
+ function introduce(key,button,copy,{cabinet=false,once=cabinet?'cabinetHelp':key}={}){
   // 配药柜要单独介绍一次，旧版通用问号记录、其他谜题均不能提前消耗它。
-  const once=cabinet?'cabinetHelp':key;
   if(!button||inHistoryReplay||seen.has(once))return;
   try{if(StoryStorage.getItem(storageKey(once))){seen.add(once);return}}catch{}
   if(document.hidden||!button.isConnected||button.disabled||!button.getClientRects().length||
@@ -65,9 +64,9 @@ window.HudTour=(()=>{
   tip.className='control-intro';tip.dataset.intro=key;tip.dataset.noSnapshot='';
   tip.setAttribute('role','status');
   if(cabinet){
-   const title=document.createElement('strong'),body=document.createElement('span');
-   title.textContent='查看攻略';body.textContent=copy;
-   tip.classList.add('cabinet-intro');tip.append(title,body);
+   const body=document.createElement('span');
+   body.textContent=copy;
+   tip.classList.add('cabinet-intro');tip.append(body);
   }else tip.textContent=copy;
   if(button.closest('.tutorial-paper')){
    // Keep the instruction next to its action, inside the paused tutorial.
@@ -107,20 +106,26 @@ window.HudTour=(()=>{
    layout();
   }
   remember(once);
+  if(once==='firstBrewHelp')remember('cabinetHelp');
   if(cabinet)remember(key);
  }
  function brewingControls(){
   if(!window.Dispensary?.active||GameClock.paused||inHistoryReplay)return;
   const cabinet=Dispensary.phase==='stock';
-  if(seen.has(cabinet?'cabinetHelp':'help'))return;
+  const once=cabinet?(Dispensary.firstBrew?'firstBrewHelp':'cabinetHelp'):'help';
   const shelf=document.querySelector('#dispensary');
+  if(seen.has(once)||shelf.hasAttribute('data-stock-loading'))return;
   const entering=shelf.getAnimations().find(a=>a.playState==='running'&&a.effect.getKeyframes().some(k=>'opacity' in k));
   if(entering){entering.finished.then(brewingControls,()=>{});return}
   const copy=cabinet?'查看制药攻略和操作教程，部分小游戏还可在这里选择跳过':'点问号，查看操作说明或通关攻略。';
-  introduce('help',document.getElementById('brewing-help'),copy,{cabinet});
+  introduce('help',document.getElementById('brewing-help'),copy,{cabinet,once});
  }
  // Automatic tutorials may cover the controls on arrival. Wait until they are usable.
- for(const event of ['brew:stage','visibilitychange','game:pause','close'])
+ for(const event of ['brew:stage','brew:stock-ready','visibilitychange','game:pause','close'])
   window.addEventListener(event,()=>requestAnimationFrame(brewingControls),true);
- return {show,introduce,hide(){active?.()}};
+ function resetFirstBrew(){
+  seen.delete('firstBrewHelp');
+  try{StoryStorage.removeItem(storageKey('firstBrewHelp'))}catch{}
+ }
+ return {show,introduce,resetFirstBrew,hide(){active?.()}};
 })();

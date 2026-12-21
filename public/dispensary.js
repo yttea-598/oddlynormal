@@ -115,7 +115,10 @@ window.Dispensary = (() => {
    const fade=SceneMotion.enter(shelf);
    announcePreparation();
    await fade;
-   if(ticket===opening&&!shelf.hidden)shelf.classList.add('bench-opaque');
+   if(ticket===opening&&!shelf.hidden){
+    shelf.classList.add('bench-opaque');
+    if(stockEntry&&phase==='stock')window.dispatchEvent(new Event('brew:stock-ready'));
+   }
   });
  }
  function close(afterTake=false){
@@ -712,5 +715,5 @@ window.Dispensary = (() => {
  // Use the same versioned bottle URLs in the cabinet, research notes and mail.
  function bottleSource(id){return bottles[id-1]}
  function prepareBottles(...ids){for(const id of ids)PixelArt.prepare(bottleSource(id),'high')}
- return {bottleSource,prepareBottles,bookmark,browse,revisit,secondRound,configureRound,checkpoint,open,recipe,setPatientCase,get phase(){return phase},get active(){return !shelf.hidden},clearDraft};
+ return {bottleSource,prepareBottles,bookmark,browse,revisit,secondRound,configureRound,checkpoint,open,recipe,setPatientCase,get phase(){return phase},get firstBrew(){return round===1&&brewing()},get active(){return !shelf.hidden},clearDraft};
 })();

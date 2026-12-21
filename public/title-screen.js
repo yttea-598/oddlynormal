@@ -130,7 +130,7 @@ window.TitleScreen = (() => {
   menu.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;const entries=[...menu.querySelectorAll('button:not(:disabled)')],i=entries.indexOf(document.activeElement);const n=e.key==='Home'?0:e.key==='End'?entries.length-1:(i+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1)+entries.length)%entries.length;e.preventDefault();entries[n]?.focus()});
  }
  function begin(){
-  GameSaves.newJourney();Chapter2.clear();DialogueJournal.reset();full();try{StoryStorage.removeItem('crock.chapter1.final.v1')}catch{}
+  GameSaves.newJourney();HudTour.resetFirstBrew();Chapter2.clear();DialogueJournal.reset();full();try{StoryStorage.removeItem('crock.chapter1.final.v1')}catch{}
   playOpening(0);
  }
  function playOpening(startIndex){

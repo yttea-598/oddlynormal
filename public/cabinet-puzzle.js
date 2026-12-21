@@ -21,7 +21,9 @@ window.CabinetPuzzle=(()=>{
   const readable=!!GameState.sample&&GameState.flags.reportFiled&&!filing;
   filed.tabIndex=readable?0:-1;filed.setAttribute('role',readable?'button':'img');
   dropzone.hidden=!canFile();dropzone.classList.toggle('dragging',selected&&canFile());
-  layer.querySelector('.scene-back').disabled=busy||CabinetScene.closing;
+  const locked=busy||CabinetScene.closing||CabinetScene.needsGuide;
+  layer.querySelector('.scene-back').disabled=locked;
+  layer.querySelectorAll('.cabinet-door-hit').forEach(door=>door.disabled=locked);
  }
  function selectReport(value){selected=!!value;sync();if(selected&&canFile())archiveHint()}
  async function enter(){
@@ -121,6 +123,10 @@ window.CabinetPuzzle=(()=>{
  plane.addEventListener('drop',e=>{if(!allowedDrag(e)||!overShelves(e))return;e.preventDefault();e.stopPropagation();const id=e.dataTransfer.getData('application/x-clinic-item')||e.dataTransfer.getData('text/plain');archive(id,e.clientX||e.clientY?{x:e.clientX,y:e.clientY}:null)});
  guide.onclick=()=>{if(busy||GameClock.paused||StoryPrompt.active||NarrativeDialogue.active||!GameState.flags.reportFiled)return;OldGuide.open(!GameState.flags.oldGuideCollected)};
  submit.onclick=()=>unlock();
+ window.addEventListener('inventory:read',e=>{
+  if(e.detail.type!=='old-guide'||!CabinetScene.needsGuide)return;
+  GameState.flags.oldGuideViewed=true;sync();
+ });
  window.addEventListener('cabinet-opened',enter);window.addEventListener('cabinet:viewchange',lockHint);window.addEventListener('cabinet:codechange',lockHint);window.addEventListener('cabinet:ready',sync);window.addEventListener('statechange',sync);
  window.addEventListener('cabinet-closed',async()=>{cancelHint();sync();if(GameState.flags.oldGuideCollected&&GameState.flags.reportFiled&&!window.Chapter2?.active&&!window.Chapter3?.active){GameState.flags.scenes678Complete=true;GameState.setStage('scene8_complete');window.dispatchEvent(new Event('scenes678-complete'))}});
  return {combination,unlock,archive,discoverGuide,selectReport,get canFile(){return canFile()},get busy(){return busy}};

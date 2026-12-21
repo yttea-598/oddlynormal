@@ -181,6 +181,7 @@ window.EnglishText = {
   "配药原则": "Mixing rules",
   "每份药剂只能选一种药底。": "Use one base per potion.",
   "稳定或抑制，两者必选其一。": "Choose either Stabilizer or Suppressant.",
+  "选择不同的药剂可能得到不同的和谐指数。": "Different medicines may lead to different Harmony Index values.",
   "按症状选择已掌握的辅助原料，在配药柜中按规定剂量制备。": "Pick available additives to match the symptoms. Use the prescribed amounts at the dispensary.",
   "自动留样": "Automatic sampling",
   "每次配药都会自动留样，留样储存在": "A sample of every potion is kept in the",
@@ -2564,7 +2565,8 @@ window.ClinicAudio=(()=>{
  // 每种声音只合成一次，使用同一响度标准，音效出现时让配乐轻轻让位。
  const soundBuffers=new Map();
  async function play(kind,volume=1,delay=0){
-  if(window.Chapter3?.inFourthChapter&&!['drop','mail','printer','analyzer','knock','doorOpen','doorClose'].includes(kind))return;
+  const pipeTurn=kind==='wheel'&&window.Dispensary?.active&&Dispensary.phase==='pipe';
+  if(window.Chapter3?.inFourthChapter&&!pipeTurn&&!['drop','mail','printer','analyzer','knock','doorOpen','doorClose'].includes(kind))return;
   unlock();if(!context||GameClock.paused||document.hidden)return;
   if(context.state==='suspended'){try{await context.resume()}catch{return}}
   if(context.state!=='running')return;
@@ -3644,8 +3646,12 @@ window.CabinetScene=(()=>{
  const detailLock=makeLock(true);detailLock.id='lock-wheels';detailLock.hidden=true;plane.append(detailLock); // 特写沿用柜门坐标与镜头，不再把锁单独放大覆盖。
  hotspot.onpointerenter=()=>cabinetLock.classList.add('glowing');hotspot.onpointerleave=()=>cabinetLock.classList.remove('glowing');hotspot.onfocus=()=>cabinetLock.classList.add('glowing');hotspot.onblur=()=>cabinetLock.classList.remove('glowing');
  const doorHits=['left','right'].map(side=>{const b=document.createElement('button');b.type='button';b.className='cabinet-door-hit';b.dataset.side=side;b.hidden=true;b.setAttribute('aria-label','点击'+(side==='left'?'左':'右')+'柜门，合上档案柜');b.onclick=closeDoors;plane.append(b);return b});
+ function needsGuide(){
+  return interior&&!window.Chapter2?.active&&!window.Chapter3?.active&&
+   (GameState.flags.reportCollected||GameState.flags.reportFiled)&&!GameState.flags.oldGuideViewed&&!GameState.flags.oldGuideCollected;
+ }
  async function closeDoors(){
-  if(!active||!interior||closingDoors||GameClock.paused||StoryPrompt.active||NarrativeDialogue.active||InventoryUI.readerActive||window.CabinetPuzzle?.busy)return;
+  if(!active||!interior||needsGuide()||closingDoors||GameClock.paused||StoryPrompt.active||NarrativeDialogue.active||InventoryUI.readerActive||window.CabinetPuzzle?.busy)return;
   closingDoors=true;back.disabled=true;doorHits.forEach(b=>b.disabled=true);SceneTask.hide();
   DialogueJournal.action('点击柜门，合上了档案柜。');ClinicAudio.wheel();
   interior=false;closeup=false;angle=0;render();
@@ -3674,7 +3680,7 @@ window.CabinetScene=(()=>{
  refresh();
  function setDigit(i,value){if(!canTurn()||busy.some(Boolean)||!Number.isInteger(i)||i<0||i>2||!Number.isInteger(value)||value<0||value>9)return;if(digits[i]===value)return;ClinicAudio.wheel();digits[i]=value;refresh(i);window.dispatchEvent(new CustomEvent('cabinet:codechange',{detail:{digits:[...digits]}}))}
  async function showInterior(){if(!active||leaving||closingDoors||awaitingReturn)return;await PixelArt.prepare(openedArt);if(!active||leaving||closingDoors||awaitingReturn)return;interior=true;closeup=false;angle=0;render()}
- return {open,close,closeDoors,near,move,step,setDigit,showInterior,get closing(){return closingDoors},get spinning(){return busy.some(Boolean)},get active(){return active},get view(){return layer.dataset.view},get digits(){return [...digits]}};
+ return {open,close,closeDoors,get needsGuide(){return needsGuide()},near,move,step,setDigit,showInterior,get closing(){return closingDoors},get spinning(){return busy.some(Boolean)},get active(){return active},get view(){return layer.dataset.view},get digits(){return [...digits]}};
 })();
 ;
 /* guide.js */
@@ -3684,7 +3690,7 @@ window.WorkGuide = {
   <section><h2>接诊准备</h2>
    <p>先观察患者，再查阅<strong>药剂登记表</strong>和<strong>药方</strong>，核对症状、原料作用与剂量。</p></section>
   <section><h2>配药原则</h2>
-   <p class="guide-keypoint"><span class="guide-star" aria-hidden="true">★</span><strong>每份药剂只能选一种药底。</strong><br>稳定或抑制，两者必选其一。</p>
+   <p class="guide-keypoint"><span class="guide-star" aria-hidden="true">★</span><strong>每份药剂只能选一种药底。</strong><br>稳定或抑制，两者必选其一。<br>选择不同的药剂可能得到不同的和谐指数。</p>
    <p>按症状选择已掌握的辅助原料，在配药柜中按规定剂量制备。</p></section>
   <section><h2>自动留样</h2><p>每次配药都会自动留样，留样储存在<strong>药剂分析仪</strong>中，便于检查配方及治疗记录。</p></section>
   <section><h2>给药</h2>
@@ -5057,6 +5063,7 @@ window.OldGuide={
   await OldGuide.paperReady;
   const book=document.createElement('div');book.className='archive-book';
   book.classList.add('single-sheets');
+  book.classList.toggle('collecting-guide',collect);
   book.innerHTML=`<div class="folio-stack">
    <section class="folio-spread" data-spread="0" aria-label="治疗指南第一页">
     <article class="archive-leaf">${this.purpose}<button type="button" class="folio-turn forward" data-turn="1" aria-label="翻到第二页，查看配方">下一页 ▶</button></article>
@@ -5133,7 +5140,9 @@ window.CabinetPuzzle=(()=>{
   const readable=!!GameState.sample&&GameState.flags.reportFiled&&!filing;
   filed.tabIndex=readable?0:-1;filed.setAttribute('role',readable?'button':'img');
   dropzone.hidden=!canFile();dropzone.classList.toggle('dragging',selected&&canFile());
-  layer.querySelector('.scene-back').disabled=busy||CabinetScene.closing;
+  const locked=busy||CabinetScene.closing||CabinetScene.needsGuide;
+  layer.querySelector('.scene-back').disabled=locked;
+  layer.querySelectorAll('.cabinet-door-hit').forEach(door=>door.disabled=locked);
  }
  function selectReport(value){selected=!!value;sync();if(selected&&canFile())archiveHint()}
  async function enter(){
@@ -5233,6 +5242,10 @@ window.CabinetPuzzle=(()=>{
  plane.addEventListener('drop',e=>{if(!allowedDrag(e)||!overShelves(e))return;e.preventDefault();e.stopPropagation();const id=e.dataTransfer.getData('application/x-clinic-item')||e.dataTransfer.getData('text/plain');archive(id,e.clientX||e.clientY?{x:e.clientX,y:e.clientY}:null)});
  guide.onclick=()=>{if(busy||GameClock.paused||StoryPrompt.active||NarrativeDialogue.active||!GameState.flags.reportFiled)return;OldGuide.open(!GameState.flags.oldGuideCollected)};
  submit.onclick=()=>unlock();
+ window.addEventListener('inventory:read',e=>{
+  if(e.detail.type!=='old-guide'||!CabinetScene.needsGuide)return;
+  GameState.flags.oldGuideViewed=true;sync();
+ });
  window.addEventListener('cabinet-opened',enter);window.addEventListener('cabinet:viewchange',lockHint);window.addEventListener('cabinet:codechange',lockHint);window.addEventListener('cabinet:ready',sync);window.addEventListener('statechange',sync);
  window.addEventListener('cabinet-closed',async()=>{cancelHint();sync();if(GameState.flags.oldGuideCollected&&GameState.flags.reportFiled&&!window.Chapter2?.active&&!window.Chapter3?.active){GameState.flags.scenes678Complete=true;GameState.setStage('scene8_complete');window.dispatchEvent(new Event('scenes678-complete'))}});
  return {combination,unlock,archive,discoverGuide,selectReport,get canFile(){return canFile()},get busy(){return busy}};
@@ -6092,7 +6105,10 @@ window.Dispensary = (() => {
    const fade=SceneMotion.enter(shelf);
    announcePreparation();
    await fade;
-   if(ticket===opening&&!shelf.hidden)shelf.classList.add('bench-opaque');
+   if(ticket===opening&&!shelf.hidden){
+    shelf.classList.add('bench-opaque');
+    if(stockEntry&&phase==='stock')window.dispatchEvent(new Event('brew:stock-ready'));
+   }
   });
  }
  function close(afterTake=false){
@@ -6689,7 +6705,7 @@ window.Dispensary = (() => {
  // Use the same versioned bottle URLs in the cabinet, research notes and mail.
  function bottleSource(id){return bottles[id-1]}
  function prepareBottles(...ids){for(const id of ids)PixelArt.prepare(bottleSource(id),'high')}
- return {bottleSource,prepareBottles,bookmark,browse,revisit,secondRound,configureRound,checkpoint,open,recipe,setPatientCase,get phase(){return phase},get active(){return !shelf.hidden},clearDraft};
+ return {bottleSource,prepareBottles,bookmark,browse,revisit,secondRound,configureRound,checkpoint,open,recipe,setPatientCase,get phase(){return phase},get firstBrew(){return round===1&&brewing()},get active(){return !shelf.hidden},clearDraft};
 })();
 ;
 /* film-sound.js */
@@ -7720,6 +7736,7 @@ window.Chapter2=(()=>{
    const recipe=formulary();recipe.classList.add('desk-document');root.append(recipe);
   }
   const sheet=root.querySelector('.formula-sheet');
+  sheet.querySelector('.desk-actions')?.remove();
   sheet.classList.toggle('unread-formula',!formula);
   const interactive=['papers','record','research','formula'].includes(state.step);
   if(!interactive)return;
@@ -7731,7 +7748,9 @@ window.Chapter2=(()=>{
    if(state.recordDone){light();render();return}
    lampInPaper();
   },false);lamp.classList.add('desk-lamp');lamp.title=state.lit?'关闭台灯':'打开台灯';
-  const nav=document.createElement('nav');nav.className='desk-actions';root.append(nav);
+  const nav=document.createElement('nav');nav.className='desk-actions';
+  if(state.recordDone)sheet.querySelector('dl').after(nav);
+  else root.append(nav);
   if(!state.recordDone&&state.seenLit&&state.seenDark)nav.append(tool('整理记录',()=>{action('开始整理实验记录。');transition('answers')}));
   if(state.recordDone&&!formula){
    const view=tool('查看辅助原料配方',()=>{if(!state.lit)light();action('翻看了桌上的辅助原料药方。');transition('formula')});
@@ -10793,7 +10812,7 @@ window.TitleScreen = (() => {
   menu.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;const entries=[...menu.querySelectorAll('button:not(:disabled)')],i=entries.indexOf(document.activeElement);const n=e.key==='Home'?0:e.key==='End'?entries.length-1:(i+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1)+entries.length)%entries.length;e.preventDefault();entries[n]?.focus()});
  }
  function begin(){
-  GameSaves.newJourney();Chapter2.clear();DialogueJournal.reset();full();try{StoryStorage.removeItem('crock.chapter1.final.v1')}catch{}
+  GameSaves.newJourney();HudTour.resetFirstBrew();Chapter2.clear();DialogueJournal.reset();full();try{StoryStorage.removeItem('crock.chapter1.final.v1')}catch{}
   playOpening(0);
  }
  function playOpening(startIndex){
@@ -11785,9 +11804,8 @@ window.HudTour=(()=>{
   seen.add(key);
   try{StoryStorage.setItem(storageKey(key),'1')}catch{}
  }
- function introduce(key,button,copy,{cabinet=false}={}){
+ function introduce(key,button,copy,{cabinet=false,once=cabinet?'cabinetHelp':key}={}){
   // 配药柜要单独介绍一次，旧版通用问号记录、其他谜题均不能提前消耗它。
-  const once=cabinet?'cabinetHelp':key;
   if(!button||inHistoryReplay||seen.has(once))return;
   try{if(StoryStorage.getItem(storageKey(once))){seen.add(once);return}}catch{}
   if(document.hidden||!button.isConnected||button.disabled||!button.getClientRects().length||
@@ -11796,9 +11814,9 @@ window.HudTour=(()=>{
   tip.className='control-intro';tip.dataset.intro=key;tip.dataset.noSnapshot='';
   tip.setAttribute('role','status');
   if(cabinet){
-   const title=document.createElement('strong'),body=document.createElement('span');
-   title.textContent='查看攻略';body.textContent=copy;
-   tip.classList.add('cabinet-intro');tip.append(title,body);
+   const body=document.createElement('span');
+   body.textContent=copy;
+   tip.classList.add('cabinet-intro');tip.append(body);
   }else tip.textContent=copy;
   if(button.closest('.tutorial-paper')){
    // Keep the instruction next to its action, inside the paused tutorial.
@@ -11838,21 +11856,27 @@ window.HudTour=(()=>{
    layout();
   }
   remember(once);
+  if(once==='firstBrewHelp')remember('cabinetHelp');
   if(cabinet)remember(key);
  }
  function brewingControls(){
   if(!window.Dispensary?.active||GameClock.paused||inHistoryReplay)return;
   const cabinet=Dispensary.phase==='stock';
-  if(seen.has(cabinet?'cabinetHelp':'help'))return;
+  const once=cabinet?(Dispensary.firstBrew?'firstBrewHelp':'cabinetHelp'):'help';
   const shelf=document.querySelector('#dispensary');
+  if(seen.has(once)||shelf.hasAttribute('data-stock-loading'))return;
   const entering=shelf.getAnimations().find(a=>a.playState==='running'&&a.effect.getKeyframes().some(k=>'opacity' in k));
   if(entering){entering.finished.then(brewingControls,()=>{});return}
   const copy=cabinet?'查看制药攻略和操作教程，部分小游戏还可在这里选择跳过':'点问号，查看操作说明或通关攻略。';
-  introduce('help',document.getElementById('brewing-help'),copy,{cabinet});
+  introduce('help',document.getElementById('brewing-help'),copy,{cabinet,once});
  }
  // Automatic tutorials may cover the controls on arrival. Wait until they are usable.
- for(const event of ['brew:stage','visibilitychange','game:pause','close'])
+ for(const event of ['brew:stage','brew:stock-ready','visibilitychange','game:pause','close'])
   window.addEventListener(event,()=>requestAnimationFrame(brewingControls),true);
- return {show,introduce,hide(){active?.()}};
+ function resetFirstBrew(){
+  seen.delete('firstBrewHelp');
+  try{StoryStorage.removeItem(storageKey('firstBrewHelp'))}catch{}
+ }
+ return {show,introduce,resetFirstBrew,hide(){active?.()}};
 })();
 ;Chapter1.start();

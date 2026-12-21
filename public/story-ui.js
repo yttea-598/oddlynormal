@@ -48,7 +48,8 @@ window.ClinicAudio=(()=>{
  // 每种声音只合成一次，使用同一响度标准，音效出现时让配乐轻轻让位。
  const soundBuffers=new Map();
  async function play(kind,volume=1,delay=0){
-  if(window.Chapter3?.inFourthChapter&&!['drop','mail','printer','analyzer','knock','doorOpen','doorClose'].includes(kind))return;
+  const pipeTurn=kind==='wheel'&&window.Dispensary?.active&&Dispensary.phase==='pipe';
+  if(window.Chapter3?.inFourthChapter&&!pipeTurn&&!['drop','mail','printer','analyzer','knock','doorOpen','doorClose'].includes(kind))return;
   unlock();if(!context||GameClock.paused||document.hidden)return;
   if(context.state==='suspended'){try{await context.resume()}catch{return}}
   if(context.state!=='running')return;

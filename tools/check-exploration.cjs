@@ -49,13 +49,14 @@ async function check(page){
  await click('#clinic-mail');
  await page.locator('#mail-attachment:visible').waitFor();
 
- await page.evaluate(()=>{for(const key of ['help','skip'])StoryStorage.setItem('controlIntro.story.'+key,'1')});
+ await page.evaluate(()=>{for(const key of ['help','skip','cabinetHelp'])StoryStorage.setItem('controlIntro.story.'+key,'1')});
  const brewFlags={guideCollected:true,registerCollected:true,basicRead:true,vitraInterviewComplete:true};
  await firstChapter('brew',brewFlags);
  await click('.hit[data-id=dispensary]');
  const tip=page.locator('[data-intro=help]');
  await tip.waitFor();
- assert.equal(await tip.locator('strong').innerText(),'查看攻略');
+ assert.equal(await tip.locator('strong').count(),0);
+ assert.doesNotMatch(await tip.innerText(),/查看攻略/);
  assert.match(await tip.locator('span').innerText(),/查看制药攻略和操作教程.*选择跳过/);
  await click('#brewing-help');
  await page.locator('#craft-tutorial[open] .ingredient-guide').first().waitFor();

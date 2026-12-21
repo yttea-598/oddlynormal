@@ -50,7 +50,7 @@
  pointer-events:none;overflow:hidden!important;opacity:0;transition:opacity var(--ink-fade) ease-in-out
 }
 #chapter-two.research-desk .desk-document:not(.ink-overlay)>*{transition:opacity var(--ink-fade) ease-in-out var(--ink-fade)}
-#chapter-two.research-desk.unlit-desk .desk-document:not(.ink-overlay)>:not(.view-formula){opacity:0;transition-delay:0s}
+#chapter-two.research-desk.unlit-desk .desk-document:not(.ink-overlay)>:not(.view-formula,.desk-actions){opacity:0;transition-delay:0s}
 #chapter-two.research-desk.unlit-desk .desk-document.ink-overlay{opacity:1;transition-delay:var(--ink-fade)}
 .map-room-visit>.map-visit-scenery[data-room=lab]{object-fit:contain}
 

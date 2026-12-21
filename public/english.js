@@ -180,6 +180,7 @@ window.EnglishText = {
   "配药原则": "Mixing rules",
   "每份药剂只能选一种药底。": "Use one base per potion.",
   "稳定或抑制，两者必选其一。": "Choose either Stabilizer or Suppressant.",
+  "选择不同的药剂可能得到不同的和谐指数。": "Different medicines may lead to different Harmony Index values.",
   "按症状选择已掌握的辅助原料，在配药柜中按规定剂量制备。": "Pick available additives to match the symptoms. Use the prescribed amounts at the dispensary.",
   "自动留样": "Automatic sampling",
   "每次配药都会自动留样，留样储存在": "A sample of every potion is kept in the",
