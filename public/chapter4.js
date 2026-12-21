@@ -65,8 +65,18 @@ window.Chapter4=(()=>{
   page.paperReady=Promise.allSettled([printed,font]).then(()=>{delete page.dataset.pending});
   return page;
  }
- function dossier(root,page,turn=null){
-  OldAnalyzerUI.readPaper(root,page,[],turn).classList.add('c4-dossier');
+ function dossier(root,key,turn=null){
+  const view=root.querySelector('.c4-dossier');
+  if(!view){
+   OldAnalyzerUI.readPaper(root,sheet(key),[],turn).classList.add('c4-dossier');
+   return;
+  }
+  const page=view.querySelector('.archive-sheet');
+  if(page.dataset.file!==key){
+   const ink=page.querySelector('.archive-ink');
+   page.dataset.file=key;ink.innerHTML=recordPage(key);ink.scrollTop=0;
+  }
+  OldAnalyzerUI.setTurn(view,turn);
  }
 
  function memoryShot(root){
@@ -129,10 +139,10 @@ window.Chapter4=(()=>{
  }
  function results(){return FinalTreatment.endings(Chapter3.allSamples())}
  function terminalView(root,distance,powered=false){
-  const lens=document.createElement('div');
-  lens.className='terminal-approach';lens.dataset.distance=distance;
+  const lens=root.querySelector('.terminal-approach')||document.createElement('div');
+  lens.classList.add('terminal-approach');lens.dataset.distance=distance;
   lens.classList.toggle('terminal-powered',powered);
-  lens.setAttribute('aria-hidden' ,'true');root.prepend(lens);
+  if(!lens.isConnected){lens.setAttribute('aria-hidden','true');root.prepend(lens)}
   return lens;
  }
  // Synthesized in the existing audio graph. No permission or media input.
@@ -504,22 +514,22 @@ window.Chapter4=(()=>{
     speak([['player','（原来所谓的新治疗，就是这里过去做过的实验。）'],['player','（原来所谓的和谐指数百分百，就是把怪物的所有原始能力都消灭掉！！）']],'experiment');break;
    }
    case 'experimentPage':{
-    dossier(root,sheet('experiment'));
+    dossier(root,'experiment');
     speak([['player','（他们现在让我使用特别有效的新方案，原来就是为了把这种方法用在更多怪物身上，消除他们的能力。）'],['player','（这里好像还有一些资料……）']],'experimentFile');break;
    }
    case 'experimentFile':{
     const turn=button('下一页：零号信息采集表',()=>keep('identityForm','experiment'));
-    dossier(root,sheet('experiment'),turn);break;
+    dossier(root,'experiment',turn);break;
    }
    case 'identityForm':{
-    const turn=button('查看身份转换记录',()=>keep('identity','identity'));dossier(root,sheet('form'),turn);
+    const turn=button('查看身份转换记录',()=>keep('identity','identity'));dossier(root,'form',turn);
     a.idle(10000,()=>hint('这里还有一份身份转换资料，也许可以解释 000 号的去向。'));break;
    }
    case 'identity':
     collect(state,'experiment','identity');to('badge');break;
    case 'badge':{
     if(state.badgeChecked){to('recognition');break}
-    dossier(root,sheet('identity'));
+    dossier(root,'identity');
     const thought={id:'ch3-'+state.round+'-c4-badge-0',speaker:'player',text:'（这不是我们诊所的工作人员编号吗？）'};
     NarrativeDialogue.hold(thought,{repeatEvery:8000});
     HorrorScore.react(thought.id);
@@ -828,6 +838,8 @@ window.addEventListener('narrative:line',({detail})=>{
  const lens=document.querySelector('.terminal-approach');
  if(!lens||detail.role!=='终端')return;
  const first=detail.text.includes('持续识别');
+ // Commit the starting distance even when the first line follows mounting immediately.
+ lens.getBoundingClientRect();
  lens.dataset.distance=first?'wake':detail.id.endsWith('-2')?'closer':'near';
  // Leave two seconds after the recorded prompt. A manual advance cancels this page's turn.
  GameClock.setTimeout(()=>{

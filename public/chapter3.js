@@ -1,9 +1,10 @@
 window.Chapter3=(()=>{
+ const stabilizerThought='初诊病例里稳定剂的分数不高，可她已经能控制一部分能力，为什么报告如此负面？而且为什么报告只评价能力变化不记录身体是否好转呢？';
  const key='crock.chapter3.story.v1',root=document.createElement('section');root.id='chapter-three';root.hidden=true;document.querySelector('#scene').append(root);
  let state,active=false,version=0,timers=[],busy=false;
  const initial=()=>({version:1,round:3,step:'title',line:0,records:[],intakes:[],newRead:false,oldRead:false,comparison:false,extended:false,removed:[],dialogueMoved:false,dialoguePosition:null});
  const clone=x=>JSON.parse(JSON.stringify(x));
- function compareGuides(){InventoryUI.read('两份调适指南',compare(),{type:'comparison',afterClose:()=>{state.comparison=true;go('comparisonThought')}})}
+ function compareGuides(){InventoryUI.close();InventoryUI.read('两份调适指南',compare(),{type:'comparison',afterClose:()=>{state.comparison=true;go('comparisonThought')}})}
  const current=()=>ThirdChapterVisits[state.round];
  const record=n=>state?.records.find(r=>r.round===n);
  function saved(){
@@ -314,7 +315,11 @@ window.Chapter3=(()=>{
   if(state.step.startsWith('c4-')&&Chapter4.interlude(state,go,departPatient))return;
   const existingNox=['arrival','observe','medical','brew','dose','treated'].includes(state.step)&&current()?.name==='Nox'&&root.querySelector('.ch3-nox');
   // 只拆卸上一步的界面。坐标、悬浮进度和表情都留在角色节点里。
-  if(existingNox){for(const child of Array.from(root.children))if(child!==existingNox)child.remove()}
+  // Keep the same sheet or camera mounted across consecutive steps in this room.
+  const retained=existingNox||
+   (['c4-experimentFile','c4-identityForm','c4-identity','c4-badge'].includes(state.step)&&root.querySelector('.c4-dossier'))||
+   (['c4-recoil','c4-recognition','c4-permission'].includes(state.step)&&root.querySelector('.terminal-approach'));
+  if(retained){for(const child of Array.from(root.children))if(child!==retained)child.remove()}
   else root.replaceChildren();
   root.classList.remove('light-reaction','c4-black-end','revisit-dark');root.hidden=false;root.dataset.step=state.step;delete root.dataset.memoryFrame;delete root.dataset.treatment;delete root.dataset.stability;busy=false;SceneTask.hide();window.ClinicMap?.hide();bg(null);
   window.dispatchEvent(new Event('chapter:audio-mode'));
@@ -360,10 +365,10 @@ window.Chapter3=(()=>{
     ['player','先打开电脑，把她初诊和这次复诊的病历放在一起核对：药底、官方和谐指数，以及她自己说的身体变化。']],'reviewNew');break;
    case 'reviewNew':point('查看 Vitra 完整病历','computer',()=>ComputerScene.open());idle(700,()=>hint('打开电脑中的病历，查看 Vitra 在 10 月 14 日的治疗记录。'));break;
    case 'missingBody':lines([
-    ['player',GameState.sample?.medicine==='suppressant'?'初诊病历给抑制剂的评价很高，但她这次说身体不舒服。报告只写了能力强度降低，没有说明视力和身体机能的代价。':'初诊病历里稳定剂的分数不高，可她已经能控制一部分能力。报告为什么只评价能力变化，却不记录身体有没有好转？'],
+    ['player',GameState.sample?.medicine==='suppressant'?'初诊病历给抑制剂的评价很高，但她这次说身体不舒服。报告只写了能力强度降低，没有说明视力和身体机能的代价。':stabilizerThought],
     ['player','现行的和谐指数，会不会更看重能力对外界的影响，而不是患者本人的健康？只看分数，恐怕还不能决定下一次该怎么用药。'],
     ['player','旧研究记录提过身体机能检测。我把 10 月 14 日初诊的同一份留样交给旧分析仪，然后再对比看看两边的报告。']],'toLab');break;
-   case 'toLab':map('oldLab');idle(2000,()=>hint('点击左上角地图，前往隐藏研究室检测同一份样本。'));break;
+   case 'toLab':map('oldLab');idle(2000,()=>hint('点击邮件上方的地图，前往隐藏研究室检测同一份样本。'));break;
    case 'oldLab':{
     ClinicMap.show({...mapOptions('lab'),travel:()=>go('oldLab'),back:()=>go('toLab')});
     const tested=sampleTested();
@@ -396,7 +401,7 @@ window.Chapter3=(()=>{
     }));
     break;
    }
-   case 'returnClinic':VisitAppointment.deliver(4,()=>nextVisit(4),{brief:true});break;
+   case 'returnClinic':VisitAppointment.deliver(4,()=>nextVisit(4));break;
    case 'days':SceneCurtain.title('几天后',()=>state.round===4?go('vitraAppointment'):go('mail'));break;
    case 'vitraAppointment':VisitAppointment.deliver(5,()=>nextVisit(5));break;
    case 'appointment':VisitAppointment.deliver(6,()=>nextVisit(6));break;
@@ -405,7 +410,7 @@ window.Chapter3=(()=>{
     VisitAppointment.notify('permanent',permanentMail(),()=>{state.mailRead=true;go('mailThought')});
     break;
    case 'mailThought':lines([['player','重新启用？也就是说，这种治疗方法以前就已经使用过了？'],['player','之前发现的零号计划，研究目标也是消除怪物能力……这两件事会不会有什么联系？']],'archiveMap');break;
-   case 'archiveMap':bg(null);point('打开电脑查看邮件','computer',()=>ComputerScene.open('home'),false);map('archiveLab');hint('点击左上角地图，前往隐藏研究室查阅历史实验记录。');break;
+   case 'archiveMap':bg(null);point('打开电脑查看邮件','computer',()=>ComputerScene.open('home'),false);map('archiveLab');hint('点击邮件上方的地图，前往隐藏研究室查阅历史实验记录。');break;
    case 'archiveLab':ClinicMap.show({...mapOptions('lab'),travel:()=>go('archiveLab'),back:()=>go('archiveMap')});labPoint('查看旧分析仪历史记录',()=>go('oldHome'));break;
    case 'archives':{const b=computerWindow('历史研究档案');for(const [name,moved] of [['01　能力控制治疗',false],['02　抑制药剂反应记录',false],['03　Project Zero',true],['04　治疗对象病历',true]])b.append(button(name+'　'+(moved?'原始档案已转移':'已归档'),()=>{if(moved){state.triedArchive=true;go('transferred')}else ItemNotice.show('已归档')}));b.append(button('设备维护与档案转移记录',()=>go('transferRecord')));break}
    case 'transferred':{const b=computerWindow('原始档案已转移');b.innerHTML='<p>原始档案已转移至封存区，本设备无法读取。</p>';if(!state.transferThought){state.transferThought=true;linesInline([['player','为什么这两份档案被转移了？怎么还有封存区？']],()=>idle(10000,()=>linesInline([['player','既然档案被转移过，应该会留下相关记录吧。']])))}else idle(10000,()=>linesInline([['player','既然档案被转移过，应该会留下相关记录吧。']]));break}
@@ -596,5 +601,5 @@ window.Chapter3=(()=>{
  return {start,save,saved,legacySave,bookmark,report,warmVisit,record,allSamples,reviewAnalyzer,
   get intakeRead(){return !!state?.intakes.includes(state.round)},
   get endingCareer(){return state?.endings?.career},
-  give,compareGuides,mail:openMail,permanentMail,awaitDose:()=>go('dose'),remix:()=>go('brew'),clear:()=>StoryStorage.removeItem(key),get previewEnding(){return GameState.mode==='explore'&&!!state?.previewEnding},get mailRead(){return !!state?.mailRead||state?.round>=7},get hasZeroSample(){return !!state?.sampleCollected},get step(){return state?.step},get inFourthChapter(){return active&&(!!state?.chapter4||state?.round>=7||!!state?.step?.startsWith('c4-'))},get round(){return state?.round},get active(){return active}};
+  give,compareGuides,stabilizerThought,mail:openMail,permanentMail,awaitDose:()=>go('dose'),remix:()=>go('brew'),clear:()=>StoryStorage.removeItem(key),get previewEnding(){return GameState.mode==='explore'&&!!state?.previewEnding},get mailRead(){return !!state?.mailRead||state?.round>=7},get hasZeroSample(){return !!state?.sampleCollected},get step(){return state?.step},get inFourthChapter(){return active&&(!!state?.chapter4||state?.round>=7||!!state?.step?.startsWith('c4-'))},get round(){return state?.round},get active(){return active}};
 })();

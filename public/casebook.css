@@ -54,7 +54,7 @@
 #chapter-three[data-step] .c4-reading.c4-folio{
  top:40%!important;transform:translate(-50%,-50%)!important;max-height:none;
 }
-#chapter-three[data-step] .c4-folio:has(.c4-page-actions),#chapter-three:is([data-step=c4-earlyPage],[data-step=c4-experimentFile],[data-step=c4-identityForm]) .c4-reading.c4-folio{
+#chapter-three[data-step] .c4-folio:has(.c4-page-actions),#chapter-three[data-step=c4-earlyPage] .c4-reading.c4-folio{
  top:49%!important;
 }
 #chapter-three[data-step] .c4-folio>.c4-reading-scroll,
@@ -342,8 +342,9 @@ body #clinic-map .map-current i{color:#a34b39}
  display:flex;flex-direction:column;align-items:stretch;box-sizing:border-box;
  border:1.25cqw solid #314358;isolation:isolate;
 }
+#chapter-three .personnel-screen>article::-webkit-scrollbar{display:none}
 #chapter-three .personnel-screen>article{
- flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+ flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;
  scrollbar-color:#98654a #fae8c7;overflow-wrap:anywhere;
  color:#4d362b;background:#fff0d6;box-sizing:border-box;
 }

@@ -62,6 +62,12 @@ window.OldAnalyzerUI=(()=>{
   panel.querySelector('.analysis-cell').prepend(...sample);
   return panel;
  }
+ function setTurn(view,next){
+  view.querySelector('.paper-turn')?.remove();
+  if(!next)return;
+  next.setAttribute('aria-label',next.textContent);next.title=next.textContent;
+  next.className='paper-turn';next.textContent='';view.append(next);
+ }
  function readPaper(root,content,controls=[],next=null){
   const view=document.createElement('div');view.className='c4-reading';
   const scroll=document.createElement('div');scroll.className='c4-reading-scroll';scroll.tabIndex=0;
@@ -72,10 +78,7 @@ window.OldAnalyzerUI=(()=>{
    content.tabIndex=0;
   }
   scroll.append(content);view.append(scroll);
-  if(next){
-   next.setAttribute('aria-label',next.textContent);next.title=next.textContent;
-   next.className='paper-turn';next.textContent='';view.append(next);
-  }
+  setTurn(view,next);
   if(controls.length){
    const nav=document.createElement('nav');nav.className='c4-page-actions';
    nav.append(...controls);view.append(nav);
@@ -83,7 +86,7 @@ window.OldAnalyzerUI=(()=>{
   root.append(view);
   return view;
  }
- return {create,home,housing,readPaper,analysisPanel,scanDuration:2500};
+ return {create,home,housing,readPaper,setTurn,analysisPanel,scanDuration:2500};
 })();
 window.MachineActivity=(()=>{
  async function react(img,kind){

@@ -185,6 +185,12 @@ html:lang(en) #chapter-three .resignation h1{letter-spacing:.02em}
 
 
 #chapter-two.research-desk:is([data-step=formula],[data-step=research]) .desk-actions{left:auto;right:10%;bottom:12%;transform:none}
+#chapter-two.research-desk:is([data-step=formula],[data-step=research]) .desk-actions .ch2-button{
+ box-sizing:border-box;width:6em;min-height:3.35em;padding:.25em .4em;line-height:1.22;
+ white-space:normal;text-wrap:balance
+}
+html:lang(en) #chapter-two.research-desk:is([data-step=formula],[data-step=research]) .desk-actions .ch2-button{width:8.4em}
+body:has(#dialogue[data-entry="ch2-hint-research-2"]:not([hidden])) #chapter-two .view-formula{visibility:hidden}
 #inventory-reader[data-type=research-desk] .item-reader-content{display:grid;place-items:center;padding:0!important;overflow:auto}
 .review-desk{position:relative;isolation:isolate;width:min(100vw,177.68dvh);aspect-ratio:1672/941;container-type:size;color:#563925}
 .review-desk .ch2-scenery{image-rendering:auto}

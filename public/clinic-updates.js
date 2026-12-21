@@ -24,6 +24,7 @@ window.VisitRecords=(()=>{
 })();
 // A pending message is tied to the current story step. Only its read status is saved.
 window.VisitAppointment=(()=>{
+ const visitNotice='收到一封新邮件：复诊预约。';
  const icon=document.createElement('button');
  icon.id='clinic-mail';icon.type='button';
  icon.innerHTML='<svg viewBox="0 0 32 24" shape-rendering="crispEdges" aria-hidden="true">'+
@@ -80,9 +81,9 @@ window.VisitAppointment=(()=>{
    clear();message.accept();
   }};
  }
- function notify(id,letter,accept,action='继续',{brief=false}={}){
+ function notify(id,letter,accept,action='继续'){
   pending={id,...letter,accept,action};sync();PixelArt.prepare('assets/computer-lock-000.png','low');
-  if(icon.classList.contains('unread')){ClinicAudio.mail();ItemNotice.showMail((!brief&&id.startsWith('visit-')?letter.subject.split(' · ')[0]+' 复诊预约　':'')+'收到一封新邮件。')}
+  if(icon.classList.contains('unread')){ClinicAudio.mail();ItemNotice.showMail(id.startsWith('visit-')?visitNotice:'收到一封新邮件。')}
  }
  function appointment(round){
   const {name:patient,kind:species,portrait}=ThirdChapterVisits[round];
@@ -115,12 +116,12 @@ window.VisitAppointment=(()=>{
   }
   return {...message,action:'返回收件箱'};
  }
- function deliver(round,accept,options){
-  notify('visit-'+round,appointment(round),accept,'准备接诊',options);
+ function deliver(round,accept){
+  notify('visit-'+round,appointment(round),accept,'准备接诊');
  }
  icon.onclick=open;
  window.addEventListener('chapter:stage',sync);window.addEventListener('computer-mail-opened',sync);sync();
- return {deliver,notify,clear,open,inbox,readMessage,
+ return {deliver,notify,visitNotice,clear,open,inbox,readMessage,
   get waitingForDesk(){return waitingForDesk()},
   get awaitingVisit(){return awaitingVisit()},
   get hasVisit(){return awaitingVisit()||/^visit-[3-8]$/.test(GameState.flags.lastVisitLetter||GameState.flags.lastReadLetter)},

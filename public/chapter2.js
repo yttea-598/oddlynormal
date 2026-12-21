@@ -144,7 +144,7 @@ window.Chapter2=(()=>{
   let scenery=root.querySelector('.ch2-scenery');
   if(!image){scenery?.remove();return}
   if(!scenery){scenery=document.createElement('div');scenery.className='ch2-scenery';scenery.setAttribute('aria-hidden','true');root.prepend(scenery)}
-  scenery.dataset.room=image===litRoom?'lab':image===overhead?'desk':'';
+  scenery.dataset.room=image===litRoom?'lab':image===overhead?'desk':image===galleryRoom?'gallery':'';
   if(image===overhead)deskGrain(scenery);
   const art='url("'+image+'")';
   scenery.style.setProperty('--scene-art',art);
@@ -396,7 +396,6 @@ window.Chapter2=(()=>{
   }
   const sheet=root.querySelector('.formula-sheet');
   sheet.classList.toggle('unread-formula',!formula);
-  sheet.querySelector('.view-formula')?.remove();
   const interactive=['papers','record','research','formula'].includes(state.step);
   if(!interactive)return;
   if(!state.recordDone)observeInk();
@@ -412,7 +411,7 @@ window.Chapter2=(()=>{
   if(state.recordDone&&!formula){
    const view=tool('查看辅助原料配方',()=>{if(!state.lit)light();action('翻看了桌上的辅助原料药方。');transition('formula')});
    view.classList.add('view-formula');
-   sheet.querySelector('dl').after(view);
+   nav.append(view);
   }
   if(formula&&state.lit)nav.append(tool('收录药方',()=>{
    if(!state.recordDone||!state.lit)return;
@@ -553,7 +552,7 @@ window.Chapter2=(()=>{
   const keepWall=state.step==='entrance'&&root.dataset.step==='secret'&&root.querySelector('.secret-recess.opened');
   const lab=roomFor(state.step),keep=seated||(lab&&root.querySelector('.ch2-scenery[data-room="'+lab+'"]'));
   // Retain the scroll position and both ink layers while the lamp changes.
-  const reading=lab==='desk'&&state.step!=='answers';
+  const reading=lab==='desk';
   const keepPages=reading&&root.querySelector(state.recordDone?'.desk-document.ink-full':'.desk-document.ink-lit');
   if(keepWall){keepWall.querySelectorAll("button").forEach(b=>b.disabled=false)}
   else if(keep){

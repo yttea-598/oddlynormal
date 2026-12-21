@@ -130,7 +130,9 @@ async function check(browser,lang){
  assert.equal(await page.evaluate(()=>Chapter2.bookmark().seenDark),true);
  await page.waitForTimeout(8300);
  assert.equal(await inkReminder.count(),0);
+ const paper=await page.locator('.desk-document.ink-lit').elementHandle();
  await button('整理记录','Reconstruct').click();
+ assert.ok(await paper.evaluate(el=>el.isConnected&&el.textContent.length>0),'The desk record must stay behind the form');
  await help.click();
  await guide.locator('[data-guide-page="1"]').click();
  assert.deepEqual(await guide.locator('dd').allTextContents(),await page.evaluate(()=>Chapter2.recordAnswers));
@@ -144,19 +146,29 @@ async function check(browser,lang){
  await view.waitFor();
  const thought=page.locator('#dialogue[data-entry="ch2-hint-research-2"]');
  await thought.waitFor();
- for(const [width,height] of [[1470,832],[844,390],[568,320],[390,844]]){
-  await page.setViewportSize({width,height});
-  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-  const row=await page.locator('.formula-sheet dl>div:last-child').boundingBox();
-  const btn=await view.boundingBox(),dialogue=await thought.boundingBox();
-  assert.ok(btn.y>row.y+row.height&&btn.y+btn.height<dialogue.y,'Recipe button overlaps at '+width+'x'+height);
-  assert.ok(btn.x>=row.x-1&&btn.x+btn.width<=row.x+row.width+1);
- }
+ assert.ok(await view.isHidden(),'The reminder should not cover a visible recipe button');
  await next('ch2-hint-research-2');
  await thought.waitFor({state:'hidden'});
+ async function positions(control){
+  const boxes=[];
+  for(const [width,height] of [[1470,832],[844,390],[568,320],[390,844]]){
+   await page.setViewportSize({width,height});
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   const box=await control.boundingBox();
+   assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=width&&box.y+box.height<=height);
+   assert.ok(await control.evaluate(b=>{
+    const r=b.getBoundingClientRect();
+    return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+   }),'Recipe control blocked at '+width+'x'+height);
+   boxes.push(box);
+  }
+  return boxes;
+ }
+ const viewPositions=await positions(view);
  await view.click();
  await page.locator('#chapter-two[data-step=formula]').waitFor();
  assert.equal(await view.count(),0);
+ assert.deepEqual(await positions(button('收录药方','Save recipes')),viewPositions);
  await page.setViewportSize({width:390,height:844});
  await page.emulateMedia({reducedMotion:'reduce'});
  await open('ink-off');

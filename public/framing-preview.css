@@ -14,9 +14,15 @@
  transform-origin:88.2% 39%;transform:perspective(95vw) rotateY(-8deg) scaleX(1.01);
  mask-image:linear-gradient(to left,black 10.3%,transparent 11.6%),linear-gradient(black 72%,transparent 78%)
 }
-/* 近 16:10 的横屏每侧最多裁约 0.57%，接续台面和地板。等比缩放整张画幅，
+/* 4:3 至 16:9 的横屏每侧最多裁约 0.57%，接续台面和地板。等比缩放整张画幅，
    让动态零件、原画坐标、拾取和拖拽共享同一个参考框。 */
-@media (min-aspect-ratio: 3/2) and (max-aspect-ratio: 1672/941){
+@media (min-aspect-ratio: 4/3) and (max-aspect-ratio: 1672/941){
+ /* 画廊两侧是墙面，按高度铺满，画框和机关跟随原画一起居中。 */
+ #stage:has(>#scene>#chapter-two:not([hidden])>.ch2-scenery[data-room=gallery]),
+ .map-room-visit:has(.map-gallery){
+  --viewW:calc(100dvh * 1672 / 941);
+  --edge-content:none;
+ }
  #stage:has(>#scene>#background[src="seaside/clinic2.png"]):not(:has(>#scene>#chapter-two:not([hidden])>.ch2-scenery,>#scene>#chapter-three.has-scenery:not([hidden]))),
  .map-room-visit:has(.map-clinic){
   --grain:url('seaside/clinic2.png') center bottom/100% 4650%;

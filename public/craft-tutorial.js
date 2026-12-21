@@ -6,9 +6,9 @@ window.CraftTutorial = (() => {
   heat:{title:'药液加热',demo:'heat',targets:['.safe-band','.heat-needle','#dispensary .heat-meter'],text:['按住空格键升温，松开降温。也可以用鼠标按住加热区。','让白色指针尽量留在移动的绿色区域内。指针在绿色区域内时进度增加，偏离时进度下降。进度条填满即可完成加热。']},
   filterFlow:{round:5,title:'连续引流',demo:'drain',text:['按住杯嘴旁的绿色圆圈，随它沿玻璃棒向下移动。偏离或松手时，圆圈会继续前进。','每次引流成功，圆圈会缩小。到达滤纸时按整条路径计算准确率。未达标可重试本次引流，已收集的药液会保留。']},
   cork:{title:'塞瓶塞',demo:'keys',text:['按键会从右侧移入绿色判定区。对准刻线时按对应的键，也可以点击屏幕按键。完成整串指令即可压紧瓶塞。']},
-  corkHold:{round:3,title:'塞瓶塞 · 长按',demo:'keys',text:['遇到有拖尾的指令，在刻线处按下并保持到拖尾变满。提前松开需重新塞瓶塞。']},
-  corkPair:{round:5,title:'塞瓶塞 · 双键',demo:'keys',text:['两个键以加号相连时，在绿色区域内同时按下这两个键。先按的键保持到第二键按下。']},
-  corkCombo:{round:7,title:'塞瓶塞 · 组合',demo:'keys',text:['遇到箭头时，在第一键到线时按住它。等箭头末端的第二键到线，再按第二键。']},
+  corkHold:{round:3,title:'塞瓶塞 · 长按',demo:'keysHold',text:['遇到有拖尾的指令，在刻线处按下并保持到拖尾变满。提前松开需重新塞瓶塞。']},
+  corkPair:{round:5,title:'塞瓶塞 · 双键',demo:'keysPair',text:['两个键以加号相连时，在绿色区域内同时按下这两个键。先按的键保持到第二键按下。']},
+  corkCombo:{round:7,title:'塞瓶塞 · 组合',demo:'keysCombo',text:['遇到箭头时，在第一键到线时按住它。等箭头末端的第二键到线，再按第二键。']},
   labels:{title:'贴标签',demo:'tags',text:['对照一直显示的目标标签，核对颜色、中心符号、边框、方向和编号。点击完全相同的一张贴到药瓶上。'] }
  };
  const dialog=document.createElement('dialog');dialog.id='craft-tutorial';dialog.setAttribute('aria-labelledby','craft-tutorial-title');dialog.tabIndex=-1;document.body.append(dialog);
@@ -20,7 +20,15 @@ window.CraftTutorial = (() => {
   if(kind==='measure')return svg('<path d="M60 16h24v14H60z" fill="#754c54"/><path d="M68 30h8v31h-8z" fill="#c8d7cb"/><rect class="demo-drop" x="69" y="60" width="6" height="7" fill="#75a090"/><path d="M54 70v32h38V70" fill="none" stroke="#55756b" stroke-width="3"/><path class="demo-dose" d="M57 94h32v6H57z" fill="#75a090"/><g stroke="#74624f" stroke-width="2"><path d="M87 78h8m-8 10h8m-8 10h8"/></g><text x="122" y="65">+ 1 mL</text>'+mouse);
   if(kind==='heat')return svg('<defs><linearGradient id="demo-temperature" x2="0" y2="1"><stop stop-color="#b37d65"/><stop offset="1" stop-color="#739b9e"/></linearGradient></defs><rect x="76" y="8" width="42" height="96" fill="url(#demo-temperature)"/><rect class="demo-band" x="70" y="36" width="54" height="28" fill="#87b88d"/><rect class="demo-needle" x="65" y="77" width="64" height="4" fill="#fff5d9"/><text class="demo-hold" x="145" y="45">按住 ↑</text><text class="demo-release" x="145" y="80">松开 ↓</text>'+mouse);
   if(kind==='drain')return svg('<g transform="translate(74 0) scale(.174)"><image href="filter-apparatus.png" width="533" height="640"/><circle class="demo-drain" cx="211" cy="124" r="23" stroke="#bbecae" stroke-width="8" fill="#a8d6a72e"/></g>');
-  if(kind==='keys')return svg('<path d="M10 49h220" stroke="#9d8062" stroke-width="12"/><path d="M62 25h37v49H62z" fill="#83a282"/><text x="72" y="56">F</text><text x="147" y="56">J</text>');
+  if(kind?.startsWith('keys')){
+   const key=(x,label,width=36)=>`<rect x="${x-width/2}" y="37" width="${width}" height="38" rx="5" fill="#ffedc5" stroke="#74452e" stroke-width="3"/><text x="${x}" y="63" text-anchor="middle">${label}</text>`;
+   const track='<rect x="7" y="29" width="226" height="54" rx="9" fill="#695042"/><rect x="33" y="29" width="70" height="54" fill="#7cab80"/><path d="M68 20v72" stroke="#ffe4a4" stroke-width="3"/>';
+   const tail='<rect x="68" y="49" width="119" height="14" rx="7" fill="#9cdaba" stroke="#467365" stroke-width="2"/>';
+   if(kind==='keysPair')return svg(track+key(68,'F+J',64));
+   if(kind==='keysHold')return svg(track+tail+key(68,'F'));
+   if(kind==='keysCombo')return svg(track+tail+'<path d="m142 49 8 7-8 7m10-14 8 7-8 7" fill="none" stroke="#326055" stroke-width="3"/>'+key(68,'F')+key(187,'J'));
+   return svg(track+key(68,'F')+key(157,'J'));
+  }
   if(kind==='tags')return svg('<g fill="#dfbe89" stroke="#9b7653" stroke-width="3"><rect x="25" y="30" width="76" height="50"/><rect x="139" y="30" width="76" height="50"/></g><text x="47" y="62">◇ ↑</text><text x="159" y="62">◇ ↓</text>');
   return '';
  }

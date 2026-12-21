@@ -98,7 +98,7 @@
   if(!id||document.hidden||GameClock.paused||InventoryUI.active||InventoryUI.readerActive||DialogueJournal.active||
    StoryPrompt.active||NarrativeDialogue.active||ClinicMap.active||ClinicMap.travelling||ClinicMap.visiting||
    window.RoomExplore?.reviewing||Dispensary.active||ComputerScene.active||document.querySelector('dialog[open],#menu-actions:not([hidden])'))return false;
-  if(id==='lock')return !CabinetPuzzle.busy&&!CabinetScene.spinning&&!!document.querySelector('#cabinet-unlock:not([hidden])');
+  if(id==='lock')return !CabinetPuzzle.busy&&!!document.querySelector('#cabinet-unlock:not([hidden])');
   if(id==='frames')return !!document.querySelector('#chapter-two:not([hidden]) .gallery-frame[draggable=true]');
   if(id==='floor')return !!document.querySelector('#dialogue[data-floor-puzzle]')&&!!document.querySelector('#chapter-three:not([hidden]) .floor-hatch:enabled');
   if(id==='badge')return !!document.querySelector('#dialogue[data-passive][data-entry$="-c4-badge-0"]');

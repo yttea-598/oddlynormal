@@ -67,22 +67,24 @@
 :is(#chapter-two,.review-desk).research-desk .desk-document.formula-sheet dd{font-size:1.1em}
 :is(#chapter-two,.review-desk).research-desk .desk-document.formula-sheet footer{line-height:1.4;text-wrap:balance}
 /* 查看按钮跟随第二行原料排版，关闭台灯后仍能操作。 */
-#chapter-two.research-desk .formula-sheet .view-formula{
- align-self:center;flex:none;max-width:100%;pointer-events:auto;
- font-size:clamp(12px,1.25cqw,22px);line-height:1.3;padding:.45em .75em;
- white-space:normal;text-wrap:balance
-}
-/* 沿用桌上记录纸的纸纹，不加卷角和立体投影。 */
+/* 撕下的实验笔记，透出背后的桌面。 */
 #chapter-two[data-step=answers] .answer-sheet{
  border:0;outline:none;padding:3dvh clamp(27px,3.3vw,94px)!important;
  font-size:clamp(14px,1.22vw,24px)!important;margin:0;
- background:linear-gradient(#fff2d4a8,#fff2d4a8),#f6d7a6 url('seaside/desk-docs.png') 26.6% 76%/360% 153% no-repeat;
- border-radius:3px;box-shadow:none;filter:none
+ background:linear-gradient(90deg,transparent 7.6%,#bd68485c 7.6% 7.9%,transparent 7.9%),
+  repeating-linear-gradient(transparent 0 calc(1.7em - 1px),#43808230 calc(1.7em - 1px) 1.7em),
+  linear-gradient(#fff2d4ab,#fff2d493),#f6d7a6 url('seaside/desk-docs.png') 26.6% 76%/360% 153% no-repeat;
+ clip-path:polygon(0 1%,6% .6%,10% 1.2%,15% .45%,19% 1%,25% .6%,30% 1.2%,34% .4%,38% 1%,48% .3%,54% 1%,61% .6%,67% 1.2%,72% .45%,80% 1%,85% .55%,92% 1.1%,100% .6%,100% 100%,0 100%);
+ mask:radial-gradient(circle at 50% 3.7%,transparent 0 .33em,#000 .37em) 0 0/8.33333% 100% repeat-x;
+ border-radius:2px;box-shadow:none;filter:none;color:#644032
 }
 #chapter-two[data-step=answers] .answer-sheet::before{content:none}
-#chapter-two[data-step=answers] .answer-sheet header{border-bottom:1px solid #a77a4c}
+#chapter-two[data-step=answers] .answer-sheet header{border-bottom:2px solid #48736a;color:#295b56;padding-bottom:.45em}
+#chapter-two[data-step=answers] .answer-sheet h1::before{content:"";display:inline-block;width:.77em;height:.77em;margin-right:.34em;background:#ae4c38;clip-path:polygon(34% 0,66% 0,66% 34%,100% 34%,100% 66%,66% 66%,66% 100%,34% 100%,34% 66%,0 66%,0 34%,34% 34%)}
+#chapter-two[data-step=answers] .answer-sheet label{color:#794133}
+#chapter-two[data-step=answers] .answer-sheet .answer-feedback{color:#9a3622}
 #chapter-two[data-step=answers] .answer-sheet h1{border:0;padding:0}
-#chapter-two[data-step=answers] .answer-sheet input{min-width:0;background:transparent;border-bottom:1px solid #906545}
+#chapter-two[data-step=answers] .answer-sheet input{min-width:0;background:#fff7e488;border-bottom:2px solid #698477;color:#284e49}
 #chapter-two[data-step=answers] .answer-sheet input:focus{
  outline:0;background:#fff7e45c;box-shadow:inset 0 -1px #8f452e;border-color:#8f452e
 }

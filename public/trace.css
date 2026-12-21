@@ -63,8 +63,6 @@
 .floor-clutter[data-clutter=basket]{
  --piece-shape:polygon(0 45%,5% 35%,14% 31%,10% 19%,17% 15%,29% 13%,28% 6%,36% 1%,54% 0,54% 16%,59% 16%,60% 2%,76% 0,87% 6%,83% 22%,96% 25%,100% 32%,92% 77%,73% 100%,9% 94%)
 }
-/* 全屏留边时，地板和拖动物件以场景为基准。挂号单保持在其真实可拖动范围内。 */
-#chapter-three[data-step=floor]{bottom:50%;transform:translateY(50%)}
 /* 位置偏移只随这一句台词生效。淡出过程中不跳回原位，也不影响下一句。 */
 body #dialogue[data-entry="ch3-floor-note-0"]{
  min-width:var(--floor-min,0);translate:var(--floor-shift,none)

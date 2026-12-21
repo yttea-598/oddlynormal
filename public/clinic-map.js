@@ -1,19 +1,21 @@
 // Map contents come from the active checkpoint, never from a later save or global unlock.
 window.ClinicMap=(()=>{
  const names={clinic:'诊疗室',gallery:'隔壁房间',lab:'隐藏研究室',basement:'地下室'};
- const trigger=document.createElement('button');trigger.id='clinic-map-button';trigger.className='ch2-button';trigger.textContent='地图';trigger.title='地图';trigger.hidden=true;trigger.setAttribute('aria-label','打开诊所地图');document.body.append(trigger);
+ const trigger=document.createElement('button');trigger.id='clinic-map-button';trigger.className='ch2-button';trigger.textContent='地图';trigger.title='地图';trigger.disabled=true;trigger.setAttribute('aria-label','打开诊所地图');document.querySelector('#inventory-hud').prepend(trigger);
  const modal=document.createElement('dialog');modal.id='clinic-map';modal.setAttribute('aria-labelledby','clinic-map-title');document.body.append(modal);
  let routes=null,excursion=null,mapFocus=null,travelling=false;
  function current(){return excursion?.room||routes?.current||'clinic'}
  function known(){const seen={clinic:true,...routes?.discovered};if(routes?.current)seen[routes.current]=true;return seen}
  function endVisit(){if(!excursion)return;excursion.dialog.close();excursion.dialog.remove();excursion=null;}
- function hide(){if(modal.open)modal.close();endVisit();trigger.hidden=true;routes=null}
+ function hide(){if(modal.open)modal.close();endVisit();trigger.disabled=true;routes=null}
  function blocked(){
   return !!document.querySelector('main[inert],dialog[open],#inventory-panel:popover-open,#menu-actions:not([hidden]),#title-screen:not([hidden]),#scene-curtain:not([hidden]),#dialogue:not([hidden]),#dispensary:not([hidden]),#dose-decision:not([hidden]),#register-scene:not([hidden]),#computer-scene:not([hidden]),#cabinet-scene:not([hidden]),.corner-back:popover-open');
  }
  function sync(){
-  const hidden=!routes||travelling||blocked();
-  if(trigger.hidden!==hidden)trigger.hidden=hidden;
+  const locked=excursion
+   ? RoomExplore.reviewing||!!document.querySelector('dialog[open]:not(.map-room-visit),#inventory-panel:popover-open,#menu-actions:not([hidden])')
+   : blocked();
+  trigger.disabled=!routes||travelling||locked;
  }
  function show(options){if(excursion)endVisit();routes={...options,discovered:{clinic:true,...options.discovered}};sync();trigger.classList.toggle('map-needed',options.current==='clinic'&&!!options.travel)}
  function close(){modal.close();mapFocus?.focus({preventScroll:true})}
@@ -38,9 +40,9 @@ window.ClinicMap=(()=>{
   }
   // 只在等待玩家操作的节点开放地图。原场景由模态框隔离，回访中的特写仍可播放。
   RoomExplore.visit(plane,room,known(),travel);
-  const nav=document.createElement('nav');nav.innerHTML='<button type="button" class="ch2-button" data-open-map aria-label="打开诊所地图">地图</button><button type="button" class="ch2-button" data-return>返回'+names[routes.current]+'</button>';if(routes.door)nav.querySelector('[data-return]').textContent='返回门前';dialog.append(nav);document.body.append(dialog);
+  const nav=document.createElement('nav');nav.innerHTML='<button type="button" class="ch2-button" data-return>返回'+names[routes.current]+'</button>';if(routes.door)nav.querySelector('[data-return]').textContent='返回门前';dialog.append(nav);document.body.append(dialog);
   excursion={room,dialog};dialog.showModal();
-  nav.querySelector('[data-open-map]').onclick=open;nav.querySelector('[data-return]').onclick=returnVisit;dialog.oncancel=e=>{e.preventDefault();returnVisit()};
+  nav.querySelector('[data-return]').onclick=returnVisit;dialog.oncancel=e=>{e.preventDefault();returnVisit()};
  }
  // 地图回访位于顶层。旧房间和遮幕同步淡出，遮幕不透明后再切换，
  // 否则切换两个回访地点时会在中间露出剧情所在的第三个房间。

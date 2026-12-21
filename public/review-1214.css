@@ -29,7 +29,8 @@ dialog.map-room-visit[open]{border-radius:0}
  #dispensary .patient-order-note li{padding:0}
 }
 .computer-report-content:has(.visit-note){overflow:hidden}
-.computer-report-content>.visit-note{height:100%;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-gutter:stable}
+.computer-report-content>.visit-note{height:100%;min-height:0;overflow:hidden auto;scrollbar-width:none;scrollbar-gutter:auto}
+.computer-report-content>.visit-note::-webkit-scrollbar{display:none}
 .computer-report-content>.visit-note>.visit-body{min-height:0;grid-template-rows:minmax(0,1fr);container-type:size}
 .computer-report-content .visit-patient{width:min(100%,calc(100cqh - 2.2em));justify-self:center}
 .computer-report-content .visit-patient>div{width:100%}

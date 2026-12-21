@@ -3,7 +3,7 @@ window.TitleScreen = (() => {
  function shell(label,heading){root.className='title-subpage';root.hidden=false;root.replaceChildren();const panel=document.createElement('div');panel.className='title-panel';
   const tag=document.createElement('p');tag.className='title-label';tag.textContent=label;const h=document.createElement('h1');h.textContent=heading;panel.append(tag,h);root.append(panel);return panel}
  function action(parent,label,fn,disabled=false){const b=PixelUI.button(label,fn,{disabled});if(['返回','返回试玩菜单','返回完整游戏','返回主菜单'].includes(label)){b.dataset.sceneBack='';b.dataset.sceneBackLabel=label}parent.append(b);return b}
- function full(){try{if(!document.fullscreenElement)document.documentElement.requestFullscreen()?.catch(()=>{})}catch{}}
+ async function full(){const host=PixelUI.screenHost;try{if(!host.fullscreenElement)await host.documentElement.requestFullscreen()}catch{}}
  // 题字沿用游戏的 SVG，直接在书页上以红墨印出，离线同样可见。
  function journalCover(world){
   world.classList.add('journal-world');
@@ -81,7 +81,7 @@ window.TitleScreen = (() => {
   const s=Chapter1.saved(),s2=Chapter2.saved(),current=window.GameSaves?.latest();
   if(Chapter2.preview){
    const p=shell('见怪不怪','第二章 试玩');
-   action(p,current||s2?'继续 第二章 试玩':'开始 第二章 试玩',()=>{full();if(current){GameSaves.load(current);return}Chapter2.start({resume:!!s2,origin:s?.stage==='scene8_complete'?s:null})});
+   action(p,current||s2?'继续 第二章 试玩':'开始 第二章 试玩',async()=>{if(current){await full();GameSaves.load(current);return}full();Chapter2.start({resume:!!s2,origin:s?.stage==='scene8_complete'?s:null})});
    action(p,'读取存档',()=>GameSaves.open());
    action(p,'查看诊所历史记录',()=>{root.className='film-screen';const history=ClinicHistory.create(open,{replay:true,log:false});root.replaceChildren(history.element);const back=action(root,'返回试玩菜单',()=>{history.cleanup();open()});back.className='film-preview-back';history.focus()});
    if(s2)action(p,'历史回顾',()=>DialogueJournal.open({...s2,flags:s?.flags||{},historyVersion:2}));
@@ -108,7 +108,7 @@ window.TitleScreen = (() => {
    b.setAttribute('aria-label',label);const details=document.createElement('small');details.textContent=description;b.append(details);menu.append(b);return b}
   const startButton=entry('开始游戏','开启新的故事','door',()=>{if(s||s2||current){const q=shell('能力调适诊所','开启新的旅程？');q.insertAdjacentHTML('beforeend','<p class="title-confirm-copy">上次旅程将结束；手动存档仍会保留。</p>');action(q,'重新开始',begin);action(q,'返回',open)}else begin()});
   PixelArt.onIntent(startButton,()=>world.classList.contains('art-ready')?[ClinicHistory.firstArt]:[]);
-  entry('继续游戏',current||s||s2?'接续上次的旅程':'暂无存档','book',()=>{full();if(current){GameSaves.load(current);return}root.hidden=true;if(s2&&(!s||s.stage==='scene8_complete'))Chapter2.start({resume:true,origin:s||{name:s2.name||'药剂师',flags:{introComplete:true,guideCollected:true,registerCollected:true,basicRead:true,oldGuideCollected:true},journal:[],historyVersion:2}});else Chapter1.restore(s)},!current&&!s&&!s2);
+  entry('继续游戏',current||s||s2?'接续上次的旅程':'暂无存档','book',async()=>{if(current){await full();GameSaves.load(current);return}full();root.hidden=true;if(s2&&(!s||s.stage==='scene8_complete'))Chapter2.start({resume:true,origin:s||{name:s2.name||'药剂师',flags:{introComplete:true,guideCollected:true,registerCollected:true,basicRead:true,oldGuideCollected:true},journal:[],historyVersion:2}});else Chapter1.restore(s)},!current&&!s&&!s2);
   const load=()=>GameSaves.open(),endings=()=>Chapter4.openEndings();
   const history=()=>DialogueJournal.open(s2&&s?.stage==='scene8_complete'?{...s,journal:s2.journal}:s);
   if(journal){

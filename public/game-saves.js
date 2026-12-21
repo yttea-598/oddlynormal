@@ -172,7 +172,24 @@ window.GameSaves=(()=>{
   if(!valid(r)){if(dialog)message('这个存档无法读取，请选择其他存档。');return false}
   if(!prepareReload(r)){if(dialog)message('暂时无法读取存档，请保持此页面打开。');else ItemNotice.show('暂时无法读取存档。');return false}
   // A fresh page cancels all old dialogue, animation and puzzle callbacks together.
-  const url=new URL(location.href);url.searchParams.delete('mode');url.searchParams.delete('demo');url.searchParams.delete('sceneReplay');url.hash='';location.replace(url.href);return true;
+  const url=new URL(location.href);url.searchParams.delete('mode');url.searchParams.delete('demo');url.searchParams.delete('sceneReplay');url.hash='';
+  // The initial title has no running encounter to tear down.
+  if(PixelUI.screenHost.fullscreenElement&&document.querySelector('#title-screen.title-home:not([hidden])')){
+   close();navigating=false;
+   return resumePending();
+  }
+  if(window===window.top&&document.fullscreenElement===document.documentElement){
+   // Navigation exits browser fullscreen. Keep its owner alive and reload only the
+   // playable document. Later loads replace this same frame, never nest another.
+   GameClock.pause();
+   window.ClinicAudio?.context?.suspend().catch(()=>{});
+   for(const modal of document.querySelectorAll('dialog[open]'))modal.close();
+   const frame=document.createElement('iframe');
+   frame.id='save-session';frame.title=document.title;frame.allow='autoplay; fullscreen';
+   frame.src=url.href;frame.onload=()=>frame.contentWindow.focus();
+   document.body.classList.add('save-host');document.body.append(frame);
+  }else location.replace(url.href);
+  return true;
  }
  function render(){
   const body=dialog.querySelector('.save-list');body.replaceChildren();dialog.querySelector('.save-confirm').hidden=true;confirmAction=null;

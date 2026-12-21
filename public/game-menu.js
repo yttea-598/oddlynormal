@@ -12,7 +12,7 @@ window.GameMenu = (() => {
  function panel(open){if(open&&!toolbar.contains(document.activeElement))focusBeforeMenu=document.activeElement;actions.hidden=!open;toggle.setAttribute('aria-expanded',String(open))}
  function sync(){
   if(document.querySelector('#save-dialog[open]')){if(toolbar.matches(':popover-open'))toolbar.hidePopover();return}
-  const parent=overlay.open?overlay:document.querySelector('#inventory-reader[open]')||document.querySelector('#modal[open]')||document.querySelector('#name-dialog[open]')||document.querySelector('#story-prompt[open]')||document.body;
+  const parent=overlay.open?overlay:document.querySelector('#inventory-reader[open]')||document.querySelector('#modal[open]')||document.querySelector('#name-dialog[open]')||document.querySelector('#story-prompt[open]')||document.querySelector('#clinic-map[open]')||document.querySelector('.revisit-shell[open]')||document.querySelector('.map-room-visit[open]')||document.body;
   if(toolbar.parentElement!==parent){if(toolbar.matches(':popover-open'))toolbar.hidePopover();parent.append(toolbar)}
   if(!toolbar.matches(':popover-open'))toolbar.showPopover();
  }

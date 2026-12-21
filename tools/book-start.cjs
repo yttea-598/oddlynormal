@@ -13,7 +13,7 @@ module.exports=function bookStart({html,js,css,menuFont,first,wordmark,pack,view
  for(const label of labels)if(!js.includes("'"+label+"'"))throw Error('Menu label missing: '+label)
  const init=`<style id="arrival-style">
  @font-face{font-family:BookMenu;src:url(data:font/woff2;base64,${menuFont.toString('base64')}) format("woff2");font-display:swap}
- html:not([data-running]) body{margin:0;background:#2d3446}
+ html:not([data-running]),html:not([data-running]) body{margin:0;background:#2d3446;overflow:hidden}
  html:not([data-running]) main{visibility:hidden}
  </style>
  <script>

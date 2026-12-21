@@ -17,10 +17,10 @@
 .map-gallery .gallery-frame{
  position:absolute;box-sizing:border-box;display:grid;height:auto;aspect-ratio:1.5;
  padding:2px;border:8px solid transparent;border-image:var(--clinic-wood) 12 fill / 8px / 0 stretch;
- box-shadow:2px 3px #211c2844;pointer-events:none
+ background:transparent;box-shadow:none;pointer-events:none
 }
 .map-gallery .gallery-frame img{
- display:block;width:100%;height:100%;margin:0;max-height:none;min-height:0;object-fit:contain;image-rendering:auto
+ display:block;width:100%;height:100%;margin:0;max-height:none;min-height:0;object-fit:fill;image-rendering:auto
 }
 .map-visit-frame .map-cabinet-lock{
  left:85.8%;top:36.4%;width:4.9%;height:5.6861%;aspect-ratio:1.82

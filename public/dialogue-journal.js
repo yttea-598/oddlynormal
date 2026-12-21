@@ -55,7 +55,12 @@ window.DialogueJournal = (() => {
  function fromSave(save){
   const initial=Array.isArray(save.journal)?save.journal:legacy(save);
   const rows=initial.filter(r=>r&&typeof r.id==='string'&&typeof r.speaker==='string'&&typeof r.text==='string')
-   .flatMap(row=>{
+   .flatMap((row,index,history)=>{
+    if(row.kind==='notice'&&(/^(Vitra|Nox) 复诊预约\s+收到一封新邮件。$/.test(row.text)||
+       (row.text==='收到一封新邮件。'&&history[index+1]?.text==='治愈与冷却已收录至药方。')))
+     return [{...row,text:VisitAppointment.visitNotice}];
+    if(row.id.startsWith('ch3-3-missingBody-0')&&row.text.startsWith('初诊病历里稳定剂的分数不高'))
+     return [{...row,text:Chapter3.stabilizerThought}];
     if(row.id==='ch3-3-missingBody-2'&&row.text.includes('这次复诊的同一份留样'))
      return [{...row,text:row.text.replace('这次复诊的同一份留样',' 10 月 14 日初诊的同一份留样')}];
     if(row.id==='door-question'){

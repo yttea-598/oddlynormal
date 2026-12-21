@@ -101,7 +101,7 @@ async function check(page){
   await click('#chapter-three .c4-page-actions button');
   const bag=el('#item-notice'),mail=el('#mail-notice');
   await mail.waitFor();await bag.waitFor();
-  assert.equal(await mail.innerText(),lang==='zh'?'收到一封新邮件。':'New mail received.');
+  assert.equal(await mail.innerText(),lang==='zh'?'收到一封新邮件：复诊预约。':'New mail received: Follow-up appointment.');
   assert.equal(await bag.innerText(),lang==='zh'?'治愈与冷却已收录至药方。':'Heal and Cool recipes saved.');
   const [top,bottom]=await Promise.all([mail.boundingBox(),bag.boundingBox()]);
   assert.ok(top.y+top.height<bottom.y&&Math.abs(top.x-bottom.x)<1);

@@ -38,10 +38,12 @@ window.PixelUI = (() => {
   input.oninput=()=>{ChapterAudio.set(key,Number(input.value)/100);output.value=input.value+'%'};
   settings.querySelector('.pixel-audio-options').append(row);
  }
- const fullscreen=button('进入全屏',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{fullscreen.textContent='此窗口不支持全屏'}},{secondary:true});
- const syncFull=()=>{fullscreen.querySelector('span')?.replaceChildren(document.createTextNode(document.fullscreenElement?'退出全屏':'进入全屏'))};
+ const screenHost=window.frameElement?.id==='save-session'?parent.document:document;
+ const fullscreen=button('进入全屏',async()=>{try{if(screenHost.fullscreenElement)await screenHost.exitFullscreen();else await screenHost.documentElement.requestFullscreen()}catch{fullscreen.textContent='此窗口不支持全屏'}},{secondary:true});
+ const syncFull=()=>{fullscreen.querySelector('span')?.replaceChildren(document.createTextNode(screenHost.fullscreenElement?'退出全屏':'进入全屏'))};
  settings.querySelector('footer').append(fullscreen,button('完成',closeSettings));
- document.addEventListener('fullscreenchange',syncFull);
+ screenHost.addEventListener('fullscreenchange',syncFull);
+ if(screenHost!==document)window.addEventListener('pagehide',()=>screenHost.removeEventListener('fullscreenchange',syncFull),{once:true});
  document.addEventListener('keydown',e=>{if(settings.open&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeSettings()}},true);
  settings.addEventListener('cancel',e=>{e.preventDefault();closeSettings()});
  settings.addEventListener('close',()=>{if(resumeAfter)window.GameMenu?.resume();resumeAfter=false;if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true})});
@@ -53,5 +55,5 @@ window.PixelUI = (() => {
   for(const key of ['music','sfx']){const input=settings.querySelector('#volume-'+key);input.value=Math.round(ChapterAudio.level(key)*100);input.previousElementSibling.value=input.value+'%'}
   syncFull();settings.showModal();settings.querySelector('input').focus({preventScroll:true});
  }
- return {icon,button,openSettings};
+ return {icon,button,openSettings,screenHost};
 })();

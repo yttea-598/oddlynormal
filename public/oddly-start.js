@@ -409,6 +409,7 @@ window.EnglishText = {
   "成品已放入背包": "Potion added to bag",
   "已放入背包": "Added to bag",
   "收到一封新邮件。": "New mail received.",
+  "收到一封新邮件：复诊预约。": "New mail received: Follow-up appointment.",
   "收取打印机出纸口的 Vitra 纸质病历": "Collect Vitra's record from the printer",
   "病历 · Vitra": "Record · Vitra",
   "正在打印……": "Printing…",
@@ -1321,10 +1322,10 @@ window.EnglishText = {
   "查看 Vitra 完整病历": "Read Vitra’s full record",
   "打开电脑中的病历，查看 Vitra 在 10 月 14 日的治疗记录。": "Open Records on the computer and check Vitra’s October 14 entry.",
   "初诊病历给抑制剂的评价很高，但她这次说身体不舒服。报告只写了能力强度降低，没有说明视力和身体机能的代价。": "The first report rated the Suppressant highly, but now she feels unwell. It mentions weaker powers, yet says nothing about the cost to her eyesight or health.",
-  "初诊病历里稳定剂的分数不高，可她已经能控制一部分能力。报告为什么只评价能力变化，却不记录身体有没有好转？": "The Stabilizer scored poorly on her first visit, yet she’s gained some control. Why does the report only track changes in power and say nothing about her health?",
+  "初诊病例里稳定剂的分数不高，可她已经能控制一部分能力，为什么报告如此负面？而且为什么报告只评价能力变化不记录身体是否好转呢？": "The Stabilizer scored poorly on her first visit, yet she’s gained some control. Why is the report so negative? And why does it only track changes in her power without mentioning whether her health has improved?",
   "现行的和谐指数，会不会更看重能力对外界的影响，而不是患者本人的健康？只看分数，恐怕还不能决定下一次该怎么用药。": "Does the Harmony Index give more weight to how powers affect others than to the patient’s health? I can’t choose the next prescription on scores alone.",
   "旧研究记录提过身体机能检测。我把 10 月 14 日初诊的同一份留样交给旧分析仪，然后再对比看看两边的报告。": "The old research logs mentioned testing bodily functions. I’ll run the sample from the first visit on October 14 through the old analyzer and compare the two reports.",
-  "点击左上角地图，前往隐藏研究室检测同一份样本。": "Use the map at the top left to visit the secret lab and test the same sample.",
+  "点击邮件上方的地图，前往隐藏研究室检测同一份样本。": "Use the map above the envelope to visit the secret lab and test the same sample.",
   "检测": "Analyze",
   "点击旧分析仪，检测「": "Select the old analyzer and test “",
   "配方成分已载入": "Ingredients loaded",
@@ -1346,7 +1347,7 @@ window.EnglishText = {
   "重新启用？也就是说，这种治疗方法以前就已经使用过了？": "Bringing it back? Does that mean they’ve used this treatment before?",
   "之前发现的零号计划，研究目标也是消除怪物能力……这两件事会不会有什么联系？": "Project Zero was meant to eliminate monster powers, too… Could there be a connection?",
   "打开电脑查看邮件": "Check email on the computer",
-  "点击左上角地图，前往隐藏研究室查阅历史实验记录。": "Use the map at the top left to go to the secret lab and read the old experiment logs.",
+  "点击邮件上方的地图，前往隐藏研究室查阅历史实验记录。": "Use the map above the envelope to go to the secret lab and read the old experiment logs.",
   "查看旧分析仪历史记录": "Check the old analyzer’s history",
   "01　能力控制治疗": "01  Power Control Therapy",
   "02　抑制药剂反应记录": "02  Suppressant Response Log",
@@ -3186,10 +3187,12 @@ window.PixelUI = (() => {
   input.oninput=()=>{ChapterAudio.set(key,Number(input.value)/100);output.value=input.value+'%'};
   settings.querySelector('.pixel-audio-options').append(row);
  }
- const fullscreen=button('进入全屏',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{fullscreen.textContent='此窗口不支持全屏'}},{secondary:true});
- const syncFull=()=>{fullscreen.querySelector('span')?.replaceChildren(document.createTextNode(document.fullscreenElement?'退出全屏':'进入全屏'))};
+ const screenHost=window.frameElement?.id==='save-session'?parent.document:document;
+ const fullscreen=button('进入全屏',async()=>{try{if(screenHost.fullscreenElement)await screenHost.exitFullscreen();else await screenHost.documentElement.requestFullscreen()}catch{fullscreen.textContent='此窗口不支持全屏'}},{secondary:true});
+ const syncFull=()=>{fullscreen.querySelector('span')?.replaceChildren(document.createTextNode(screenHost.fullscreenElement?'退出全屏':'进入全屏'))};
  settings.querySelector('footer').append(fullscreen,button('完成',closeSettings));
- document.addEventListener('fullscreenchange',syncFull);
+ screenHost.addEventListener('fullscreenchange',syncFull);
+ if(screenHost!==document)window.addEventListener('pagehide',()=>screenHost.removeEventListener('fullscreenchange',syncFull),{once:true});
  document.addEventListener('keydown',e=>{if(settings.open&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeSettings()}},true);
  settings.addEventListener('cancel',e=>{e.preventDefault();closeSettings()});
  settings.addEventListener('close',()=>{if(resumeAfter)window.GameMenu?.resume();resumeAfter=false;if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true})});
@@ -3201,7 +3204,7 @@ window.PixelUI = (() => {
   for(const key of ['music','sfx']){const input=settings.querySelector('#volume-'+key);input.value=Math.round(ChapterAudio.level(key)*100);input.previousElementSibling.value=input.value+'%'}
   syncFull();settings.showModal();settings.querySelector('input').focus({preventScroll:true});
  }
- return {icon,button,openSettings};
+ return {icon,button,openSettings,screenHost};
 })();
 ;
 /* craft-tutorial.js */
@@ -3213,9 +3216,9 @@ window.CraftTutorial = (() => {
   heat:{title:'药液加热',demo:'heat',targets:['.safe-band','.heat-needle','#dispensary .heat-meter'],text:['按住空格键升温，松开降温。也可以用鼠标按住加热区。','让白色指针尽量留在移动的绿色区域内。指针在绿色区域内时进度增加，偏离时进度下降。进度条填满即可完成加热。']},
   filterFlow:{round:5,title:'连续引流',demo:'drain',text:['按住杯嘴旁的绿色圆圈，随它沿玻璃棒向下移动。偏离或松手时，圆圈会继续前进。','每次引流成功，圆圈会缩小。到达滤纸时按整条路径计算准确率。未达标可重试本次引流，已收集的药液会保留。']},
   cork:{title:'塞瓶塞',demo:'keys',text:['按键会从右侧移入绿色判定区。对准刻线时按对应的键，也可以点击屏幕按键。完成整串指令即可压紧瓶塞。']},
-  corkHold:{round:3,title:'塞瓶塞 · 长按',demo:'keys',text:['遇到有拖尾的指令，在刻线处按下并保持到拖尾变满。提前松开需重新塞瓶塞。']},
-  corkPair:{round:5,title:'塞瓶塞 · 双键',demo:'keys',text:['两个键以加号相连时，在绿色区域内同时按下这两个键。先按的键保持到第二键按下。']},
-  corkCombo:{round:7,title:'塞瓶塞 · 组合',demo:'keys',text:['遇到箭头时，在第一键到线时按住它。等箭头末端的第二键到线，再按第二键。']},
+  corkHold:{round:3,title:'塞瓶塞 · 长按',demo:'keysHold',text:['遇到有拖尾的指令，在刻线处按下并保持到拖尾变满。提前松开需重新塞瓶塞。']},
+  corkPair:{round:5,title:'塞瓶塞 · 双键',demo:'keysPair',text:['两个键以加号相连时，在绿色区域内同时按下这两个键。先按的键保持到第二键按下。']},
+  corkCombo:{round:7,title:'塞瓶塞 · 组合',demo:'keysCombo',text:['遇到箭头时，在第一键到线时按住它。等箭头末端的第二键到线，再按第二键。']},
   labels:{title:'贴标签',demo:'tags',text:['对照一直显示的目标标签，核对颜色、中心符号、边框、方向和编号。点击完全相同的一张贴到药瓶上。'] }
  };
  const dialog=document.createElement('dialog');dialog.id='craft-tutorial';dialog.setAttribute('aria-labelledby','craft-tutorial-title');dialog.tabIndex=-1;document.body.append(dialog);
@@ -3227,7 +3230,15 @@ window.CraftTutorial = (() => {
   if(kind==='measure')return svg('<path d="M60 16h24v14H60z" fill="#754c54"/><path d="M68 30h8v31h-8z" fill="#c8d7cb"/><rect class="demo-drop" x="69" y="60" width="6" height="7" fill="#75a090"/><path d="M54 70v32h38V70" fill="none" stroke="#55756b" stroke-width="3"/><path class="demo-dose" d="M57 94h32v6H57z" fill="#75a090"/><g stroke="#74624f" stroke-width="2"><path d="M87 78h8m-8 10h8m-8 10h8"/></g><text x="122" y="65">+ 1 mL</text>'+mouse);
   if(kind==='heat')return svg('<defs><linearGradient id="demo-temperature" x2="0" y2="1"><stop stop-color="#b37d65"/><stop offset="1" stop-color="#739b9e"/></linearGradient></defs><rect x="76" y="8" width="42" height="96" fill="url(#demo-temperature)"/><rect class="demo-band" x="70" y="36" width="54" height="28" fill="#87b88d"/><rect class="demo-needle" x="65" y="77" width="64" height="4" fill="#fff5d9"/><text class="demo-hold" x="145" y="45">按住 ↑</text><text class="demo-release" x="145" y="80">松开 ↓</text>'+mouse);
   if(kind==='drain')return svg('<g transform="translate(74 0) scale(.174)"><image href="seaside/oat-filter.svg" width="533" height="640"/><circle class="demo-drain" cx="211" cy="124" r="23" stroke="#bbecae" stroke-width="8" fill="#a8d6a72e"/></g>');
-  if(kind==='keys')return svg('<path d="M10 49h220" stroke="#9d8062" stroke-width="12"/><path d="M62 25h37v49H62z" fill="#83a282"/><text x="72" y="56">F</text><text x="147" y="56">J</text>');
+  if(kind?.startsWith('keys')){
+   const key=(x,label,width=36)=>`<rect x="${x-width/2}" y="37" width="${width}" height="38" rx="5" fill="#ffedc5" stroke="#74452e" stroke-width="3"/><text x="${x}" y="63" text-anchor="middle">${label}</text>`;
+   const track='<rect x="7" y="29" width="226" height="54" rx="9" fill="#695042"/><rect x="33" y="29" width="70" height="54" fill="#7cab80"/><path d="M68 20v72" stroke="#ffe4a4" stroke-width="3"/>';
+   const tail='<rect x="68" y="49" width="119" height="14" rx="7" fill="#9cdaba" stroke="#467365" stroke-width="2"/>';
+   if(kind==='keysPair')return svg(track+key(68,'F+J',64));
+   if(kind==='keysHold')return svg(track+tail+key(68,'F'));
+   if(kind==='keysCombo')return svg(track+tail+'<path d="m142 49 8 7-8 7m10-14 8 7-8 7" fill="none" stroke="#326055" stroke-width="3"/>'+key(68,'F')+key(187,'J'));
+   return svg(track+key(68,'F')+key(157,'J'));
+  }
   if(kind==='tags')return svg('<g fill="#dfbe89" stroke="#9b7653" stroke-width="3"><rect x="25" y="30" width="76" height="50"/><rect x="139" y="30" width="76" height="50"/></g><text x="47" y="62">◇ ↑</text><text x="159" y="62">◇ ↓</text>');
   return '';
  }
@@ -3466,7 +3477,7 @@ window.GameMenu = (() => {
  function panel(open){if(open&&!toolbar.contains(document.activeElement))focusBeforeMenu=document.activeElement;actions.hidden=!open;toggle.setAttribute('aria-expanded',String(open))}
  function sync(){
   if(document.querySelector('#save-dialog[open]')){if(toolbar.matches(':popover-open'))toolbar.hidePopover();return}
-  const parent=overlay.open?overlay:document.querySelector('#inventory-reader[open]')||document.querySelector('#modal[open]')||document.querySelector('#name-dialog[open]')||document.querySelector('#story-prompt[open]')||document.body;
+  const parent=overlay.open?overlay:document.querySelector('#inventory-reader[open]')||document.querySelector('#modal[open]')||document.querySelector('#name-dialog[open]')||document.querySelector('#story-prompt[open]')||document.querySelector('#clinic-map[open]')||document.querySelector('.revisit-shell[open]')||document.querySelector('.map-room-visit[open]')||document.body;
   if(toolbar.parentElement!==parent){if(toolbar.matches(':popover-open'))toolbar.hidePopover();parent.append(toolbar)}
   if(!toolbar.matches(':popover-open'))toolbar.showPopover();
  }
@@ -4773,9 +4784,9 @@ window.InventoryUI=(()=>{
  }
  const reader=document.createElement('dialog');reader.id='inventory-reader';reader.innerHTML='<div class="item-reader-content"></div><button class="item-reader-close" aria-label="关闭资料，返回原场景">×</button>';document.body.append(reader);
  const content=reader.querySelector('.item-reader-content');let opened=false,dispose=null,onReadClose=null,returnToBag=false,previousFocus=null,dragged=null;
- function parent(){return document.querySelector('#pause-screen[open]')||reader.open&&reader||document.querySelector('#modal[open]')||document.querySelector('#name-dialog[open]')||document.querySelector('#story-prompt[open]')||document.body}
- function available(){return !document.querySelector('#save-dialog[open]')&&!reader.querySelector('#dialogue:not([hidden])')&&(GameState.mode!=='story'||!!GameState.flags.introComplete)}
- function sync(){const host=parent();hud.hidden=!available();if(hud.hidden&&opened)close();if(hud.parentElement!==host){if(hud.matches(':popover-open'))hud.hidePopover();host.append(hud)}if(hud.hidden){if(hud.matches(':popover-open'))hud.hidePopover()}else if(!hud.matches(':popover-open'))hud.showPopover();if(panel.parentElement!==host){if(panel.matches(':popover-open'))panel.hidePopover();host.append(panel);if(opened&&!GameClock.paused)panel.showPopover()}bag.disabled=GameClock.paused;bag.setAttribute('aria-expanded',String(opened))}
+ function parent(){return document.querySelector('#pause-screen[open]')||reader.open&&reader||document.querySelector('#modal[open]')||document.querySelector('#name-dialog[open]')||document.querySelector('#story-prompt[open]')||document.querySelector('#clinic-map[open]')||document.querySelector('.revisit-shell[open]')||document.querySelector('.map-room-visit[open]')||document.body}
+ function available(){return !document.querySelector('#save-dialog[open]')&&(GameState.mode!=='story'||!!GameState.flags.introComplete)}
+ function sync(){const host=parent();hud.hidden=!available();if(hud.hidden&&opened)close();if(hud.parentElement!==host){if(hud.matches(':popover-open'))hud.hidePopover();host.append(hud)}if(hud.hidden){if(hud.matches(':popover-open'))hud.hidePopover()}else if(!hud.matches(':popover-open'))hud.showPopover();if(panel.parentElement!==host){if(panel.matches(':popover-open'))panel.hidePopover();host.append(panel);if(opened&&!GameClock.paused)panel.showPopover()}bag.disabled=GameClock.paused||!!reader.querySelector('#dialogue:not([hidden])');bag.setAttribute('aria-expanded',String(opened))}
  function open(){if(GameClock.paused||!available())return;opened=true;sync();render();if(!panel.matches(':popover-open'))panel.showPopover();bag.setAttribute('aria-expanded','true')}
  function close(){opened=false;if(panel.matches(':popover-open'))panel.hidePopover();bag.setAttribute('aria-expanded','false');window.CabinetPuzzle?.selectReport(false)}
  function toggle(){if(GameClock.paused||!available())return;DialogueJournal.action(opened?'收起了背包。':'打开了背包。');if(opened)close();else open()}
@@ -5382,13 +5393,15 @@ window.AlchemyArt=(()=>{
     :[...ports].map(dir=>'M32 32L'+point(dir,220)).join('');
   const tube=(n,c)=>'<path d="'+path+'" stroke="'+c+'" stroke-width="'+n+'"/>';
   const glass=tube(22,'#533528')+tube(20,'#cd9862')+tube(16,'#edd0a8')+tube(13,'#785341')+tube(10,fluid);
+  // 裁掉未接管的边，避免缩放或旋转后滤镜在格子边缘留下细线。
+  const trim=[...'NESW'].map(p=>ports.includes(p)?'0':'15%').join(' ');
   const fittings=[...ports].map(p=>'<svg viewBox="0 0 64 64" preserveAspectRatio="'+align[p]+' meet">'+
     '<g transform="rotate('+'NESW'.indexOf(p)*90+' 32 32)">'+
     '<path fill="#613d2d" d="M19 6Q18 2 22 2H42Q46 2 45 6L44 10H20Z"/>'+
     '<rect x="19.5" y="2.6" width="25" height="5.6" rx="1.8" fill="#c38d5a"/>'+
     '<path d="M22 4H41" stroke="#eac490" stroke-width="1.5"/>'+
     '<path d="M27 2H37V10H27Z" fill="'+fluid+'"/></g></svg>').join('');
-  return '<svg class="pipe-art" fill="none" aria-hidden="true" overflow="hidden"><svg viewBox="0 0 64 64">'+glass+'</svg>'+fittings+'</svg>'
+  return '<svg class="pipe-art" style="clip-path:inset('+trim+')" fill="none" aria-hidden="true" overflow="hidden"><svg viewBox="0 0 64 64">'+glass+'</svg>'+fittings+'</svg>'
  }
  const devices={M:'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22140%22%20height%3D%22156%22%20viewBox%3D%220%200%20140%20156%22%3E%0A%20%3Ctitle%3E%E5%B8%A6%E5%88%BB%E5%BA%A6%E7%9A%84%E7%8E%BB%E7%92%83%E7%83%A7%E6%9D%AF%3C%2Ftitle%3E%0A%20%3Cdefs%3E%0A%20%20%3ClinearGradient%20id%3D%22glass%22%3E%0A%20%20%20%3Cstop%20stop-color%3D%22%23ead0b2%22%20stop-opacity%3D%22.7%22%2F%3E%3Cstop%20offset%3D%22.24%22%20stop-color%3D%22%23ead6bf%22%20stop-opacity%3D%22.47%22%2F%3E%0A%20%20%20%3Cstop%20offset%3D%22.69%22%20stop-color%3D%22%23dbc9b1%22%20stop-opacity%3D%22.35%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e6c5a3%22%20stop-opacity%3D%22.59%22%2F%3E%0A%20%20%3C%2FlinearGradient%3E%0A%20%20%3ClinearGradient%20id%3D%22rim%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%3Cstop%20stop-color%3D%22%23eed5b6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23be9a7c%22%2F%3E%0A%20%20%3C%2FlinearGradient%3E%0A%20%20%3ClinearGradient%20id%3D%22blue%22%20x2%3D%22.23%22%20y2%3D%221%22%3E%0A%20%20%20%3Cstop%20stop-color%3D%22%23759cb1%22%2F%3E%3Cstop%20offset%3D%22.63%22%20stop-color%3D%22%23587e99%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2348667d%22%2F%3E%0A%20%20%3C%2FlinearGradient%3E%0A%20%3C%2Fdefs%3E%0A%20%3Cellipse%20cx%3D%2272%22%20cy%3D%22144%22%20rx%3D%2254%22%20ry%3D%227%22%20fill%3D%22%2345271e%22%20opacity%3D%22.32%22%2F%3E%0A%20%3Cpath%20d%3D%22M9%2023Q16%2010%2073%2010Q119%2010%20128%2021L124%2032V131Q124%20146%2073%20146Q22%20146%2022%20131V42Q22%2031%209%2023Z%22%20fill%3D%22url(%23glass)%22%20stroke%3D%22url(%23rim)%22%20stroke-width%3D%226%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%3Cpath%20d%3D%22M28%2078H118V129Q118%20139%2073%20139Q28%20139%2028%20129Z%22%20fill%3D%22url(%23blue)%22%2F%3E%0A%20%3Cellipse%20cx%3D%2273%22%20cy%3D%2278%22%20rx%3D%2245%22%20ry%3D%227%22%20fill%3D%22%239bc5ce%22%2F%3E%0A%20%3Cpath%20d%3D%22M9%2023Q23%2014%2045%2014Q118%208%20128%2021Q122%2031%2074%2031Q38%2031%2024%2025Z%22%20fill%3D%22%23795740%22%20stroke%3D%22%23f6dfbf%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%3Cpath%20d%3D%22M36%2041V65M36%2083V120%22%20stroke%3D%22%23faead0%22%20opacity%3D%22.75%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%3Cpath%20d%3D%22M82%2046H109M96%2062H109M82%2078H109M96%2094H109M82%20110H109M96%20126H109%22%20fill%3D%22none%22%20stroke%3D%22%23fff1d8%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3C%2Fsvg%3E%0A',F:'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22533%22%20height%3D%22640%22%20viewBox%3D%220%200%20533%20640%22%3E%0A%3Cdefs%3E%0A%3ClinearGradient%20id%3D%22glass%22%3E%0A%20%3Cstop%20stop-color%3D%22%23e6c4ab%22%20stop-opacity%3D%22.66%22%2F%3E%3Cstop%20offset%3D%22.16%22%20stop-color%3D%22%23efd6ba%22%20stop-opacity%3D%22.47%22%2F%3E%0A%20%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%23e3d1b9%22%20stop-opacity%3D%22.31%22%2F%3E%3Cstop%20offset%3D%22.87%22%20stop-color%3D%22%23c6b9aa%22%20stop-opacity%3D%22.37%22%2F%3E%0A%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23dfc7b0%22%20stop-opacity%3D%22.61%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%3ClinearGradient%20id%3D%22rim%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%3Cstop%20stop-color%3D%22%23f3dcbd%22%2F%3E%3Cstop%20offset%3D%22.44%22%20stop-color%3D%22%23dcc1a6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23b9987e%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%3ClinearGradient%20id%3D%22brass%22%3E%0A%20%3Cstop%20stop-color%3D%22%23865738%22%2F%3E%3Cstop%20offset%3D%22.18%22%20stop-color%3D%22%23bf8c56%22%2F%3E%0A%20%3Cstop%20offset%3D%22.45%22%20stop-color%3D%22%23cf9e64%22%2F%3E%3Cstop%20offset%3D%22.85%22%20stop-color%3D%22%23a97247%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23805037%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%3ClinearGradient%20id%3D%22flat%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%3Cstop%20stop-color%3D%22%23cc9d68%22%2F%3E%3Cstop%20offset%3D%22.19%22%20stop-color%3D%22%23c28a56%22%2F%3E%0A%20%3Cstop%20offset%3D%22.88%22%20stop-color%3D%22%23a76d43%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23855238%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%3ClinearGradient%20id%3D%22enamel%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%3Cstop%20stop-color%3D%22%23e6cfae%22%2F%3E%3Cstop%20offset%3D%22.1%22%20stop-color%3D%22%23dcc09f%22%2F%3E%3Cstop%20offset%3D%22.85%22%20stop-color%3D%22%23c8a27c%22%2F%3E%3Cstop%20offset%3D%22.95%22%20stop-color%3D%22%23b38560%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%238d5c43%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%3ClinearGradient%20id%3D%22liquid%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%22.25%22%20y2%3D%221%22%3E%0A%20%3Cstop%20stop-color%3D%22%23e7b273%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23ce8c50%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23b77041%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%3CclipPath%20id%3D%22cup-inside%22%3E%3Cpath%20d%3D%22M5%205H121L106%2017V100Q104%20110%2055%20110Q5%20110%205%2099Z%22%2F%3E%3C%2FclipPath%3E%0A%3C!--%20Grain%20clipped%20to%20the%20artwork%2C%20leaving%20the%20background%20transparent.%20--%3E%0A%3Cfilter%20id%3D%22grain%22%20x%3D%22-3%25%22%20y%3D%22-3%25%22%20width%3D%22106%25%22%20height%3D%22106%25%22%20color-interpolation-filters%3D%22sRGB%22%3E%0A%20%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.31%20.48%22%20numOctaves%3D%223%22%20seed%3D%2213%22%2F%3E%0A%20%3CfeColorMatrix%20values%3D%22.88%20.16%20.08%200%20-.04%20.86%20.15%20.08%200%20-.06%20.83%20.15%20.08%200%20-.08%200%200%200%200%20.115%22%2F%3E%0A%20%3CfeComposite%20in2%3D%22SourceAlpha%22%20operator%3D%22in%22%2F%3E%0A%20%3CfeBlend%20in2%3D%22SourceGraphic%22%20mode%3D%22overlay%22%2F%3E%0A%3C%2Ffilter%3E%0A%0A%3C%2Fdefs%3E%0A%3Cg%20filter%3D%22url(%23grain)%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%0A%3C!--%20Common%20weighted%20base%2C%20two%20posts%20and%20screw%20collars.%20--%3E%0A%3Cellipse%20cx%3D%22261%22%20cy%3D%22601%22%20rx%3D%22245%22%20ry%3D%2220%22%20fill%3D%22%233f251f%22%20opacity%3D%22.29%22%2F%3E%0A%3Cpath%20d%3D%22M43%20555H480Q496%20555%20498%20567L503%20593Q503%20608%20485%20608H36Q17%20608%2018%20595L24%20568Q25%20555%2043%20555%22%20fill%3D%22%2387573d%22%2F%3E%0A%3Cpath%20d%3D%22M42%20555H478Q496%20555%20498%20568L501%20588Q503%20599%20488%20599H33Q18%20599%2021%20588L24%20568Q26%20555%2042%20555%22%20fill%3D%22url(%23enamel)%22%2F%3E%0A%3Cpath%20d%3D%22M46%20556H475Q495%20556%20495%20565L497%20574Q498%20580%20484%20580H35Q22%20580%2026%20573L29%20562Q31%20556%2046%20556%22%20fill%3D%22%23ddbc98%22%2F%3E%0A%3Cpath%20d%3D%22M61%20594H445%22%20stroke%3D%22%23a87554%22%20stroke-width%3D%223%22%20opacity%3D%22.65%22%2F%3E%0A%3Cg%20fill%3D%22url(%23brass)%22%3E%0A%20%3Crect%20x%3D%2249%22%20y%3D%22108%22%20width%3D%2215%22%20height%3D%22460%22%20rx%3D%225%22%2F%3E%0A%20%3Crect%20x%3D%22432%22%20y%3D%22143%22%20width%3D%2216%22%20height%3D%22425%22%20rx%3D%225%22%2F%3E%0A%20%3Cpath%20d%3D%22M32%20566L37%20538Q38%20532%2044%20532H69Q76%20532%2077%20539L81%20566Q70%20578%2032%20566%22%2F%3E%0A%20%3Cpath%20d%3D%22M415%20566L420%20538Q421%20532%20427%20532H452Q459%20532%20460%20539L464%20566Q453%20578%20415%20566%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20fill%3D%22%23d9ab79%22%3E%3Cellipse%20cx%3D%2257%22%20cy%3D%22108%22%20rx%3D%227.5%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%22440%22%20cy%3D%22143%22%20rx%3D%228%22%20ry%3D%223%22%2F%3E%3C%2Fg%3E%0A%3C!--%20Retort%20clamp%20attached%20to%20left%20post%3B%20spout%20touches%20rod%20start.%20--%3E%0A%3Cg%20transform%3D%22translate(0%2010)%22%3E%0A%3Cpath%20class%3D%22drain-brace%22%20d%3D%22M56%2082L82%20102%22%20fill%3D%22none%22%20stroke%3D%22url(%23flat)%22%20stroke-width%3D%2214%22%2F%3E%0A%3Cg%20class%3D%22drain-tilt%22%20transform%3D%22translate(183%2057)%20rotate(24)%20translate(-122%200)%22%3E%0A%20%3Cpath%20d%3D%22M2%202H122L110%2015V102Q110%20115%2053%20115Q-1%20115%20-1%20102V12Z%22%20fill%3D%22url(%23glass)%22%20stroke%3D%22%23dabe9e%22%20stroke-width%3D%224%22%2F%3E%0A%20%3Cg%20clip-path%3D%22url(%23cup-inside)%22%3E%0A%20%20%3Cg%20class%3D%22drain-source%22%20transform%3D%22translate(122%200)%20rotate(-24)%22%3E%0A%20%20%20%3Crect%20x%3D%22-165%22%20y%3D%220%22%20width%3D%22165%22%20height%3D%22115%22%20fill%3D%22url(%23liquid)%22%2F%3E%0A%20%20%20%3Cpath%20d%3D%22M-165%200H0V3Q-82%209%20-165%203Z%22%20fill%3D%22%23edbb7d%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%3C%2Fg%3E%0A%20%3Cpath%20d%3D%22M-4%202C-7%20-8%2089%20-9%20111%20-3L122%200Q95%2012%202%208Q-7%208%20-4%202Z%22%20fill%3D%22%23ad896c%22%20stroke%3D%22url(%23rim)%22%20stroke-width%3D%225%22%2F%3E%0A%20%3Cpath%20d%3D%22M6%204Q68%20-5%20106%201Q64%206%206%204%22%20fill%3D%22%23956c55%22%2F%3E%0A%20%3Cpath%20class%3D%22drain-lip%22%20d%3D%22M103%2013L118%201L121%201L106%2016Z%22%20fill%3D%22%23e7b477%22%2F%3E%0A%20%3Cpath%20d%3D%22M76%2032H98M86%2042H98M76%2052H98M86%2062H98M76%2072H98M86%2082H98M76%2092H98%22%20fill%3D%22none%22%20stroke%3D%22%23ead7b9%22%20stroke-width%3D%223%22%20opacity%3D%22.8%22%2F%3E%0A%20%3Cpath%20d%3D%22M10%2017Q6%2034%2010%2050M10%2074L11%2096%22%20fill%3D%22none%22%20stroke%3D%22%23ebd7bc%22%20opacity%3D%22.46%22%20stroke-width%3D%225%22%2F%3E%0A%20%3Cpath%20d%3D%22M-9%2065Q12%2072%2049%2072V91Q10%2091%20-9%2083Z%22%20fill%3D%22url(%23flat)%22%2F%3E%0A%20%3Cpath%20d%3D%22M35%2072Q54%2068%2060%2074L59%2089Q56%2094%2037%2091Z%22%20fill%3D%22%23896348%22%2F%3E%0A%3C%2Fg%3E%0A%3Crect%20x%3D%2240%22%20y%3D%2265%22%20width%3D%2233%22%20height%3D%2235%22%20rx%3D%226%22%20fill%3D%22url(%23brass)%22%2F%3E%0A%3Ccircle%20cx%3D%2256%22%20cy%3D%2282%22%20r%3D%228%22%20fill%3D%22%23785039%22%2F%3E%3Cpath%20d%3D%22M53%2085l6-6%22%20stroke%3D%22%23bd9169%22%20stroke-width%3D%223%22%2F%3E%0A%3C%2Fg%3E%0A%3C!--%20Lower%20vessel%20matches%20the%20original%20animated%20liquid%20mask%20in%20brew-finish.js.%20--%3E%0A%3Cellipse%20cx%3D%22272%22%20cy%3D%22571%22%20rx%3D%22109%22%20ry%3D%2211%22%20fill%3D%22%23543728%22%20opacity%3D%22.35%22%2F%3E%0A%3Cpath%20d%3D%22M247%20350Q247%20344%20271%20344T296%20350V408C296%20425%20372%20535%20370%20549Q370%20579%20271%20579T171%20549C169%20534%20247%20426%20247%20408Z%22%20stroke%3D%22%23caa987%22%20stroke-width%3D%226%22%20fill%3D%22url(%23glass)%22%2F%3E%0A%3Cpath%20d%3D%22M253%20361V408Q253%20414%20245%20427L184%20539M359%20542L297%20428%22%20fill%3D%22none%22%20stroke%3D%22%23e4cbb0%22%20stroke-opacity%3D%22.63%22%20stroke-width%3D%225%22%2F%3E%0A%3Cpath%20d%3D%22M239%20347C239%20335%20304%20335%20304%20347V356C304%20366%20239%20366%20239%20356Z%22%20fill%3D%22url(%23rim)%22%2F%3E%0A%3Cellipse%20cx%3D%22271.5%22%20cy%3D%22347%22%20rx%3D%2226%22%20ry%3D%225%22%20fill%3D%22%23785442%22%2F%3E%0A%3Cpath%20d%3D%22M258%20315V388Q272%20397%20285%20388V315Z%22%20stroke%3D%22%23d7b79a%22%20fill%3D%22url(%23glass)%22%20stroke-width%3D%224%22%2F%3E%0A%3Cpath%20d%3D%22M242%20353Q271%20362%20301%20353%22%20stroke%3D%22%23e3c6a5%22%20fill%3D%22none%22%20stroke-width%3D%226%22%2F%3E%0A%3C!--%20Glass%20cone%20above%20the%20receiving%20flask.%20The%20paper%20never%20projects%20beyond%20the%20glass%20rim.%20--%3E%0A%3Cg%20transform%3D%22translate(272%20320)%20scale(.82%20.68)%20translate(-272%20-320)%22%3E%0A%3Cpath%20d%3D%22M153%20172Q264%20183%20391%20172L285%20320Q275%20325%20258%20320Z%22%20fill%3D%22url(%23glass)%22%20stroke%3D%22%23e0c4a4%22%20stroke-width%3D%226%22%2F%3E%0A%3Cellipse%20cx%3D%22272%22%20cy%3D%22172%22%20rx%3D%22118%22%20ry%3D%2217%22%20fill%3D%22%23926e5a%22%20stroke%3D%22%23dabea3%22%20stroke-width%3D%227%22%2F%3E%0A%3Cpath%20d%3D%22M184%20196Q273%20211%20360%20196L278%20308Q272%20312%20265%20308Z%22%20fill%3D%22%23dcc4a3%22%2F%3E%0A%3Cpath%20d%3D%22M201%20204L269%20303L222%20205M253%20205L271%20307L274%20206M317%20205L275%20303L345%20201%22%20fill%3D%22%23c6a481%22%2F%3E%0A%3Cpath%20d%3D%22M184%20196Q261%20171%20360%20196Q269%20219%20184%20196%22%20fill%3D%22%23e3caac%22%2F%3E%0A%3Cpath%20d%3D%22M197%20197Q277%20181%20349%20197Q282%20212%20197%20197%22%20fill%3D%22%23ad835e%22%2F%3E%0A%3C%2Fg%3E%0A%3Cpath%20d%3D%22M183%2067L276%20270%22%20fill%3D%22none%22%20stroke%3D%22%23d5bd9e%22%20stroke-width%3D%2216%22%2F%3E%0A%3Cpath%20d%3D%22M183%2067L276%20270%22%20fill%3D%22none%22%20stroke%3D%22%23f0dec1%22%20stroke-width%3D%227%22%20stroke-opacity%3D%22.69%22%2F%3E%0A%3Cg%20transform%3D%22translate(272%20320)%20scale(.82%20.68)%20translate(-272%20-320)%22%3E%0A%3Cpath%20d%3D%22M163%20177Q272%20202%20382%20177%22%20fill%3D%22none%22%20stroke%3D%22%23e1c4a4%22%20stroke-width%3D%226%22%2F%3E%0A%3Cpath%20d%3D%22M222%20212L260%20260L282%20295L322%20214Q270%20227%20222%20212%22%20fill%3D%22%23eed9bd%22%20opacity%3D%22.39%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(0%2017)%22%3E%0A%3Cpath%20d%3D%22M334%20274H442%22%20fill%3D%22none%22%20stroke%3D%22%23916044%22%20stroke-width%3D%2214%22%2F%3E%0A%3Cpath%20d%3D%22M334%20270H442%22%20fill%3D%22none%22%20stroke%3D%22%23c48e58%22%20stroke-width%3D%225%22%2F%3E%0A%3Crect%20x%3D%22423%22%20y%3D%22251%22%20width%3D%2234%22%20height%3D%2244%22%20rx%3D%226%22%20fill%3D%22url(%23brass)%22%2F%3E%0A%3Cpath%20d%3D%22M454%20271H469%22%20stroke%3D%22%23895334%22%20stroke-width%3D%2211%22%2F%3E%0A%3Crect%20x%3D%22463%22%20y%3D%22258%22%20width%3D%2212%22%20height%3D%2228%22%20rx%3D%225%22%20fill%3D%22url(%23brass)%22%2F%3E%0A%3Cpath%20d%3D%22M216%20263Q272%20285%20334%20263L334%20279Q269%20298%20216%20279Z%22%20fill%3D%22url(%23flat)%22%2F%3E%0A%3Cpath%20d%3D%22M217%20263Q272%20282%20333%20263%22%20stroke%3D%22%23d5aa79%22%20fill%3D%22none%22%20stroke-width%3D%224%22%2F%3E%0A%3C%2Fg%3E%0A%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A%0A',H:'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22440%22%20height%3D%22600%22%20viewBox%3D%220%200%20440%20600%22%3E%0A%3Cdefs%3E%0A%3ClinearGradient%20id%3D%22glass%22%3E%0A%20%3Cstop%20stop-color%3D%22%23e6c4ab%22%20stop-opacity%3D%22.66%22%2F%3E%3Cstop%20offset%3D%22.16%22%20stop-color%3D%22%23efd6ba%22%20stop-opacity%3D%22.47%22%2F%3E%0A%20%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%23e3d1b9%22%20stop-opacity%3D%22.31%22%2F%3E%3Cstop%20offset%3D%22.87%22%20stop-color%3D%22%23c6b9aa%22%20stop-opacity%3D%22.37%22%2F%3E%0A%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23dfc7b0%22%20stop-opacity%3D%22.61%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%3ClinearGradient%20id%3D%22rim%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%3Cstop%20stop-color%3D%22%23f3dcbd%22%2F%3E%3Cstop%20offset%3D%22.44%22%20stop-color%3D%22%23dcc1a6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23b9987e%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%3ClinearGradient%20id%3D%22brass%22%3E%0A%20%3Cstop%20stop-color%3D%22%23865738%22%2F%3E%3Cstop%20offset%3D%22.18%22%20stop-color%3D%22%23bf8c56%22%2F%3E%0A%20%3Cstop%20offset%3D%22.45%22%20stop-color%3D%22%23cf9e64%22%2F%3E%3Cstop%20offset%3D%22.85%22%20stop-color%3D%22%23a97247%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23805037%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%3ClinearGradient%20id%3D%22flat%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%3Cstop%20stop-color%3D%22%23cc9d68%22%2F%3E%3Cstop%20offset%3D%22.19%22%20stop-color%3D%22%23c28a56%22%2F%3E%0A%20%3Cstop%20offset%3D%22.88%22%20stop-color%3D%22%23a76d43%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23855238%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%3ClinearGradient%20id%3D%22enamel%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%3Cstop%20stop-color%3D%22%23e6cfae%22%2F%3E%3Cstop%20offset%3D%22.1%22%20stop-color%3D%22%23dcc09f%22%2F%3E%3Cstop%20offset%3D%22.85%22%20stop-color%3D%22%23c8a27c%22%2F%3E%3Cstop%20offset%3D%22.95%22%20stop-color%3D%22%23b38560%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%238d5c43%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%3ClinearGradient%20id%3D%22liquid%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%22.25%22%20y2%3D%221%22%3E%0A%20%3Cstop%20stop-color%3D%22%23e7b273%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23ce8c50%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23b77041%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%3C!--%20Grain%20clipped%20to%20the%20artwork%2C%20leaving%20the%20background%20transparent.%20--%3E%0A%3Cfilter%20id%3D%22grain%22%20x%3D%22-3%25%22%20y%3D%22-3%25%22%20width%3D%22106%25%22%20height%3D%22106%25%22%20color-interpolation-filters%3D%22sRGB%22%3E%0A%20%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.31%20.48%22%20numOctaves%3D%223%22%20seed%3D%2213%22%2F%3E%0A%20%3CfeColorMatrix%20values%3D%22.88%20.16%20.08%200%20-.04%20.86%20.15%20.08%200%20-.06%20.83%20.15%20.08%200%20-.08%200%200%200%200%20.115%22%2F%3E%0A%20%3CfeComposite%20in2%3D%22SourceAlpha%22%20operator%3D%22in%22%2F%3E%0A%20%3CfeBlend%20in2%3D%22SourceGraphic%22%20mode%3D%22overlay%22%2F%3E%0A%3C%2Ffilter%3E%0A%0A%3C%2Fdefs%3E%0A%3Cg%20filter%3D%22url(%23grain)%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%0A%3Cellipse%20cx%3D%22218%22%20cy%3D%22560%22%20rx%3D%22193%22%20ry%3D%2224%22%20fill%3D%22%2340251d%22%20opacity%3D%22.32%22%2F%3E%0A%3Crect%20x%3D%2258%22%20y%3D%22535%22%20width%3D%2244%22%20height%3D%2235%22%20fill%3D%22%23523d38%22%20rx%3D%228%22%2F%3E%0A%3Crect%20x%3D%22338%22%20y%3D%22535%22%20width%3D%2244%22%20height%3D%2235%22%20fill%3D%22%23523d38%22%20rx%3D%228%22%2F%3E%0A%3Cpath%20d%3D%22M34%20500Q52%20484%20215%20484T406%20500L413%20540Q404%20560%20221%20562T27%20540Z%22%20fill%3D%22url(%23enamel)%22%2F%3E%0A%3Cellipse%20cx%3D%22220%22%20cy%3D%22505%22%20rx%3D%22188%22%20ry%3D%2223%22%20fill%3D%22%23e1c09c%22%2F%3E%0A%3Cellipse%20cx%3D%22220%22%20cy%3D%22502%22%20rx%3D%22166%22%20ry%3D%2217%22%20fill%3D%22%23bd9877%22%2F%3E%0A%3Cpath%20d%3D%22M60%20532Q201%20553%20380%20532%22%20fill%3D%22none%22%20stroke%3D%22%23a06849%22%20stroke-width%3D%224%22%2F%3E%0A%3Cg%20fill%3D%22url(%23brass)%22%3E%0A%20%3Crect%20x%3D%2265%22%20y%3D%22182%22%20width%3D%2218%22%20height%3D%22325%22%20rx%3D%226%22%2F%3E%0A%20%3Crect%20x%3D%22356%22%20y%3D%22182%22%20width%3D%2218%22%20height%3D%22325%22%20rx%3D%226%22%2F%3E%0A%20%3Crect%20x%3D%2251%22%20y%3D%22470%22%20width%3D%2246%22%20height%3D%2241%22%20rx%3D%228%22%2F%3E%0A%20%3Crect%20x%3D%22342%22%20y%3D%22470%22%20width%3D%2246%22%20height%3D%2241%22%20rx%3D%228%22%2F%3E%0A%3C%2Fg%3E%0A%3Cpath%20d%3D%22M72%20260Q211%20216%20366%20260%22%20stroke%3D%22%23855935%22%20stroke-width%3D%2219%22%20fill%3D%22none%22%2F%3E%0A%3Cpath%20d%3D%22M177%2045H263V93C263%20117%20340%20128%20340%20225C340%20297%20287%20345%20219%20345C153%20345%20100%20294%20100%20226C100%20130%20177%20117%20177%2093Z%22%20fill%3D%22url(%23glass)%22%20stroke%3D%22%23d8b89b%22%20stroke-width%3D%228%22%2F%3E%0A%3Cpath%20d%3D%22M117%20188Q218%20193%20323%20188C351%20271%20293%20336%20218%20336C139%20336%2089%20265%20117%20188%22%20fill%3D%22url(%23liquid)%22%2F%3E%0A%3Cellipse%20cx%3D%22220%22%20cy%3D%22187%22%20rx%3D%22103%22%20ry%3D%2210%22%20fill%3D%22%23ecc07f%22%2F%3E%0A%3Cpath%20d%3D%22M118%20239Q126%20294%20176%20319M186%2067V94Q186%20113%20166%20124M278%20134Q300%20147%20308%20167%22%20stroke%3D%22%23f3e1c7%22%20stroke-width%3D%227%22%20fill%3D%22none%22%20opacity%3D%22.48%22%2F%3E%0A%3Cpath%20d%3D%22M164%2043C162%2020%20275%2020%20276%2043V55C273%2072%20165%2072%20164%2055Z%22%20fill%3D%22url(%23rim)%22%2F%3E%0A%3Cellipse%20cx%3D%22220%22%20cy%3D%2243%22%20rx%3D%2246%22%20ry%3D%228%22%20fill%3D%22%23775240%22%2F%3E%0A%3Cpath%20d%3D%22M73%20251C107%20276%20310%20276%20367%20251V271C303%20295%20120%20295%2073%20271Z%22%20fill%3D%22url(%23flat)%22%2F%3E%0A%3Cpath%20d%3D%22M77%20253C130%20274%20286%20274%20363%20253%22%20fill%3D%22none%22%20stroke%3D%22%23dcaa75%22%20stroke-width%3D%225%22%2F%3E%0A%3Cg%20fill%3D%22url(%23brass)%22%3E%0A%20%3Crect%20x%3D%2254%22%20y%3D%22230%22%20width%3D%2240%22%20height%3D%2255%22%20rx%3D%229%22%2F%3E%3Crect%20x%3D%22345%22%20y%3D%22230%22%20width%3D%2240%22%20height%3D%2255%22%20rx%3D%229%22%2F%3E%0A%20%3Crect%20x%3D%2260%22%20y%3D%22177%22%20width%3D%2228%22%20height%3D%2215%22%20rx%3D%226%22%2F%3E%3Crect%20x%3D%22351%22%20y%3D%22177%22%20width%3D%2228%22%20height%3D%2215%22%20rx%3D%226%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20stroke%3D%22%23825739%22%20stroke-width%3D%225%22%20fill%3D%22%23d4a775%22%3E%3Ccircle%20cx%3D%2274%22%20cy%3D%22256%22%20r%3D%229%22%2F%3E%3Ccircle%20cx%3D%22365%22%20cy%3D%22256%22%20r%3D%229%22%2F%3E%3C%2Fg%3E%0A%3Cg%20fill%3D%22%23f0cd94%22%3E%0A%20%3Ccircle%20cx%3D%22186%22%20cy%3D%22219%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%22193%22%20cy%3D%22233%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%22229%22%20cy%3D%22301%22%20r%3D%225%22%2F%3E%3Ccircle%20cx%3D%22250%22%20cy%3D%22213%22%20r%3D%224%22%2F%3E%0A%3C%2Fg%3E%0A%3Cellipse%20cx%3D%22220%22%20cy%3D%22504%22%20rx%3D%2286%22%20ry%3D%2213%22%20fill%3D%22%23724a3c%22%20opacity%3D%22.56%22%2F%3E%0A%3Cpath%20d%3D%22M199%20422H241V435Q241%20440%20272%20448Q308%20461%20293%20494C286%20511%20154%20511%20147%20494Q132%20461%20168%20448Q199%20440%20199%20435Z%22%20fill%3D%22url(%23glass)%22%20stroke%3D%22%23d1ae8b%22%20stroke-width%3D%226%22%2F%3E%0A%3Cpath%20d%3D%22M153%20472H287Q294%20499%20266%20499H175Q148%20499%20153%20472%22%20fill%3D%22%23d1b392%22%2F%3E%0A%3Cpath%20d%3D%22M220%20405V464Q220%20475%20232%20479%22%20stroke%3D%22%23805841%22%20stroke-width%3D%229%22%20fill%3D%22none%22%2F%3E%0A%3Cpath%20d%3D%22M189%20415Q219%20408%20251%20415V431Q220%20441%20189%20431Z%22%20fill%3D%22url(%23brass)%22%2F%3E%0A%3Cellipse%20cx%3D%22220%22%20cy%3D%22415%22%20rx%3D%2231%22%20ry%3D%225%22%20fill%3D%22%23d6ac7c%22%2F%3E%0A%3Cellipse%20cx%3D%22220%22%20cy%3D%22412%22%20rx%3D%228%22%20ry%3D%225%22%20fill%3D%22%236e4136%22%2F%3E%0A%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A%0A',C:'seaside/device-cool.png',P:'seaside/compound.png'};
  function device(kind){return '<img src="'+devices[kind]+'" alt="">'}
@@ -7158,7 +7171,12 @@ window.DialogueJournal = (() => {
  function fromSave(save){
   const initial=Array.isArray(save.journal)?save.journal:legacy(save);
   const rows=initial.filter(r=>r&&typeof r.id==='string'&&typeof r.speaker==='string'&&typeof r.text==='string')
-   .flatMap(row=>{
+   .flatMap((row,index,history)=>{
+    if(row.kind==='notice'&&(/^(Vitra|Nox) 复诊预约\s+收到一封新邮件。$/.test(row.text)||
+       (row.text==='收到一封新邮件。'&&history[index+1]?.text==='治愈与冷却已收录至药方。')))
+     return [{...row,text:VisitAppointment.visitNotice}];
+    if(row.id.startsWith('ch3-3-missingBody-0')&&row.text.startsWith('初诊病历里稳定剂的分数不高'))
+     return [{...row,text:Chapter3.stabilizerThought}];
     if(row.id==='ch3-3-missingBody-2'&&row.text.includes('这次复诊的同一份留样'))
      return [{...row,text:row.text.replace('这次复诊的同一份留样',' 10 月 14 日初诊的同一份留样')}];
     if(row.id==='door-question'){
@@ -7398,7 +7416,7 @@ window.Chapter2=(()=>{
   let scenery=root.querySelector('.ch2-scenery');
   if(!image){scenery?.remove();return}
   if(!scenery){scenery=document.createElement('div');scenery.className='ch2-scenery';scenery.setAttribute('aria-hidden','true');root.prepend(scenery)}
-  scenery.dataset.room=image===litRoom?'lab':image===overhead?'desk':'';
+  scenery.dataset.room=image===litRoom?'lab':image===overhead?'desk':image===galleryRoom?'gallery':'';
   if(image===overhead)deskGrain(scenery);
   const art='url("'+image+'")';
   scenery.style.setProperty('--scene-art',art);
@@ -7650,7 +7668,6 @@ window.Chapter2=(()=>{
   }
   const sheet=root.querySelector('.formula-sheet');
   sheet.classList.toggle('unread-formula',!formula);
-  sheet.querySelector('.view-formula')?.remove();
   const interactive=['papers','record','research','formula'].includes(state.step);
   if(!interactive)return;
   if(!state.recordDone)observeInk();
@@ -7666,7 +7683,7 @@ window.Chapter2=(()=>{
   if(state.recordDone&&!formula){
    const view=tool('查看辅助原料配方',()=>{if(!state.lit)light();action('翻看了桌上的辅助原料药方。');transition('formula')});
    view.classList.add('view-formula');
-   sheet.querySelector('dl').after(view);
+   nav.append(view);
   }
   if(formula&&state.lit)nav.append(tool('收录药方',()=>{
    if(!state.recordDone||!state.lit)return;
@@ -7807,7 +7824,7 @@ window.Chapter2=(()=>{
   const keepWall=state.step==='entrance'&&root.dataset.step==='secret'&&root.querySelector('.secret-recess.opened');
   const lab=roomFor(state.step),keep=seated||(lab&&root.querySelector('.ch2-scenery[data-room="'+lab+'"]'));
   // Retain the scroll position and both ink layers while the lamp changes.
-  const reading=lab==='desk'&&state.step!=='answers';
+  const reading=lab==='desk';
   const keepPages=reading&&root.querySelector(state.recordDone?'.desk-document.ink-full':'.desk-document.ink-lit');
   if(keepWall){keepWall.querySelectorAll("button").forEach(b=>b.disabled=false)}
   else if(keep){
@@ -8051,19 +8068,21 @@ window.ClinicMapArt=(()=>{
 // Map contents come from the active checkpoint, never from a later save or global unlock.
 window.ClinicMap=(()=>{
  const names={clinic:'诊疗室',gallery:'隔壁房间',lab:'隐藏研究室',basement:'地下室'};
- const trigger=document.createElement('button');trigger.id='clinic-map-button';trigger.className='ch2-button';trigger.textContent='地图';trigger.title='地图';trigger.hidden=true;trigger.setAttribute('aria-label','打开诊所地图');document.body.append(trigger);
+ const trigger=document.createElement('button');trigger.id='clinic-map-button';trigger.className='ch2-button';trigger.textContent='地图';trigger.title='地图';trigger.disabled=true;trigger.setAttribute('aria-label','打开诊所地图');document.querySelector('#inventory-hud').prepend(trigger);
  const modal=document.createElement('dialog');modal.id='clinic-map';modal.setAttribute('aria-labelledby','clinic-map-title');document.body.append(modal);
  let routes=null,excursion=null,mapFocus=null,travelling=false;
  function current(){return excursion?.room||routes?.current||'clinic'}
  function known(){const seen={clinic:true,...routes?.discovered};if(routes?.current)seen[routes.current]=true;return seen}
  function endVisit(){if(!excursion)return;excursion.dialog.close();excursion.dialog.remove();excursion=null;}
- function hide(){if(modal.open)modal.close();endVisit();trigger.hidden=true;routes=null}
+ function hide(){if(modal.open)modal.close();endVisit();trigger.disabled=true;routes=null}
  function blocked(){
   return !!document.querySelector('main[inert],dialog[open],#inventory-panel:popover-open,#menu-actions:not([hidden]),#title-screen:not([hidden]),#scene-curtain:not([hidden]),#dialogue:not([hidden]),#dispensary:not([hidden]),#dose-decision:not([hidden]),#register-scene:not([hidden]),#computer-scene:not([hidden]),#cabinet-scene:not([hidden]),.corner-back:popover-open');
  }
  function sync(){
-  const hidden=!routes||travelling||blocked();
-  if(trigger.hidden!==hidden)trigger.hidden=hidden;
+  const locked=excursion
+   ? RoomExplore.reviewing||!!document.querySelector('dialog[open]:not(.map-room-visit),#inventory-panel:popover-open,#menu-actions:not([hidden])')
+   : blocked();
+  trigger.disabled=!routes||travelling||locked;
  }
  function show(options){if(excursion)endVisit();routes={...options,discovered:{clinic:true,...options.discovered}};sync();trigger.classList.toggle('map-needed',options.current==='clinic'&&!!options.travel)}
  function close(){modal.close();mapFocus?.focus({preventScroll:true})}
@@ -8088,9 +8107,9 @@ window.ClinicMap=(()=>{
   }
   // 只在等待玩家操作的节点开放地图。原场景由模态框隔离，回访中的特写仍可播放。
   RoomExplore.visit(plane,room,known(),travel);
-  const nav=document.createElement('nav');nav.innerHTML='<button type="button" class="ch2-button" data-open-map aria-label="打开诊所地图">地图</button><button type="button" class="ch2-button" data-return>返回'+names[routes.current]+'</button>';if(routes.door)nav.querySelector('[data-return]').textContent='返回门前';dialog.append(nav);document.body.append(dialog);
+  const nav=document.createElement('nav');nav.innerHTML='<button type="button" class="ch2-button" data-return>返回'+names[routes.current]+'</button>';if(routes.door)nav.querySelector('[data-return]').textContent='返回门前';dialog.append(nav);document.body.append(dialog);
   excursion={room,dialog};dialog.showModal();
-  nav.querySelector('[data-open-map]').onclick=open;nav.querySelector('[data-return]').onclick=returnVisit;dialog.oncancel=e=>{e.preventDefault();returnVisit()};
+  nav.querySelector('[data-return]').onclick=returnVisit;dialog.oncancel=e=>{e.preventDefault();returnVisit()};
  }
  // 地图回访位于顶层。旧房间和遮幕同步淡出，遮幕不透明后再切换，
  // 否则切换两个回访地点时会在中间露出剧情所在的第三个房间。
@@ -8209,6 +8228,12 @@ window.OldAnalyzerUI=(()=>{
   panel.querySelector('.analysis-cell').prepend(...sample);
   return panel;
  }
+ function setTurn(view,next){
+  view.querySelector('.paper-turn')?.remove();
+  if(!next)return;
+  next.setAttribute('aria-label',next.textContent);next.title=next.textContent;
+  next.className='paper-turn';next.textContent='';view.append(next);
+ }
  function readPaper(root,content,controls=[],next=null){
   const view=document.createElement('div');view.className='c4-reading';
   const scroll=document.createElement('div');scroll.className='c4-reading-scroll';scroll.tabIndex=0;
@@ -8219,10 +8244,7 @@ window.OldAnalyzerUI=(()=>{
    content.tabIndex=0;
   }
   scroll.append(content);view.append(scroll);
-  if(next){
-   next.setAttribute('aria-label',next.textContent);next.title=next.textContent;
-   next.className='paper-turn';next.textContent='';view.append(next);
-  }
+  setTurn(view,next);
   if(controls.length){
    const nav=document.createElement('nav');nav.className='c4-page-actions';
    nav.append(...controls);view.append(nav);
@@ -8230,7 +8252,7 @@ window.OldAnalyzerUI=(()=>{
   root.append(view);
   return view;
  }
- return {create,home,housing,readPaper,analysisPanel,scanDuration:2500};
+ return {create,home,housing,readPaper,setTurn,analysisPanel,scanDuration:2500};
 })();
 window.MachineActivity=(()=>{
  async function react(img,kind){
@@ -8905,8 +8927,18 @@ window.Chapter4=(()=>{
   page.paperReady=Promise.allSettled([printed,font]).then(()=>{delete page.dataset.pending});
   return page;
  }
- function dossier(root,page,turn=null){
-  OldAnalyzerUI.readPaper(root,page,[],turn).classList.add('c4-dossier');
+ function dossier(root,key,turn=null){
+  const view=root.querySelector('.c4-dossier');
+  if(!view){
+   OldAnalyzerUI.readPaper(root,sheet(key),[],turn).classList.add('c4-dossier');
+   return;
+  }
+  const page=view.querySelector('.archive-sheet');
+  if(page.dataset.file!==key){
+   const ink=page.querySelector('.archive-ink');
+   page.dataset.file=key;ink.innerHTML=recordPage(key);ink.scrollTop=0;
+  }
+  OldAnalyzerUI.setTurn(view,turn);
  }
 
  function memoryShot(root){
@@ -8969,10 +9001,10 @@ window.Chapter4=(()=>{
  }
  function results(){return FinalTreatment.endings(Chapter3.allSamples())}
  function terminalView(root,distance,powered=false){
-  const lens=document.createElement('div');
-  lens.className='terminal-approach';lens.dataset.distance=distance;
+  const lens=root.querySelector('.terminal-approach')||document.createElement('div');
+  lens.classList.add('terminal-approach');lens.dataset.distance=distance;
   lens.classList.toggle('terminal-powered',powered);
-  lens.setAttribute('aria-hidden' ,'true');root.prepend(lens);
+  if(!lens.isConnected){lens.setAttribute('aria-hidden','true');root.prepend(lens)}
   return lens;
  }
  // Synthesized in the existing audio graph. No permission or media input.
@@ -9344,22 +9376,22 @@ window.Chapter4=(()=>{
     speak([['player','（原来所谓的新治疗，就是这里过去做过的实验。）'],['player','（原来所谓的和谐指数百分百，就是把怪物的所有原始能力都消灭掉！！）']],'experiment');break;
    }
    case 'experimentPage':{
-    dossier(root,sheet('experiment'));
+    dossier(root,'experiment');
     speak([['player','（他们现在让我使用特别有效的新方案，原来就是为了把这种方法用在更多怪物身上，消除他们的能力。）'],['player','（这里好像还有一些资料……）']],'experimentFile');break;
    }
    case 'experimentFile':{
     const turn=button('下一页：零号信息采集表',()=>keep('identityForm','experiment'));
-    dossier(root,sheet('experiment'),turn);break;
+    dossier(root,'experiment',turn);break;
    }
    case 'identityForm':{
-    const turn=button('查看身份转换记录',()=>keep('identity','identity'));dossier(root,sheet('form'),turn);
+    const turn=button('查看身份转换记录',()=>keep('identity','identity'));dossier(root,'form',turn);
     a.idle(10000,()=>hint('这里还有一份身份转换资料，也许可以解释 000 号的去向。'));break;
    }
    case 'identity':
     collect(state,'experiment','identity');to('badge');break;
    case 'badge':{
     if(state.badgeChecked){to('recognition');break}
-    dossier(root,sheet('identity'));
+    dossier(root,'identity');
     const thought={id:'ch3-'+state.round+'-c4-badge-0',speaker:'player',text:'（这不是我们诊所的工作人员编号吗？）'};
     NarrativeDialogue.hold(thought,{repeatEvery:8000});
     HorrorScore.react(thought.id);
@@ -9668,6 +9700,8 @@ window.addEventListener('narrative:line',({detail})=>{
  const lens=document.querySelector('.terminal-approach');
  if(!lens||detail.role!=='终端')return;
  const first=detail.text.includes('持续识别');
+ // Commit the starting distance even when the first line follows mounting immediately.
+ lens.getBoundingClientRect();
  lens.dataset.distance=first?'wake':detail.id.endsWith('-2')?'closer':'near';
  // Leave two seconds after the recorded prompt. A manual advance cancels this page's turn.
  GameClock.setTimeout(()=>{
@@ -9679,11 +9713,12 @@ window.TerminalVoice=(()=>{let voice=null,resume=false;function stop(){voice?.pa
 ;
 /* chapter3.js */
 window.Chapter3=(()=>{
+ const stabilizerThought='初诊病例里稳定剂的分数不高，可她已经能控制一部分能力，为什么报告如此负面？而且为什么报告只评价能力变化不记录身体是否好转呢？';
  const key='crock.chapter3.story.v1',root=document.createElement('section');root.id='chapter-three';root.hidden=true;document.querySelector('#scene').append(root);
  let state,active=false,version=0,timers=[],busy=false;
  const initial=()=>({version:1,round:3,step:'title',line:0,records:[],intakes:[],newRead:false,oldRead:false,comparison:false,extended:false,removed:[],dialogueMoved:false,dialoguePosition:null});
  const clone=x=>JSON.parse(JSON.stringify(x));
- function compareGuides(){InventoryUI.read('两份调适指南',compare(),{type:'comparison',afterClose:()=>{state.comparison=true;go('comparisonThought')}})}
+ function compareGuides(){InventoryUI.close();InventoryUI.read('两份调适指南',compare(),{type:'comparison',afterClose:()=>{state.comparison=true;go('comparisonThought')}})}
  const current=()=>ThirdChapterVisits[state.round];
  const record=n=>state?.records.find(r=>r.round===n);
  function saved(){
@@ -9994,7 +10029,11 @@ window.Chapter3=(()=>{
   if(state.step.startsWith('c4-')&&Chapter4.interlude(state,go,departPatient))return;
   const existingNox=['arrival','observe','medical','brew','dose','treated'].includes(state.step)&&current()?.name==='Nox'&&root.querySelector('.ch3-nox');
   // 只拆卸上一步的界面。坐标、悬浮进度和表情都留在角色节点里。
-  if(existingNox){for(const child of Array.from(root.children))if(child!==existingNox)child.remove()}
+  // Keep the same sheet or camera mounted across consecutive steps in this room.
+  const retained=existingNox||
+   (['c4-experimentFile','c4-identityForm','c4-identity','c4-badge'].includes(state.step)&&root.querySelector('.c4-dossier'))||
+   (['c4-recoil','c4-recognition','c4-permission'].includes(state.step)&&root.querySelector('.terminal-approach'));
+  if(retained){for(const child of Array.from(root.children))if(child!==retained)child.remove()}
   else root.replaceChildren();
   root.classList.remove('light-reaction','c4-black-end','revisit-dark');root.hidden=false;root.dataset.step=state.step;delete root.dataset.memoryFrame;delete root.dataset.treatment;delete root.dataset.stability;busy=false;SceneTask.hide();window.ClinicMap?.hide();bg(null);
   window.dispatchEvent(new Event('chapter:audio-mode'));
@@ -10040,10 +10079,10 @@ window.Chapter3=(()=>{
     ['player','先打开电脑，把她初诊和这次复诊的病历放在一起核对：药底、官方和谐指数，以及她自己说的身体变化。']],'reviewNew');break;
    case 'reviewNew':point('查看 Vitra 完整病历','computer',()=>ComputerScene.open());idle(700,()=>hint('打开电脑中的病历，查看 Vitra 在 10 月 14 日的治疗记录。'));break;
    case 'missingBody':lines([
-    ['player',GameState.sample?.medicine==='suppressant'?'初诊病历给抑制剂的评价很高，但她这次说身体不舒服。报告只写了能力强度降低，没有说明视力和身体机能的代价。':'初诊病历里稳定剂的分数不高，可她已经能控制一部分能力。报告为什么只评价能力变化，却不记录身体有没有好转？'],
+    ['player',GameState.sample?.medicine==='suppressant'?'初诊病历给抑制剂的评价很高，但她这次说身体不舒服。报告只写了能力强度降低，没有说明视力和身体机能的代价。':stabilizerThought],
     ['player','现行的和谐指数，会不会更看重能力对外界的影响，而不是患者本人的健康？只看分数，恐怕还不能决定下一次该怎么用药。'],
     ['player','旧研究记录提过身体机能检测。我把 10 月 14 日初诊的同一份留样交给旧分析仪，然后再对比看看两边的报告。']],'toLab');break;
-   case 'toLab':map('oldLab');idle(2000,()=>hint('点击左上角地图，前往隐藏研究室检测同一份样本。'));break;
+   case 'toLab':map('oldLab');idle(2000,()=>hint('点击邮件上方的地图，前往隐藏研究室检测同一份样本。'));break;
    case 'oldLab':{
     ClinicMap.show({...mapOptions('lab'),travel:()=>go('oldLab'),back:()=>go('toLab')});
     const tested=sampleTested();
@@ -10076,7 +10115,7 @@ window.Chapter3=(()=>{
     }));
     break;
    }
-   case 'returnClinic':VisitAppointment.deliver(4,()=>nextVisit(4),{brief:true});break;
+   case 'returnClinic':VisitAppointment.deliver(4,()=>nextVisit(4));break;
    case 'days':SceneCurtain.title('几天后',()=>state.round===4?go('vitraAppointment'):go('mail'));break;
    case 'vitraAppointment':VisitAppointment.deliver(5,()=>nextVisit(5));break;
    case 'appointment':VisitAppointment.deliver(6,()=>nextVisit(6));break;
@@ -10085,7 +10124,7 @@ window.Chapter3=(()=>{
     VisitAppointment.notify('permanent',permanentMail(),()=>{state.mailRead=true;go('mailThought')});
     break;
    case 'mailThought':lines([['player','重新启用？也就是说，这种治疗方法以前就已经使用过了？'],['player','之前发现的零号计划，研究目标也是消除怪物能力……这两件事会不会有什么联系？']],'archiveMap');break;
-   case 'archiveMap':bg(null);point('打开电脑查看邮件','computer',()=>ComputerScene.open('home'),false);map('archiveLab');hint('点击左上角地图，前往隐藏研究室查阅历史实验记录。');break;
+   case 'archiveMap':bg(null);point('打开电脑查看邮件','computer',()=>ComputerScene.open('home'),false);map('archiveLab');hint('点击邮件上方的地图，前往隐藏研究室查阅历史实验记录。');break;
    case 'archiveLab':ClinicMap.show({...mapOptions('lab'),travel:()=>go('archiveLab'),back:()=>go('archiveMap')});labPoint('查看旧分析仪历史记录',()=>go('oldHome'));break;
    case 'archives':{const b=computerWindow('历史研究档案');for(const [name,moved] of [['01　能力控制治疗',false],['02　抑制药剂反应记录',false],['03　Project Zero',true],['04　治疗对象病历',true]])b.append(button(name+'　'+(moved?'原始档案已转移':'已归档'),()=>{if(moved){state.triedArchive=true;go('transferred')}else ItemNotice.show('已归档')}));b.append(button('设备维护与档案转移记录',()=>go('transferRecord')));break}
    case 'transferred':{const b=computerWindow('原始档案已转移');b.innerHTML='<p>原始档案已转移至封存区，本设备无法读取。</p>';if(!state.transferThought){state.transferThought=true;linesInline([['player','为什么这两份档案被转移了？怎么还有封存区？']],()=>idle(10000,()=>linesInline([['player','既然档案被转移过，应该会留下相关记录吧。']])))}else idle(10000,()=>linesInline([['player','既然档案被转移过，应该会留下相关记录吧。']]));break}
@@ -10276,7 +10315,7 @@ window.Chapter3=(()=>{
  return {start,save,saved,legacySave,bookmark,report,warmVisit,record,allSamples,reviewAnalyzer,
   get intakeRead(){return !!state?.intakes.includes(state.round)},
   get endingCareer(){return state?.endings?.career},
-  give,compareGuides,mail:openMail,permanentMail,awaitDose:()=>go('dose'),remix:()=>go('brew'),clear:()=>StoryStorage.removeItem(key),get previewEnding(){return GameState.mode==='explore'&&!!state?.previewEnding},get mailRead(){return !!state?.mailRead||state?.round>=7},get hasZeroSample(){return !!state?.sampleCollected},get step(){return state?.step},get inFourthChapter(){return active&&(!!state?.chapter4||state?.round>=7||!!state?.step?.startsWith('c4-'))},get round(){return state?.round},get active(){return active}};
+  give,compareGuides,stabilizerThought,mail:openMail,permanentMail,awaitDose:()=>go('dose'),remix:()=>go('brew'),clear:()=>StoryStorage.removeItem(key),get previewEnding(){return GameState.mode==='explore'&&!!state?.previewEnding},get mailRead(){return !!state?.mailRead||state?.round>=7},get hasZeroSample(){return !!state?.sampleCollected},get step(){return state?.step},get inFourthChapter(){return active&&(!!state?.chapter4||state?.round>=7||!!state?.step?.startsWith('c4-'))},get round(){return state?.round},get active(){return active}};
 })();
 ;
 /* clinic-updates.js */
@@ -10306,6 +10345,7 @@ window.VisitRecords=(()=>{
 })();
 // A pending message is tied to the current story step. Only its read status is saved.
 window.VisitAppointment=(()=>{
+ const visitNotice='收到一封新邮件：复诊预约。';
  const icon=document.createElement('button');
  icon.id='clinic-mail';icon.type='button';
  icon.innerHTML='<svg viewBox="0 0 32 24" shape-rendering="crispEdges" aria-hidden="true">'+
@@ -10362,9 +10402,9 @@ window.VisitAppointment=(()=>{
    clear();message.accept();
   }};
  }
- function notify(id,letter,accept,action='继续',{brief=false}={}){
+ function notify(id,letter,accept,action='继续'){
   pending={id,...letter,accept,action};sync();PixelArt.prepare('seaside/monitor.png','low');
-  if(icon.classList.contains('unread')){ClinicAudio.mail();ItemNotice.showMail((!brief&&id.startsWith('visit-')?letter.subject.split(' · ')[0]+' 复诊预约　':'')+'收到一封新邮件。')}
+  if(icon.classList.contains('unread')){ClinicAudio.mail();ItemNotice.showMail(id.startsWith('visit-')?visitNotice:'收到一封新邮件。')}
  }
  function appointment(round){
   const {name:patient,kind:species,portrait}=ThirdChapterVisits[round];
@@ -10397,12 +10437,12 @@ window.VisitAppointment=(()=>{
   }
   return {...message,action:'返回收件箱'};
  }
- function deliver(round,accept,options){
-  notify('visit-'+round,appointment(round),accept,'准备接诊',options);
+ function deliver(round,accept){
+  notify('visit-'+round,appointment(round),accept,'准备接诊');
  }
  icon.onclick=open;
  window.addEventListener('chapter:stage',sync);window.addEventListener('computer-mail-opened',sync);sync();
- return {deliver,notify,clear,open,inbox,readMessage,
+ return {deliver,notify,visitNotice,clear,open,inbox,readMessage,
   get waitingForDesk(){return waitingForDesk()},
   get awaitingVisit(){return awaitingVisit()},
   get hasVisit(){return awaitingVisit()||/^visit-[3-8]$/.test(GameState.flags.lastVisitLetter||GameState.flags.lastReadLetter)},
@@ -10572,7 +10612,7 @@ window.TitleScreen = (() => {
  function shell(label,heading){root.className='title-subpage';root.hidden=false;root.replaceChildren();const panel=document.createElement('div');panel.className='title-panel';
   const tag=document.createElement('p');tag.className='title-label';tag.textContent=label;const h=document.createElement('h1');h.textContent=heading;panel.append(tag,h);root.append(panel);return panel}
  function action(parent,label,fn,disabled=false){const b=PixelUI.button(label,fn,{disabled});if(['返回','返回试玩菜单','返回完整游戏','返回主菜单'].includes(label)){b.dataset.sceneBack='';b.dataset.sceneBackLabel=label}parent.append(b);return b}
- function full(){try{if(!document.fullscreenElement)document.documentElement.requestFullscreen()?.catch(()=>{})}catch{}}
+ async function full(){const host=PixelUI.screenHost;try{if(!host.fullscreenElement)await host.documentElement.requestFullscreen()}catch{}}
  // 题字沿用游戏的 SVG，直接在书页上以红墨印出，离线同样可见。
  function journalCover(world){
   world.classList.add('journal-world');
@@ -10650,7 +10690,7 @@ window.TitleScreen = (() => {
   const s=Chapter1.saved(),s2=Chapter2.saved(),current=window.GameSaves?.latest();
   if(Chapter2.preview){
    const p=shell('见怪不怪','第二章 试玩');
-   action(p,current||s2?'继续 第二章 试玩':'开始 第二章 试玩',()=>{full();if(current){GameSaves.load(current);return}Chapter2.start({resume:!!s2,origin:s?.stage==='scene8_complete'?s:null})});
+   action(p,current||s2?'继续 第二章 试玩':'开始 第二章 试玩',async()=>{if(current){await full();GameSaves.load(current);return}full();Chapter2.start({resume:!!s2,origin:s?.stage==='scene8_complete'?s:null})});
    action(p,'读取存档',()=>GameSaves.open());
    action(p,'查看诊所历史记录',()=>{root.className='film-screen';const history=ClinicHistory.create(open,{replay:true,log:false});root.replaceChildren(history.element);const back=action(root,'返回试玩菜单',()=>{history.cleanup();open()});back.className='film-preview-back';history.focus()});
    if(s2)action(p,'历史回顾',()=>DialogueJournal.open({...s2,flags:s?.flags||{},historyVersion:2}));
@@ -10677,7 +10717,7 @@ window.TitleScreen = (() => {
    b.setAttribute('aria-label',label);const details=document.createElement('small');details.textContent=description;b.append(details);menu.append(b);return b}
   const startButton=entry('开始游戏','开启新的故事','door',()=>{if(s||s2||current){const q=shell('能力调适诊所','开启新的旅程？');q.insertAdjacentHTML('beforeend','<p class="title-confirm-copy">上次旅程将结束；手动存档仍会保留。</p>');action(q,'重新开始',begin);action(q,'返回',open)}else begin()});
   PixelArt.onIntent(startButton,()=>world.classList.contains('art-ready')?[ClinicHistory.firstArt]:[]);
-  entry('继续游戏',current||s||s2?'接续上次的旅程':'暂无存档','book',()=>{full();if(current){GameSaves.load(current);return}root.hidden=true;if(s2&&(!s||s.stage==='scene8_complete'))Chapter2.start({resume:true,origin:s||{name:s2.name||'药剂师',flags:{introComplete:true,guideCollected:true,registerCollected:true,basicRead:true,oldGuideCollected:true},journal:[],historyVersion:2}});else Chapter1.restore(s)},!current&&!s&&!s2);
+  entry('继续游戏',current||s||s2?'接续上次的旅程':'暂无存档','book',async()=>{if(current){await full();GameSaves.load(current);return}full();root.hidden=true;if(s2&&(!s||s.stage==='scene8_complete'))Chapter2.start({resume:true,origin:s||{name:s2.name||'药剂师',flags:{introComplete:true,guideCollected:true,registerCollected:true,basicRead:true,oldGuideCollected:true},journal:[],historyVersion:2}});else Chapter1.restore(s)},!current&&!s&&!s2);
   const load=()=>GameSaves.open(),endings=()=>Chapter4.openEndings();
   const history=()=>DialogueJournal.open(s2&&s?.stage==='scene8_complete'?{...s,journal:s2.journal}:s);
   if(journal){
@@ -10908,7 +10948,24 @@ window.GameSaves=(()=>{
   if(!valid(r)){if(dialog)message('这个存档无法读取，请选择其他存档。');return false}
   if(!prepareReload(r)){if(dialog)message('暂时无法读取存档，请保持此页面打开。');else ItemNotice.show('暂时无法读取存档。');return false}
   // A fresh page cancels all old dialogue, animation and puzzle callbacks together.
-  const url=new URL(location.href);url.searchParams.delete('mode');url.searchParams.delete('demo');url.searchParams.delete('sceneReplay');url.hash='';location.replace(url.href);return true;
+  const url=new URL(location.href);url.searchParams.delete('mode');url.searchParams.delete('demo');url.searchParams.delete('sceneReplay');url.hash='';
+  // The initial title has no running encounter to tear down.
+  if(PixelUI.screenHost.fullscreenElement&&document.querySelector('#title-screen.title-home:not([hidden])')){
+   close();navigating=false;
+   return resumePending();
+  }
+  if(window===window.top&&document.fullscreenElement===document.documentElement){
+   // Navigation exits browser fullscreen. Keep its owner alive and reload only the
+   // playable document. Later loads replace this same frame, never nest another.
+   GameClock.pause();
+   window.ClinicAudio?.context?.suspend().catch(()=>{});
+   for(const modal of document.querySelectorAll('dialog[open]'))modal.close();
+   const frame=document.createElement('iframe');
+   frame.id='save-session';frame.title=document.title;frame.allow='autoplay; fullscreen';
+   frame.src=url.href;frame.onload=()=>frame.contentWindow.focus();
+   document.body.classList.add('save-host');document.body.append(frame);
+  }else location.replace(url.href);
+  return true;
  }
  function render(){
   const body=dialog.querySelector('.save-list');body.replaceChildren();dialog.querySelector('.save-confirm').hidden=true;confirmAction=null;
@@ -11258,7 +11315,7 @@ window.GameSaves=(()=>{
   if(!id||document.hidden||GameClock.paused||InventoryUI.active||InventoryUI.readerActive||DialogueJournal.active||
    StoryPrompt.active||NarrativeDialogue.active||ClinicMap.active||ClinicMap.travelling||ClinicMap.visiting||
    window.RoomExplore?.reviewing||Dispensary.active||ComputerScene.active||document.querySelector('dialog[open],#menu-actions:not([hidden])'))return false;
-  if(id==='lock')return !CabinetPuzzle.busy&&!CabinetScene.spinning&&!!document.querySelector('#cabinet-unlock:not([hidden])');
+  if(id==='lock')return !CabinetPuzzle.busy&&!!document.querySelector('#cabinet-unlock:not([hidden])');
   if(id==='frames')return !!document.querySelector('#chapter-two:not([hidden]) .gallery-frame[draggable=true]');
   if(id==='floor')return !!document.querySelector('#dialogue[data-floor-puzzle]')&&!!document.querySelector('#chapter-three:not([hidden]) .floor-hatch:enabled');
   if(id==='badge')return !!document.querySelector('#dialogue[data-passive][data-entry$="-c4-badge-0"]');

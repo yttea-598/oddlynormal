@@ -19,9 +19,7 @@
 
 /* 谜题沿用挂号单，在画面右下方保留可拖动的物件和通道。 */
 #chapter-three[data-step=floor]{
- inset:auto max(0px,50% - 55vw) calc(50% - 50dvh) auto;
- width:min(100%,145vw);height:auto;aspect-ratio:1672/941;
- box-shadow:0 0 0 150vmax #211b21;
+ inset:0;width:100%;height:100%;
 }
 #chapter-three[data-step=floor] :is(.floor-hatch,.floor-clutter){
  height:auto;display:block;line-height:0;
@@ -32,9 +30,7 @@
 }
 #chapter-three[data-step=floor] :is(.floor-hatch,.floor-clutter):focus-visible{outline:2px solid #f7d199}
 #chapter-three[data-step=floor] .floor-clutter:active{cursor:grabbing}
-@media(max-aspect-ratio:3/2){
- #chapter-three[data-step=floor]{bottom:50%;transform:translateY(50%)}
-}
+
 
 /* 第四章终端。屏幕边缘和放大时的可点击桌面共享同一玻璃区域。 */
 .terminal-approach{
