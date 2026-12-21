@@ -179,9 +179,11 @@ window.BrewFinish=(()=>{
   // 判定点仍在键帽中心。只在键帽尺寸变化时测量，拖尾从右边缘画到下一个键帽左侧。
   const sustained=notes.filter(note=>note.tail);
   function placeTails(){
-   for(const {mark,second,tail,duration} of sustained){
-    if(mark.hidden)continue;
-    const start=mark.offsetWidth/2+2,end=second?second.offsetWidth/2+2:0;
+   // Measure all keys before changing any tail width to avoid forced layout per note.
+   const sizes=sustained.filter(n=>!n.mark.hidden).map(({mark,second,tail,duration})=>({
+    mark,tail,duration,start:mark.offsetWidth/2+2,end:second?second.offsetWidth/2+2:0
+   }));
+   for(const {mark,tail,duration,start,end} of sizes){
     tail.style.left='calc('+mark.style.left+' + '+start+'px)';
     tail.style.width='max(0px, calc('+travel*duration+'% - '+(start+end)+'px))';
    }

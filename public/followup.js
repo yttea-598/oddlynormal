@@ -6,7 +6,7 @@ window.SceneCurtain=(()=>{
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)await GameClock.animate(veil,[{opacity:from},{opacity:to}],{duration,fill:'forwards',easing:'ease-in-out'}).finished;
   veil.style.opacity=String(to);veil.getAnimations().forEach(a=>a.cancel());await bag;
  }
- async function cover(change){InventoryUI.close();veil.hidden=false;veil.style.opacity='0';await fade(0,1,650);await change();await fade(1,0,750);veil.hidden=true}
+ async function cover(change){InventoryUI.close();veil.hidden=false;veil.style.opacity='0';await fade(0,1,650);await change();await PixelArt.sceneReady();await fade(1,0,750);veil.hidden=true}
  async function dim(){InventoryUI.close();veil.hidden=false;veil.style.opacity='0';await fade(0,.78,1600)}
  // Change the artwork only at full opacity. Dialogue and entrance cues wait
  // for the scene to be visible, even if the new scene starts while covered.
@@ -45,6 +45,7 @@ window.SceneCurtain=(()=>{
     await opacity(heading,1,0,450);
    }
    await change();
+   await PixelArt.sceneReady();
    await opacity(card,1,0,text?750:440);
   }finally{card.remove();release()}
  }

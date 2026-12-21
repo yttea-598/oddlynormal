@@ -3,6 +3,7 @@
  const demo = new URLSearchParams(location.search).get('demo');
  if (!demo || window.self !== window.top || GameState.mode !== 'explore') return;
  const showDemo=async()=>{
+  PixelArt.holdEntry();
   const visit=(step,round=3)=>Chapter3.start({checkpoint:{step,round,chapter4:step.startsWith('c4-'),dialogueMoved:step.startsWith('c4-')}});
   if(demo==='experimentFile'||demo==='staffPuzzle'){
    GameState.addItem({id:'badge',name:'工作证',icon:'art-revision/staff-credential.png',inspect:Chapter1.badge});
@@ -84,5 +85,6 @@
   if(demo==='prompt')return StoryPrompt.show(['点击桌上的纸张，看看上面写了什么。']);
   if(demo==='notice') {GameState.setStage('email');ItemNotice.showMail('收到一封新邮件。')}
  };
- if(document.readyState==='complete')setTimeout(showDemo,0);else window.addEventListener('load',showDemo,{once:true});
+ // Run after Chapter1.start in the same bundle, before the clinic can paint on its own.
+ queueMicrotask(showDemo);
 })();

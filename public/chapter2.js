@@ -185,14 +185,17 @@ window.Chapter2=(()=>{
    for(const type of events)rail.addEventListener(type,notice);
   });
  }
- function pictureWall(){
+ function pictureWall(pictures){
   backdrop(galleryRoom);const rail=document.createElement('div');rail.className='painting-rail';
   // 直接预览已开门的场景也要保持解谜后的顺序，不改存档中的排序。
   const solved=['secret','entrance'].includes(state.step);
   (solved?[0,1,2,3]:state.order).forEach((picture,i)=>{
    const b=btn('','gallery-frame',()=>{if(suppressClick)return;if(state.step==='entrance')return viewPainting(picture);if(state.step==='frames')examine(i)});
    b.draggable=state.step==='frames';b.setAttribute('aria-label','查看画框「'+paintingNames[picture]+'」');b.dataset.slot=i;
-   const img=new Image();img.src=art[picture];img.alt=paintingNames[picture];img.draggable=false;b.append(img);
+   // Move decoded images with the paintings when their slots change.
+   const img=pictures.get(art[picture])||new Image();
+   if(!img.hasAttribute('src'))img.src=art[picture];
+   img.alt=paintingNames[picture];img.draggable=false;b.append(img);
    b.ondragstart=e=>{dragFrom=i;e.dataTransfer.setData('text/plain',String(i));e.dataTransfer.setDragImage(b,b.offsetWidth/2,b.offsetHeight/2);e.dataTransfer.effectAllowed='move';b.classList.add('moving')};
    b.ondragover=e=>{if(dragFrom!==null)e.preventDefault()};
    b.ondrop=e=>{e.preventDefault();const from=dragFrom;dragFrom=null;if(from!==null)swap(from,i)};
@@ -549,6 +552,7 @@ window.Chapter2=(()=>{
   VisitAppointment.clear();renderVersion++;GameClock.clearTimeout(hintTimer);dismissLampHint();SceneTask.hide();
   // 对话时保留幽灵节点。开关灯时保留已解码的同一张画和静物，不先闪出空场景。
   // Keep the open wall and its textures mounted while the last line fades out.
+  const pictures=new Map(Array.from(root.querySelectorAll('.gallery-frame img'),img=>[img.getAttribute('src'),img]));
   const keepWall=state.step==='entrance'&&root.dataset.step==='secret'&&root.querySelector('.secret-recess.opened');
   const lab=roomFor(state.step),keep=seated||(lab&&root.querySelector('.ch2-scenery[data-room="'+lab+'"]'));
   // Retain the scroll position and both ink layers while the lamp changes.
@@ -578,7 +582,7 @@ window.Chapter2=(()=>{
   if(lab||s==='done')state.mapSeen.lab=true;
   if(!['observe','medical','brew','nextRoom','frames','entrance','lamp','papers','appointment'].includes(s))window.ClinicMap?.hide();
   else window.ClinicMap?.show({current:gallery?'gallery':lab?'lab':'clinic',door:s==='nextRoom',discovered:state.mapSeen});
-  if(gallery){if(!keepWall)pictureWall()}
+  if(gallery){if(!keepWall)pictureWall(pictures)}
   else if(lab)backdrop(lab==='desk'?overhead:litRoom);
   else clinicNode(s);
   if(reading)deskView();

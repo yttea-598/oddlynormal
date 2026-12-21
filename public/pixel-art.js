@@ -56,6 +56,37 @@ window.PixelArt=(()=>{
   cache.set(src,entry);
   return entry.promise;
  }
+ // Wait for the actual scene layers, including CSS scenery. A missing image
+ // must not trap the player behind a closed curtain.
+ async function ready(images,assets=[]){
+  const jobs=assets.filter(Boolean).map(src=>prepare(src,'high'));
+  for(const img of images){
+   if(img.dataset.artSource)jobs.push(prepare(img.dataset.artSource,'high'));
+   else if(img.getAttribute('src'))jobs.push(img.decode());
+  }
+  if(!jobs.length)return;
+  let timer;
+  try{
+   await Promise.race([Promise.allSettled(jobs),new Promise(done=>{timer=setTimeout(done,2500)})]);
+  }finally{clearTimeout(timer)}
+ }
+ async function sceneReady(){
+  // The timed bench has its own clock. Never cover it waiting for a hidden room.
+  if(document.querySelector('#dispensary:not([hidden])'))return;
+  const root=document.querySelector('#chapter-three:not([hidden]),#chapter-two:not([hidden])');
+  const art=root?.style.getPropertyValue('--third-art')||root?.querySelector('.ch2-scenery')?.style.getPropertyValue('--scene-art');
+  const src=art?.match(/^url\(["']?([^"')]+)["']?\)$/)?.[1];
+  const images=root?[...root.querySelectorAll('img[src]')]:[];
+  if(!src)images.push(...document.querySelectorAll('#background,#clinic-foreground img,#encounter-scene:not([hidden]) img,#vitra-seated img,.lock-art'));
+  await ready(images.filter(img=>!img.closest('[hidden]')&&img.getClientRects().length),[src]);
+ }
+ // Direct saves can finish rendering before their first texture is decoded.
+ // Never wait for a dialogue or a puzzle to complete before lifting the mask.
+ function holdEntry(){
+  const html=document.documentElement;
+  html.classList.add('story-loading');
+  requestAnimationFrame(()=>sceneReady().finally(()=>html.classList.remove('story-loading')));
+ }
  function assign(img,src){
   img.dataset.artSource=src;img.style.imageRendering='pixelated';
   return prepare(src).then(url=>{
@@ -66,6 +97,7 @@ window.PixelArt=(()=>{
  }
  function scan(root){
   if(root.nodeType!==1)return;
+  if(root.localName!=='img'&&!root.childElementCount)return;
   const mark=img=>{img.style.imageRendering='pixelated'};
   if(root.matches(selector))mark(root);
   root.querySelectorAll(selector).forEach(mark);
@@ -79,7 +111,7 @@ window.PixelArt=(()=>{
  let queue=[],intent=[],scheduled=false,working=false;
  const connection=navigator.connection;
  function available(){
-  return !document.hidden&&navigator.onLine!==false&&!connection?.saveData&&
+  return !document.hidden&&(location.protocol==='file:'||navigator.onLine!==false)&&!connection?.saveData&&
    !['slow-2g','2g'].includes(connection?.effectiveType);
  }
  function schedule(){
@@ -121,5 +153,5 @@ window.PixelArt=(()=>{
  document.addEventListener('visibilitychange',schedule);
  window.addEventListener('online',schedule);
  connection?.addEventListener?.('change',schedule);
- return {watchScene,prepare,warm,onIntent,assign,source,sceneWidth,portraitWidth:Math.round(sceneWidth*.235)};
+ return {watchScene,prepare,ready,sceneReady,holdEntry,warm,onIntent,assign,source,sceneWidth,portraitWidth:Math.round(sceneWidth*.235)};
 })();

@@ -5075,6 +5075,9 @@ body:has(> #dispensary.bench-opaque:not([hidden])) #scene :is(.clinic-ambience i
 #dispensary .cork-station .seal-track .seal-zone{--seal-success:#e7bd71}
 #dispensary .cork-station .seal-track .seal-zone.sustaining{background-color:#91c5a6;border-color:#d7f0c2}
 #dispensary .cork-station .seal-track .seal-zone.sealed{background-color:var(--seal-success);border-color:#ffe7ab}
+
+/* Keep the previous scene painted until the stock jars and shelves are ready. */
+#dispensary[data-stock-loading]{visibility:hidden;pointer-events:none}
 /* cast-repair.css */
 /* 坐标随诊室画幅，窗口和对白高度不改变患者的位置。
    悬浮只使用 translate，穿墙的 transform 和机械震动的 rotate 可以同时发生。 */

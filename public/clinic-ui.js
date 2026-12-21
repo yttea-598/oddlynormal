@@ -9,7 +9,7 @@
   pending=false;
   const shelf=document.querySelector('#dispensary'),target=shelf?.querySelector('[data-act=recipe]');
   if(target!==observedTarget){layoutObserver.disconnect();observedTarget=target;if(target){layoutObserver.observe(target);layoutObserver.observe(shelf.querySelector('.bench-panel'))}}
-  const show=target&&!shelf.hidden&&shelf.dataset.phase==='stock'&&shelf.dataset.recipeCue==='true'&&!window.InventoryUI?.readerActive&&!window.CraftTutorial?.active&&!window.GameClock?.paused&&!document.querySelector('#pixel-settings[open]');
+  const show=target&&!shelf.hidden&&!shelf.hasAttribute('data-stock-loading')&&shelf.dataset.phase==='stock'&&shelf.dataset.recipeCue==='true'&&!window.InventoryUI?.readerActive&&!window.CraftTutorial?.active&&!window.GameClock?.paused&&!document.querySelector('#pixel-settings[open]');
   if(!show){if(cue.matches(':popover-open'))cue.hidePopover();return}
   const r=target.getBoundingClientRect();
   if(!r.width||!r.height)return;
@@ -28,7 +28,10 @@
  window.addEventListener('story:prompt',()=>{if(cue.matches(':popover-open'))cue.hidePopover();request()});
  for(const name of ['statechange','game:pause','resize'])window.addEventListener(name,request);
  document.addEventListener('toggle',request,true);
- new MutationObserver(request).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','open','data-phase','data-recipe-cue']});
+ // A typewriter tick or a change to the QTE score cannot move the recipe button.
+ new MutationObserver(changes=>{
+  if(changes.some(c=>c.type==='attributes'||c.target.closest?.('#dispensary')&&[...c.addedNodes,...c.removedNodes].some(n=>n.nodeType===1)))request();
+ }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','open','data-phase','data-recipe-cue','data-stock-loading']});
  document.fonts.ready.then(request);
  document.fonts.addEventListener('loadingdone',request);
  request();

@@ -13,16 +13,16 @@ function entryArt(){
 }
 // Shared clinic transitions, including direct saves at the same step.
 const computerArt=['assets/computer-lock-000.png','assets/computer-wallpaper.png'];
-const workbench='art-revision/workbench.png';
+const workbench='art-revision/workbench.png',shelves='seaside/shelves.png';
 function warmFor(step){
  switch(step){
   case 'intro':PixelArt.warm('art-revision/staff-credential.png',...computerArt);break;
   case 'email':PixelArt.warm(...computerArt,'assets/computer-guide.png');break;
-  case 'register':PixelArt.warm('assets/register-closeup.png',workbench);break;
+  case 'register':PixelArt.warm('assets/register-closeup.png',shelves,workbench);break;
   case 'observe':case 'arrival':case 'leave':case 'reviewNew':case 'mail':case 'report':
    PixelArt.warm(...computerArt);break;
-  case 'diagnosis':case 'medical':PixelArt.warm(...computerArt,workbench);break;
-  case 'brew':PixelArt.warm(workbench,'art-revision/pipette.png');break;
+  case 'diagnosis':case 'medical':PixelArt.warm(...computerArt,shelves,workbench);break;
+  case 'brew':PixelArt.warm(shelves,workbench,'art-revision/pipette.png');break;
   case 'print':case 'archive':PixelArt.warm('assets/cabinet-glass-front.png','art-revision/cabinet-open.png');break;
   case 'filing':case 'old_guide':PixelArt.warm('art-revision/guide-page.png','assets/chapter2/nox.png');break;
   case 'scene8_complete':PixelArt.warm('assets/chapter2/nox.png','assets/scene345/door-closed.png');break;

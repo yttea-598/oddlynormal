@@ -10,6 +10,8 @@ async function check(page){
  const task=el('#scene-task');
  const open=async(demo='frames',lang='zh')=>{
   await page.goto(new URL('?mode=explore&lang='+lang+'&demo='+demo,base).href);
+  // Navigation can finish before the async game archives have been unpacked.
+  await page.waitForFunction(()=>!!window.Chapter1);
   if(demo==='frames')await el('#chapter-two[data-step=frames]').waitFor();
  };
  const start=async(step,round,lang='zh')=>{

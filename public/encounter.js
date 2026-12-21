@@ -97,7 +97,7 @@ window.Encounter=(()=>{
   const initial=layer.hidden,wasPortrait=!!portraits[current],isPortrait=!!portraits[next];
   const changeBackdrop=()=>{
    // Give the door shot a narrow margin so the knock never reveals the frame edge.
-   visual.style.scale=next==='door'&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'1.016':'';
+   backdrop.style.scale=next==='door'&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'1.016':'';
    backdrop.hidden=false;PixelArt.assign(backdrop,images[next]);backdrop.alt=next==='goggles'?'桌面上的破损护目镜':next==='look-down'?'向下看门槛与迈入的双脚，没有镜子':'诊所门口';
   };
   layer.hidden=false;

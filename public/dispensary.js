@@ -82,6 +82,7 @@ window.Dispensary = (() => {
   body.replaceChildren();say('');
   window.dispatchEvent(new Event('brew:stage'));
  }
+ let opening=0;
  function open(savedHeat,savedStation){
   if(GameClock.paused||!shelf.hidden)return;
   if(brewing())SceneTask.hide();
@@ -100,8 +101,22 @@ window.Dispensary = (() => {
   else pipeView();
   // Stop painting the room only after the full-screen cabinet has faded in.
   shelf.classList.remove('bench-opaque');
-  SceneMotion.enter(shelf).then(()=>{if(!shelf.hidden)shelf.classList.add('bench-opaque')});
-  announcePreparation();
+  const ticket=++opening;
+  const stockEntry=phase==='stock';
+  shelf.toggleAttribute('data-stock-loading',stockEntry);
+  const layers=['seaside/shelves.png','seaside/A.png'];
+  // The last two visits show a treatment choice before the same rack.
+  if(stockEntry&&body.querySelector('.treatment-sheet'))layers.push(...bottles);
+  const ready=stockEntry?PixelArt.ready(shelf.querySelectorAll('.stock-bottle'),layers):Promise.resolve();
+  ready.then(async()=>{
+   if(ticket!==opening)return;
+   shelf.removeAttribute('data-stock-loading');
+   if(shelf.hidden)return;
+   const fade=SceneMotion.enter(shelf);
+   announcePreparation();
+   await fade;
+   if(ticket===opening&&!shelf.hidden)shelf.classList.add('bench-opaque');
+  });
  }
  function close(afterTake=false){
   if(shelf.hidden||GameClock.paused||(back.hidden&&!afterTake)||StoryPrompt.active||InventoryUI.readerActive)return;

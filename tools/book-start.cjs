@@ -65,13 +65,19 @@ module.exports=function bookStart({html,js,css,menuFont,first,wordmark,pack,view
  },label==='继续游戏'&&!progress)
  // Match PixelArt.onIntent. Moving onto Start or focusing it can warm the
  // opening frame, but a stationary pointer or an idle menu fetches nothing.
- if(!progress&&!navigator.connection?.saveData){
-  const firstEntry=menu.firstElementChild
-  let intent
-  const prepare=()=>{if(!choice&&wrap.isConnected&&world.classList.contains('art-ready'))next()}
-  firstEntry.addEventListener('pointermove',()=>{if(!intent)intent=setTimeout(prepare,140)})
-  firstEntry.addEventListener('pointerleave',()=>{clearTimeout(intent);intent=null})
-  firstEntry.addEventListener('focus',prepare)
+ if(!navigator.connection?.saveData&&!['slow-2g','2g'].includes(navigator.connection?.effectiveType)){
+  for(const item of menu.querySelectorAll('button:enabled')){
+   let intent
+   const prepare=()=>{
+    if(choice||!wrap.isConnected||!world.classList.contains('art-ready'))return
+    if(!progress&&item===menu.firstElementChild)next()
+    window.prepareClinicBoot?.()
+   }
+   item.addEventListener('pointermove',()=>{if(!intent)intent=setTimeout(prepare,140)})
+   item.addEventListener('pointerleave',()=>{clearTimeout(intent);intent=null})
+   item.addEventListener('pointerdown',prepare)
+   item.addEventListener('focus',prepare)
+  }
  }
  // Avoid losing a click if the real game finishes between pointerdown and click.
  let pressed=false,release,timer
@@ -164,8 +170,26 @@ module.exports=function bookStart({html,js,css,menuFont,first,wordmark,pack,view
   template.remove()
   Promise.all(resources).then(()=>{const s=document.createElement('script');s.src=source;document.body.append(s)})
  }
+ const pack=${JSON.stringify(pack)}
+ let pending
+ async function unpack(url){
+  const response=await fetch(url,{priority:'high',cache:'force-cache'})
+  if(!response.ok)throw Error('No game archive')
+  return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).text()
+ }
+ function prepare(){
+  if(pending)return pending
+  document.head.append(document.importNode(template.content.querySelector('link[as="font"]'),true))
+  pending=Promise.all([unpack(pack.styles).then(JSON.parse),unpack(pack.logic),
+   ClinicLanguage.en?unpack(pack.english):'window.EnglishText='+JSON.stringify(pack.answer)+';'
+  ]).catch(()=>null)
+  return pending
+ }
+ const compressed=location.protocol!=='file:'&&window.DecompressionStream
+ if(compressed)window.prepareClinicBoot=prepare
  async function start(){
   if(!window.startClinic)return
+  delete window.prepareClinicBoot
   delete window.startClinic
   const scene=new URLSearchParams(location.search).get('demo')
   const views=${JSON.stringify(views)}
@@ -175,18 +199,13 @@ module.exports=function bookStart({html,js,css,menuFont,first,wordmark,pack,view
    document.head.append(image)
   }
   if(original)document.documentElement.dataset.framing='original'
-  if(location.protocol==='file:')return uncompressed()
-  document.head.append(document.importNode(template.content.querySelector('link[as="font"]'),true))
-  if(!window.DecompressionStream)return uncompressed()
-  let data
-  try{
-   const response=await fetch(${JSON.stringify(pack)},{priority:'high',cache:'force-cache'})
-   if(!response.ok)throw Error('No game archive')
-   const stream=response.body.pipeThrough(new DecompressionStream('gzip'))
-   data=JSON.parse(await new Response(stream).text())
-  }catch{return uncompressed()}
+  if(!compressed)return uncompressed()
+  const data=await prepare()
+  pending=null
+  if(!data)return uncompressed()
   template.remove()
-  const [css,framing,code]=data
+  const [[css,framing],logic,catalog]=data
+  const code=catalog+logic
   const styles=document.createElement('style'),frame=document.createElement('style')
   styles.textContent=css;frame.id='scene-framing';frame.textContent=framing
   if(original)frame.media='not all'

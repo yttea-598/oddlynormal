@@ -178,7 +178,7 @@ window.GameSaves=(()=>{
    close();navigating=false;
    return resumePending();
   }
-  if(window===window.top&&document.fullscreenElement===document.documentElement){
+  if(location.protocol!=='file:'&&window===window.top&&document.fullscreenElement===document.documentElement){
    // Navigation exits browser fullscreen. Keep its owner alive and reload only the
    // playable document. Later loads replace this same frame, never nest another.
    GameClock.pause();
@@ -260,6 +260,7 @@ window.GameSaves=(()=>{
   if(r.payload.at.chapterOpening===r.chapter&&r.chapter>1)storeOpening(r,true);
   // enter() may await a player-controlled line. Do not treat that wait as loading.
   const ready=()=>{if(restoring){restoring=false;schedule()}};
+  PixelArt.holdEntry();
   JournalReplay.restore(clone(r.payload)).then(ready,()=>{restoring=false;ItemNotice.show('这个场景未能载入，可返回主菜单选择其他存档。')});
   // Restore audio after the saved scene has entered, without waiting for another click.
   setTimeout(()=>window.ClinicAudio?.start(),0);

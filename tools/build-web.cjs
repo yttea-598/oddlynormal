@@ -106,7 +106,22 @@ const framing=compile(read('framing-preview.css').toString())
 const files=[boot('oddly-start.css',css),boot('framing-preview.css',framing),boot('oddly-start.js',js)]
 // Even a plain static server can deliver the game compressed. Keep ordinary
 // scripts and styles for older browsers and local file previews.
-const pack=immutable('game.bin',gzipSync(JSON.stringify([css,framing,js]),{level:9}))
+// Cache logic, styles and the translation catalog independently across updates.
+// Chapter 2 accepts one English answer in either language.
+const locale=js.indexOf('/* locale.js */')
+if(!js.startsWith('/* english.js */')||locale<0)throw Error('Unexpected catalog order')
+const dictionary=js.slice(0,locale),logic=js.slice(locale)
+const scope={window:{}}
+vm.runInNewContext(dictionary,scope)
+const goal=logic.match(/const fullGoal='([^']+)'/)?.[1]
+if(!scope.window.EnglishText[goal])throw Error('Missing bilingual puzzle answer')
+const archive=(name,source)=>immutable(name+'.bin',gzipSync(source,{level:9}))
+const pack={
+ logic:archive('game',logic),
+ styles:archive('styles',JSON.stringify([css,framing])),
+ english:archive('english',dictionary),
+ answer:{[goal]:scope.window.EnglishText[goal]}
+}
 const cache='/media/*\n  Cache-Control: public, max-age=31536000, immutable\n'
 write('_headers',cache+files.map(x=>'/'+x+'\n  Cache-Control: public, max-age=31536000, immutable\n').join(''))
 write('.assetsignore','.built-by-oddlynormal\n')
@@ -120,7 +135,7 @@ html=require('./book-start.cjs')({html,js,css,menuFont:compressed('menu.woff2'),
 if(front&&icon){
  const sticker=paths.get('seaside/vitra-sticker.png')||'seaside/vitra-sticker.png'
  const menuBytes=Buffer.byteLength(html)+[front,icon,wordmark,sticker].reduce((n,f)=>n+fs.statSync(path.join(out,f)).size,0)
- console.log('Menu bytes',menuBytes,'compressed game',fs.statSync(path.join(out,pack)).size)
+ console.log('Menu bytes',menuBytes,'compressed game',[pack.logic,pack.styles].reduce((n,file)=>n+fs.statSync(path.join(out,file)).size,0))
  if(menuBytes>181048)console.warn('Initial menu exceeds 10% of the original 1810483 bytes')
 }
 write('index.html',html)

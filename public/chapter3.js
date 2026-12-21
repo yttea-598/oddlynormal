@@ -39,7 +39,7 @@ window.Chapter3=(()=>{
    try{
     await fade(0,1,1150);
     if(!active||v!==version)return;
-    change();await GameClock.wait(420);await fade(1,0,1200);
+    change();await Promise.all([GameClock.wait(420),PixelArt.sceneReady()]);await fade(1,0,1200);
    }finally{veil.remove()}
   })();
  }

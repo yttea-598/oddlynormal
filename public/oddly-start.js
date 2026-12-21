@@ -2008,6 +2008,37 @@ window.PixelArt=(()=>{
   cache.set(src,entry);
   return entry.promise;
  }
+ // Wait for the actual scene layers, including CSS scenery. A missing image
+ // must not trap the player behind a closed curtain.
+ async function ready(images,assets=[]){
+  const jobs=assets.filter(Boolean).map(src=>prepare(src,'high'));
+  for(const img of images){
+   if(img.dataset.artSource)jobs.push(prepare(img.dataset.artSource,'high'));
+   else if(img.getAttribute('src'))jobs.push(img.decode());
+  }
+  if(!jobs.length)return;
+  let timer;
+  try{
+   await Promise.race([Promise.allSettled(jobs),new Promise(done=>{timer=setTimeout(done,2500)})]);
+  }finally{clearTimeout(timer)}
+ }
+ async function sceneReady(){
+  // The timed bench has its own clock. Never cover it waiting for a hidden room.
+  if(document.querySelector('#dispensary:not([hidden])'))return;
+  const root=document.querySelector('#chapter-three:not([hidden]),#chapter-two:not([hidden])');
+  const art=root?.style.getPropertyValue('--third-art')||root?.querySelector('.ch2-scenery')?.style.getPropertyValue('--scene-art');
+  const src=art?.match(/^url\(["']?([^"')]+)["']?\)$/)?.[1];
+  const images=root?[...root.querySelectorAll('img[src]')]:[];
+  if(!src)images.push(...document.querySelectorAll('#background,#clinic-foreground img,#encounter-scene:not([hidden]) img,#vitra-seated img,.lock-art'));
+  await ready(images.filter(img=>!img.closest('[hidden]')&&img.getClientRects().length),[src]);
+ }
+ // Direct saves can finish rendering before their first texture is decoded.
+ // Never wait for a dialogue or a puzzle to complete before lifting the mask.
+ function holdEntry(){
+  const html=document.documentElement;
+  html.classList.add('story-loading');
+  requestAnimationFrame(()=>sceneReady().finally(()=>html.classList.remove('story-loading')));
+ }
  function assign(img,src){
   img.dataset.artSource=src;img.style.imageRendering='pixelated';
   return prepare(src).then(url=>{
@@ -2018,6 +2049,7 @@ window.PixelArt=(()=>{
  }
  function scan(root){
   if(root.nodeType!==1)return;
+  if(root.localName!=='img'&&!root.childElementCount)return;
   const mark=img=>{img.style.imageRendering='pixelated'};
   if(root.matches(selector))mark(root);
   root.querySelectorAll(selector).forEach(mark);
@@ -2031,7 +2063,7 @@ window.PixelArt=(()=>{
  let queue=[],intent=[],scheduled=false,working=false;
  const connection=navigator.connection;
  function available(){
-  return !document.hidden&&navigator.onLine!==false&&!connection?.saveData&&
+  return !document.hidden&&(location.protocol==='file:'||navigator.onLine!==false)&&!connection?.saveData&&
    !['slow-2g','2g'].includes(connection?.effectiveType);
  }
  function schedule(){
@@ -2073,7 +2105,7 @@ window.PixelArt=(()=>{
  document.addEventListener('visibilitychange',schedule);
  window.addEventListener('online',schedule);
  connection?.addEventListener?.('change',schedule);
- return {watchScene,prepare,warm,onIntent,assign,source,sceneWidth,portraitWidth:Math.round(sceneWidth*.235)};
+ return {watchScene,prepare,ready,sceneReady,holdEntry,warm,onIntent,assign,source,sceneWidth,portraitWidth:Math.round(sceneWidth*.235)};
 })();
 ;
 /* state.js */
@@ -4335,7 +4367,7 @@ window.Encounter=(()=>{
   const initial=layer.hidden,wasPortrait=!!portraits[current],isPortrait=!!portraits[next];
   const changeBackdrop=()=>{
    // Give the door shot a narrow margin so the knock never reveals the frame edge.
-   visual.style.scale=next==='door'&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'1.016':'';
+   backdrop.style.scale=next==='door'&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'1.016':'';
    backdrop.hidden=false;PixelArt.assign(backdrop,images[next]);backdrop.alt=next==='goggles'?'桌面上的破损护目镜':next==='look-down'?'向下看门槛与迈入的双脚，没有镜子':'诊所门口';
   };
   layer.hidden=false;
@@ -4664,16 +4696,16 @@ function entryArt(){
 }
 // Shared clinic transitions, including direct saves at the same step.
 const computerArt=['seaside/monitor.png','seaside/wallpaper.png'];
-const workbench='seaside/A.png';
+const workbench='seaside/A.png',shelves='seaside/shelves.png';
 function warmFor(step){
  switch(step){
   case 'intro':PixelArt.warm('seaside/staff.png',...computerArt);break;
   case 'email':PixelArt.warm(...computerArt,'seaside/monitor.png');break;
-  case 'register':PixelArt.warm('seaside/ledger.png',workbench);break;
+  case 'register':PixelArt.warm('seaside/ledger.png',shelves,workbench);break;
   case 'observe':case 'arrival':case 'leave':case 'reviewNew':case 'mail':case 'report':
    PixelArt.warm(...computerArt);break;
-  case 'diagnosis':case 'medical':PixelArt.warm(...computerArt,workbench);break;
-  case 'brew':PixelArt.warm(workbench,'seaside/pipette.png');break;
+  case 'diagnosis':case 'medical':PixelArt.warm(...computerArt,shelves,workbench);break;
+  case 'brew':PixelArt.warm(shelves,workbench,'seaside/pipette.png');break;
   case 'print':case 'archive':PixelArt.warm('seaside/cabinet-closed.png','seaside/cabinet-open.png');break;
   case 'filing':case 'old_guide':PixelArt.warm('seaside/old-manual.png','seaside/nox.png');break;
   case 'scene8_complete':PixelArt.warm('seaside/nox.png','seaside/door.png');break;
@@ -4870,7 +4902,7 @@ window.SceneCurtain=(()=>{
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)await GameClock.animate(veil,[{opacity:from},{opacity:to}],{duration,fill:'forwards',easing:'ease-in-out'}).finished;
   veil.style.opacity=String(to);veil.getAnimations().forEach(a=>a.cancel());await bag;
  }
- async function cover(change){InventoryUI.close();veil.hidden=false;veil.style.opacity='0';await fade(0,1,650);await change();await fade(1,0,750);veil.hidden=true}
+ async function cover(change){InventoryUI.close();veil.hidden=false;veil.style.opacity='0';await fade(0,1,650);await change();await PixelArt.sceneReady();await fade(1,0,750);veil.hidden=true}
  async function dim(){InventoryUI.close();veil.hidden=false;veil.style.opacity='0';await fade(0,.78,1600)}
  // Change the artwork only at full opacity. Dialogue and entrance cues wait
  // for the scene to be visible, even if the new scene starts while covered.
@@ -4909,6 +4941,7 @@ window.SceneCurtain=(()=>{
     await opacity(heading,1,0,450);
    }
    await change();
+   await PixelArt.sceneReady();
    await opacity(card,1,0,text?750:440);
   }finally{card.remove();release()}
  }
@@ -5652,9 +5685,11 @@ window.BrewFinish=(()=>{
   // 判定点仍在键帽中心。只在键帽尺寸变化时测量，拖尾从右边缘画到下一个键帽左侧。
   const sustained=notes.filter(note=>note.tail);
   function placeTails(){
-   for(const {mark,second,tail,duration} of sustained){
-    if(mark.hidden)continue;
-    const start=mark.offsetWidth/2+2,end=second?second.offsetWidth/2+2:0;
+   // Measure all keys before changing any tail width to avoid forced layout per note.
+   const sizes=sustained.filter(n=>!n.mark.hidden).map(({mark,second,tail,duration})=>({
+    mark,tail,duration,start:mark.offsetWidth/2+2,end:second?second.offsetWidth/2+2:0
+   }));
+   for(const {mark,tail,duration,start,end} of sizes){
     tail.style.left='calc('+mark.style.left+' + '+start+'px)';
     tail.style.width='max(0px, calc('+travel*duration+'% - '+(start+end)+'px))';
    }
@@ -6024,6 +6059,7 @@ window.Dispensary = (() => {
   body.replaceChildren();say('');
   window.dispatchEvent(new Event('brew:stage'));
  }
+ let opening=0;
  function open(savedHeat,savedStation){
   if(GameClock.paused||!shelf.hidden)return;
   if(brewing())SceneTask.hide();
@@ -6042,8 +6078,22 @@ window.Dispensary = (() => {
   else pipeView();
   // Stop painting the room only after the full-screen cabinet has faded in.
   shelf.classList.remove('bench-opaque');
-  SceneMotion.enter(shelf).then(()=>{if(!shelf.hidden)shelf.classList.add('bench-opaque')});
-  announcePreparation();
+  const ticket=++opening;
+  const stockEntry=phase==='stock';
+  shelf.toggleAttribute('data-stock-loading',stockEntry);
+  const layers=['seaside/shelves.png','seaside/A.png'];
+  // The last two visits show a treatment choice before the same rack.
+  if(stockEntry&&body.querySelector('.treatment-sheet'))layers.push(...bottles);
+  const ready=stockEntry?PixelArt.ready(shelf.querySelectorAll('.stock-bottle'),layers):Promise.resolve();
+  ready.then(async()=>{
+   if(ticket!==opening)return;
+   shelf.removeAttribute('data-stock-loading');
+   if(shelf.hidden)return;
+   const fade=SceneMotion.enter(shelf);
+   announcePreparation();
+   await fade;
+   if(ticket===opening&&!shelf.hidden)shelf.classList.add('bench-opaque');
+  });
  }
  function close(afterTake=false){
   if(shelf.hidden||GameClock.paused||(back.hidden&&!afterTake)||StoryPrompt.active||InventoryUI.readerActive)return;
@@ -7457,14 +7507,17 @@ window.Chapter2=(()=>{
    for(const type of events)rail.addEventListener(type,notice);
   });
  }
- function pictureWall(){
+ function pictureWall(pictures){
   backdrop(galleryRoom);const rail=document.createElement('div');rail.className='painting-rail';
   // 直接预览已开门的场景也要保持解谜后的顺序，不改存档中的排序。
   const solved=['secret','entrance'].includes(state.step);
   (solved?[0,1,2,3]:state.order).forEach((picture,i)=>{
    const b=btn('','gallery-frame',()=>{if(suppressClick)return;if(state.step==='entrance')return viewPainting(picture);if(state.step==='frames')examine(i)});
    b.draggable=state.step==='frames';b.setAttribute('aria-label','查看画框「'+paintingNames[picture]+'」');b.dataset.slot=i;
-   const img=new Image();img.src=art[picture];img.alt=paintingNames[picture];img.draggable=false;b.append(img);
+   // Move decoded images with the paintings when their slots change.
+   const img=pictures.get(art[picture])||new Image();
+   if(!img.hasAttribute('src'))img.src=art[picture];
+   img.alt=paintingNames[picture];img.draggable=false;b.append(img);
    b.ondragstart=e=>{dragFrom=i;e.dataTransfer.setData('text/plain',String(i));e.dataTransfer.setDragImage(b,b.offsetWidth/2,b.offsetHeight/2);e.dataTransfer.effectAllowed='move';b.classList.add('moving')};
    b.ondragover=e=>{if(dragFrom!==null)e.preventDefault()};
    b.ondrop=e=>{e.preventDefault();const from=dragFrom;dragFrom=null;if(from!==null)swap(from,i)};
@@ -7821,6 +7874,7 @@ window.Chapter2=(()=>{
   VisitAppointment.clear();renderVersion++;GameClock.clearTimeout(hintTimer);dismissLampHint();SceneTask.hide();
   // 对话时保留幽灵节点。开关灯时保留已解码的同一张画和静物，不先闪出空场景。
   // Keep the open wall and its textures mounted while the last line fades out.
+  const pictures=new Map(Array.from(root.querySelectorAll('.gallery-frame img'),img=>[img.getAttribute('src'),img]));
   const keepWall=state.step==='entrance'&&root.dataset.step==='secret'&&root.querySelector('.secret-recess.opened');
   const lab=roomFor(state.step),keep=seated||(lab&&root.querySelector('.ch2-scenery[data-room="'+lab+'"]'));
   // Retain the scroll position and both ink layers while the lamp changes.
@@ -7850,7 +7904,7 @@ window.Chapter2=(()=>{
   if(lab||s==='done')state.mapSeen.lab=true;
   if(!['observe','medical','brew','nextRoom','frames','entrance','lamp','papers','appointment'].includes(s))window.ClinicMap?.hide();
   else window.ClinicMap?.show({current:gallery?'gallery':lab?'lab':'clinic',door:s==='nextRoom',discovered:state.mapSeen});
-  if(gallery){if(!keepWall)pictureWall()}
+  if(gallery){if(!keepWall)pictureWall(pictures)}
   else if(lab)backdrop(lab==='desk'?overhead:litRoom);
   else clinicNode(s);
   if(reading)deskView();
@@ -9753,7 +9807,7 @@ window.Chapter3=(()=>{
    try{
     await fade(0,1,1150);
     if(!active||v!==version)return;
-    change();await GameClock.wait(420);await fade(1,0,1200);
+    change();await Promise.all([GameClock.wait(420),PixelArt.sceneReady()]);await fade(1,0,1200);
    }finally{veil.remove()}
   })();
  }
@@ -10954,7 +11008,7 @@ window.GameSaves=(()=>{
    close();navigating=false;
    return resumePending();
   }
-  if(window===window.top&&document.fullscreenElement===document.documentElement){
+  if(location.protocol!=='file:'&&window===window.top&&document.fullscreenElement===document.documentElement){
    // Navigation exits browser fullscreen. Keep its owner alive and reload only the
    // playable document. Later loads replace this same frame, never nest another.
    GameClock.pause();
@@ -11036,6 +11090,7 @@ window.GameSaves=(()=>{
   if(r.payload.at.chapterOpening===r.chapter&&r.chapter>1)storeOpening(r,true);
   // enter() may await a player-controlled line. Do not treat that wait as loading.
   const ready=()=>{if(restoring){restoring=false;schedule()}};
+  PixelArt.holdEntry();
   JournalReplay.restore(clone(r.payload)).then(ready,()=>{restoring=false;ItemNotice.show('这个场景未能载入，可返回主菜单选择其他存档。')});
   // Restore audio after the saved scene has entered, without waiting for another click.
   setTimeout(()=>window.ClinicAudio?.start(),0);
@@ -11177,7 +11232,7 @@ window.GameSaves=(()=>{
   pending=false;
   const shelf=document.querySelector('#dispensary'),target=shelf?.querySelector('[data-act=recipe]');
   if(target!==observedTarget){layoutObserver.disconnect();observedTarget=target;if(target){layoutObserver.observe(target);layoutObserver.observe(shelf.querySelector('.bench-panel'))}}
-  const show=target&&!shelf.hidden&&shelf.dataset.phase==='stock'&&shelf.dataset.recipeCue==='true'&&!window.InventoryUI?.readerActive&&!window.CraftTutorial?.active&&!window.GameClock?.paused&&!document.querySelector('#pixel-settings[open]');
+  const show=target&&!shelf.hidden&&!shelf.hasAttribute('data-stock-loading')&&shelf.dataset.phase==='stock'&&shelf.dataset.recipeCue==='true'&&!window.InventoryUI?.readerActive&&!window.CraftTutorial?.active&&!window.GameClock?.paused&&!document.querySelector('#pixel-settings[open]');
   if(!show){if(cue.matches(':popover-open'))cue.hidePopover();return}
   const r=target.getBoundingClientRect();
   if(!r.width||!r.height)return;
@@ -11196,7 +11251,10 @@ window.GameSaves=(()=>{
  window.addEventListener('story:prompt',()=>{if(cue.matches(':popover-open'))cue.hidePopover();request()});
  for(const name of ['statechange','game:pause','resize'])window.addEventListener(name,request);
  document.addEventListener('toggle',request,true);
- new MutationObserver(request).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','open','data-phase','data-recipe-cue']});
+ // A typewriter tick or a change to the QTE score cannot move the recipe button.
+ new MutationObserver(changes=>{
+  if(changes.some(c=>c.type==='attributes'||c.target.closest?.('#dispensary')&&[...c.addedNodes,...c.removedNodes].some(n=>n.nodeType===1)))request();
+ }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','open','data-phase','data-recipe-cue','data-stock-loading']});
  document.fonts.ready.then(request);
  document.fonts.addEventListener('loadingdone',request);
  request();
@@ -11359,6 +11417,7 @@ window.GameSaves=(()=>{
  const demo = new URLSearchParams(location.search).get('demo');
  if (!demo || window.self !== window.top || GameState.mode !== 'explore') return;
  const showDemo=async()=>{
+  PixelArt.holdEntry();
   const visit=(step,round=3)=>Chapter3.start({checkpoint:{step,round,chapter4:step.startsWith('c4-'),dialogueMoved:step.startsWith('c4-')}});
   if(demo==='experimentFile'||demo==='staffPuzzle'){
    GameState.addItem({id:'badge',name:'工作证',icon:'seaside/staff.png',inspect:Chapter1.badge});
@@ -11440,7 +11499,8 @@ window.GameSaves=(()=>{
   if(demo==='prompt')return StoryPrompt.show(['点击桌上的纸张，看看上面写了什么。']);
   if(demo==='notice') {GameState.setStage('email');ItemNotice.showMail('收到一封新邮件。')}
  };
- if(document.readyState==='complete')setTimeout(showDemo,0);else window.addEventListener('load',showDemo,{once:true});
+ // Run after Chapter1.start in the same bundle, before the clinic can paint on its own.
+ queueMicrotask(showDemo);
 })();
 ;
 /* advance-anywhere.js */
