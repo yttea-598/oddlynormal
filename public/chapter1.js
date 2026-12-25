@@ -108,7 +108,9 @@ window.Chapter1 = (() => {
   if(s.stage==='old_guide')CabinetScene.open();
   if(s.stage==='scene8_complete')TitleScreen.completed();
  }
- function start(){if(GameState.mode==='explore')Clinic.prepare();document.documentElement.classList.remove('story-loading');if(inHistoryReplay)JournalReplay.listen();else if(!window.GameSaves?.resumePending()&&GameState.mode!=='explore')TitleScreen.open()}
+ function start(){
+  ClinicText.mount?.();
+  if(GameState.mode==='explore')Clinic.prepare();document.documentElement.classList.remove('story-loading');if(inHistoryReplay)JournalReplay.listen();else if(!window.GameSaves?.resumePending()&&GameState.mode!=='explore')TitleScreen.open()}
  window.addEventListener('computer-closed',()=>{guideClosed();diagnosed()});window.addEventListener('register-closed',registerClosed);
  // Keep the journal when a cutscene is replayed from its preceding safe checkpoint.
  window.addEventListener('journal:record',e=>{

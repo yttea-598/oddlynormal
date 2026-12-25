@@ -57,7 +57,9 @@ window.ClinicText=(()=>{
  }
  translate.missing=missing;
  const attributes=['title','aria-label','aria-description','aria-valuetext','alt','placeholder'];
- const ignore='script,style,textarea,[translate="no"]';
+ // The bilingual picker opts out locally. A browser setting on the whole
+ // page must not turn off the game's own English interface.
+ const ignore='script,style,textarea,[translate="no"]:not(html,body)';
  function localize(node){
   if(node.nodeType===Node.TEXT_NODE){
    if(node.parentElement?.closest(ignore))return;
@@ -92,11 +94,24 @@ window.ClinicText=(()=>{
   const added=new Set();
   for(const record of records){
    if(record.type==='childList'){for(const child of record.addedNodes)if(child.isConnected)added.add(child)}
-   else if(record.target.isConnected)localize(record.target);
+   else if(record.target.isConnected){
+    const el=record.target;
+    // Reused panels keep their text nodes while hidden. Recheck them on
+    // reveal as well as on insertion, including native modal dialogs.
+    if(record.attributeName==='hidden'){if(!el.hidden)added.add(el)}
+    else if(record.attributeName==='open'){if(el.open)added.add(el)}
+    else localize(el);
+   }
   }
   for(const node of added)if(!added.has(node.parentNode))scan(node);
  });
- scan(document.body);
- observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:attributes});
+ // The bundle builds the computer, register and prompt templates AFTER
+ // locale.js. Translate the completed DOM synchronously before the first
+ // scene or save restore, without depending on a startup mutation batch.
+ translate.mount=()=>{
+  scan(document.body);
+  observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,
+   attributeFilter:[...attributes,'hidden','open']});
+ };
  return translate;
 })();

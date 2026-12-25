@@ -18,7 +18,7 @@ window.NarrativeDialogue=(()=>{
  function reveal(){
   GameClock.clearTimeout(timer);timer=null;cursor=characters.length;paintLine();typing=false;
   if(endOnReveal){more.hidden=true;finishPage();return}
-  more.textContent='轻点任意处继续 ▸';more.hidden=false;
+  more.textContent=ClinicText('轻点任意处继续 ▸');more.hidden=false;
  }
  function tick(){if(cursor>=characters.length){reveal();return}cursor++;paintLine();if(endOnReveal&&cursor===characters.length){reveal();return}timer=GameClock.setTimeout(tick,ClinicLanguage.en?12:26)}
  async function showPage(entry,{host=document.body,advanceOnReveal=false}={}){

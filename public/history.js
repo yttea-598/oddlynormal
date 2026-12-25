@@ -77,7 +77,7 @@ window.ClinicHistory = (() => {
      if(cursor===glyphs.length){
       typing=false;
       advance.removeAttribute('aria-disabled');
-      hint.textContent='轻点任意处继续　▸';
+      hint.textContent=ClinicText('轻点任意处继续　▸');
       advance.setAttribute('aria-label',hint.textContent);
       return;
      }

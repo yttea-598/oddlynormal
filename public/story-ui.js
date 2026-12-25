@@ -1,7 +1,7 @@
 // 黑板首帧直接显示。连续提示只切换正文，保持物品入包顺序。
 window.StoryPrompt = (() => {
  const dialog=document.createElement('dialog');dialog.id='story-prompt';
- dialog.innerHTML='<button class="smoke-card" type="button" aria-label="继续"><span class="smoke-copy" aria-live="polite"></span><small>轻点任意处继续 <span aria-hidden="true">▸</span></small></button>';
+ dialog.innerHTML='<button class="smoke-card" type="button" aria-label="继续"><span class="smoke-copy" aria-live="polite"></span><small>'+ClinicText('轻点任意处继续')+' <span aria-hidden="true">▸</span></small></button>';
  document.body.append(dialog);
  const card=dialog.querySelector('button'),copy=dialog.querySelector('.smoke-copy');
  let pages=[],index=0,busy=false,done=null,previousFocus=null;

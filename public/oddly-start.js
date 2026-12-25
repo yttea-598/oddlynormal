@@ -1744,7 +1744,9 @@ window.ClinicText=(()=>{
  }
  translate.missing=missing;
  const attributes=['title','aria-label','aria-description','aria-valuetext','alt','placeholder'];
- const ignore='script,style,textarea,[translate="no"]';
+ // The bilingual picker opts out locally. A browser setting on the whole
+ // page must not turn off the game's own English interface.
+ const ignore='script,style,textarea,[translate="no"]:not(html,body)';
  function localize(node){
   if(node.nodeType===Node.TEXT_NODE){
    if(node.parentElement?.closest(ignore))return;
@@ -1779,12 +1781,25 @@ window.ClinicText=(()=>{
   const added=new Set();
   for(const record of records){
    if(record.type==='childList'){for(const child of record.addedNodes)if(child.isConnected)added.add(child)}
-   else if(record.target.isConnected)localize(record.target);
+   else if(record.target.isConnected){
+    const el=record.target;
+    // Reused panels keep their text nodes while hidden. Recheck them on
+    // reveal as well as on insertion, including native modal dialogs.
+    if(record.attributeName==='hidden'){if(!el.hidden)added.add(el)}
+    else if(record.attributeName==='open'){if(el.open)added.add(el)}
+    else localize(el);
+   }
   }
   for(const node of added)if(!added.has(node.parentNode))scan(node);
  });
- scan(document.body);
- observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:attributes});
+ // The bundle builds the computer, register and prompt templates AFTER
+ // locale.js. Translate the completed DOM synchronously before the first
+ // scene or save restore, without depending on a startup mutation batch.
+ translate.mount=()=>{
+  scan(document.body);
+  observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,
+   attributeFilter:[...attributes,'hidden','open']});
+ };
  return translate;
 })();
 ;
@@ -2518,7 +2533,7 @@ window.ClinicSoundDesign=(()=>{
 // 黑板首帧直接显示。连续提示只切换正文，保持物品入包顺序。
 window.StoryPrompt = (() => {
  const dialog=document.createElement('dialog');dialog.id='story-prompt';
- dialog.innerHTML='<button class="smoke-card" type="button" aria-label="继续"><span class="smoke-copy" aria-live="polite"></span><small>轻点任意处继续 <span aria-hidden="true">▸</span></small></button>';
+ dialog.innerHTML='<button class="smoke-card" type="button" aria-label="继续"><span class="smoke-copy" aria-live="polite"></span><small>'+ClinicText('轻点任意处继续')+' <span aria-hidden="true">▸</span></small></button>';
  document.body.append(dialog);
  const card=dialog.querySelector('button'),copy=dialog.querySelector('.smoke-copy');
  let pages=[],index=0,busy=false,done=null,previousFocus=null;
@@ -4169,7 +4184,7 @@ window.NarrativeDialogue=(()=>{
  function reveal(){
   GameClock.clearTimeout(timer);timer=null;cursor=characters.length;paintLine();typing=false;
   if(endOnReveal){more.hidden=true;finishPage();return}
-  more.textContent='轻点任意处继续 ▸';more.hidden=false;
+  more.textContent=ClinicText('轻点任意处继续 ▸');more.hidden=false;
  }
  function tick(){if(cursor>=characters.length){reveal();return}cursor++;paintLine();if(endOnReveal&&cursor===characters.length){reveal();return}timer=GameClock.setTimeout(tick,ClinicLanguage.en?12:26)}
  async function showPage(entry,{host=document.body,advanceOnReveal=false}={}){
@@ -4670,7 +4685,9 @@ window.Chapter1 = (() => {
   if(s.stage==='old_guide')CabinetScene.open();
   if(s.stage==='scene8_complete')TitleScreen.completed();
  }
- function start(){if(GameState.mode==='explore')Clinic.prepare();document.documentElement.classList.remove('story-loading');if(inHistoryReplay)JournalReplay.listen();else if(!window.GameSaves?.resumePending()&&GameState.mode!=='explore')TitleScreen.open()}
+ function start(){
+  ClinicText.mount?.();
+  if(GameState.mode==='explore')Clinic.prepare();document.documentElement.classList.remove('story-loading');if(inHistoryReplay)JournalReplay.listen();else if(!window.GameSaves?.resumePending()&&GameState.mode!=='explore')TitleScreen.open()}
  window.addEventListener('computer-closed',()=>{guideClosed();diagnosed()});window.addEventListener('register-closed',registerClosed);
  // Keep the journal when a cutscene is replayed from its preceding safe checkpoint.
  window.addEventListener('journal:record',e=>{
@@ -6840,7 +6857,7 @@ window.ClinicHistory = (() => {
      if(cursor===glyphs.length){
       typing=false;
       advance.removeAttribute('aria-disabled');
-      hint.textContent='轻点任意处继续　▸';
+      hint.textContent=ClinicText('轻点任意处继续　▸');
       advance.setAttribute('aria-label',hint.textContent);
       return;
      }
@@ -11767,11 +11784,11 @@ window.HudTour=(()=>{
   document.body.append(layer);layer.showPopover();
   const tips=controls.map(([id,title,copy,side])=>{
    const tip=document.createElement('div');tip.className='tour-'+side;
-   tip.innerHTML='<strong>'+title+'</strong><span>'+copy+'</span>';layer.append(tip);
+   tip.innerHTML='<strong>'+ClinicText(title)+'</strong><span>'+ClinicText(copy)+'</span>';layer.append(tip);
    return [document.getElementById(id),tip,side];
   });
   const shortcut=document.createElement('div');
-  shortcut.className='tour-skip';shortcut.textContent='长按空格快进对话';layer.append(shortcut);
+  shortcut.className='tour-skip';shortcut.textContent=ClinicText('长按空格快进对话');layer.append(shortcut);
   const events=new AbortController();
   function close(){
    events.abort();observer.disconnect();layer.remove();active=null;
@@ -11813,6 +11830,7 @@ window.HudTour=(()=>{
   const tip=document.createElement('div');
   tip.className='control-intro';tip.dataset.intro=key;tip.dataset.noSnapshot='';
   tip.setAttribute('role','status');
+  copy=ClinicText(copy);
   if(cabinet){
    const body=document.createElement('span');
    body.textContent=copy;

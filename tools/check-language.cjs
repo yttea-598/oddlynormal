@@ -102,6 +102,47 @@ const check=async page=>{
   await page.goto(new URL('?lang=en&mode=explore&demo='+name,root).href);
   await page.waitForFunction(()=>!!window.Chapter2);
  };
+ // Read the newly built controls before the game's own MutationObserver
+ // can run. Looking only at visible innerText after two frames missed this.
+ await page.addInitScript(()=>{
+  if(new URLSearchParams(location.search).get('demo')!=='room')return;
+  const probe=new MutationObserver(()=>{
+   if(!document.querySelector('#register-scene'))return;
+   probe.disconnect();
+   window.initialLabels=['#computer-document h1','#work-guide h2','#computer-home h1',
+    '#desktop-mail','.register-paper h1','#story-prompt small'].map(s=>document.querySelector(s).textContent.trim());
+  });
+  probe.observe(document,{subtree:true,childList:true});
+ });
+ await demo('room');
+ assert.deepEqual(await page.evaluate(()=>window.initialLabels),[
+  'Staff Instructions','Before treatment','Ability Adjustment Clinic','Mail',
+  'Ingredient Register','Click anywhere to continue ▸'
+ ]);
+ await page.locator('.hit[data-id=computer]').click();
+ await wait('#mail-attachment');
+ assert.equal(await page.locator('#mail-attachment').getAttribute('aria-label'),'Open attachment: Staff Instructions');
+ await page.locator('#mail-attachment').click();
+ await wait('#work-guide');
+ await english('staff instructions opened from mail');
+ await page.locator('#work-guide').evaluate(el=>el.scrollTop=el.scrollHeight);
+ await wait('#reading-hint:not([hidden])');
+ assert.match(await page.locator('#reading-hint').innerText(),/click outside the computer/);
+ for(let i=0;i<3;i++)await page.locator('#computer-back').click();
+ await wait('#desktop-mail');
+ await english('computer desktop');
+ await page.locator('#computer-back').click();
+ await page.locator('.hit[data-id=medicine_register]').click();
+ await wait('.register-paper');
+ assert.equal(await page.locator('.register-paper tbody tr').count(),9);
+ await english('all nine ingredients');
+ await page.locator('#register-back').click();
+ await page.locator('#register-scene').waitFor({state:'hidden'});
+ await page.evaluate(()=>{StoryPrompt.show(['病历已保存至物品栏'])});
+ await wait('#story-prompt[open]');
+ assert.match(await page.locator('#story-prompt').innerText(),/Record added to bag\s+Click anywhere to continue/);
+ await english('record notice and its continue hint');
+ console.log('Initial templates, mail attachment, idle hint, desktop, register and reward OK');
  for(const lang of ['zh','en']){
   await page.goto(new URL('?mode=explore&demo=vitra&lang='+lang,root).href);
   await wait('#conversation-line');

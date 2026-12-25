@@ -17,11 +17,11 @@ window.HudTour=(()=>{
   document.body.append(layer);layer.showPopover();
   const tips=controls.map(([id,title,copy,side])=>{
    const tip=document.createElement('div');tip.className='tour-'+side;
-   tip.innerHTML='<strong>'+title+'</strong><span>'+copy+'</span>';layer.append(tip);
+   tip.innerHTML='<strong>'+ClinicText(title)+'</strong><span>'+ClinicText(copy)+'</span>';layer.append(tip);
    return [document.getElementById(id),tip,side];
   });
   const shortcut=document.createElement('div');
-  shortcut.className='tour-skip';shortcut.textContent='长按空格快进对话';layer.append(shortcut);
+  shortcut.className='tour-skip';shortcut.textContent=ClinicText('长按空格快进对话');layer.append(shortcut);
   const events=new AbortController();
   function close(){
    events.abort();observer.disconnect();layer.remove();active=null;
@@ -63,6 +63,7 @@ window.HudTour=(()=>{
   const tip=document.createElement('div');
   tip.className='control-intro';tip.dataset.intro=key;tip.dataset.noSnapshot='';
   tip.setAttribute('role','status');
+  copy=ClinicText(copy);
   if(cabinet){
    const body=document.createElement('span');
    body.textContent=copy;
