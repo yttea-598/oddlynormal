@@ -7,7 +7,8 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 dist = Path(__file__).resolve().parents[1] / "dist"
 out = Path(sys.argv[1])
-home = "双击开始游戏.html"
+folder = "Oddly Normal"
+home = "Start Game.html"
 html = (dist / "index.html").read_text(encoding="utf-8")
 bundles = set(re.findall(r"(?:oddly-start|framing-preview)-[a-f0-9]+\.(?:css|js)", html))
 if len(bundles) != 3 or "location.protocol!=='file:'" not in html:
@@ -42,22 +43,49 @@ for name in sorted(bundles):
         text = text.replace("location.href='index.html'", "location.href='" + home + "'")
     files[name] = text.encode()
 
-files["游戏说明.txt"] = ("""见怪不怪 · Oddly Normal
+files["README.txt"] = (f"""Oddly Normal · 见怪不怪
 
-请先解压整个文件夹，再用 Chrome 或 Edge 打开「双击开始游戏.html」。
-不需要联网、安装程序或启动服务器。请保留所有文件的相对位置。
-建议使用电脑和键盘游玩，进入游戏前请留意音量。游戏含突然出现的画面及音效。
+Getting started
+1. Extract the entire ZIP file and open the “{folder}” folder.
+2. Open “{home}” in Google Chrome or Microsoft Edge.
+   Keep all files and subfolders together.
+3. Choose your preferred language, then select New Game to begin or
+   Continue to resume. You can change the language in Settings.
 
-存档保存在本机浏览器中。继续游玩请使用同一浏览器和同一文件位置，
-避免使用隐私窗口或清除网站数据。离线版与官网的存档相互独立。
+The game runs offline. No installation, internet connection or local server
+is required. For the best experience, use a computer with a keyboard.
 
-Unzip the entire folder. Open 双击开始游戏.html in Chrome or Edge.
-Keep the folder together and use the same browser and path for local saves.
+Sound and visuals
+Some scenes feature sudden images and sound effects. Please check your
+volume before you start. You can adjust music and sound effects in Settings.
+
+Saved games
+Your progress is stored locally in your browser. To keep your saves, use
+the same browser and browser profile, and leave the game folder in the
+same location. Avoid private browsing and do not clear your browser data.
+The offline edition and the website have separate saves.
+
+
+开始游戏
+1. 完整解压压缩包，打开「{folder}」文件夹。
+2. 用 Google Chrome 或 Microsoft Edge 打开「{home}」。
+   请保留所有文件和子文件夹的相对位置。
+3. 选择你想使用的语言，点击「开始游戏」或「继续游戏」。也可以在设置中切换语言。
+
+无需联网、安装程序或启动服务器。建议使用电脑和键盘游玩。
+
+画面与音效
+游戏中有突然出现的画面及音效，开始前请留意音量。可在设置中调整音乐和音效。
+
+游戏存档
+进度保存在本机浏览器中。继续游玩时请使用同一浏览器和同一用户配置，
+保留游戏文件夹的位置，避免使用隐私窗口或清除浏览器数据。
+离线版与官网的存档相互独立。
 """).replace("\n", "\r\n").encode("utf-8-sig")
 
 with ZipFile(out, "x", ZIP_DEFLATED, compresslevel=6) as archive:
     for name, data in files.items():
-        archive.writestr("OddlyNormal/" + name, data)
+        archive.writestr(folder + "/" + name, data)
 with ZipFile(out) as archive:
     if archive.testzip() is not None:
         raise ValueError("ZIP integrity check failed")
