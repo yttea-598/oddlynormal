@@ -7,7 +7,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 dist = Path(__file__).resolve().parents[1] / "dist"
 out = Path(sys.argv[1])
-folder = "Oddly Normal"
+game_folder = "Oddly Normal"
 home = "Start Game.html"
 html = (dist / "index.html").read_text(encoding="utf-8")
 bundles = set(re.findall(r"(?:oddly-start|framing-preview)-[a-f0-9]+\.(?:css|js)", html))
@@ -46,7 +46,7 @@ for name in sorted(bundles):
 files["README.txt"] = (f"""Oddly Normal · 见怪不怪
 
 Getting started
-1. Extract the entire ZIP file and open the “{folder}” folder.
+1. Extract the entire ZIP file and open the “{game_folder}” folder.
 2. Open “{home}” in Google Chrome or Microsoft Edge.
    Keep all files and subfolders together.
 3. Choose your preferred language, then select New Game to begin or
@@ -67,7 +67,7 @@ The offline edition and the website have separate saves.
 
 
 开始游戏
-1. 完整解压压缩包，打开「{folder}」文件夹。
+1. 完整解压压缩包，打开「{game_folder}」文件夹。
 2. 用 Google Chrome 或 Microsoft Edge 打开「{home}」。
    请保留所有文件和子文件夹的相对位置。
 3. 选择你想使用的语言，点击「开始游戏」或「继续游戏」。也可以在设置中切换语言。
@@ -85,7 +85,7 @@ The offline edition and the website have separate saves.
 
 with ZipFile(out, "x", ZIP_DEFLATED, compresslevel=6) as archive:
     for name, data in files.items():
-        archive.writestr(folder + "/" + name, data)
+        archive.writestr(game_folder + "/" + name, data)
 with ZipFile(out) as archive:
     if archive.testzip() is not None:
         raise ValueError("ZIP integrity check failed")
