@@ -6583,6 +6583,21 @@ html:lang(en) #dispensary .bench-panel .heat-zone .heat-controls small{
 /* Keep the typewriter's measurement and painted text in lockstep at the preview size. */
 html:lang(en) #dialogue #conversation-next :is(#conversation-line,#conversation-measure){font-size:clamp(15.1px,calc(1.53 * var(--unitW)),24.16px);line-height:1.37}
 
+/* Keep the original consent frame and fit the five letters of Allow inside it. */
+html:lang(en) #chapter-three .c4-signal .c4-force-consent{
+ --gate-unit:min(41cqw,76cqh);
+ inline-size:calc(2.2 * var(--gate-unit));block-size:calc(1.15 * var(--gate-unit));
+ border-width:max(1px,calc(.009 * var(--gate-unit)));
+ box-shadow:0 0 0 calc(.018 * var(--gate-unit)) #130103;
+ font-size:calc(.83 * var(--gate-unit));
+}
+@container (aspect-ratio < 1/1){
+ html:lang(en) #chapter-three .c4-signal .c4-force-consent{
+  --gate-unit:min(76cqw,41cqh);
+  font-size:calc(.36 * var(--gate-unit));
+ }
+}
+
 /* viewport.css */
 /* 画面延至整窗，文字和 HUD 只用视口内的安全字级。素材、人物、光晕、热区
    以同一个 1672 × 941 画幅为基准同步变换，不能各自使用 object-fit:cover。 */
